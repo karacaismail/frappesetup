@@ -12,18 +12,32 @@ Hüseyin Cengiz yedek ayarlarını ve geri yüklemeyi doğrular.
 
 ## Bağımlılıklar
 
-Hazırlık ortamında Press ve bir test sitesi çalışmalıdır.
+Deneme ortamında Press ve bir test sitesi çalışmalıdır.
+Deneme ortamı beta ya da rc ortamıdır. Hüseyin Cengiz ortamı seçer.
+Ç-4 kararına göre bu notta "staging" adı kullanılmaz.
 Press, kiracı sitelerini kuran ve yöneten uygulamadır.
 İki ayrı depolama konumu hazır olmalıdır.
 Hüseyin Cengiz gerekli erişimleri [sır yönetimi notuna](secrets-management.md) göre alır.
+
+Aşağıdaki iki kod işi depoda henüz yoktur.
+Bu iki iş bitmeden 3. adım ve 6. doğrulama adımı yapılamaz.
+
+1. Agent yaması yazılmalıdır. G-5 bu yamayı ister.
+   - Yama, Agent'ın Hetzner depolama adresini okumasını sağlar.
+   - G-5'e göre işin sahibi DevOps sorumlusudur, yani Hüseyin Cengiz'dir.
+   - Kodu hangi geliştiricinin yazacağı belli değildir. Takımın PO ajanı bu işi atar.
+2. Anahtar biçimi denetimi yazılmalıdır. G-49 bu denetimi ister.
+   - Denetim, `press_tr` uygulamasında Site kaydı kaydedilirken çalışır.
+   - G-49'a göre işin sahibi DevOps sorumlusudur, yani Hüseyin Cengiz'dir.
+   - Kodu hangi geliştiricinin yazacağı belli değildir. Takımın PO ajanı bu işi atar.
 
 ## Adımlar
 
 1. Hüseyin Cengiz Press'te yedek depolama alanını tanımlar.
 2. Hüseyin Cengiz test planında dış konuma yedeklemeyi açar.
 3. Hüseyin Cengiz Agent yamasını test eder.
-4. Hüseyin Cengiz kiracı sitesinde yedek şifrelemesini açar.
-5. Hüseyin Cengiz yedeği hazırlıkta ikinci konuma kopyalar.
+4. Hüseyin Cengiz kiracı sitesinde `System Settings.encrypt_backup=1` ayarını açar.
+5. Hüseyin Cengiz yedeği deneme ortamında ikinci konuma kopyalar.
 6. Hüseyin Cengiz yedek saklama kurallarını doğrulama listesine yazar.
 7. Hüseyin Cengiz Press veritabanı yedeğini ayrı bir dizine alır.
 8. Hüseyin Cengiz Press yedeğini şifreli olarak iki konumda tutar.
@@ -43,7 +57,15 @@ Fernet, uygulamanın kayıtlı gizli alanlarını şifreler.
 Hüseyin Cengiz Press veritabanı yedeğini age veya KMS ile şifreler.
 age bir şifreleme aracıdır. KMS bir anahtar yönetim hizmetidir.
 Press veritabanı yedeğinin kendi anahtarı vardır.
-Bu anahtar, yedek dosyasından ayrı ve korunan anahtar alanında tutulur.
+Bu anahtarın yeri henüz seçilmedi. Depoda bu konuda bir karar yoktur.
+G-49'a göre kararı DevOps sorumlusu Hüseyin Cengiz verir.
+Hüseyin Cengiz iki seçenekten birini seçer:
+
+1. age kullanılırsa anahtar Press sunucusunun dışında saklanır. Yer adı karara yazılır.
+2. KMS kullanılırsa anahtar seçilen KMS hizmetinde durur. Hizmetin adı karara yazılır.
+
+Her iki seçenekte anahtar yedek dosyasıyla aynı yerde tutulmaz.
+Hüseyin Cengiz kararı yazmadan 7. ve 8. adımları yapmaz.
 
 ## Doğrulama
 
@@ -63,4 +85,4 @@ Kanıt ikinci kopyayı, saklama kurallarını ve Agent yama testini de içerir.
 G-49 kanıtı anahtar biçimini ve geri yükleme sonucunu içerir.
 Press veritabanı yedeği iki konumda ve kiracı yedeklerinden ayrı görünür.
 
-Bu not doğrulama adımlarını kaydeder. Hazırlık ortamındaki deneme bekliyor.
+Bu not doğrulama adımlarını kaydeder. Deneme ortamındaki deneme bekliyor.

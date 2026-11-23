@@ -14,7 +14,8 @@ Asistan Hüseyin kayıtları GoDaddy'de uygular.
 
 ## Bağımlılıklar
 
-Hazırlık sunucusu kurulmuş olmalıdır.
+Hedef ortamın sunucusu kurulmuş olmalıdır.
+Ortamlar alpha, beta, rc ve prod ortamlarıdır. Ç-4 kararına göre "staging" adı kullanılmaz.
 Ortam adreslerini [ortam tablosundan](../dagitim/ortamlar.md) alın.
 O-51 uyarınca canlı giriş adresi `api.login.atonota.net` olur.
 Kiracı kök adresi `app.atonota.net` olur.
@@ -48,6 +49,13 @@ Kayıt yeri veya DNS yönetim yeri farklıysa işlem durur.
 Asistan Hüseyin farkı Hüseyin Cengiz'e bildirir.
 Listedeki bir kayıt ekrandaki kayıtla çelişirse işlem durur.
 Asistan Hüseyin çelişen kaydı Hüseyin Cengiz'e bildirir.
+
+GoDaddy çok katlı joker kaydı kabul etmeyebilir. Örneğin `*.app.alpha` böyle bir kayıttır.
+Bu risk `ortamlar.md` E-11 maddesinde yazılıdır.
+GoDaddy bu kaydı reddederse Asistan Hüseyin joker kaydı girmez.
+Asistan Hüseyin ret mesajını Hüseyin Cengiz'e bildirir.
+Hüseyin Cengiz her kiracı için ayrı bir A kaydı listesi hazırlar.
+Asistan Hüseyin bu listeyi 4. adımdan başlayarak girer.
 
 ## 17. iş: Sonucu doğrulama
 
