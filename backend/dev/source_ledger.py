@@ -4,7 +4,10 @@ The ledger is the "Kaynak defteri" table in src/content/docs/izlenebilirlik.md. 
 and the site documents. It only reads files; it changes nothing.
 
 Rules:
-- The section line carries the verification date (YYYY-MM-DD).
+- The section line carries the verification date (YYYY-MM-DD). A row may carry its own date at the
+  end of the method cell, for example "Kod okuma + deney (2026-11-20)". A row without its own date
+  takes the section date. A row verified on another day than the section date must carry its own
+  date. Both dates must be real calendar days.
 - Each row has a KD-nn number, a claim, a source, a version and a verification method.
 - Each part of the method maps to one of the requirement types: kod okuma, resmi doküman,
   sürüm notu, deney. A user's own note is a separate type ("kullanıcı notu").
@@ -25,6 +28,7 @@ Run: python3 -I backend/dev/source_ledger.py
 
 import json
 import re
+from datetime import date as calendar_date
 import sys
 import unicodedata
 from dataclasses import dataclass
@@ -60,6 +64,7 @@ MARK = re.compile(r"\(\s*dogrulandi")
 NUMBER = re.compile(r"^KD-\d{2,}$")
 CITATION = re.compile(r"\bKD-\d{2,}\b")
 DATE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
+ROW_DATE = re.compile(r"^(.*?)\s*\((\d{4}-\d{2}-\d{2})\)\s*$")
 SHA = re.compile(r"^[0-9a-f]{40}$", re.IGNORECASE)
 # A version tag: digits with at least one dot, an optional leading v, an optional pre-release.
 TAG = re.compile(r"^v?\d+(?:\.\d+)+(?:-[0-9a-z]+(?:\.[0-9a-z]+)*)?$", re.IGNORECASE)
@@ -139,6 +144,20 @@ def moving_links(source):
     return [link for link in GITHUB_LINK.findall(source) if not pinned_github_link(link)]
 
 
+def real_day(text):
+    try:
+        calendar_date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
+
+
+def split_row_date(method):
+    """Split "Kod okuma (2026-11-20)" into ("Kod okuma", "2026-11-20"). No date gives ""."""
+    found = ROW_DATE.match(method)
+    return (found.group(1), found.group(2)) if found else (method, "")
+
+
 def cells(line):
     inner = line.strip()[1:-1] if line.strip().endswith("|") else line.strip()[1:]
     return [c.strip() for c in re.split(r"(?<!\\)\|", inner)]
@@ -167,8 +186,9 @@ def check_ledger(text):
     prose = [line for line in body if line.strip() and not line.lstrip().startswith("|")]
     found = DATE.search(" ".join(prose))
     date = found.group(1) if found else ""
-    if not date:
-        errors.append("defter bölümünde doğrulama tarihi (YYYY-MM-DD) yok")
+    if date and not real_day(date):
+        errors.append(f"defter bölümündeki tarih geçerli bir gün değil: {date}")
+        date = ""
     table = [line for line in body if line.lstrip().startswith("|")]
     entries, seen = [], set()
     for line in table[2:]:
@@ -178,6 +198,14 @@ def check_ledger(text):
             errors.append(f"{label}: 5 sütun bekleniyor, {len(row)} var")
             continue
         number, claim, source, version, method = row
+        method, row_date = split_row_date(method)
+        if row_date and not real_day(row_date):
+            errors.append(f"{number}: satır tarihi geçerli bir gün değil: {row_date}")
+        elif not row_date and not date:
+            errors.append(
+                f"{number}: doğrulama tarihi yok. Bölüme ya da satırın doğrulama türüne "
+                "(YYYY-MM-DD) biçiminde tarih yazın."
+            )
         if not NUMBER.match(number):
             errors.append(f"{number}: numara KD-nn biçiminde olmalı")
         if number in seen:
@@ -193,7 +221,7 @@ def check_ledger(text):
                 f"{number}: hareketli dal bağlantısı kanıt sayılmaz. "
                 f"GitHub bağlantısı 40 haneli commit kodu ya da sürüm etiketi taşımalı: {link}"
             )
-        entries.append(Entry(number, claim, source, version, method, date))
+        entries.append(Entry(number, claim, source, version, method, row_date or date))
     if not table[2:]:
         errors.append("defter tablosunda satır yok")
     return entries, errors
