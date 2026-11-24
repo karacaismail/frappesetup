@@ -163,7 +163,7 @@
   "additionalReviews": [
     {
       "scope": "backend/apps/platform_core/platform_core",
-      "sha256": "34253bc08f8f745619204ab54b99fa86ac190e922eca527ee33eef16345059ba",
+      "sha256": "a505916c7f267e759248bfeb0641f576add1fc10d0044a6c5e3ae6a5c824be2b",
       "findings": [
         {
           "rule": "frappe-missing-permission",
@@ -186,13 +186,13 @@
         {
           "rule": "frappe-missing-permission",
           "path": "backend/apps/platform_core/platform_core/api/access.py",
-          "line": 12,
+          "line": 13,
           "reason": "Checks DocType read permission before explaining access and restricts other-user requests to managers."
         },
         {
           "rule": "frappe-missing-permission",
           "path": "backend/apps/platform_core/platform_core/api/access.py",
-          "line": 20,
+          "line": 21,
           "reason": "Checks DocType read permission before returning the session user’s access summary."
         },
         {

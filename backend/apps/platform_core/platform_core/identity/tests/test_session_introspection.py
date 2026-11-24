@@ -330,6 +330,27 @@ class TestSessionIntrospectionReview(IntrospectionCase):
 		self.assertEqual(keycloak.introspected, [REFRESH_TOKEN, RENEWED_TOKEN])
 		self.assertEqual(h.session_count(h.AYSE), 1)
 
+	def test_sign_out_removes_the_renewed_refresh_token(self):
+		sid = self._sign_in()
+		self._age_check(sid, checked_ago=61, ok_ago=61)
+		keycloak = RotatingKeycloak({REFRESH_TOKEN})
+		with patch.object(requests, "post", side_effect=keycloak):
+			self.assertEqual(self._user_request().status_code, 200)
+		token_key = keycloak_session._token_key(sid)
+		self.assertIsNotNone(frappe.cache.get_value(token_key, expires=True, use_local_cache=False))
+		with patch.object(requests, "post", side_effect=keycloak):
+			out = h.request(
+				self.client.post,
+				"/api/method/platform_core.api.auth.logout",
+				headers=h.csrf_headers(self.client),
+			)
+		self.assertEqual(out.status_code, 200, out.data[:300])
+		self.assertIsNone(
+			frappe.cache.get_value(token_key, expires=True, use_local_cache=False),
+			"kimlik_kc_refresh:<sid> must not outlive the sign-out",
+		)
+		self.assertIsNone(keycloak_session.load_state(sid))
+
 	def test_cached_answer_does_not_outlive_the_unreachable_grace(self):
 		sid = self._sign_in()
 		# Keycloak was unreachable at the last check, 10 seconds ago. Its last positive answer is 301 seconds old.

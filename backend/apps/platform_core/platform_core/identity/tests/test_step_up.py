@@ -100,7 +100,7 @@ class TestSensitiveOperationContract(FrappeAPITestCase):
 	def test_every_listed_method_calls_the_check_first(self):
 		problems = []
 		for operation in _contract_operations():
-			module_name, _, name = operation["method"].rpartition(".")
+			module_name, _dot, name = operation["method"].rpartition(".")
 			function = getattr(importlib.import_module(module_name), name)
 			first = _first_statement(function)
 			if not _is_step_up_call(first):
