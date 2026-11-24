@@ -193,6 +193,11 @@ x-sensitive-operations:
     The body also has `reauthentication_url`. It is the `start_login` address of this site with `prompt=login`, `max_age=0` and `acr_values`.
     Requests with a token (an `Authorization` header) carry no session record. They cannot call these methods. They get the same 403.
     The default limit is 300 seconds. It equals `REAUTHENTICATION_TTL` of the press_tr account deletion.
+    `approve_proposal` needs only `employee`. End users approve their own AI proposals and have no strong key.
+    They still need a sign-in made in the last 300 seconds. A System Manager always has `admin`, which is higher.
+    Known limit: the check guards these methods only. Standard Frappe endpoints can still change the same records.
+    For example, a System Manager can write `Custom DocPerm` or `Property Setter` through `frappe.client.save`.
+    A separate task must decide whether document hooks on those DocTypes need the same check.
   default_max_age_seconds: 300
   operations:
     - method: platform_core.api.access.set_field_level
@@ -202,7 +207,7 @@ x-sensitive-operations:
       min_acr: admin
       max_age_seconds: 300
     - method: platform_core.api.ai.approve_proposal
-      min_acr: admin
+      min_acr: employee
       max_age_seconds: 300
     - method: platform_core.api.ai.purge_logs
       min_acr: admin

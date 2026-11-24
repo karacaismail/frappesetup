@@ -40,6 +40,10 @@ TOKEN_PREFIX = "kimlik_kc_refresh"
 LOCK_PREFIX = "kimlik_kc_refresh_lock"
 
 
+def _log():
+	return frappe.logger("platform_core.identity", allow_site=True)
+
+
 class KeycloakUnreachableError(Exception):
 	"""No usable answer from Keycloak. The response body is never logged."""
 
@@ -104,13 +108,20 @@ def forget(sid: str) -> None:
 	frappe.cache.delete_value(_token_key(sid))
 
 
-def ensure_active(sid: str, data: dict) -> bool:
-	"""False when the Frappe session must close. Sessions not opened through Keycloak are not checked."""
+def ensure_active(sid: str, data: dict, renew: bool = True) -> bool:
+	"""False when the Frappe session must close. Sessions not opened through Keycloak are not checked.
+
+	`renew=False` for background requests: polling must not keep the Keycloak session alive.
+	"""
 	if not data.get("keycloak_sub"):
 		return True
 	now = int(time.time())
 	state = load_state(sid)
-	if state and 0 <= now - state["checked_at"] < CACHE_SECONDS:
+	if (
+		state
+		and 0 <= now - state["checked_at"] < CACHE_SECONDS
+		and now - state["ok_at"] <= UNREACHABLE_GRACE_SECONDS
+	):
 		return True
 	token = _current_token(sid, data)
 	if not token:
@@ -119,17 +130,28 @@ def ensure_active(sid: str, data: dict) -> bool:
 	last_ok = last_ok if type(last_ok) is int else 0
 	try:
 		result = introspect(token)
+		if not _confirms(result, data):
+			# Another request may have renewed the token while this one asked Keycloak about the old one.
+			newer = _current_token(sid, data)
+			if not newer or newer == token:
+				return False
+			token, result = newer, introspect(newer)
+			if not _confirms(result, data):
+				return False
 	except KeycloakUnreachableError:
 		save_state(sid, checked_at=now, ok_at=last_ok)
 		return bool(last_ok) and now - last_ok <= UNREACHABLE_GRACE_SECONDS
+	save_state(sid, checked_at=now, ok_at=now)
+	if renew:
+		_renew_if_expiring(sid, token, result, now)
+	return True
+
+
+def _confirms(result: dict, data: dict) -> bool:
 	if result.get("active") is not True:
 		return False
 	keycloak_sid = data.get("keycloak_sid")
-	if keycloak_sid and result.get("sid") and result.get("sid") != keycloak_sid:
-		return False
-	save_state(sid, checked_at=now, ok_at=now)
-	_renew_if_expiring(sid, token, result, now)
-	return True
+	return not (keycloak_sid and result.get("sid") and result.get("sid") != keycloak_sid)
 
 
 def _current_token(sid: str, data: dict) -> str | None:
@@ -165,6 +187,8 @@ def introspect(token: str) -> dict:
 	except requests.RequestException as error:
 		raise KeycloakUnreachableError("request failed") from error
 	if response.status_code != 200:
+		# A wrong client secret answers 401 and would end every session after the grace time. Log the status only.
+		_log().warning("Keycloak introspection answered HTTP %s", response.status_code)
 		raise KeycloakUnreachableError(f"status {response.status_code}")
 	try:
 		body = response.json()
@@ -183,8 +207,15 @@ def _renew_if_expiring(sid: str, token: str, result: dict, now: int) -> None:
 	if not frappe.cache.set(lock, 1, nx=True, ex=REFRESH_LOCK_SECONDS):
 		return
 	renewed = _renew(token)
-	if renewed:
-		frappe.cache.set_value(_token_key(sid), encrypt_token(renewed), expires_in_sec=KEY_TTL)
+	if not renewed:
+		return
+	stored = encrypt_token(renewed)
+	frappe.cache.set_value(_token_key(sid), stored, expires_in_sec=KEY_TTL)
+	# The session record follows the rotation too, so a cache clear or a Redis restart keeps the new token.
+	session_obj = getattr(frappe.local, "session_obj", None)
+	if session_obj is not None and getattr(session_obj, "sid", None) == sid:
+		frappe.local.session.data[SESSION_TOKEN_FIELD] = stored
+		session_obj.update(force=True)
 
 
 def _renew(token: str) -> str | None:
@@ -205,7 +236,11 @@ def _renew(token: str) -> str | None:
 			timeout=REQUEST_TIMEOUT,
 		)
 		body = response.json() if response.status_code == 200 else {}
-	except Exception:
+	except Exception as error:
+		# The renewal may have reached Keycloak. The next introspection decides about the session.
+		_log().warning("Keycloak token renewal failed: %s", type(error).__name__)
 		return None
+	if response.status_code != 200:
+		_log().warning("Keycloak token renewal answered HTTP %s", response.status_code)
 	renewed = body.get("refresh_token") if isinstance(body, dict) else None
 	return renewed if isinstance(renewed, str) and renewed else None

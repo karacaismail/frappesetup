@@ -57,7 +57,7 @@ Dönüş ucu `acr` ve `auth_time` değerini oturum kaydına yazar. `step_up.py` 
 Keycloak oturumu kapanınca Frappe'ye bildirim gönderir. Bildirim ulaşmazsa Frappe oturumu açık kalırdı. Bu yüzden Frappe, Keycloak oturumunu kendisi sorar.
 
 1. Dönüş ucu yenileme belirtecini saklar. Belirteç Frappe'nin şifreleme yardımcısıyla şifrelenir. Düz metin saklanmaz.
-2. Her çerez isteğinde `session_policy.before_request` denetimi çalışır. Arka plan istekleri de denetlenir.
+2. Her oturum isteğinde `session_policy.before_request` denetimi çalışır. Oturum kimliği çerezle ya da `sid` form alanıyla gelebilir. İkisi de denetlenir. Arka plan istekleri de denetlenir.
 3. Denetim Keycloak'ın `introspect` ucunu yenileme belirteciyle çağırır. İstemci `site-tenant1` gizli istemcisidir.
 4. Cevap 60 saniye önbellekte kalır. Bu sürede Keycloak yeniden çağrılmaz.
 5. Keycloak `active: false` derse oturum hemen kapanır. Kapanış, boşta kalma kapanışıyla aynıdır. Yanıt 401 ve `SessionExpired` olur.
@@ -72,7 +72,9 @@ Keycloak oturumu kapanınca Frappe'ye bildirim gönderir. Bildirim ulaşmazsa Fr
 
 Denetim `introspect` için `refresh_token` isteği kullanmaz. Realm'de `revokeRefreshToken` açıktır. Bu istek her seferinde belirteci değiştirirdi.
 
-Bir istisna vardır. Kiracı istemcisinin oturumu Keycloak'ta 3600 saniye işlemsiz kalınca biter. Yenileme belirtecinin süresi de bu sürede dolar. Yalnız `introspect` kullanılsaydı her Frappe oturumu girişten 1 saat sonra kapanırdı. Çalışmayı sürdüren kullanıcı da çıkarılırdı. Bu yüzden belirtecin bitmesine 900 saniyeden az kalınca bir istek belirteci bir kez yeniler. Kısa bir Redis kilidi aynı anda tek isteğin yenilemesine izin verir. Yeni belirteç de şifreli saklanır.
+Bir istisna vardır. Kiracı istemcisinin oturumu Keycloak'ta 3600 saniye işlemsiz kalınca biter. Yenileme belirtecinin süresi de bu sürede dolar. Yalnız `introspect` kullanılsaydı her Frappe oturumu girişten 1 saat sonra kapanırdı. Çalışmayı sürdüren kullanıcı da çıkarılırdı. Bu yüzden belirtecin bitmesine 900 saniyeden az kalınca bir istek belirteci bir kez yeniler. Kısa bir Redis kilidi aynı anda tek isteğin yenilemesine izin verir. Arka plan isteği belirteci yenilemez. Yeni belirteç de şifreli saklanır. Yeni belirteç Redis'e ve oturum kaydına yazılır. Böylece önbellek temizlense de belirteç kaybolmaz.
+
+Başka bir istek belirteci az önce yenilemiş olabilir. Keycloak eski belirteç için `active: false` der. Bu durumda denetim yeni belirteci bir kez daha sorar. Yeni belirteç de geçerli değilse oturum kapanır.
 
 Bu denetim her oturum için en çok 60 saniyede bir Keycloak çağrısı ekler. Yük testi henüz yapılmadı.
 

@@ -230,9 +230,11 @@ Giriş dönüşü iki değeri Frappe oturum kaydına yazar. `keycloak_acr` giri�
 Listedeki her yöntem ilk satırda `platform_core.identity.step_up.require` işlevini çağırır. İşlev iki durumda isteği reddeder:
 
 1. Son giriş 300 saniyeden eskidir.
-2. Oturumun düzeyi `admin` düzeyinden düşüktür.
+2. Oturumun düzeyi, yöntemin istediği düzeyden düşüktür.
 
-Ret yanıtı 403 olur. Yanıtta `error: reauthentication_required` yazar. Yanıt `reauthentication_url` alanını da taşır. Bu alan sitenin `start_login` adresidir. Adres `prompt=login`, `max_age=0` ve `acr_values=admin` değerlerini taşır. Kullanıcı bu adrese gidince Keycloak girişi yeniden ister.
+Altı yöntem `admin` düzeyini ister. `approve_proposal` yöntemi yalnız `employee` düzeyini ister. Bunun nedeni şudur: Son kullanıcı kendi yapay zekâ önerisini onaylar. Son kullanıcının güçlü anahtarı yoktur. Son kullanıcı yine de son 300 saniye içinde giriş yapmış olmalıdır.
+
+Ret yanıtı 403 olur. Yanıtta `error: reauthentication_required` yazar. Yanıt `reauthentication_url` alanını da taşır. Bu alan sitenin `start_login` adresidir. Adres `prompt=login`, `max_age=0` ve `acr_values` değerlerini taşır. `acr_values` yöntemin istediği düzeydir. Kullanıcı bu adrese gidince Keycloak girişi yeniden ister.
 
 Token ile gelen istek oturum kaydı taşımaz. Bu yüzden token ile gelen istek bu yöntemleri çağıramaz. Böyle bir istek de 403 alır.
 
@@ -252,6 +254,8 @@ Token ile gelen istek oturum kaydı taşımaz. Bu yüzden token ile gelen istek 
 
 - Hesap silme `press_tr` içinde kalır. press_tr bu işlemi kendisi denetler.
 - `platform_core.api.mobile.revoke_user_installations` yöntemini yalnız identity-sync servisi çağırır. Servis bu çağrıyı servis belirteciyle yapar. Denetim token isteğini reddeder. Bu yüzden denetim, kapanan kullanıcının telefon kayıtlarının silinmesini durdururdu. Bu yöntemi servis belirteci denetimi korur.
+
+Bilinen bir sınır vardır. Denetim yalnız listedeki yöntemleri korur. Frappe'nin hazır uçları aynı kayıtları yine değiştirebilir. Örneğin sistem yöneticisi `Custom DocPerm` kaydını `frappe.client.save` ile yazabilir. Bu kayıtlara da denetim gerekip gerekmediğine ayrı bir iş karar verir.
 
 Geliştirici başka bir hassas yöntem bulursa listeye ekler. Eklediği yöntemin nedenini commit mesajına yazar. `identity/tests/test_step_up.py` testi koddaki liste ile sözleşmedeki listenin aynı olduğunu denetler.
 

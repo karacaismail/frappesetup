@@ -83,7 +83,9 @@ class TestSensitiveOperationContract(FrappeAPITestCase):
 			self.assertEqual(sorted(operation), ["max_age_seconds", "method", "min_acr"], operation)
 			# Review finding (AJA-405): end users approve their own AI proposals and have no strong key.
 			# Approval needs a fresh sign-in at their own level; every other listed method needs `admin`.
-			expected = "employee" if operation["method"] == "platform_core.api.ai.approve_proposal" else "admin"
+			expected = (
+				"employee" if operation["method"] == "platform_core.api.ai.approve_proposal" else "admin"
+			)
 			self.assertEqual(operation["min_acr"], expected, operation)
 			self.assertEqual(operation["max_age_seconds"], 300, operation)
 
@@ -116,6 +118,7 @@ class TestSensitiveOperationContract(FrappeAPITestCase):
 
 class StepUpCase(FrappeAPITestCase):
 	"""Shared setup: an administrator and a desk employee who sign in through Keycloak."""
+
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()

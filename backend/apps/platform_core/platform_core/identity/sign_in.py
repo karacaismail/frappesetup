@@ -230,7 +230,8 @@ def complete_callback(code: str | None, state: str | None, error: str | None = N
 		return build_login_url(
 			record.get("redirect_to") or None,
 			force_login=True,
-			acr_values=helpers.ADMIN_ACR if needs_admin else None,
+			acr_values=helpers.ADMIN_ACR if needs_admin else (record.get("acr_values") or None),
+			max_age=record.get("max_age"),
 		)["login_url"]
 	if needs_admin and claims.get("acr") != helpers.ADMIN_ACR:
 		# G-163 item 1: a site administrator needs a strong key. No session opens without `acr=admin`.
@@ -246,6 +247,7 @@ def complete_callback(code: str | None, state: str | None, error: str | None = N
 			record.get("redirect_to") or None,
 			force_login=bool(record.get("force_login")),
 			acr_values=helpers.ADMIN_ACR,
+			max_age=record.get("max_age"),
 		)["login_url"]
 	_lock_identity_for_sign_in(settings.issuer, claims, user)
 	# Frappe opens the session before the account is rechecked. Defer both activity markers.
@@ -332,6 +334,7 @@ def _close_new_session() -> None:
 	if sid and sid != "Guest":
 		frappe.cache.delete_value(session_policy._session_key(sid))
 		delete_session(sid, reason="Sign-in identity recheck failed")
+		keycloak_session.forget(sid)
 	frappe.set_user("Guest")
 
 

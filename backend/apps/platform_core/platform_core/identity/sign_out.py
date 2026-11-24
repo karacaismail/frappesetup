@@ -8,7 +8,7 @@ from frappe import _
 from frappe.sessions import delete_session
 from frappe.utils import get_datetime, now_datetime
 
-from platform_core.identity import helpers, jwks, sign_in, site_settings
+from platform_core.identity import helpers, jwks, keycloak_session, sign_in, site_settings
 from platform_core.identity.exceptions import InvalidLogoutToken, KeycloakKeysUnavailable
 
 LEEWAY = 30
@@ -77,6 +77,7 @@ def handle_logout_token(logout_token: object) -> dict:
 		for frappe_sid in sign_in.frappe_sids_for(sid):
 			if _session_exists(frappe_sid):
 				delete_session(frappe_sid, reason=LOGOUT_REASON)
+				keycloak_session.forget(frappe_sid)
 				closed += 1
 		sign_in.forget_keycloak_session(sid)
 
@@ -119,6 +120,7 @@ def _close(finder, *args) -> int:
 	closed = 0
 	for sid, user in finder(*args):
 		delete_session(sid, user=user, reason=LOGOUT_REASON)
+		keycloak_session.forget(sid)
 		closed += 1
 	return closed
 

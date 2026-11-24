@@ -115,19 +115,21 @@ def before_request() -> None:
 		return
 	sid, user = session.get("sid"), session.get("user")
 	# Important finding 1 in the merge review: check cookie sessions even with an Authorization header.
-	# Token identities (service and mobile) carry no cookie session and have no session id here.
-	if not sid or sid == "Guest" or not user or user == "Guest":
+	# Token identities (service and mobile) carry no session record: their sid is "Guest", or the user
+	# name for Frappe API keys (frappe/auth.py validate_auth_via_api_keys).
+	if not sid or sid == "Guest" or not user or user == "Guest" or sid == user:
 		return
-	if request.cookies.get("sid") != sid:
-		return
+	# G-163 review: Frappe also takes the session id from the `sid` form field (frappe/sessions.py:228).
+	# Such a request is checked like a cookie request.
 	if _idle_limit_reached(sid):
 		end_session(sid, user, "Idle timeout")
 	# G-163 item 3: background requests are checked too. A closed Keycloak session must not stay open here.
 	from platform_core.identity import keycloak_session
 
-	if not keycloak_session.ensure_active(sid, session.get("data") or {}):
+	background = is_background_request(request)
+	if not keycloak_session.ensure_active(sid, session.get("data") or {}, renew=not background):
 		end_session(sid, user, "Keycloak session ended")
-	if not is_background_request(request):
+	if not background:
 		mark_activity(sid, user)
 
 

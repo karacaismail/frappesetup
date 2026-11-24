@@ -40,7 +40,8 @@ class Rule:
 SENSITIVE_OPERATIONS: dict[str, Rule] = {
 	"platform_core.api.access.set_field_level": Rule(helpers.ADMIN_ACR),
 	"platform_core.api.access.set_level_access": Rule(helpers.ADMIN_ACR),
-	"platform_core.api.ai.approve_proposal": Rule(helpers.ADMIN_ACR),
+	# End users approve their own AI proposals and have no strong key: a fresh sign-in at their level.
+	"platform_core.api.ai.approve_proposal": Rule(helpers.EMPLOYEE_ACR),
 	"platform_core.api.ai.purge_logs": Rule(helpers.ADMIN_ACR),
 	"platform_core.api.model.save_connection": Rule(helpers.ADMIN_ACR),
 	"platform_core.api.model.clear_api_credential": Rule(helpers.ADMIN_ACR),
