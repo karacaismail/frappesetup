@@ -145,12 +145,13 @@ def check_fresh_authentication(user: str, claims: dict, record: dict) -> str:
 	if recently_active(user):
 		return "ok"
 	# Keycloak confirmed a sign-in made during this attempt: that is a fresh authentication.
-	if _fresh_for_attempt(claims, record):
+	if fresh_for_attempt(claims, record):
 		return "ok"
 	return "refuse" if record.get("force_login") else "force"
 
 
-def _fresh_for_attempt(claims: dict, record: dict) -> bool:
+def fresh_for_attempt(claims: dict, record: dict) -> bool:
+	"""Keycloak's `auth_time` is not older than the start of this sign-in attempt (with a small leeway)."""
 	auth_time = claims.get("auth_time")
 	started = record.get("started_at")
 	if type(auth_time) not in (int, float) or type(started) is not int:
