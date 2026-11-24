@@ -22,7 +22,7 @@ from frappe import _
 from frappe.translate import get_all_languages
 from frappe.utils import get_url
 
-from platform_core.identity import helpers, jwks, session_policy, site_settings
+from platform_core.identity import helpers, jwks, keycloak_session, session_policy, site_settings
 from platform_core.identity.exceptions import (
 	InvalidRedirect,
 	KeycloakLoginNotConfigured,
@@ -265,6 +265,8 @@ def complete_callback(code: str | None, state: str | None, error: str | None = N
 		raise
 	adopt_token_locale(user, claims)
 	frappe.local.session.data.update(helpers.session_claims(claims, settings.issuer))
+	# G-163 item 3: the encrypted refresh token lets each cookie request ask Keycloak about its session.
+	frappe.local.session.data.update(keycloak_session.session_values(tokens.get("refresh_token")))
 	frappe.local.session.data["session_expiry"] = session_policy.IDLE_TIMEOUT
 	remember_keycloak_session(claims.get("sid"), frappe.session.sid)
 	# Frappe skips the CSRF check while the session has no token (frappe/auth.py:92). Create it now,
@@ -274,6 +276,7 @@ def complete_callback(code: str | None, state: str | None, error: str | None = N
 	# V-2: the callback is a GET request, and Frappe does not commit GET requests on its own.
 	frappe.db.commit()
 	session_policy.mark_activity(frappe.session.sid, user)
+	keycloak_session.remember_sign_in(frappe.session.sid)
 	frappe.local.cookie_manager.delete_cookie(_cookie_name())
 	return record.get("redirect_to") or settings.panel_url
 

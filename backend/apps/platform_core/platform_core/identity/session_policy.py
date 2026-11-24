@@ -121,16 +121,29 @@ def before_request() -> None:
 	if request.cookies.get("sid") != sid:
 		return
 	if _idle_limit_reached(sid):
-		from frappe.auth import clear_cookies
-		from frappe.sessions import delete_session
+		end_session(sid, user, "Idle timeout")
+	# G-163 item 3: background requests are checked too. A closed Keycloak session must not stay open here.
+	from platform_core.identity import keycloak_session
 
-		delete_session(sid, user=user, reason="Idle timeout")
-		clear_cookies()
-		frappe.local.session = frappe._dict({"user": "Guest", "sid": "Guest", "data": frappe._dict()})
-		frappe.set_user("Guest")
-		raise frappe.SessionExpired
+	if not keycloak_session.ensure_active(sid, session.get("data") or {}):
+		end_session(sid, user, "Keycloak session ended")
 	if not is_background_request(request):
 		mark_activity(sid, user)
+
+
+def end_session(sid: str, user: str, reason: str) -> None:
+	"""Closes the cookie session and answers 401 `SessionExpired` (SZ-8)."""
+	from frappe.auth import clear_cookies
+	from frappe.sessions import delete_session
+
+	from platform_core.identity import keycloak_session
+
+	delete_session(sid, user=user, reason=reason)
+	keycloak_session.forget(sid)
+	clear_cookies()
+	frappe.local.session = frappe._dict({"user": "Guest", "sid": "Guest", "data": frappe._dict()})
+	frappe.set_user("Guest")
+	raise frappe.SessionExpired
 
 
 def check_fresh_authentication(user: str, claims: dict, record: dict) -> str:

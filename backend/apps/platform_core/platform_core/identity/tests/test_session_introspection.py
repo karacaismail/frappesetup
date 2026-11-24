@@ -104,7 +104,9 @@ class TestSessionIntrospection(FrappeAPITestCase):
 		self.assertEqual(h.sessions_containing(REFRESH_TOKEN), [])
 		h.refresh()
 		sessions = frappe.qb.DocType("Sessions")
-		raw = frappe.qb.from_(sessions).select(sessions.sessiondata).where(sessions.user == h.AYSE).run()[0][0]
+		raw = (
+			frappe.qb.from_(sessions).select(sessions.sessiondata).where(sessions.user == h.AYSE).run()[0][0]
+		)
 		data = frappe.parse_json(raw)
 		stored = data.get("keycloak_refresh_token")
 		self.assertTrue(stored)
