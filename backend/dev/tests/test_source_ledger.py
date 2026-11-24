@@ -356,6 +356,45 @@ class VerifiedMarks(unittest.TestCase):
                 self.assertEqual(len(errors), 1, errors)
                 self.assertIn("2 atıfsız", errors[0])
 
+    def test_markdown_rendering_does_not_hide_a_mark(self):
+        # AJA-571. The site renders Markdown to HTML. The reader sees each of these as "(doğrulandı)".
+        variants = (
+            "(do&#287;rulandı)",
+            "(&#100;oğrulandı)",
+            "&#40;doğrulandı)",
+            "(do&shy;ğrulandı)",
+            "(doğ<!-- -->rulandı)",
+            "(doğ<span></span>rulandı)",
+            "(**doğ**rulandı)",
+        )
+        for mark in variants:
+            with self.subTest(mark=mark):
+                self.write("a.md", f"Eski iddia (doğrulandı).\nYeni iddia {mark}.\n")
+                errors = self.marks({"docs/a.md": 1})
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("2 atıfsız", errors[0])
+
+    def test_markdown_rendering_keeps_the_citation(self):
+        self.write(
+            "a.md",
+            "İddia (do&#287;rulandı, KD-&#48;1).\nİddia (doğ<span></span>rulandı, KD-99).\n",
+        )
+        errors = self.marks({}, known=("KD-01",))
+        self.assertTrue(any("KD-99" in e for e in errors), errors)
+        self.assertFalse(any("atıfsız" in e for e in errors), errors)
+
+    def test_multi_line_comment_keeps_line_numbers(self):
+        self.write("a.md", "Giriş <!-- bir\niki\n--> son.\nİddia (doğrulandı, KD-99).\n")
+        errors = self.marks({})
+        self.assertTrue(any("a.md:4: KD-99" in e for e in errors), errors)
+
+    def test_angle_brackets_that_are_not_tags_keep_the_mark(self):
+        # "x < 5" is not an HTML tag. The mark between the brackets stays visible.
+        self.write("a.md", "Koşul x < 5 (doğrulandı) ve y > 3.\n")
+        errors = self.marks({})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("1 atıfsız", errors[0])
+
     def test_crlf_and_cr_still_end_a_line(self):
         self.write("a.md", "Eski iddia (doğrulandı).\r\nİkinci (doğrulandı).\rÜçüncü (doğrulandı).\n")
         self.assertEqual(self.marks({"docs/a.md": 3}), [])
