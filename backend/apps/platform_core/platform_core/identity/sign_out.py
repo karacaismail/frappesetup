@@ -28,6 +28,8 @@ def logout_current_session() -> dict:
 	keycloak_sid = frappe.session.data.get("keycloak_sid")
 	if helpers.is_session_id(keycloak_sid):
 		sign_in.forget_keycloak_session(keycloak_sid, frappe.session.sid)
+	# The renewed refresh token and the check state must not outlive the session (G-163).
+	keycloak_session.forget(frappe.session.sid)
 	frappe.local.login_manager.logout()
 	return {
 		"logout_url": helpers.end_session_url(
