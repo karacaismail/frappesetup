@@ -8,7 +8,10 @@ Rules:
 - Each row has a KD-nn number, a claim, a source, a version and a verification method.
 - Each part of the method maps to one of the requirement types: kod okuma, resmi doküman,
   sürüm notu, deney. A user's own note is a separate type ("kullanıcı notu").
-- A GitHub link to a moving branch (master, main, develop) is rejected, even beside a SHA link.
+- A GitHub link is evidence only when it pins a 40-character commit SHA or a version tag
+  (v15.2.0, 26.8.0). Every branch name is rejected: main, master, HEAD, refs/heads/..., version-15.
+  The rule covers github.com and raw.githubusercontent.com, in any letter case, with or without a
+  query, port or percent-encoding. A pinned link beside a moving one does not save the row.
 - A "(doğrulandı)" mark must cite a known KD row on the same line. Marks older than this check
   are counted in source-ledger-baseline.json. A file may not exceed its count, and the count must
   be lowered when old marks get a citation.
@@ -21,6 +24,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 DEV = Path(__file__).resolve().parent
 REPO = DEV.parents[1]
@@ -34,8 +38,15 @@ MARK = "(doğrulandı"
 NUMBER = re.compile(r"^KD-\d{2,}$")
 CITATION = re.compile(r"\bKD-\d{2,}\b")
 DATE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
-MOVING = ("master", "main", "develop")
-MOVING_LINK = re.compile(r"github\.com/[^/\s)]+/[^/\s)]+/(?:blob|tree|raw)/(" + "|".join(MOVING) + r")(?:/|\)|#|$)")
+SHA = re.compile(r"^[0-9a-f]{40}$", re.IGNORECASE)
+# A version tag: digits with at least one dot, an optional leading v, an optional pre-release.
+TAG = re.compile(r"^v?\d+(?:\.\d+)+(?:-[0-9a-z]+(?:\.[0-9a-z]+)*)?$", re.IGNORECASE)
+GITHUB_LINK = re.compile(
+    r"(?:https?://)?[a-z0-9.-]*(?:github\.com|githubusercontent\.com)(?::\d+)?/[^\s)<>\]|]*",
+    re.IGNORECASE,
+)
+# github.com path kinds whose next segment is a git ref.
+REF_KINDS = {"blob", "tree", "raw", "blame", "commit", "commits"}
 
 # Each written method name maps to the requirement's verification type.
 METHODS = {
@@ -70,6 +81,40 @@ def method_types(method):
     """Map a written method such as "Kod okuma + deney" to the requirement types."""
     parts = [p.strip().lower() for p in re.split(r"\s*(?:\+|,)\s*", method) if p.strip()]
     return {METHODS[p] for p in parts if p in METHODS} if all(p in METHODS for p in parts) else set()
+
+
+def pinned_ref(segments):
+    """True when the ref at the start of segments is a commit SHA or a version tag."""
+    if not segments:
+        return False
+    if segments[0].lower() == "refs":
+        return len(segments) > 2 and segments[1].lower() == "tags" and bool(TAG.match(segments[2]))
+    return bool(SHA.match(segments[0]) or TAG.match(segments[0]))
+
+
+def pinned_github_link(link):
+    """True when a GitHub link points to a fixed commit or tag. Every other form is moving."""
+    parts = urlsplit(link if "//" in link else "https://" + link)
+    host = (parts.hostname or "").lower()
+    segments = [unquote(s) for s in parts.path.split("/") if s]
+    if host == "raw.githubusercontent.com":
+        return len(segments) > 2 and pinned_ref(segments[2:])
+    if host not in ("github.com", "www.github.com") or len(segments) < 3:
+        return False
+    kind, rest = segments[2].lower(), segments[3:]
+    if kind in REF_KINDS:
+        return pinned_ref(rest)
+    if kind == "releases":
+        return len(rest) > 1 and rest[0].lower() in ("tag", "download") and bool(TAG.match(rest[1]))
+    if kind == "wiki":
+        return len(rest) > 1 and bool(SHA.match(rest[-1]))
+    if kind == "security":
+        return len(rest) > 1 and rest[0].lower() == "advisories" and rest[1].upper().startswith("GHSA-")
+    return False
+
+
+def moving_links(source):
+    return [link for link in GITHUB_LINK.findall(source) if not pinned_github_link(link)]
 
 
 def cells(line):
@@ -121,8 +166,11 @@ def check_ledger(text):
                 errors.append(f"{number}: {name} boş")
         if method and not method_types(method):
             errors.append(f"{number}: doğrulama türü tanınmıyor: {method}")
-        for ref in MOVING_LINK.findall(source):
-            errors.append(f"{number}: hareketli dal bağlantısı kanıt sayılmaz: {ref}")
+        for link in moving_links(source):
+            errors.append(
+                f"{number}: hareketli dal bağlantısı kanıt sayılmaz. "
+                f"GitHub bağlantısı 40 haneli commit kodu ya da sürüm etiketi taşımalı: {link}"
+            )
         entries.append(Entry(number, claim, source, version, method, date))
     if not table[2:]:
         errors.append("defter tablosunda satır yok")
