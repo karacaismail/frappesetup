@@ -15,12 +15,13 @@ Rules:
   (v15.2.0, 26.8.0). Every branch name is rejected: main, master, HEAD, refs/heads/..., version-15.
   The rule covers github.com and raw.githubusercontent.com, in any letter case, with or without a
   query, port or percent-encoding. A pinned link beside a moving one does not save the row.
-  A path with "." or "..", a backslash, %5c or %2f is rejected. Invisible format characters
-  (Unicode class Cf) are removed first. Only GitHub links are checked; GitLab and others are not.
+  A path with "." or "..", a backslash, %5c or %2f is rejected. Invisible characters (Unicode
+  class Cf and Default_Ignorable_Code_Point) are removed first, after NFC. Only GitHub links are
+  checked; GitLab and others are not.
 - A "(doğrulandı)" mark must cite a known KD row inside its own parentheses, for example
   "(doğrulandı, KD-01)". A KD number elsewhere on the line belongs to another claim and does not
-  count. The search reads NFC text and ignores letter case, Turkish dotted and dotless i, and
-  accents, so "(DOĞRULANDI)", "(Doğrulandi)" and "(dogrulandi)" are marks too. Marks older than this check
+  count. The search reads NFC text, drops the same invisible characters as the link check, and
+  ignores letter case, Turkish dotted and dotless i, and accents, so "(DOĞRULANDI)", "(Doğrulandi)" and "(dogrulandi)" are marks too. Marks older than this check
   are counted in source-ledger-baseline.json. A file may not exceed its count, and the count must
   be lowered when old marks get a citation. The baseline itself may only shrink: BASELINE_CEILING
   holds the 12 files and counts of 24 November 2026 (63 marks). A new file or a higher count fails.
@@ -121,9 +122,28 @@ def pinned_ref(segments):
     return bool(SHA.match(segments[0]) or TAG.match(segments[0]))
 
 
+# Unicode Default_Ignorable_Code_Point (DerivedCoreProperties.txt). Python's unicodedata does
+# not expose this property, so the ranges are listed here. Readers do not see these characters.
+DEFAULT_IGNORABLE = (
+    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C), (0x115F, 0x1160),
+    (0x17B4, 0x17B5), (0x180B, 0x180F), (0x200B, 0x200F), (0x202A, 0x202E),
+    (0x2060, 0x206F), (0x3164, 0x3164), (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF),
+    (0xFFA0, 0xFFA0), (0xFFF0, 0xFFF8), (0x1BCA0, 0x1BCA3), (0x1D173, 0x1D17A),
+    (0xE0000, 0xE0FFF),
+)
+
+
+def invisible(char):
+    """True for a character the reader does not see: class Cf or Default_Ignorable_Code_Point."""
+    if unicodedata.category(char) == "Cf":
+        return True
+    code = ord(char)
+    return any(low <= code <= high for low, high in DEFAULT_IGNORABLE)
+
+
 def without_format_chars(text):
-    """Drop invisible format characters (Unicode class Cf), such as zero width space."""
-    return "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
+    """NFC first, then drop invisible characters. The link check and the mark search share it."""
+    return "".join(ch for ch in unicodedata.normalize("NFC", text) if not invisible(ch))
 
 
 def hidden_separator(path):
@@ -260,12 +280,16 @@ def check_ledger(text):
 def fold(text):
     """Fold text for the mark search. Return (folded text, index of each folded char in text).
 
-    Each character is folded alone: NFKD, accents dropped, Turkish i forms joined, lower case.
+    The text must already be NFC. Invisible characters are skipped, the same set that
+    without_format_chars() drops, so "(do" + soft hyphen + "ğrulandı)" is a mark too.
+    Each other character is folded alone: NFKD, accents dropped, Turkish i forms joined, lower case.
     "İ" becomes "i" and "I" becomes "i", so str.lower() surprises with Turkish letters do not
     matter. The index list maps a match back to the original line.
     """
     chars, origin = [], []
     for index, char in enumerate(text):
+        if invisible(char):
+            continue
         base = "".join(c for c in unicodedata.normalize("NFKD", char) if not unicodedata.combining(c))
         for out in base.replace("ı", "i").lower():
             chars.append(out)
@@ -274,7 +298,11 @@ def fold(text):
 
 
 def mark_spans(line):
-    """Yield the text of each mark, from its "(" to the matching ")" or the line end."""
+    """Yield the text of each mark, from its "(" to the matching ")" or the line end.
+
+    Invisible characters are dropped from the yielded text, so "KD-" + zero width space + "01"
+    is read as the citation the reader sees.
+    """
     folded, origin = fold(line)
     for found in MARK.finditer(folded):
         start = origin[found.start()]
@@ -284,7 +312,7 @@ def mark_spans(line):
             if depth == 0:
                 end = index + 1
                 break
-        yield line[start:end]
+        yield without_format_chars(line[start:end])
 
 
 def count_marks(path):
