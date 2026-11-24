@@ -116,8 +116,8 @@ def check_ledger(text):
         if number in seen:
             errors.append(f"{number}: numara tekrar ediyor")
         seen.add(number)
-        for name, value in (("iddia", claim), ("kaynak", source), ("sürüm", version), ("doğrulama türü", method)):
-            if not value:
+        for name, field_text in (("iddia", claim), ("kaynak", source), ("sürüm", version), ("doğrulama türü", method)):
+            if not field_text:
                 errors.append(f"{number}: {name} boş")
         if method and not method_types(method):
             errors.append(f"{number}: doğrulama türü tanınmıyor: {method}")

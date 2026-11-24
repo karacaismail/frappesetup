@@ -141,9 +141,9 @@ class RepositoryLedger(unittest.TestCase):
         self.assertEqual(LEDGER.check_repository(), [])
 
     def test_baseline_file_is_valid_json_with_counts(self):
-        data = json.loads(LEDGER.BASELINE.read_text(encoding="utf-8"))
-        self.assertIsInstance(data["uncited_marks"], dict)
-        for name, count in data["uncited_marks"].items():
+        baseline = json.loads(LEDGER.BASELINE.read_text(encoding="utf-8"))
+        self.assertIsInstance(baseline["uncited_marks"], dict)
+        for name, count in baseline["uncited_marks"].items():
             with self.subTest(file=name):
                 self.assertTrue((LEDGER.REPO / name).is_file())
                 self.assertIsInstance(count, int)
