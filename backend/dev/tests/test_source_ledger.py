@@ -174,6 +174,16 @@ class LedgerRows(unittest.TestCase):
             f"https://github.com/frappe/frappe/blob/{sha}/a%\u200b2f..%2fmain/x.py",
         ))
 
+    def test_default_ignorable_characters_are_removed_first(self):
+        # AJA-555, decision 4. The link check and the mark search drop the same characters:
+        # class Cf and Default_Ignorable_Code_Point, for example U+034F and U+FE00 to U+FE0F.
+        sha = "6b450a166e076dd842e4db7ea0843f62881e62ac"
+        self.assert_moving((
+            f"https://github.com/frappe/frappe/blob/{sha}/.\u034f./main/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/.\ufe0f./main/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/.%CD%8F./main/x.py",
+        ))
+
     def test_pinned_github_links_are_accepted(self):
         sha = "6b450a166e076dd842e4db7ea0843f62881e62ac"
         links = (
@@ -316,6 +326,31 @@ class VerifiedMarks(unittest.TestCase):
                 errors = self.marks({"docs/a.md": 1})
                 self.assertEqual(len(errors), 1, errors)
                 self.assertIn("atıfsız", errors[0])
+
+    def test_invisible_characters_do_not_hide_a_mark(self):
+        # AJA-555. The reader sees each of these as "(doğrulandı)".
+        variants = (
+            "(\u200bdoğrulandı)",
+            "(do\u00adğrulandı)",
+            "(doğ\u200drulandı)",
+            "(\ufeffdoğrulandı)",
+            "(d\u2060oğrulandı)",
+            "(doğrula\u034fndı)",
+            "(doğrulandı\ufe0f)",
+            "(do\ufe00ğrulandı)",
+        )
+        for mark in variants:
+            with self.subTest(mark=ascii(mark)):
+                self.write("a.md", f"Eski iddia (doğrulandı).\nYeni iddia {mark}.\n")
+                errors = self.marks({"docs/a.md": 1})
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("2 atıfsız", errors[0])
+
+    def test_invisible_characters_keep_the_citation(self):
+        self.write("a.md", "İddia (do\u00adğrulandı, KD-\u200b01).\nİddia (doğ\u200drulandı, KD-99).\n")
+        errors = self.marks({}, known=("KD-01",))
+        self.assertTrue(any("KD-99" in e for e in errors), errors)
+        self.assertFalse(any("atıfsız" in e for e in errors), errors)
 
     def test_upper_case_mark_with_citation_passes(self):
         self.write("a.md", "İddia (DOĞRULANDI, KD-01).\nİddia (Doğrulandı: KD-01).\n")
