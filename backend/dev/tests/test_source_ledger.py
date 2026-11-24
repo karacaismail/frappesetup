@@ -238,6 +238,80 @@ class VerifiedMarks(unittest.TestCase):
         self.assertTrue(any("taban" in e for e in errors), errors)
 
 
+# The baseline on 24 November 2026 (AJA-537). It may only shrink. Do not raise these numbers.
+FROZEN_BASELINE = {
+    "src/content/docs/acik-kararlar.md": 1,
+    "src/content/docs/admin-shell.md": 1,
+    "src/content/docs/app-cercevesi.md": 1,
+    "src/content/docs/gereksinimler.md": 1,
+    "src/content/docs/rail-1-press.md": 9,
+    "src/content/docs/rail-2-gelistirme.md": 2,
+    "src/content/docs/rail-2-yapilandirma.md": 6,
+    "src/content/docs/rail-3-frontend.md": 2,
+    "src/content/docs/rail-4-keycloak.md": 5,
+    "src/content/docs/rail-5-ai.md": 1,
+    "src/content/docs/yardim-tur.md": 1,
+    "src/data/requirements.json": 33,
+}
+FROZEN_TOTAL = 63
+
+
+class BaselineOnlyShrinks(unittest.TestCase):
+    def check(self, baseline):
+        return LEDGER.check_baseline_ceiling(baseline)
+
+    def test_frozen_numbers_agree(self):
+        self.assertEqual(sum(FROZEN_BASELINE.values()), FROZEN_TOTAL)
+        self.assertEqual(len(FROZEN_BASELINE), 12)
+        self.assertEqual(LEDGER.BASELINE_CEILING, FROZEN_BASELINE)
+        self.assertEqual(LEDGER.BASELINE_TOTAL, FROZEN_TOTAL)
+
+    def test_todays_baseline_passes(self):
+        self.assertEqual(self.check(dict(FROZEN_BASELINE)), [])
+
+    def test_smaller_baseline_passes(self):
+        smaller = dict(FROZEN_BASELINE)
+        smaller["src/content/docs/rail-1-press.md"] = 4
+        del smaller["src/content/docs/admin-shell.md"]
+        self.assertEqual(self.check(smaller), [])
+
+    def test_raised_count_fails(self):
+        raised = dict(FROZEN_BASELINE)
+        raised["src/content/docs/rail-5-ai.md"] = 2
+        errors = self.check(raised)
+        self.assertTrue(any("rail-5-ai.md" in e for e in errors), errors)
+
+    def test_new_file_fails(self):
+        grown = dict(FROZEN_BASELINE)
+        grown["src/content/docs/raylar.md"] = 1
+        errors = self.check(grown)
+        self.assertTrue(any("raylar.md" in e for e in errors), errors)
+
+    def test_new_file_fails_even_when_the_total_falls(self):
+        moved = dict(FROZEN_BASELINE)
+        moved["src/data/requirements.json"] = 30
+        moved["src/content/docs/raylar.md"] = 1
+        errors = self.check(moved)
+        self.assertTrue(any("raylar.md" in e for e in errors), errors)
+
+    def test_repository_baseline_file_is_within_the_ceiling(self):
+        baseline = json.loads(LEDGER.BASELINE.read_text(encoding="utf-8"))["uncited_marks"]
+        self.assertLessEqual(set(baseline), set(FROZEN_BASELINE))
+        self.assertLessEqual(sum(baseline.values()), FROZEN_TOTAL)
+        for name, count in baseline.items():
+            with self.subTest(file=name):
+                self.assertLessEqual(count, FROZEN_BASELINE[name])
+
+    def test_repository_check_enforces_the_ceiling(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            grown = Path(tmp) / "baseline.json"
+            data = json.loads(LEDGER.BASELINE.read_text(encoding="utf-8"))
+            data["uncited_marks"]["src/content/docs/raylar.md"] = 1
+            grown.write_text(json.dumps(data), encoding="utf-8")
+            errors = LEDGER.check_repository(baseline_path=grown)
+        self.assertTrue(any("raylar.md" in e for e in errors), errors)
+
+
 class RepositoryLedger(unittest.TestCase):
     def test_repository_ledger_and_marks_pass(self):
         self.assertEqual(LEDGER.check_repository(), [])
