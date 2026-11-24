@@ -188,6 +188,50 @@ class VerifiedMarks(unittest.TestCase):
         errors = self.marks({})
         self.assertTrue(any("KD-99" in e for e in errors), errors)
 
+    def test_mark_is_found_in_any_letter_case(self):
+        import unicodedata
+        variants = (
+            "(Doğrulandı)",
+            "(DOĞRULANDI)",
+            "(DOĞRULANDİ)",
+            "(doğrulandi)",
+            "(Dogrulandi)",
+            "( doğrulandı )",
+            unicodedata.normalize("NFD", "(doğrulandı)"),
+            unicodedata.normalize("NFD", "(DOĞRULANDI)"),
+        )
+        for mark in variants:
+            with self.subTest(mark=mark):
+                self.write("a.md", f"Eski iddia (doğrulandı).\nYeni iddia {mark}.\n")
+                errors = self.marks({"docs/a.md": 1})
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("atıfsız", errors[0])
+
+    def test_upper_case_mark_with_citation_passes(self):
+        self.write("a.md", "İddia (DOĞRULANDI, KD-01).\nİddia (Doğrulandı: KD-01).\n")
+        self.assertEqual(self.marks({}), [])
+
+    def test_unrelated_citation_on_the_line_does_not_count(self):
+        self.write("a.md", "Lisans KD-01 satırındadır. Başka iddia (doğrulandı).\n")
+        errors = self.marks({})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("atıfsız", errors[0])
+
+    def test_citation_in_another_mark_does_not_count(self):
+        self.write("a.md", "Birinci iddia (doğrulandı, KD-01). İkinci iddia (doğrulandı).\n")
+        errors = self.marks({})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("1 atıfsız", errors[0])
+
+    def test_citation_after_nested_parentheses_counts(self):
+        self.write("a.md", "İddia (doğrulandı: `f()` çağrısı, KD-01).\n")
+        self.assertEqual(self.marks({}), [])
+
+    def test_unknown_citation_in_upper_case_mark_fails(self):
+        self.write("a.md", "İddia (DOĞRULANDI, KD-99).\n")
+        errors = self.marks({})
+        self.assertTrue(any("KD-99" in e for e in errors), errors)
+
     def test_baseline_must_shrink_with_the_docs(self):
         self.write("a.md", "Kayıtlı iddia (doğrulandı, KD-01).\n")
         errors = self.marks({"docs/a.md": 2})
