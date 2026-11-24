@@ -12,7 +12,10 @@ Rules:
   (v15.2.0, 26.8.0). Every branch name is rejected: main, master, HEAD, refs/heads/..., version-15.
   The rule covers github.com and raw.githubusercontent.com, in any letter case, with or without a
   query, port or percent-encoding. A pinned link beside a moving one does not save the row.
-- A "(doğrulandı)" mark must cite a known KD row on the same line. Marks older than this check
+- A "(doğrulandı)" mark must cite a known KD row inside its own parentheses, for example
+  "(doğrulandı, KD-01)". A KD number elsewhere on the line belongs to another claim and does not
+  count. The search reads NFC text and ignores letter case, Turkish dotted and dotless i, and
+  accents, so "(DOĞRULANDI)", "(Doğrulandi)" and "(dogrulandi)" are marks too. Marks older than this check
   are counted in source-ledger-baseline.json. A file may not exceed its count, and the count must
   be lowered when old marks get a citation.
 
@@ -22,6 +25,7 @@ Run: python3 -I backend/dev/source_ledger.py
 import json
 import re
 import sys
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -34,7 +38,7 @@ REQUIREMENTS = REPO / "src" / "data" / "requirements.json"
 BASELINE = DEV / "source-ledger-baseline.json"
 
 SECTION = "## Kaynak defteri"
-MARK = "(doğrulandı"
+MARK = re.compile(r"\(\s*dogrulandi")
 NUMBER = re.compile(r"^KD-\d{2,}$")
 CITATION = re.compile(r"\bKD-\d{2,}\b")
 DATE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
@@ -177,12 +181,43 @@ def check_ledger(text):
     return entries, errors
 
 
+def fold(text):
+    """Fold text for the mark search. Return (folded text, index of each folded char in text).
+
+    Each character is folded alone: NFKD, accents dropped, Turkish i forms joined, lower case.
+    "İ" becomes "i" and "I" becomes "i", so str.lower() surprises with Turkish letters do not
+    matter. The index list maps a match back to the original line.
+    """
+    chars, origin = [], []
+    for index, char in enumerate(text):
+        base = "".join(c for c in unicodedata.normalize("NFKD", char) if not unicodedata.combining(c))
+        for out in base.replace("ı", "i").lower():
+            chars.append(out)
+            origin.append(index)
+    return "".join(chars), origin
+
+
+def mark_spans(line):
+    """Yield the text of each mark, from its "(" to the matching ")" or the line end."""
+    folded, origin = fold(line)
+    for found in MARK.finditer(folded):
+        start = origin[found.start()]
+        depth, end = 0, len(line)
+        for index in range(start, len(line)):
+            depth += {"(": 1, ")": -1}.get(line[index], 0)
+            if depth == 0:
+                end = index + 1
+                break
+        yield line[start:end]
+
+
 def count_marks(path):
-    """Return (uncited count, list of unknown citations with line numbers)."""
+    """Return (uncited count, list of citations inside marks with line numbers)."""
     uncited, cited = 0, []
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        for _ in range(line.count(MARK)):
-            refs = CITATION.findall(line)
+    text = unicodedata.normalize("NFC", path.read_text(encoding="utf-8"))
+    for number, line in enumerate(text.splitlines(), 1):
+        for span in mark_spans(line):
+            refs = CITATION.findall(span)
             if refs:
                 cited.extend((number, ref) for ref in refs)
             else:
@@ -202,7 +237,7 @@ def check_marks(files, root, known, baseline):
         if uncited > allowed:
             errors.append(
                 f"{name}: {uncited} atıfsız (doğrulandı) işareti var, taban {allowed}. "
-                "Yeni işaret aynı satırda KD-nn atfı yapmalı."
+                "Yeni işaret kendi parantezinde KD-nn atfı yapmalı."
             )
         elif uncited < allowed:
             errors.append(f"{name}: taban {allowed}, şimdi {uncited}. Taban dosyasını {uncited} yapın.")
