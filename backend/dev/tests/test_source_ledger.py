@@ -65,6 +65,64 @@ class LedgerRows(unittest.TestCase):
         _, errors = self.check(page(row(source=both)))
         self.assertTrue(any("hareketli dal" in e for e in errors), errors)
 
+    def test_review_bypass_links_are_rejected(self):
+        # The seven links from the AJA-526 review. Each one was accepted before.
+        links = (
+            "https://raw.githubusercontent.com/frappe/frappe/main/x.py",
+            "https://github.com/frappe/frappe/blob/HEAD/x.py",
+            "https://github.com/frappe/frappe/blob/refs/heads/main/x.py",
+            "https://github.com/frappe/frappe/blob/main?plain=1",
+            "https://github.com/frappe/frappe/blob/Main/x.py",
+            "https://GITHUB.com/frappe/frappe/blob/main/x.py",
+            "https://github.com/frappe/frappe/blob/version-15/x.py",
+            "https://github.com/frappe/frappe/commits/main",
+        )
+        for link in links:
+            with self.subTest(link=link):
+                _, errors = self.check(page(row(source=f"[x]({link})")))
+                self.assertTrue(any("hareketli dal" in e for e in errors), errors)
+
+    def test_other_branch_names_and_forms_are_rejected(self):
+        links = (
+            "https://github.com/frappe/frappe/blob/master/x.py",
+            "https://github.com/frappe/frappe/tree/version-15-hotfix",
+            "https://github.com/frappe/frappe/blob/refs/heads/v15.2.0/x.py",
+            "https://github.com/frappe/frappe/blob/%6Dain/x.py",
+            "https://github.com:443/frappe/frappe/blob/main/x.py",
+            "https://www.github.com/frappe/frappe/blob/develop/x.py",
+            "https://RAW.githubusercontent.com/frappe/frappe/refs/heads/main/x.py",
+            "https://github.com/frappe/frappe",
+            "https://github.com/frappe/frappe/releases/latest",
+            "https://github.com/frappe/erpnext/wiki/Supported-Versions",
+            "https://codeload.github.com/frappe/frappe/tar.gz/main",
+            "github.com/frappe/frappe/blob/main/x.py",
+        )
+        for link in links:
+            with self.subTest(link=link):
+                _, errors = self.check(page(row(source=f"[x]({link})")))
+                self.assertTrue(any("hareketli dal" in e for e in errors), errors)
+
+    def test_pinned_github_links_are_accepted(self):
+        sha = "6b450a166e076dd842e4db7ea0843f62881e62ac"
+        links = (
+            f"https://github.com/frappe/frappe/blob/{sha}/frappe/app.py#L1",
+            f"https://github.com/frappe/frappe/blob/{sha.upper()}/frappe/app.py?plain=1",
+            f"https://raw.githubusercontent.com/frappe/frappe/{sha}/x.py",
+            f"https://github.com/frappe/frappe/commit/{sha}",
+            "https://github.com/frappe/frappe/blob/v15.2.0/x.py",
+            "https://github.com/frappe/frappe/tree/v16.0.0-beta.1/frappe",
+            "https://github.com/frappe/frappe/blob/refs/tags/v15.2.0/x.py",
+            "https://raw.githubusercontent.com/frappe/frappe/v15.2.0/x.py",
+            "https://github.com/keycloak/keycloak/releases/tag/26.8.0",
+            f"https://github.com/frappe/erpnext/wiki/Supported-Versions/{sha}",
+            "https://github.com/keycloak/keycloak/security/advisories/GHSA-xpwp-2pcm-8xq3",
+            "https://w3c.github.io/webappsec-referrer-policy/",
+        )
+        for link in links:
+            with self.subTest(link=link):
+                _, errors = self.check(page(row(source=f"[x]({link})")))
+                self.assertEqual(errors, [])
+
     def test_empty_fields_are_rejected(self):
         for field in ("claim", "source", "version", "method"):
             with self.subTest(field=field):
