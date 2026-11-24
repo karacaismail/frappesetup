@@ -346,9 +346,12 @@ class AdminStrongKeyLiveTest(unittest.TestCase):
         self.assertEqual(len(found), 1, f"development user {email} missing")
         return found[0]
 
+    def _post(self, action: str, form: dict):
+        return _open(self._opener, action, urllib.parse.urlencode(form).encode())
+
     def _password_step(self, email: str, password: str, authorize_url: str | None = None):
         time.sleep(1.2)  # quickLoginCheckMilliSeconds: two attempts within a second lock the user.
-        opener = _cookie_opener()
+        opener = self._opener = _cookie_opener()
         status, _, html = _open(opener, authorize_url or tenant_authorize_url())
         self.assertEqual(status, 200)
         form = urllib.parse.urlencode({"username": email, "password": password, "credentialId": ""}).encode()
@@ -360,6 +363,11 @@ class AdminStrongKeyLiveTest(unittest.TestCase):
 
     def _assert_no_code(self, status: int, headers: dict):
         self.assertFalse("code=" in headers.get("Location", ""), f"HTTP {status}: no authorization code expected")
+
+    def _assert_refused(self, html: str):
+        """The login ended on Keycloak's error page: no form for a further step remains."""
+        self.assertIn('data-page-id="login-error"', html)
+        self.assertIsNone(re.search(r'action="[^"]*login-actions/authenticate', html), "no further login step expected")
 
     def test_server_has_the_roles_and_the_level_map(self):
         for role in (ADMIN_ROLE, ENROLLMENT_ROLE):
@@ -376,7 +384,7 @@ class AdminStrongKeyLiveTest(unittest.TestCase):
         self.assertNotIn(WEBAUTHN_REGISTER, html, "an administrator must not register a key alone")
         self.assertNotIn('name="password"', html, "the password was right; the refusal comes from the key step")
         self.assertNotIn(WEBAUTHN_LOGIN, html)
-        self.assertNotIn("login-actions/authenticate", html, "the login must end, not wait for another step")
+        self._assert_refused(html)
 
     def test_admin_without_key_is_refused_even_with_a_registration_action(self):
         """A realm administrator setting the required action alone does not open the login."""
@@ -391,7 +399,7 @@ class AdminStrongKeyLiveTest(unittest.TestCase):
         self.assertNotIn(WEBAUTHN_REGISTER, html)
         self.assertNotIn('name="otp"', html, "TOTP is not a strong key")
         self.assertNotIn("login-actions/required-action", headers.get("Location", "") + html)
-        self.assertNotIn("login-actions/authenticate", html, "the login must end, not wait for another step")
+        self._assert_refused(html)
 
     def _restore_actions(self, user_id: str, original: list):
         token = admin_token()
@@ -420,7 +428,7 @@ class AdminStrongKeyLiveTest(unittest.TestCase):
         self._assert_no_code(status, headers)
         self.assertNotIn('name="password"', html)
         self.assertNotIn(WEBAUTHN_REGISTER, html)
-        self.assertNotIn("login-actions/authenticate", html)
+        self._assert_refused(html)
 
     def test_passkey_only_user_gets_a_second_step_after_the_password(self):
         status, headers, html = self._password_step(PASSKEY_USER, PASSKEY_PASSWORD)
@@ -435,6 +443,29 @@ class AdminStrongKeyLiveTest(unittest.TestCase):
         self.assertIn(WEBAUTHN_REGISTER, html, "the realm administrator opened the registration for this user")
         # The registration page has no way to skip the key.
         self.assertIsNone(re.search(r'name="cancel-aia"', html))
+        action = re.search(r'<form[^>]*id="register"[^>]*action="([^"]+)"', html).group(1).replace("&amp;", "&")
+        for attempt in ({"cancel-aia": "true"}, {"error": "NotAllowedError"}, {}):
+            with self.subTest(attempt=attempt):
+                status, headers, _ = self._post(action, attempt)
+                self._assert_no_code(status, headers)
+
+    def test_magic_link_never_opens_the_enrollment(self):
+        """The email link alone must not add a strong key (G-163), even when the registration is open."""
+        from test_magic_link import Mailpit, _magic_link_execution_id
+
+        mailpit = Mailpit(f"http://127.0.0.1:{get_environment_value('MAILPIT_UI_PORT')}")
+        mailpit.clear()
+        execution_id = _magic_link_execution_id(self.admin_token)
+        opener = _cookie_opener()
+        _, _, html = _open(opener, tenant_authorize_url())
+        _, _, html = _open(opener, _form_action(html), urllib.parse.urlencode({"tryAnotherWay": "on"}).encode())
+        _, _, html = _open(opener, _form_action(html), urllib.parse.urlencode({"authenticationExecution": execution_id}).encode())
+        _open(opener, _form_action(html), urllib.parse.urlencode({"username": ADMIN_ENROLLMENT_USER}).encode())
+        link = mailpit.latest_link(ADMIN_ENROLLMENT_USER)
+        status, headers, html = _follow_keycloak_redirect(opener, link, self.kc)
+        self._assert_no_code(status, headers)
+        self.assertNotIn(WEBAUTHN_REGISTER, html)
+        self._assert_refused(html)
 
 
 if __name__ == "__main__":
