@@ -15,6 +15,8 @@ Rules:
   (v15.2.0, 26.8.0). Every branch name is rejected: main, master, HEAD, refs/heads/..., version-15.
   The rule covers github.com and raw.githubusercontent.com, in any letter case, with or without a
   query, port or percent-encoding. A pinned link beside a moving one does not save the row.
+  A path with "." or "..", a backslash, %5c or %2f is rejected. Invisible format characters
+  (Unicode class Cf) are removed first. Only GitHub links are checked; GitLab and others are not.
 - A "(doğrulandı)" mark must cite a known KD row inside its own parentheses, for example
   "(doğrulandı, KD-01)". A KD number elsewhere on the line belongs to another claim and does not
   count. The search reads NFC text and ignores letter case, Turkish dotted and dotless i, and
@@ -119,11 +121,36 @@ def pinned_ref(segments):
     return bool(SHA.match(segments[0]) or TAG.match(segments[0]))
 
 
+def without_format_chars(text):
+    """Drop invisible format characters (Unicode class Cf), such as zero width space."""
+    return "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
+
+
+def hidden_separator(path):
+    """True when a path hides a separator: a backslash, %5c or %2f, at any encoding depth.
+
+    A browser reads "\\" as "/" in an https address, so ".." can hide behind it. Invisible
+    format characters are removed before each search, raw and after each decoding step.
+    """
+    for _ in range(5):
+        path = without_format_chars(path)
+        if "\\" in path or "%5c" in path.lower() or "%2f" in path.lower():
+            return True
+        decoded = unquote(path)
+        if decoded == path:
+            return False
+        path = decoded
+    return True
+
+
 def pinned_github_link(link):
     """True when a GitHub link points to a fixed commit or tag. Every other form is moving."""
+    link = without_format_chars(link)
     parts = urlsplit(link if "//" in link else "https://" + link)
     host = (parts.hostname or "").lower()
-    segments = [unquote(s) for s in parts.path.split("/") if s]
+    if hidden_separator(parts.path):
+        return False
+    segments = [without_format_chars(unquote(s)) for s in parts.path.split("/") if s]
     if any(s in (".", "..") for s in segments):
         # A browser resolves dot segments, so the reader can land on a moving branch.
         return False
