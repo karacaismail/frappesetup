@@ -111,7 +111,8 @@
       "firstName": "Yönetici",
       "lastName": "Totp",
       "realmRoles": [
-        "default-roles-platform"
+        "default-roles-platform",
+        "platform-admin"
       ],
       "credentials": [
         {
@@ -135,7 +136,8 @@
       "firstName": "Yönetici",
       "lastName": "Passkey",
       "realmRoles": [
-        "default-roles-platform"
+        "default-roles-platform",
+        "platform-admin"
       ],
       "credentials": [
         {
@@ -165,7 +167,9 @@
       "firstName": "Yönetici",
       "lastName": "Kayıt",
       "realmRoles": [
-        "default-roles-platform"
+        "default-roles-platform",
+        "platform-admin",
+        "strong-key-enrollment"
       ],
       "credentials": [
         {

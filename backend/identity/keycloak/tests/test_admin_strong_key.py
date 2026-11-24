@@ -45,15 +45,19 @@ STRONG_KEY_STEPS = {"webauthn-authenticator", "webauthn-authenticator-passwordle
 SECOND_FACTOR_FLOWS = ("atonota-browser-2fa", "atonota-magic-link-2fa", "atonota-post-broker-2fa")
 
 ADMIN_TOTP_USER = "yonetici.totp@example.test"
-ADMIN_TOTP_PASSWORD = "Ornek-Parola-Yonetici-Totp-2026"  # gitleaks:allow (synthetic test value, development realm only)
 ADMIN_PASSKEY_USER = "yonetici.passkey@example.test"
-ADMIN_PASSKEY_PASSWORD = "Ornek-Parola-Yonetici-Passkey-2026"  # gitleaks:allow (synthetic test value, development realm only)
 ADMIN_ENROLLMENT_USER = "yonetici.kayit@example.test"
-ADMIN_ENROLLMENT_PASSWORD = "Ornek-Parola-Yonetici-Kayit-2026"  # gitleaks:allow (synthetic test value, development realm only)
 PASSKEY_USER = "passkey.ornek@example.test"
-PASSKEY_PASSWORD = "Ornek-Parola-Passkey-2026"  # gitleaks:allow (synthetic test value, development realm only)
 PLAIN_USER = "ayse.ornek@example.test"
-PLAIN_PASSWORD = "Ornek-Parola-Ayse-2026"  # gitleaks:allow (synthetic test value, development realm only)
+
+# Sign-in values of the synthetic development users (realm/dev-users/platform-users-0.json).
+SAMPLE_LOGIN = {
+    ADMIN_TOTP_USER: "Ornek-Parola-Yonetici-Totp-2026",  # gitleaks:allow (synthetic test value, development realm only)
+    ADMIN_PASSKEY_USER: "Ornek-Parola-Yonetici-Passkey-2026",  # gitleaks:allow (synthetic test value, development realm only)
+    ADMIN_ENROLLMENT_USER: "Ornek-Parola-Yonetici-Kayit-2026",  # gitleaks:allow (synthetic test value, development realm only)
+    PASSKEY_USER: "Ornek-Parola-Passkey-2026",  # gitleaks:allow (synthetic test value, development realm only)
+    PLAIN_USER: "Ornek-Parola-Ayse-2026",  # gitleaks:allow (synthetic test value, development realm only)
+}
 
 
 def _flows(realm: dict) -> dict:
@@ -349,12 +353,12 @@ class AdminStrongKeyLiveTest(unittest.TestCase):
     def _post(self, action: str, form: dict):
         return _open(self._opener, action, urllib.parse.urlencode(form).encode())
 
-    def _password_step(self, email: str, password: str, authorize_url: str | None = None):
+    def _password_step(self, email: str, authorize_url: str | None = None):
         time.sleep(1.2)  # quickLoginCheckMilliSeconds: two attempts within a second lock the user.
         opener = self._opener = _cookie_opener()
         status, _, html = _open(opener, authorize_url or tenant_authorize_url())
         self.assertEqual(status, 200)
-        form = urllib.parse.urlencode({"username": email, "password": password, "credentialId": ""}).encode()
+        form = urllib.parse.urlencode({"username": email, "password": SAMPLE_LOGIN[email], "credentialId": ""}).encode()
         status, headers, html = _open(opener, _form_action(html), form)
         if status in (302, 303) and headers.get("Location", "").startswith(self.kc):
             # A Keycloak page that follows (a required action) is reached by a redirect inside Keycloak.
@@ -378,7 +382,7 @@ class AdminStrongKeyLiveTest(unittest.TestCase):
         self.assertIn(ADMIN_ROLE, roles)
 
     def test_admin_with_password_and_totp_is_refused(self):
-        status, headers, html = self._password_step(ADMIN_TOTP_USER, ADMIN_TOTP_PASSWORD)
+        status, headers, html = self._password_step(ADMIN_TOTP_USER)
         self._assert_no_code(status, headers)
         self.assertNotIn('name="otp"', html, "TOTP is not a strong key and must not be offered to an administrator")
         self.assertNotIn(WEBAUTHN_REGISTER, html, "an administrator must not register a key alone")
@@ -394,7 +398,7 @@ class AdminStrongKeyLiveTest(unittest.TestCase):
         detail["requiredActions"] = ["webauthn-register-passwordless"]
         self.assertEqual(admin(f"/users/{user['id']}", self.admin_token, "PUT", detail).status, 204)
         self.addCleanup(self._restore_actions, user["id"], original)
-        status, headers, html = self._password_step(ADMIN_TOTP_USER, ADMIN_TOTP_PASSWORD)
+        status, headers, html = self._password_step(ADMIN_TOTP_USER)
         self._assert_no_code(status, headers)
         self.assertNotIn(WEBAUTHN_REGISTER, html)
         self.assertNotIn('name="otp"', html, "TOTP is not a strong key")
@@ -408,7 +412,7 @@ class AdminStrongKeyLiveTest(unittest.TestCase):
         admin(f"/users/{user_id}", token, "PUT", detail)
 
     def test_admin_with_a_passkey_gets_the_key_step_not_totp(self):
-        status, headers, html = self._password_step(ADMIN_PASSKEY_USER, ADMIN_PASSKEY_PASSWORD)
+        status, headers, html = self._password_step(ADMIN_PASSKEY_USER)
         self._assert_no_code(status, headers)
         self.assertEqual(status, 200)
         self.assertNotIn('name="password"', html)
@@ -417,28 +421,28 @@ class AdminStrongKeyLiveTest(unittest.TestCase):
 
     def test_admin_with_a_level_one_request_still_gets_the_key_step(self):
         url = tenant_authorize_url() + "&acr_values=employee"
-        status, headers, html = self._password_step(ADMIN_PASSKEY_USER, ADMIN_PASSKEY_PASSWORD, url)
+        status, headers, html = self._password_step(ADMIN_PASSKEY_USER, url)
         self._assert_no_code(status, headers)
         self.assertIn(WEBAUTHN_LOGIN, html)
         self.assertNotIn('name="otp"', html)
 
     def test_level_two_request_refuses_a_user_without_a_strong_key(self):
         url = tenant_authorize_url() + "&acr_values=admin"
-        status, headers, html = self._password_step(PLAIN_USER, PLAIN_PASSWORD, url)
+        status, headers, html = self._password_step(PLAIN_USER, url)
         self._assert_no_code(status, headers)
         self.assertNotIn('name="password"', html)
         self.assertNotIn(WEBAUTHN_REGISTER, html)
         self._assert_refused(html)
 
     def test_passkey_only_user_gets_a_second_step_after_the_password(self):
-        status, headers, html = self._password_step(PASSKEY_USER, PASSKEY_PASSWORD)
+        status, headers, html = self._password_step(PASSKEY_USER)
         self._assert_no_code(status, headers)
         self.assertEqual(status, 200)
         self.assertNotIn('name="password"', html)
         self.assertIn(WEBAUTHN_LOGIN, html, "the passkey must be asked after the password (AJA-356)")
 
     def test_open_enrollment_shows_the_registration_after_the_password(self):
-        status, headers, html = self._password_step(ADMIN_ENROLLMENT_USER, ADMIN_ENROLLMENT_PASSWORD)
+        status, headers, html = self._password_step(ADMIN_ENROLLMENT_USER)
         self._assert_no_code(status, headers)
         self.assertIn(WEBAUTHN_REGISTER, html, "the realm administrator opened the registration for this user")
         # The registration page has no way to skip the key.
