@@ -383,6 +383,55 @@ class VerifiedMarks(unittest.TestCase):
         self.assertTrue(any("taban" in e for e in errors), errors)
 
 
+class JsonMarks(unittest.TestCase):
+    """AJA-557. The site decodes requirements.json, so the check must read the decoded text."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.path = self.root / "requirements.json"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, raw):
+        self.path.write_text(raw, encoding="utf-8")
+
+    def marks(self, baseline, known=("KD-01",)):
+        return LEDGER.check_marks([self.path], self.root, set(known), baseline)
+
+    def test_escape_sequences_do_not_hide_a_mark(self):
+        # Each raw JSON value below decodes to text the reader sees as "(doğrulandı)".
+        variants = (
+            r'"(\u200bdoğrulandı)"',
+            r'"(\u0064oğrulandı)"',
+            r'"(do\u011frulandı)"',
+        )
+        for value in variants:
+            with self.subTest(value=value):
+                self.write('[{"text": "Eski iddia (doğrulandı)."}, {"text": "Yeni iddia ' + value[1:-1] + '."}]')
+                errors = self.marks({"requirements.json": 1})
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("2 atıfsız", errors[0])
+
+    def test_object_keys_are_searched(self):
+        self.write(r'{"(\u0064oğrulandı)": "değer"}')
+        errors = self.marks({})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("1 atıfsız", errors[0])
+
+    def test_escaped_citation_counts(self):
+        self.write(r'["İddia (do\u011frulandı, KD-\u0030\u0031).", "İddia (doğrulandı, KD-\u0039\u0039)."]')
+        errors = self.marks({}, known=("KD-01",))
+        self.assertTrue(any("KD-99" in e for e in errors), errors)
+        self.assertFalse(any("atıfsız" in e for e in errors), errors)
+
+    def test_broken_json_fails(self):
+        self.write('[{"text": "İddia (doğrulandı)."')
+        errors = self.marks({"requirements.json": 1})
+        self.assertTrue(any("JSON" in e for e in errors), errors)
+
+
 # The baseline on 24 November 2026 (AJA-537). It may only shrink. Do not raise these numbers.
 FROZEN_BASELINE = {
     "src/content/docs/acik-kararlar.md": 1,
