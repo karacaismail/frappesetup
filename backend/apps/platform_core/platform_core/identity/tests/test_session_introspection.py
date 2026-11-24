@@ -52,7 +52,8 @@ class FakeKeycloak:
 		return FakeResponse(200, body)
 
 
-class TestSessionIntrospection(FrappeAPITestCase):
+class IntrospectionCase(FrappeAPITestCase):
+	"""Shared setup: a fake Keycloak sign-in with a refresh token."""
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
@@ -95,6 +96,8 @@ class TestSessionIntrospection(FrappeAPITestCase):
 	def _request(self, headers: dict | None = None):
 		return h.request(self.client.get, "/api/method/frappe.auth.get_logged_user", headers=headers or {})
 
+
+class TestSessionIntrospection(IntrospectionCase):
 	def test_constants_are_60_and_300_seconds(self):
 		self.assertEqual(keycloak_session.CACHE_SECONDS, 60)
 		self.assertEqual(keycloak_session.UNREACHABLE_GRACE_SECONDS, 300)
@@ -201,6 +204,125 @@ class TestSessionIntrospection(FrappeAPITestCase):
 		h.refresh()
 		self._age_check(sid, checked_ago=61, ok_ago=61)
 		with patch.object(requests, "post", side_effect=FakeKeycloak(active=True)):
+			response = self._request()
+		self.assertEqual(response.status_code, 401, response.data[:300])
+		self.assertEqual(h.session_count(h.AYSE), 0)
+
+
+RENEWED_TOKEN = "renewed-refresh-token-fedcba9876543210"
+
+
+class RotatingKeycloak:
+	"""Introspection and token endpoints with per-token answers. The token endpoint rotates the token."""
+
+	def __init__(self, active_tokens: set, expires_in: int = 600, on_introspect=None):
+		self.active_tokens = set(active_tokens)
+		self.expires_in = expires_in
+		self.on_introspect = on_introspect
+		self.introspected: list[str] = []
+		self.renewed: list[str] = []
+
+	def __call__(self, url, data=None, **kwargs):
+		data = dict(data or {})
+		if url.endswith("/token/introspect"):
+			self.introspected.append(data.get("token"))
+			if self.on_introspect:
+				self.on_introspect(data.get("token"))
+			if data.get("token") in self.active_tokens:
+				exp = int(time.time()) + self.expires_in
+				return FakeResponse(200, {"active": True, "exp": exp, "sid": SID, "typ": "Refresh"})
+			return FakeResponse(200, {"active": False})
+		if url.endswith("/token") and data.get("grant_type") == "refresh_token":
+			self.renewed.append(data.get("refresh_token"))
+			self.active_tokens.discard(data.get("refresh_token"))
+			self.active_tokens.add(RENEWED_TOKEN)
+			return FakeResponse(200, {"refresh_token": RENEWED_TOKEN, "access_token": "fake", "token_type": "Bearer"})
+		return FakeResponse(404, {})
+
+
+class TestSessionIntrospectionReview(IntrospectionCase):
+	"""Findings of the independent review (AJA-405): renewal, races, form `sid`, grace on cache hits."""
+
+	def _stored_session_token(self, sid: str) -> str | None:
+		h.refresh()
+		sessions = frappe.qb.DocType("Sessions")
+		raw = frappe.qb.from_(sessions).select(sessions.sessiondata).where(sessions.sid == sid).run()[0][0]
+		return keycloak_session.decrypt_token(frappe.parse_json(raw).get("keycloak_refresh_token"))
+
+	def test_session_id_in_the_form_is_checked_too(self):
+		sid = self._sign_in()
+		self._age_check(sid, checked_ago=61, ok_ago=61)
+		keycloak = FakeKeycloak(active=False)
+		stranger = h.new_client()
+		with patch.object(requests, "post", side_effect=keycloak):
+			response = h.request(
+				stranger.get, "/api/method/frappe.auth.get_logged_user", query_string={"sid": sid}
+			)
+		self.assertNotEqual(response.status_code, 200, response.data[:300])
+		self.assertEqual(len(keycloak.calls), 1)
+		self.assertEqual(h.session_count(h.AYSE), 0)
+
+	def test_expiring_token_is_renewed_and_kept_in_the_session_record(self):
+		sid = self._sign_in()
+		self._age_check(sid, checked_ago=61, ok_ago=61)
+		keycloak = RotatingKeycloak({REFRESH_TOKEN})
+		with patch.object(requests, "post", side_effect=keycloak):
+			self.assertEqual(self._request().status_code, 200)
+		self.assertEqual(keycloak.renewed, [REFRESH_TOKEN])
+		self.assertEqual(self._stored_session_token(sid), RENEWED_TOKEN)
+		self.assertEqual(h.sessions_containing(RENEWED_TOKEN), [])
+
+	def test_renewed_token_survives_a_full_cache_clear(self):
+		sid = self._sign_in()
+		self._age_check(sid, checked_ago=61, ok_ago=61)
+		keycloak = RotatingKeycloak({REFRESH_TOKEN}, expires_in=3000)
+		keycloak.expires_in = 600
+		with patch.object(requests, "post", side_effect=keycloak):
+			self.assertEqual(self._request().status_code, 200)
+		frappe.clear_cache()
+		h.refresh()
+		self._age_check(sid, checked_ago=61, ok_ago=61)
+		keycloak.expires_in = 3000
+		with patch.object(requests, "post", side_effect=keycloak):
+			self.assertEqual(self._request().status_code, 200, "the renewed token must still be found")
+		self.assertEqual(keycloak.introspected[-1], RENEWED_TOKEN)
+		self.assertEqual(h.session_count(h.AYSE), 1)
+
+	def test_background_request_does_not_renew(self):
+		sid = self._sign_in()
+		self._age_check(sid, checked_ago=61, ok_ago=61)
+		keycloak = RotatingKeycloak({REFRESH_TOKEN})
+		with patch.object(requests, "post", side_effect=keycloak):
+			response = self._request({session_policy.BACKGROUND_HEADER: "1"})
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(keycloak.renewed, [])
+
+	def test_inactive_answer_for_a_token_another_request_just_rotated_does_not_close(self):
+		sid = self._sign_in()
+		self._age_check(sid, checked_ago=61, ok_ago=61)
+
+		def other_request_rotates(token):
+			if token == REFRESH_TOKEN:
+				# Another worker renewed between our read and Keycloak's answer.
+				keycloak.active_tokens = {RENEWED_TOKEN}
+				frappe.cache.set_value(
+					keycloak_session._token_key(sid),
+					keycloak_session.encrypt_token(RENEWED_TOKEN),
+					expires_in_sec=keycloak_session.KEY_TTL,
+				)
+
+		keycloak = RotatingKeycloak({REFRESH_TOKEN}, expires_in=3000, on_introspect=other_request_rotates)
+		with patch.object(requests, "post", side_effect=keycloak):
+			response = self._request()
+		self.assertEqual(response.status_code, 200, response.data[:300])
+		self.assertEqual(keycloak.introspected, [REFRESH_TOKEN, RENEWED_TOKEN])
+		self.assertEqual(h.session_count(h.AYSE), 1)
+
+	def test_cached_answer_does_not_outlive_the_unreachable_grace(self):
+		sid = self._sign_in()
+		self._age_check(sid, checked_ago=10, ok_ago=301)
+		keycloak = FakeKeycloak(active=True)
+		with patch.object(requests, "post", side_effect=keycloak):
 			response = self._request()
 		self.assertEqual(response.status_code, 401, response.data[:300])
 		self.assertEqual(h.session_count(h.AYSE), 0)

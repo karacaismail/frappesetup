@@ -81,7 +81,10 @@ class TestSensitiveOperationContract(FrappeAPITestCase):
 		self.assertTrue(operations)
 		for operation in operations:
 			self.assertEqual(sorted(operation), ["max_age_seconds", "method", "min_acr"], operation)
-			self.assertEqual(operation["min_acr"], "admin", operation)
+			# Review finding (AJA-405): end users approve their own AI proposals and have no strong key.
+			# Approval needs a fresh sign-in at their own level; every other listed method needs `admin`.
+			expected = "employee" if operation["method"] == "platform_core.api.ai.approve_proposal" else "admin"
+			self.assertEqual(operation["min_acr"], expected, operation)
 			self.assertEqual(operation["max_age_seconds"], 300, operation)
 
 	def test_code_list_equals_contract_list(self):
@@ -111,7 +114,8 @@ class TestSensitiveOperationContract(FrappeAPITestCase):
 		self.assertEqual(_functions_calling_step_up(), listed)
 
 
-class TestStepUp(FrappeAPITestCase):
+class StepUpCase(FrappeAPITestCase):
+	"""Shared setup: an administrator and a desk employee who sign in through Keycloak."""
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
@@ -169,6 +173,8 @@ class TestStepUp(FrappeAPITestCase):
 		self.assertEqual(response.json.get("error"), "reauthentication_required", response.json)
 		return response.json
 
+
+class TestStepUp(StepUpCase):
 	def test_stale_auth_time_gets_403_with_reauthentication_address(self):
 		self._sign_in(ADMIN, "sub-admin", "admin")
 		self._set_session_values(keycloak_auth_time=int(time.time()) - 301)
@@ -230,3 +236,63 @@ class TestStepUp(FrappeAPITestCase):
 			headers={"Authorization": f"token {api_key}:{api_secret}"},
 		)
 		self._assert_reauthentication_required(response)
+
+
+class TestStepUpReview(StepUpCase):
+	"""Findings of the independent review (AJA-405)."""
+
+	def _forced_attempt(self, acr: str = "admin") -> dict:
+		response = h.request(
+			self.client.get,
+			"/api/method/platform_core.api.auth.start_login",
+			query_string={"prompt": "login", "max_age": "0", "acr_values": acr},
+		)
+		self.assertEqual(response.status_code, 302, response.data[:300])
+		return {k: v[0] for k, v in parse_qs(urlparse(response.headers["Location"]).query).items()}
+
+	def test_max_age_zero_attempt_refuses_an_old_sign_in_even_for_an_active_user(self):
+		session_policy.mark_activity(None, ADMIN)
+		query = self._forced_attempt()
+		token = h.id_token(
+			query, h.userinfo("sub-admin", ADMIN, acr="admin"), auth_time=int(time.time()) - 600
+		)
+		response = h.finish_login(self.client, query, token)
+		self.assertEqual(response.status_code, 403, response.data[:300])
+		self.assertEqual(h.session_count(ADMIN), 0)
+
+	def test_restart_of_a_max_age_zero_attempt_keeps_max_age(self):
+		# A System Manager re-authenticates for an approval (`acr_values=employee`). Keycloak answers with
+		# `employee`, so the sign-in restarts with `admin`. The restart still needs a sign-in made now.
+		query = self._forced_attempt("employee")
+		response = h.finish_login(
+			self.client, query, h.id_token(query, h.userinfo("sub-admin", ADMIN, acr="employee"))
+		)
+		self.assertEqual(response.status_code, 302, response.data[:300])
+		restart = {k: v[0] for k, v in parse_qs(urlparse(response.headers["Location"]).query).items()}
+		self.assertEqual(restart.get("acr_values"), "admin")
+		self.assertEqual(restart.get("max_age"), "0")
+		self.assertEqual(restart.get("prompt"), "login")
+		self.assertEqual(h.session_count(ADMIN), 0)
+
+	def test_desk_employee_with_a_fresh_employee_sign_in_passes_the_approval_check(self):
+		self._sign_in(EMPLOYEE, "sub-employee", "employee")
+		response = h.request(
+			self.client.post,
+			"/api/method/platform_core.api.ai.approve_proposal",
+			json={"proposal_id": "missing-proposal", "digest": "0" * 64},
+			headers=h.csrf_headers(self.client),
+		)
+		self.assertNotEqual(response.json.get("error"), "reauthentication_required", response.json)
+
+	def test_stale_employee_sign_in_gets_403_on_approval(self):
+		self._sign_in(EMPLOYEE, "sub-employee", "employee")
+		self._set_session_values(keycloak_auth_time=int(time.time()) - 301)
+		response = h.request(
+			self.client.post,
+			"/api/method/platform_core.api.ai.approve_proposal",
+			json={"proposal_id": "missing-proposal", "digest": "0" * 64},
+			headers=h.csrf_headers(self.client),
+		)
+		body = self._assert_reauthentication_required(response)
+		query = {k: v[0] for k, v in parse_qs(urlparse(body["reauthentication_url"]).query).items()}
+		self.assertEqual(query.get("acr_values"), "employee")
