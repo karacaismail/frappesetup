@@ -136,9 +136,18 @@ DEFAULT_IGNORABLE = (
 )
 
 
+# Tab, line feed and carriage return stay. The check splits lines on them.
+KEPT_CONTROLS = frozenset("\t\n\r")
+
+
 def invisible(char):
-    """True for a character the reader does not see: class Cf or Default_Ignorable_Code_Point."""
-    if unicodedata.category(char) == "Cf":
+    """True for a character the reader does not see inside a word.
+
+    Classes Cf, Zl, Zp and Cc (except tab, LF, CR) and Default_Ignorable_Code_Point.
+    A browser shows "(doğ" + U+2028 + "rulandı)" as "(doğrulandı)", so U+2028 is dropped too.
+    """
+    category = unicodedata.category(char)
+    if category in ("Cf", "Zl", "Zp") or (category == "Cc" and char not in KEPT_CONTROLS):
         return True
     code = ord(char)
     return any(low <= code <= high for low, high in DEFAULT_IGNORABLE)
@@ -216,8 +225,16 @@ def cells(line):
     return [c.strip() for c in re.split(r"(?<!\\)\|", inner)]
 
 
+def text_lines(text):
+    """Split on line ends only: LF, CRLF and a lone CR.
+
+    str.splitlines() also splits on U+2028, U+001D and others. That would cut a mark in two.
+    """
+    return text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+
+
 def section_lines(text):
-    lines = text.splitlines()
+    lines = text_lines(text)
     try:
         start = lines.index(SECTION)
     except ValueError:
@@ -344,11 +361,11 @@ def mark_texts(path):
         except ValueError as error:
             raise ValueError(f"JSON çözülemedi: {error}") from error
         for place, text in json_strings(data):
-            for line in unicodedata.normalize("NFC", text).splitlines():
+            for line in text_lines(unicodedata.normalize("NFC", text)):
                 yield place, line
         return
     text = unicodedata.normalize("NFC", raw)
-    yield from enumerate(text.splitlines(), 1)
+    yield from enumerate(text_lines(text), 1)
 
 
 def count_marks(path):
