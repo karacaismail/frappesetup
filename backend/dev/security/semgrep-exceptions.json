@@ -148,7 +148,7 @@
   "additionalReviews": [
     {
       "scope": "backend/apps/platform_core/platform_core",
-      "sha256": "34253bc08f8f745619204ab54b99fa86ac190e922eca527ee33eef16345059ba",
+      "sha256": "07a39eef7b013ee4d1fad986727c77ec322bdb94851b5f893bf84f9a71f52246",
       "findings": [
         {
           "rule": "frappe-missing-permission",
@@ -195,7 +195,7 @@
         {
           "rule": "frappe-ignore-permissions",
           "path": "backend/apps/platform_core/platform_core/identity/atonota/decision_api.py",
-          "line": 108,
+          "line": 105,
           "reason": "The server opens one owner task per empty rule for the System Manager role (G-167). The text is built from the policy, not from the request. The calling user needs no ToDo write right."
         },
         {
