@@ -24,7 +24,10 @@ Rules:
   ignores letter case, Turkish dotted and dotless i, and accents, so "(DOĞRULANDI)", "(Doğrulandi)" and "(dogrulandi)" are marks too.
   A .json file is decoded with json.loads first, because the site shows the decoded text, so an
   escape such as \\u0064 cannot hide a mark. Every string and object key is searched. A .json
-  file that does not decode is an error, not a skipped file. Marks older than this check
+  file that does not decode is an error, not a skipped file. A .md file is read as the site
+  renders it: HTML comments, then HTML tags are removed, then html.unescape decodes character
+  references such as &#40; and &shy;. The mark search also skips the Markdown marks * _ ~ `.
+  The citation search reads the same cleaned text. Marks older than this check
   are counted in source-ledger-baseline.json. A file may not exceed its count, and the count must
   be lowered when old marks get a citation. The baseline itself may only shrink: BASELINE_CEILING
   holds the 12 files and counts of 24 November 2026 (63 marks). A new file or a higher count fails.
@@ -32,6 +35,7 @@ Rules:
 Run: python3 -I backend/dev/source_ledger.py
 """
 
+import html
 import json
 import re
 from datetime import date as calendar_date
@@ -70,6 +74,16 @@ MARK = re.compile(r"\(\s*dogrulandi")
 NUMBER = re.compile(r"^KD-\d{2,}$")
 CITATION = re.compile(r"\bKD-\d{2,}\b")
 DATE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
+# Raw HTML the Markdown renderer hides from the reader. A comment and a tag may span lines.
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+HTML_TAG = re.compile(
+    r"</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>"  # open, close or self-closing tag
+    r"|<![A-Za-z][^<>]*>"  # declaration
+    r"|<\?.*?\?>",  # processing instruction
+    re.DOTALL,
+)
+# Markdown emphasis and code marks. The mark search skips them, so "(**doğ**rulandı)" is a mark.
+MARKUP_CHARS = frozenset("*_~`")
 ROW_DATE = re.compile(r"^(.*?)\s*\((\d{4}-\d{2}-\d{2})\)\s*$")
 SHA = re.compile(r"^[0-9a-f]{40}$", re.IGNORECASE)
 # A version tag: digits with at least one dot, an optional leading v, an optional pre-release.
@@ -302,13 +316,14 @@ def fold(text):
 
     The text must already be NFC. Invisible characters are skipped, the same set that
     without_format_chars() drops, so "(do" + soft hyphen + "ğrulandı)" is a mark too.
+    The Markdown marks * _ ~ ` are skipped too, so "(**doğ**rulandı)" is a mark.
     Each other character is folded alone: NFKD, accents dropped, Turkish i forms joined, lower case.
     "İ" becomes "i" and "I" becomes "i", so str.lower() surprises with Turkish letters do not
     matter. The index list maps a match back to the original line.
     """
     chars, origin = [], []
     for index, char in enumerate(text):
-        if invisible(char):
+        if invisible(char) or char in MARKUP_CHARS:
             continue
         base = "".join(c for c in unicodedata.normalize("NFKD", char) if not unicodedata.combining(c))
         for out in base.replace("ı", "i").lower():
@@ -348,11 +363,30 @@ def json_strings(value, where="$"):
             yield from json_strings(item, f"{where}.{key}")
 
 
+def keep_newlines(found):
+    """Replace a match with its own line ends, so line numbers stay the same."""
+    return "\n" * found.group(0).count("\n")
+
+
+def rendered_markdown(text):
+    """Return the text the reader sees after the site renders Markdown to HTML.
+
+    HTML comments go first, then HTML tags, then character references are decoded with
+    html.unescape. "(doğ<!-- -->rulandı)", "(doğ<span></span>rulandı)" and "&#40;doğrulandı)"
+    all become "(doğrulandı)". "x < 5" is not a tag and stays. Line ends inside a removed comment
+    or tag are kept, so line numbers do not move.
+    """
+    text = HTML_COMMENT.sub(keep_newlines, text.replace("\r\n", "\n").replace("\r", "\n"))
+    text = HTML_TAG.sub(keep_newlines, text)
+    return html.unescape(text)
+
+
 def mark_texts(path):
     """Yield (place, line) pairs the reader sees.
 
     A .json file is decoded first, because the site shows the decoded text: "\\u0064" is "d".
     A file that does not decode raises ValueError. It is never skipped.
+    A .md file is read as rendered text first. See rendered_markdown().
     """
     raw = path.read_text(encoding="utf-8")
     if path.suffix == ".json":
@@ -364,6 +398,8 @@ def mark_texts(path):
             for line in text_lines(unicodedata.normalize("NFC", text)):
                 yield place, line
         return
+    if path.suffix == ".md":
+        raw = rendered_markdown(raw)
     text = unicodedata.normalize("NFC", raw)
     yield from enumerate(text_lines(text), 1)
 
