@@ -65,6 +65,43 @@ class FakeDatabase:
 		for name in names:
 			rows[name].update(values)
 
+	def delete(self, doctype, filters):
+		operator, names = filters["name"]
+		self.test.assertEqual(operator, "in")
+		self.writes.append(doctype)
+		for name in names:
+			self.records[doctype].pop(name, None)
+
+
+# Orchestrator decision, 24 November 2026. Values are USD, as Press compares them with price_usd.
+DECIDED_TEAM_TIERS = {
+	"Beginner": {"amount": 0.0, "last_invoice_amount": 0.0, "paying_user_since": 0},
+	"Growth": {"amount": 1000.0, "last_invoice_amount": 0.0, "paying_user_since": 0},
+	"Intermediate": {"amount": 2500.0, "last_invoice_amount": 400.0, "paying_user_since": 3},
+	"Advance": {"amount": 10000.0, "last_invoice_amount": 750.0, "paying_user_since": 6},
+}
+STARTER_PLAN_USD = 400.0
+GROWTH_PLAN_USD = 750.0
+
+
+def press_is_limits_exceeded(spending_limit, subscribed, plan_price):
+	"""Press v0.154.1 press/api/account.py is_limits_exceeded, for a team with apply_limits."""
+	return spending_limit <= subscribed + plan_price
+
+
+def press_spending_limit_for_new_beginner(records):
+	"""Press gives a new team the Beginner tier. A later tier change reads the Team Tier amount.
+
+	Press v0.154.1 team.py writes 100 for a new team and falls back to 100 when the amount is 0.
+	Both values must block a paid plan, so the test checks the larger one.
+	"""
+	return max(records["Team Tier"]["Beginner"]["amount"] or 100, 100)
+
+
+def press_spending_limit_after_card_added(records):
+	"""Press v0.154.1 team.py upgrade_beginner_tier_for_new_card moves the team to Growth."""
+	return records["Team Tier"]["Growth"]["amount"]
+
 
 def press_fixture(count=686):
 	return [{"name": f"fc-plan-{index}", "enabled": 1} for index in range(count)]
@@ -96,6 +133,7 @@ class FixtureCleanupTest(unittest.TestCase):
 				"no-cluster-plan": {"cluster": "", "enabled": 1},
 			},
 			"Cloud Region": {"used-region": {}, "unused-region": {}},
+			"Team": {"small-team": {"tier": "Growth"}},
 		}
 		self.conf = {}
 		self.db = FakeDatabase(self, self.records)
@@ -171,11 +209,54 @@ class FixtureCleanupTest(unittest.TestCase):
 			self.cleanup()
 			self.assertEqual(self.records["Team Tier"], table)
 
-	def test_team_tiers_stay_unchanged_without_an_approved_table(self):
+	def test_decided_team_tiers_apply_without_a_site_setting(self):
+		# Orchestrator decision of 24 November 2026; the product owner may change it later.
+		for _attempt in range(2):
+			self.cleanup()
+			self.assertEqual(self.records["Team Tier"], DECIDED_TEAM_TIERS)
+
+	def test_power_and_elite_tiers_are_closed(self):
+		for _attempt in range(2):
+			# Every migrate imports the Press fixture again and brings both tiers back.
+			for tier in ("Power", "Elite"):
+				self.records["Team Tier"].setdefault(tier, {"amount": 7500.0, "last_invoice_amount": 1500.0})
+			self.cleanup()
+			self.assertNotIn("Power", self.records["Team Tier"])
+			self.assertNotIn("Elite", self.records["Team Tier"])
+
+	def test_closed_tier_in_use_stops_migrate_before_any_tier_changes(self):
+		self.records["Team"] = {"big-team": {"tier": "Elite"}}
 		before = json.loads(json.dumps(self.records["Team Tier"]))
-		self.cleanup()
+		with self.assertRaises(ValueError):
+			self.cleanup()
 		self.assertEqual(self.records["Team Tier"], before)
-		self.assertNotIn("Team Tier", self.db.writes)
+
+	def test_customer_without_a_card_cannot_buy_a_paid_plan(self):
+		self.cleanup()
+		limit = press_spending_limit_for_new_beginner(self.records)
+		self.assertTrue(press_is_limits_exceeded(limit, subscribed=0, plan_price=STARTER_PLAN_USD))
+		self.assertTrue(press_is_limits_exceeded(limit, subscribed=0, plan_price=GROWTH_PLAN_USD))
+
+	def test_customer_with_a_card_can_buy_the_growth_plan(self):
+		self.cleanup()
+		limit = press_spending_limit_after_card_added(self.records)
+		self.assertEqual(limit, 1000.0)
+		self.assertFalse(press_is_limits_exceeded(limit, subscribed=0, plan_price=GROWTH_PLAN_USD))
+
+	def test_site_setting_overrides_the_decided_table(self):
+		table = json.loads(json.dumps(DECIDED_TEAM_TIERS))
+		table["Growth"]["amount"] = 1500.0
+		self.conf["press_tr_team_tiers"] = table
+		self.cleanup()
+		self.assertEqual(self.records["Team Tier"]["Growth"]["amount"], 1500.0)
+		self.assertNotIn("Power", self.records["Team Tier"])
+
+	def test_new_press_tier_stops_migrate_until_the_table_lists_it(self):
+		self.records["Team Tier"]["Platinum"] = {"amount": 50000.0, "last_invoice_amount": 5000.0}
+		before = json.loads(json.dumps(self.records["Team Tier"]))
+		with self.assertRaises(ValueError):
+			self.cleanup()
+		self.assertEqual(self.records["Team Tier"], before)
 
 	def test_incomplete_team_tier_table_is_rejected_before_any_tier_changes(self):
 		before = json.loads(json.dumps(self.records["Team Tier"]))
