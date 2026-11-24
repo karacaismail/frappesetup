@@ -63,10 +63,15 @@ def start_login(
 	The brand button on the tenant `/login` page links here. The re-authentication address of a sensitive
 	operation (G-163) adds `prompt=login`, `max_age=0` and `acr_values`; only those values are accepted."""
 	try:
-		if prompt not in (None, "", "login") or max_age not in (None, 0) or acr_values not in (
-			None,
-			"",
-			*helpers.ACR_LEVELS,
+		if (
+			prompt not in (None, "", "login")
+			or max_age not in (None, 0)
+			or acr_values
+			not in (
+				None,
+				"",
+				*helpers.ACR_LEVELS,
+			)
 		):
 			frappe.throw(
 				_("The sign-in options are not valid.", context="platform_core.identity"), InvalidInput

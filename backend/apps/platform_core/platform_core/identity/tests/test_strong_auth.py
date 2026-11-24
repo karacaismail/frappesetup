@@ -63,7 +63,9 @@ class TestStrongAuthentication(FrappeAPITestCase):
 		self.assertEqual(response.status_code, 302, response.data[:300])
 		location = response.headers["Location"]
 		self.assertTrue(
-			location.startswith("http://identity.localhost:8660/realms/platform/protocol/openid-connect/auth?"),
+			location.startswith(
+				"http://identity.localhost:8660/realms/platform/protocol/openid-connect/auth?"
+			),
 			location,
 		)
 		self.assertEqual(_query(location).get("acr_values"), "admin")

@@ -861,3 +861,6 @@ Only the approval endpoint fills the approval fields.,Onay alanlarını yalnız 
 An exception record cannot be deleted. Open a revocation record instead.,İstisna kaydı silinmez. Bunun yerine bir kapanış kaydı açın.,platform_core.identity
 Only a grant record waiting for approval can be approved.,Yalnız onay bekleyen izin kaydı onaylanabilir.,platform_core.identity
 This action needs a human session.,Bu işlem için insan oturumu gerekir.,platform_core.identity
+A site administrator must sign in with a passkey or a security key.,Site yöneticisi geçiş anahtarı ya da güvenlik anahtarıyla oturum açmalıdır.,platform_core.identity
+Sign in again to continue this operation.,Bu işleme devam etmek için yeniden oturum açın.,platform_core.identity
+The sign-in options are not valid.,Oturum açma seçenekleri geçerli değil.,platform_core.identity

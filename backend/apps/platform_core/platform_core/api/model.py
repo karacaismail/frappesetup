@@ -6,8 +6,8 @@ from typing import Literal, NotRequired, TypedDict
 
 import frappe
 
-from platform_core.model_gateway import api, connections, gateway, maintenance, policy
 from platform_core.identity import step_up
+from platform_core.model_gateway import api, connections, gateway, maintenance, policy
 
 
 class CompletionMessage(TypedDict):

@@ -187,7 +187,9 @@ class TestStepUp(FrappeAPITestCase):
 		response = h.request(self.client.get, address.path, query_string=address.query)
 		self.assertEqual(response.status_code, 302, response.data[:300])
 		authorize = {k: v[0] for k, v in parse_qs(urlparse(response.headers["Location"]).query).items()}
-		self.assertTrue(response.headers["Location"].startswith("http://identity.localhost:8660/realms/platform/"))
+		self.assertTrue(
+			response.headers["Location"].startswith("http://identity.localhost:8660/realms/platform/")
+		)
 		self.assertEqual(authorize.get("prompt"), "login")
 		self.assertEqual(authorize.get("max_age"), "0")
 		self.assertEqual(authorize.get("acr_values"), "admin")
