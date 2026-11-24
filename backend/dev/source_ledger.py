@@ -21,7 +21,10 @@ Rules:
 - A "(doğrulandı)" mark must cite a known KD row inside its own parentheses, for example
   "(doğrulandı, KD-01)". A KD number elsewhere on the line belongs to another claim and does not
   count. The search reads NFC text, drops the same invisible characters as the link check, and
-  ignores letter case, Turkish dotted and dotless i, and accents, so "(DOĞRULANDI)", "(Doğrulandi)" and "(dogrulandi)" are marks too. Marks older than this check
+  ignores letter case, Turkish dotted and dotless i, and accents, so "(DOĞRULANDI)", "(Doğrulandi)" and "(dogrulandi)" are marks too.
+  A .json file is decoded with json.loads first, because the site shows the decoded text, so an
+  escape such as \\u0064 cannot hide a mark. Every string and object key is searched. A .json
+  file that does not decode is an error, not a skipped file. Marks older than this check
   are counted in source-ledger-baseline.json. A file may not exceed its count, and the count must
   be lowered when old marks get a citation. The baseline itself may only shrink: BASELINE_CEILING
   holds the 12 files and counts of 24 November 2026 (63 marks). A new file or a higher count fails.
@@ -315,15 +318,47 @@ def mark_spans(line):
         yield without_format_chars(line[start:end])
 
 
+def json_strings(value, where="$"):
+    """Yield (place, text) for each string in decoded JSON, object keys included."""
+    if isinstance(value, str):
+        yield where, value
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from json_strings(item, f"{where}[{index}]")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield f"{where} anahtarı", key
+            yield from json_strings(item, f"{where}.{key}")
+
+
+def mark_texts(path):
+    """Yield (place, line) pairs the reader sees.
+
+    A .json file is decoded first, because the site shows the decoded text: "\\u0064" is "d".
+    A file that does not decode raises ValueError. It is never skipped.
+    """
+    raw = path.read_text(encoding="utf-8")
+    if path.suffix == ".json":
+        try:
+            data = json.loads(raw)
+        except ValueError as error:
+            raise ValueError(f"JSON çözülemedi: {error}") from error
+        for place, text in json_strings(data):
+            for line in unicodedata.normalize("NFC", text).splitlines():
+                yield place, line
+        return
+    text = unicodedata.normalize("NFC", raw)
+    yield from enumerate(text.splitlines(), 1)
+
+
 def count_marks(path):
-    """Return (uncited count, list of citations inside marks with line numbers)."""
+    """Return (uncited count, list of citations inside marks with their places)."""
     uncited, cited = 0, []
-    text = unicodedata.normalize("NFC", path.read_text(encoding="utf-8"))
-    for number, line in enumerate(text.splitlines(), 1):
+    for place, line in mark_texts(path):
         for span in mark_spans(line):
             refs = CITATION.findall(span)
             if refs:
-                cited.extend((number, ref) for ref in refs)
+                cited.extend((place, ref) for ref in refs)
             else:
                 uncited += 1
     return uncited, cited
@@ -333,7 +368,11 @@ def check_marks(files, root, known, baseline):
     errors = []
     for path in files:
         name = path.relative_to(root).as_posix()
-        uncited, cited = count_marks(path)
+        try:
+            uncited, cited = count_marks(path)
+        except ValueError as error:
+            errors.append(f"{name}: {error}")
+            continue
         for line, ref in cited:
             if ref not in known:
                 errors.append(f"{name}:{line}: {ref} defterde yok")
