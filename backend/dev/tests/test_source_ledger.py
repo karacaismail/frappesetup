@@ -1,0 +1,154 @@
+"""G-128: the source ledger must back every verified claim.
+
+The ledger is the "Kaynak defteri" table in src/content/docs/izlenebilirlik.md. Each row names a
+claim, a permanent source, a version and a verification method. The section line gives the date.
+A link to a moving branch (master, main, develop) is not evidence. A new "(doğrulandı)" mark in
+the docs must cite a ledger row (KD-nn) on the same line. Marks written before this check are
+counted in a baseline file. Their count may fall but must not grow.
+"""
+
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+DEV = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("source_ledger", DEV / "source_ledger.py")
+LEDGER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(LEDGER)
+
+HEAD = "| No | İddia | Kaynak | Sürüm / SHA | Doğrulama türü |\n| --- | --- | --- | --- | --- |\n"
+SHA_LINK = "[app.py](https://github.com/frappe/frappe/blob/6b450a166e076dd842e4db7ea0843f62881e62ac/frappe/app.py#L1)"
+TAG_LINK = "[LICENSE](https://github.com/frappe/frappe/blob/v16.51.0/LICENSE)"
+
+
+def page(rows, date_line="Her satır 2026-10-08'de doğrulandı. Hareketli dal kanıt sayılmaz (G-128)."):
+    return f"# Başlık\n\n## Kaynak defteri\n\n{date_line}\n\n{HEAD}{rows}\n## Sonraki bölüm\n\nMetin.\n"
+
+
+def row(no="KD-01", claim="Frappe MIT", source=TAG_LINK, version="v16.51.0", method="Kaynak dosya"):
+    return f"| {no} | {claim} | {source} | {version} | {method} |\n"
+
+
+class LedgerRows(unittest.TestCase):
+    def check(self, text):
+        return LEDGER.check_ledger(text)
+
+    def test_valid_ledger_has_no_errors(self):
+        rows = row() + row("KD-02", "CORS", SHA_LINK, "`6b450a1`", "Kod okuma + deney")
+        entries, errors = self.check(page(rows))
+        self.assertEqual(errors, [])
+        self.assertEqual([e.number for e in entries], ["KD-01", "KD-02"])
+        self.assertEqual(entries[0].date, "2026-10-08")
+
+    def test_section_must_exist(self):
+        _, errors = self.check("# Başlık\n\nDefter yok.\n")
+        self.assertTrue(any("Kaynak defteri" in e for e in errors), errors)
+
+    def test_section_needs_a_date(self):
+        _, errors = self.check(page(row(), date_line="Her satır doğrulandı."))
+        self.assertTrue(any("tarih" in e for e in errors), errors)
+
+    def test_moving_branch_link_is_rejected(self):
+        for ref in ("master", "main", "develop"):
+            with self.subTest(ref=ref):
+                link = f"[x](https://github.com/frappe/press/blob/{ref}/press/hooks.py)"
+                _, errors = self.check(page(row(source=link)))
+                self.assertTrue(any("hareketli dal" in e for e in errors), errors)
+        link = "[x](https://github.com/frappe/frappe/tree/develop/frappe)"
+        _, errors = self.check(page(row(source=link)))
+        self.assertTrue(any("hareketli dal" in e for e in errors), errors)
+
+    def test_moving_branch_beside_a_sha_link_is_still_rejected(self):
+        both = SHA_LINK + ", [y](https://github.com/frappe/frappe/blob/develop/x.py)"
+        _, errors = self.check(page(row(source=both)))
+        self.assertTrue(any("hareketli dal" in e for e in errors), errors)
+
+    def test_empty_fields_are_rejected(self):
+        for field in ("claim", "source", "version", "method"):
+            with self.subTest(field=field):
+                _, errors = self.check(page(row(**{field: ""})))
+                self.assertTrue(errors, field)
+
+    def test_unknown_method_is_rejected(self):
+        _, errors = self.check(page(row(method="Tahmin")))
+        self.assertTrue(any("doğrulama türü" in e for e in errors), errors)
+
+    def test_each_method_part_must_be_known(self):
+        _, errors = self.check(page(row(method="Kod okuma + söylenti")))
+        self.assertTrue(any("doğrulama türü" in e for e in errors), errors)
+
+    def test_methods_map_to_the_requirement_types(self):
+        self.assertEqual(LEDGER.method_types("Kod okuma + deney"), {"kod okuma", "deney"})
+        self.assertEqual(LEDGER.method_types("Sürüm duyurusu, doküman"), {"sürüm notu", "resmi doküman"})
+        self.assertEqual(LEDGER.method_types("Paket manifesti"), {"kod okuma"})
+
+    def test_duplicate_and_malformed_numbers_are_rejected(self):
+        _, errors = self.check(page(row() + row()))
+        self.assertTrue(any("tekrar" in e for e in errors), errors)
+        _, errors = self.check(page(row(no="K-1")))
+        self.assertTrue(any("KD-" in e for e in errors), errors)
+
+    def test_short_rows_are_rejected(self):
+        _, errors = self.check(page("| KD-01 | Frappe MIT | x |\n"))
+        self.assertTrue(any("sütun" in e for e in errors), errors)
+
+
+class VerifiedMarks(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "docs").mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, name, text):
+        (self.root / "docs" / name).write_text(text, encoding="utf-8")
+
+    def marks(self, baseline, known=("KD-01",)):
+        files = sorted((self.root / "docs").glob("*.md"))
+        return LEDGER.check_marks(files, self.root, set(known), baseline)
+
+    def test_mark_citing_a_ledger_row_passes(self):
+        self.write("a.md", "Frappe MIT lisanslıdır (doğrulandı, KD-01).\n")
+        self.assertEqual(self.marks({}), [])
+
+    def test_new_mark_without_citation_fails(self):
+        self.write("a.md", "Eski iddia (doğrulandı).\nYeni iddia (doğrulandı).\n")
+        errors = self.marks({"docs/a.md": 1})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("docs/a.md", errors[0])
+
+    def test_marks_up_to_the_baseline_pass(self):
+        self.write("a.md", "Eski iddia (doğrulandı).\n")
+        self.assertEqual(self.marks({"docs/a.md": 1}), [])
+
+    def test_mark_citing_an_unknown_row_fails(self):
+        self.write("a.md", "İddia (doğrulandı, KD-99).\n")
+        errors = self.marks({})
+        self.assertTrue(any("KD-99" in e for e in errors), errors)
+
+    def test_baseline_must_shrink_with_the_docs(self):
+        self.write("a.md", "Kayıtlı iddia (doğrulandı, KD-01).\n")
+        errors = self.marks({"docs/a.md": 2})
+        self.assertTrue(any("taban" in e for e in errors), errors)
+
+
+class RepositoryLedger(unittest.TestCase):
+    def test_repository_ledger_and_marks_pass(self):
+        self.assertEqual(LEDGER.check_repository(), [])
+
+    def test_baseline_file_is_valid_json_with_counts(self):
+        data = json.loads(LEDGER.BASELINE.read_text(encoding="utf-8"))
+        self.assertIsInstance(data["uncited_marks"], dict)
+        for name, count in data["uncited_marks"].items():
+            with self.subTest(file=name):
+                self.assertTrue((LEDGER.REPO / name).is_file())
+                self.assertIsInstance(count, int)
+                self.assertGreater(count, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
