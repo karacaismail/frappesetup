@@ -123,6 +123,44 @@ class LedgerRows(unittest.TestCase):
                 _, errors = self.check(page(row(source=f"[x]({link})")))
                 self.assertEqual(errors, [])
 
+    def test_row_without_its_own_date_takes_the_section_date(self):
+        entries, errors = self.check(page(row()))
+        self.assertEqual(errors, [])
+        self.assertEqual(entries[0].date, "2026-10-08")
+        self.assertEqual(entries[0].method, "Kaynak dosya")
+
+    def test_row_can_carry_its_own_date(self):
+        rows = row() + row("KD-02", "CORS", SHA_LINK, "`6b450a1`", "Kod okuma + deney (2026-11-20)")
+        entries, errors = self.check(page(rows))
+        self.assertEqual(errors, [])
+        self.assertEqual([e.date for e in entries], ["2026-10-08", "2026-11-20"])
+        self.assertEqual(entries[1].method, "Kod okuma + deney")
+        self.assertEqual(LEDGER.method_types(entries[1].method), {"kod okuma", "deney"})
+
+    def test_row_date_must_be_a_real_day(self):
+        _, errors = self.check(page(row(method="Kaynak dosya (2026-02-30)")))
+        self.assertTrue(any("tarih" in e for e in errors), errors)
+
+    def test_section_date_must_be_a_real_day(self):
+        _, errors = self.check(page(row(), date_line="Her satır 2026-13-01'de doğrulandı."))
+        self.assertTrue(any("tarih" in e for e in errors), errors)
+
+    def test_row_with_its_own_date_needs_no_section_date(self):
+        entries, errors = self.check(page(row(method="Kaynak dosya (2026-11-20)"), date_line="Satırlar."))
+        self.assertEqual(errors, [])
+        self.assertEqual(entries[0].date, "2026-11-20")
+
+    def test_row_without_any_date_fails(self):
+        rows = row(method="Kaynak dosya (2026-11-20)") + row("KD-02")
+        _, errors = self.check(page(rows, date_line="Satırlar."))
+        self.assertTrue(any("KD-02" in e and "tarih" in e for e in errors), errors)
+
+    def test_repository_ledger_rows_keep_the_section_date(self):
+        entries, errors = LEDGER.check_ledger(LEDGER.LEDGER_PAGE.read_text(encoding="utf-8"))
+        self.assertEqual(errors, [])
+        self.assertTrue(entries)
+        self.assertEqual({e.date for e in entries}, {"2026-10-08"})
+
     def test_empty_fields_are_rejected(self):
         for field in ("claim", "source", "version", "method"):
             with self.subTest(field=field):
