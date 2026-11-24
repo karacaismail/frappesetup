@@ -102,6 +102,28 @@ class LedgerRows(unittest.TestCase):
                 _, errors = self.check(page(row(source=f"[x]({link})")))
                 self.assertTrue(any("hareketli dal" in e for e in errors), errors)
 
+    def test_dot_segments_are_rejected(self):
+        # The four links from the AJA-547 review, plus single dot forms.
+        # A browser resolves "." and ".." so the reader lands on a moving branch.
+        sha = "6b450a166e076dd842e4db7ea0843f62881e62ac"
+        links = (
+            f"https://github.com/f/f/blob/{sha}/../main/x",
+            f"https://github.com/f/f/blob/{sha}/%2e%2e/main/x",
+            f"https://raw.githubusercontent.com/f/f/{sha}/../main/x",
+            "https://github.com/f/f/blob/v15.2.0/../../tree/main",
+            f"https://github.com/f/f/blob/{sha}/%2E%2E/main/x",
+            f"https://github.com/f/f/blob/{sha}/%2E/x",
+            f"https://github.com/f/f/blob/{sha}/./x",
+            f"https://github.com/f/f/blob/{sha}/%2e/x",
+            f"https://raw.githubusercontent.com/f/f/{sha}/%2E/x",
+            f"https://github.com/f/f/blob/./{sha}/x",
+            f"https://github.com/f/f/wiki/Page/%2E%2E/{sha}",
+        )
+        for link in links:
+            with self.subTest(link=link):
+                _, errors = self.check(page(row(source=f"[x]({link})")))
+                self.assertTrue(any("hareketli dal" in e for e in errors), errors)
+
     def test_pinned_github_links_are_accepted(self):
         sha = "6b450a166e076dd842e4db7ea0843f62881e62ac"
         links = (
