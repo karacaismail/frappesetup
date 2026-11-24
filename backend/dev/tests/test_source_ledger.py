@@ -346,6 +346,20 @@ class VerifiedMarks(unittest.TestCase):
                 self.assertEqual(len(errors), 1, errors)
                 self.assertIn("2 atıfsız", errors[0])
 
+    def test_line_separator_characters_do_not_hide_a_mark(self):
+        # AJA-562. str.splitlines() also splits on these. The reader sees "(doğrulandı)".
+        for sep in ("\u2028", "\u2029", "\u001d"):
+            mark = f"(doğ{sep}rulandı)"
+            with self.subTest(sep=ascii(sep)):
+                self.write("a.md", f"Eski iddia (doğrulandı).\nYeni iddia {mark}.\n")
+                errors = self.marks({"docs/a.md": 1})
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("2 atıfsız", errors[0])
+
+    def test_crlf_and_cr_still_end_a_line(self):
+        self.write("a.md", "Eski iddia (doğrulandı).\r\nİkinci (doğrulandı).\rÜçüncü (doğrulandı).\n")
+        self.assertEqual(self.marks({"docs/a.md": 3}), [])
+
     def test_invisible_characters_keep_the_citation(self):
         self.write("a.md", "İddia (do\u00adğrulandı, KD-\u200b01).\nİddia (doğ\u200drulandı, KD-99).\n")
         errors = self.marks({}, known=("KD-01",))
@@ -413,6 +427,19 @@ class JsonMarks(unittest.TestCase):
                 errors = self.marks({"requirements.json": 1})
                 self.assertEqual(len(errors), 1, errors)
                 self.assertIn("2 atıfsız", errors[0])
+
+    def test_line_separator_characters_do_not_hide_a_mark(self):
+        # AJA-562. Raw and escaped forms both decode to a separator inside the word.
+        for sep in ("\u2028", "\u2029", "\u001d"):
+            values = ["(doğ\\u%04xrulandı)" % ord(sep)]
+            if ord(sep) >= 0x20:  # JSON forbids a raw control character inside a string.
+                values.append(f"(doğ{sep}rulandı)")
+            for value in values:
+                with self.subTest(sep=ascii(sep), value=ascii(value)):
+                    self.write('[{"text": "Eski iddia (doğrulandı)."}, {"text": "Yeni iddia ' + value + '."}]')
+                    errors = self.marks({"requirements.json": 1})
+                    self.assertEqual(len(errors), 1, errors)
+                    self.assertIn("2 atıfsız", errors[0])
 
     def test_object_keys_are_searched(self):
         self.write(r'{"(\u0064oğrulandı)": "değer"}')
