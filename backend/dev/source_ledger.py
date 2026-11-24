@@ -124,6 +124,9 @@ def pinned_github_link(link):
     parts = urlsplit(link if "//" in link else "https://" + link)
     host = (parts.hostname or "").lower()
     segments = [unquote(s) for s in parts.path.split("/") if s]
+    if any(s in (".", "..") for s in segments):
+        # A browser resolves dot segments, so the reader can land on a moving branch.
+        return False
     if host == "raw.githubusercontent.com":
         return len(segments) > 2 and pinned_ref(segments[2:])
     if host not in ("github.com", "www.github.com") or len(segments) < 3:
