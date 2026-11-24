@@ -179,6 +179,9 @@ class SetupWizardTest(unittest.TestCase):
 		self.assertEqual(self.jobs[0]["data"], self.expected_payload())
 
 	def test_country_with_one_time_zone_fills_a_missing_timezone(self):
+		# The site request and the team's signup request both lose the time zone. Since the review
+		# fix, a site without its own time zone reads the team request first, so clearing only the
+		# site request would no longer reach the country fallback this test checks.
 		self.values[("Account Request", "request-1")] = {"geo_location": None}
 		self.values[("Account Request", "team-request")] = {"geo_location": None}
 		self.start(self.site(), "on_update")
@@ -186,6 +189,7 @@ class SetupWizardTest(unittest.TestCase):
 		self.assertEqual(self.jobs[0]["data"]["timezone"], "Europe/Istanbul")
 
 	def test_missing_owner_data_starts_no_job_and_logs_the_reason_once(self):
+		# Both requests lose the time zone for the same reason as in the test above.
 		self.values[("Account Request", "request-1")] = {"geo_location": None}
 		self.values[("Account Request", "team-request")] = {"geo_location": None}
 		self.values[("Country", "Turkey")] = {"time_zones": "Europe/Istanbul\nAsia/Nicosia"}
