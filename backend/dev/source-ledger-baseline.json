@@ -1,5 +1,5 @@
 {
-  "_comment": "G-128: (doğrulandı) marks written before the source ledger check. A count may fall but must not grow. New marks cite KD-nn on the same line.",
+  "_comment": "G-128: (doğrulandı) marks written before the source ledger check. A count may fall but must not grow, and no file may be added (BASELINE_CEILING in source_ledger.py, 63 marks in 12 files). New marks cite KD-nn inside their own parentheses.",
   "uncited_marks": {
     "src/content/docs/acik-kararlar.md": 1,
     "src/content/docs/admin-shell.md": 1,

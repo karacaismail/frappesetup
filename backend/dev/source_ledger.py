@@ -17,7 +17,8 @@ Rules:
   count. The search reads NFC text and ignores letter case, Turkish dotted and dotless i, and
   accents, so "(DOĞRULANDI)", "(Doğrulandi)" and "(dogrulandi)" are marks too. Marks older than this check
   are counted in source-ledger-baseline.json. A file may not exceed its count, and the count must
-  be lowered when old marks get a citation.
+  be lowered when old marks get a citation. The baseline itself may only shrink: BASELINE_CEILING
+  holds the 12 files and counts of 24 November 2026 (63 marks). A new file or a higher count fails.
 
 Run: python3 -I backend/dev/source_ledger.py
 """
@@ -36,6 +37,23 @@ LEDGER_PAGE = REPO / "src" / "content" / "docs" / "izlenebilirlik.md"
 DOCS = REPO / "src" / "content" / "docs"
 REQUIREMENTS = REPO / "src" / "data" / "requirements.json"
 BASELINE = DEV / "source-ledger-baseline.json"
+
+# The baseline on 24 November 2026 (AJA-537). It may only shrink. Do not raise these numbers.
+BASELINE_CEILING = {
+    "src/content/docs/acik-kararlar.md": 1,
+    "src/content/docs/admin-shell.md": 1,
+    "src/content/docs/app-cercevesi.md": 1,
+    "src/content/docs/gereksinimler.md": 1,
+    "src/content/docs/rail-1-press.md": 9,
+    "src/content/docs/rail-2-gelistirme.md": 2,
+    "src/content/docs/rail-2-yapilandirma.md": 6,
+    "src/content/docs/rail-3-frontend.md": 2,
+    "src/content/docs/rail-4-keycloak.md": 5,
+    "src/content/docs/rail-5-ai.md": 1,
+    "src/content/docs/yardim-tur.md": 1,
+    "src/data/requirements.json": 33,
+}
+BASELINE_TOTAL = 63
 
 SECTION = "## Kaynak defteri"
 MARK = re.compile(r"\(\s*dogrulandi")
@@ -247,15 +265,29 @@ def check_marks(files, root, known, baseline):
     return errors
 
 
+def check_baseline_ceiling(baseline):
+    """The baseline may only shrink: no new file, no higher count, total at most BASELINE_TOTAL."""
+    errors = []
+    for name, count in sorted(baseline.items()):
+        if name not in BASELINE_CEILING:
+            errors.append(f"{name}: taban dosyasına yeni dosya eklenemez. Yeni işaret KD-nn atfı yapmalı.")
+        elif not isinstance(count, int) or count < 0 or count > BASELINE_CEILING[name]:
+            errors.append(f"{name}: taban {count} olamaz. Taban yalnız küçülür, tavan {BASELINE_CEILING[name]}.")
+    total = sum(c for c in baseline.values() if isinstance(c, int))
+    if total > BASELINE_TOTAL:
+        errors.append(f"taban toplamı {total}, en çok {BASELINE_TOTAL} olabilir")
+    return errors
+
+
 def mark_files():
     return sorted(DOCS.glob("*.md")) + [REQUIREMENTS]
 
 
-def check_repository():
+def check_repository(baseline_path=BASELINE):
     entries, errors = check_ledger(LEDGER_PAGE.read_text(encoding="utf-8"))
-    baseline = json.loads(BASELINE.read_text(encoding="utf-8"))["uncited_marks"]
+    baseline = json.loads(baseline_path.read_text(encoding="utf-8"))["uncited_marks"]
     known = {e.number for e in entries}
-    return errors + check_marks(mark_files(), REPO, known, baseline)
+    return errors + check_baseline_ceiling(baseline) + check_marks(mark_files(), REPO, known, baseline)
 
 
 def main():
