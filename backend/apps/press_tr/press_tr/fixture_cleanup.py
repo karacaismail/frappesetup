@@ -4,14 +4,27 @@ Frappe runs ``sync_fixtures`` before ``after_migrate``. A Press fixture with a n
 stamp overwrites local edits, so every step here runs again on every migrate. Writes use
 ``update_modified=False`` so Press document events do not run and the import stamp stays.
 
-Two values are human decisions and come from site config, never from this file:
+Team Tier table: ``DEFAULT_TEAM_TIERS`` below is the orchestrator decision of 24 November 2026.
+The product owner may change it. The ``press_tr_team_tiers`` site setting replaces the whole
+table when it is set. Press tiers in ``CLOSED_TEAM_TIERS`` that the table does not list are
+deleted again after every migrate, because the Press fixture brings them back.
 
-- ``press_tr_team_tiers``: the approved Team Tier table (product owner, G-166 price gate).
-- ``press_tr_enabled_clusters``: the Cluster names in use (infrastructure owner).
+``press_tr_enabled_clusters`` (the Cluster names in use) is an infrastructure decision and comes
+from site config only. When it is missing, its step changes nothing.
 
-When a value is missing, its step changes nothing. When a value is set but wrong, the step throws
-before it writes, and ``bench migrate`` stops. This is on purpose: a wrong price or region table
-must not reach Press records. A new Press Team Tier also stops migrate until the table lists it.
+When a value is wrong, the step throws before it writes, and ``bench migrate`` stops. This is on
+purpose: a wrong price or region table must not reach Press records. A new Press Team Tier also
+stops migrate until the table lists it or ``CLOSED_TEAM_TIERS`` names it.
+
+Known gaps against Press v0.154.1 rules (documented, not patched here):
+
+- A new team gets a 100 USD limit from ``Team.create_new``, not the Beginner amount. A tier change
+  reads ``amount or 100``, so a Beginner amount of 0 also becomes 100. Both still block every paid
+  plan, because the cheapest paid plan costs 400 USD.
+- ``Invoice.update_team_tier`` needs 3 paid invoices and compares only ``last_invoice_amount``.
+  It does not read ``paying_user_since``, so Advance can come after 3 paid months, not 6.
+- Beginner and Growth both have ``last_invoice_amount`` 0. Press orders by that field only, so
+  ``update_team_tier`` may pick Beginner for a team that pays less than 400 USD.
 """
 
 import json
@@ -24,6 +37,15 @@ TEAM_TIERS_KEY = "press_tr_team_tiers"
 ENABLED_CLUSTERS_KEY = "press_tr_enabled_clusters"
 TEAM_TIER_FIELDS = ("amount", "last_invoice_amount")
 TEAM_TIER_OPTIONAL_FIELDS = ("paying_user_since",)
+# Values are USD: Press compares the tier amount with plan price_usd.
+DEFAULT_TEAM_TIERS = {
+	"Beginner": {"amount": 0.0, "last_invoice_amount": 0.0, "paying_user_since": 0},
+	"Growth": {"amount": 1000.0, "last_invoice_amount": 0.0, "paying_user_since": 0},
+	"Intermediate": {"amount": 2500.0, "last_invoice_amount": 400.0, "paying_user_since": 3},
+	"Advance": {"amount": 10000.0, "last_invoice_amount": 750.0, "paying_user_since": 6},
+}
+# Enterprise limits are written by hand on the Team record, not through a tier.
+CLOSED_TEAM_TIERS = ("Power", "Elite")
 
 
 def disable_cloud_defaults():
@@ -65,19 +87,24 @@ def stop_legacy_signup_job():
 
 
 def apply_team_tiers():
-	table = frappe.conf.get(TEAM_TIERS_KEY)
-	if not table:
-		return
+	table = frappe.conf.get(TEAM_TIERS_KEY) or DEFAULT_TEAM_TIERS
 	tiers = frappe.get_all("Team Tier", pluck="name")
 	rows = _validated_team_tiers(table, tiers)
+	closed = sorted(set(tiers) - set(rows))
+	if closed and frappe.get_all("Team", filters=[["Team", "tier", "in", closed]], pluck="name"):
+		frappe.throw(frappe._("A Team still uses a closed Team Tier. Move the Team to another tier first."))
 	for tier, values in rows.items():
 		frappe.db.set_value("Team Tier", tier, values, update_modified=False)
+	if closed:
+		frappe.db.delete("Team Tier", {"name": ["in", closed]})
 
 
 def _validated_team_tiers(table, tiers):
 	"""Check the whole table first, so a bad table changes no tier."""
-	if not isinstance(table, dict) or set(table) != set(tiers):
-		frappe.throw(frappe._("The Team Tier table must list every Press Team Tier exactly once."))
+	if not isinstance(table, dict) or not set(table) <= set(tiers):
+		frappe.throw(frappe._("The Team Tier table lists a tier that Press does not have."))
+	if set(tiers) - set(table) - set(CLOSED_TEAM_TIERS):
+		frappe.throw(frappe._("The Team Tier table must list every open Press Team Tier."))
 	rows = {}
 	for tier, values in table.items():
 		if not isinstance(values, dict) or not set(TEAM_TIER_FIELDS) <= set(values):
