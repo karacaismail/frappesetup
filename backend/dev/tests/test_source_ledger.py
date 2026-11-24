@@ -124,6 +124,56 @@ class LedgerRows(unittest.TestCase):
                 _, errors = self.check(page(row(source=f"[x]({link})")))
                 self.assertTrue(any("hareketli dal" in e for e in errors), errors)
 
+    def assert_moving(self, links):
+        for link in links:
+            with self.subTest(link=link):
+                _, errors = self.check(page(row(source=f"[x]({link})")))
+                self.assertTrue(any("hareketli dal" in e for e in errors), errors)
+
+    def test_backslash_in_path_is_rejected(self):
+        # AJA-552, decision 1. A browser reads "\\" as "/" in an https address,
+        # so ".." hides behind it and the reader lands on main.
+        sha = "6b450a166e076dd842e4db7ea0843f62881e62ac"
+        self.assert_moving((
+            f"https://github.com/frappe/frappe/blob/{sha}/a\\..\\..\\main/x.py",
+            f"https://raw.githubusercontent.com/frappe/frappe/{sha}/a\\..\\..\\main/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/docs\\x.py",
+        ))
+
+    def test_encoded_backslash_in_path_is_rejected(self):
+        # AJA-552, decision 2. Both letter cases, and a double encoding.
+        sha = "6b450a166e076dd842e4db7ea0843f62881e62ac"
+        self.assert_moving((
+            f"https://github.com/frappe/frappe/blob/{sha}/a%5c..%5c..%5cmain/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/a%5C..%5C..%5Cmain/x.py",
+            f"https://raw.githubusercontent.com/frappe/frappe/{sha}/a%5C..%5Cmain/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/a%255c..%255cmain/x.py",
+        ))
+
+    def test_encoded_slash_in_path_is_rejected(self):
+        # AJA-552, decision 3. Both letter cases, and a double encoding.
+        sha = "6b450a166e076dd842e4db7ea0843f62881e62ac"
+        self.assert_moving((
+            f"https://github.com/frappe/frappe/blob/{sha}/a%2f..%2f..%2fmain/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/a%2F..%2F..%2Fmain/x.py",
+            f"https://raw.githubusercontent.com/frappe/frappe/{sha}/a%2F..%2F..%2Fmain/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/a%252f..%252fmain/x.py",
+        ))
+
+    def test_invisible_format_characters_are_removed_first(self):
+        # AJA-552, decision 4. Unicode class Cf, for example zero width space and soft hyphen,
+        # raw or percent-encoded, must not hide a dot segment or a backslash.
+        sha = "6b450a166e076dd842e4db7ea0843f62881e62ac"
+        self.assert_moving((
+            f"https://github.com/frappe/frappe/blob/{sha}/.\u200b./main/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/.\u00ad./main/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/a\u200b\\..\\main/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/.%E2%80%8B./main/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/.%C2%AD./main/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/a%5\u200bc..%5cmain/x.py",
+            f"https://github.com/frappe/frappe/blob/{sha}/a%\u200b2f..%2fmain/x.py",
+        ))
+
     def test_pinned_github_links_are_accepted(self):
         sha = "6b450a166e076dd842e4db7ea0843f62881e62ac"
         links = (
