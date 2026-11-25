@@ -9,6 +9,7 @@ The test needs no Frappe install: ``frappe`` is replaced with an in-memory stub.
 import importlib
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -73,13 +74,24 @@ class FakeDatabase:
 			self.records[doctype].pop(name, None)
 
 
-# Orchestrator decision, 24 November 2026. Values are USD, as Press compares them with price_usd.
+# Orchestrator decisions of 24 and 25 November 2026. Values are USD, as Press compares them
+# with price_usd. Press v0.154.1 does not test paying_user_since, so every tier writes 0.
 DECIDED_TEAM_TIERS = {
 	"Beginner": {"amount": 0.0, "last_invoice_amount": 0.0, "paying_user_since": 0},
 	"Growth": {"amount": 1000.0, "last_invoice_amount": 0.0, "paying_user_since": 0},
-	"Intermediate": {"amount": 2500.0, "last_invoice_amount": 400.0, "paying_user_since": 3},
-	"Advance": {"amount": 10000.0, "last_invoice_amount": 750.0, "paying_user_since": 6},
+	"Intermediate": {"amount": 2500.0, "last_invoice_amount": 400.0, "paying_user_since": 0},
+	"Advance": {"amount": 10000.0, "last_invoice_amount": 750.0, "paying_user_since": 0},
 }
+CLEANUP_SOURCE = APP_ROOT / "press_tr" / "fixture_cleanup.py"
+HANDOFF_NOTE = APP_ROOT.parents[1] / "docs" / "handoff" / "press-fixture-cleanup.md"
+# Orchestrator decision of 25 November 2026: the table names only conditions Press tests.
+HANDOFF_TIER_ROWS = (
+	"| Beginner | Kart yok | 0 dolar |",
+	"| Growth | Kart eklendi | 1.000 dolar |",
+	"| Intermediate | Son fatura en az 400 dolar | 2.500 dolar |",
+	"| Advance | Son fatura en az 750 dolar | 10.000 dolar |",
+)
+MONTH_CONDITIONS = re.compile(r"\b[0-9]+ (ay|paid months?|months?)\b", re.IGNORECASE)
 STARTER_PLAN_USD = 400.0
 GROWTH_PLAN_USD = 750.0
 
@@ -303,3 +315,22 @@ class FixtureCleanupTest(unittest.TestCase):
 
 if __name__ == "__main__":
 	unittest.main()
+
+
+class TeamTierConditionTextTest(unittest.TestCase):
+	"""G-8: the note and the code comments name only the conditions Press v0.154.1 tests."""
+
+	def test_no_month_condition_in_note_or_code(self):
+		for path in (CLEANUP_SOURCE, HANDOFF_NOTE):
+			with self.subTest(path=path.name):
+				found = MONTH_CONDITIONS.findall(path.read_text(encoding="utf-8"))
+				self.assertEqual(found, [])
+
+	def test_note_table_lists_only_press_conditions(self):
+		note = HANDOFF_NOTE.read_text(encoding="utf-8")
+		rows = [line for line in note.splitlines() if line.startswith(("| Beginner", "| Growth", "| Inter", "| Adv"))]
+		self.assertEqual(tuple(rows), HANDOFF_TIER_ROWS)
+
+	def test_default_table_sets_no_paying_months(self):
+		source = CLEANUP_SOURCE.read_text(encoding="utf-8")
+		self.assertNotRegex(source, r'"paying_user_since": [1-9]')
