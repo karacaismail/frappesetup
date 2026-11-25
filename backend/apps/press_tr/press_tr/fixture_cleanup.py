@@ -4,8 +4,9 @@ Frappe runs ``sync_fixtures`` before ``after_migrate``. A Press fixture with a n
 stamp overwrites local edits, so every step here runs again on every migrate. Writes use
 ``update_modified=False`` so Press document events do not run and the import stamp stays.
 
-Team Tier table: ``DEFAULT_TEAM_TIERS`` below is the orchestrator decision of 24 November 2026.
-The product owner may change it. The ``press_tr_team_tiers`` site setting replaces the whole
+Team Tier table: ``DEFAULT_TEAM_TIERS`` below is the orchestrator decision of 24 November 2026,
+with the conditions corrected on 25 November 2026 to the rules Press tests. The product owner may
+change it. The ``press_tr_team_tiers`` site setting replaces the whole
 table when it is set. Press tiers in ``CLOSED_TEAM_TIERS`` that the table does not list are
 deleted again after every migrate, because the Press fixture brings them back.
 
@@ -22,7 +23,9 @@ Known gaps against Press v0.154.1 rules (documented, not patched here):
   reads ``amount or 100``, so a Beginner amount of 0 also becomes 100. Both still block every paid
   plan, because the cheapest paid plan costs 400 USD.
 - ``Invoice.update_team_tier`` needs 3 paid invoices and compares only ``last_invoice_amount``.
-  It does not read ``paying_user_since``, so Advance can come after 3 paid months, not 6.
+  No Press rule reads ``paying_user_since``. The table writes 0 there: the Press fixture brings
+  other values back on every migrate, and the Press billing API shows the field to customers as
+  a condition that is never tested.
 - Beginner and Growth both have ``last_invoice_amount`` 0. Press orders by that field only, so
   ``update_team_tier`` may pick Beginner for a team that pays less than 400 USD.
 """
@@ -41,8 +44,8 @@ TEAM_TIER_OPTIONAL_FIELDS = ("paying_user_since",)
 DEFAULT_TEAM_TIERS = {
 	"Beginner": {"amount": 0.0, "last_invoice_amount": 0.0, "paying_user_since": 0},
 	"Growth": {"amount": 1000.0, "last_invoice_amount": 0.0, "paying_user_since": 0},
-	"Intermediate": {"amount": 2500.0, "last_invoice_amount": 400.0, "paying_user_since": 3},
-	"Advance": {"amount": 10000.0, "last_invoice_amount": 750.0, "paying_user_since": 6},
+	"Intermediate": {"amount": 2500.0, "last_invoice_amount": 400.0, "paying_user_since": 0},
+	"Advance": {"amount": 10000.0, "last_invoice_amount": 750.0, "paying_user_since": 0},
 }
 # Enterprise limits are written by hand on the Team record, not through a tier.
 CLOSED_TEAM_TIERS = ("Power", "Elite")

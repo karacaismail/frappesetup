@@ -18,14 +18,18 @@ Cloud Region kaydında açma ve kapatma alanı yoktur. Temizlik bu kayda dokunma
 
 ## Team Tier karar tablosu
 
-Orkestratör bu tabloya 24 Kasım 2026 Salı günü karar verdi. Proje sahibi kararı orkestratöre bıraktı. Karar sonradan değişebilir. Değerler dolardır.
+Orkestratör bu tabloya 24 Kasım 2026 Salı günü karar verdi. Proje sahibi kararı orkestratöre bıraktı. Orkestratör koşulları 25 Kasım 2026 Çarşamba günü düzeltti. Artık tablo yalnız Press'in sınadığı koşulları yazar. Karar sonradan değişebilir. Değerler dolardır.
 
 | Düzey | Koşul | Aylık harcama sınırı |
 | --- | --- | --- |
-| Beginner | Kart eklenmedi | 0 dolar |
+| Beginner | Kart yok | 0 dolar |
 | Growth | Kart eklendi | 1.000 dolar |
-| Intermediate | 3 ay ödeme, son fatura en az 400 dolar | 2.500 dolar |
-| Advance | 6 ay ödeme, son fatura en az 750 dolar | 10.000 dolar |
+| Intermediate | Son fatura en az 400 dolar | 2.500 dolar |
+| Advance | Son fatura en az 750 dolar | 10.000 dolar |
+
+Press düzeyi yükseltmeden önce 3 ödenmiş fatura da ister. Bu kural Press'in kendi kuralıdır. Tablo bu kuralı değiştirmez.
+
+Tabloda `paying_user_since` alanı her düzeyde 0 olur. Press v0.154.1 bu alanı hiçbir kuralda sınamaz. Press'in hazır kaydı bu alana başka sayılar yazar. Örneğin Growth için 3 yazar. Press ödeme ekranı bu sayıyı müşteriye koşul gibi gösterir. Biz alanı 0 yazarız. Böylece müşteri sınanmayan bir koşul görmez.
 
 Power ve Elite düzeyleri kapalıdır. Kurumsal müşterinin sınırını bir insan elle yazar.
 
@@ -42,7 +46,7 @@ Bu notlar Press v0.154.1 sürümünün kodundan çıkarıldı.
 3. 100 dolar sınır da ücretli planı engeller. En ucuz ücretli plan 400 dolardır.
 4. Sınır gerçekten 0 olsaydı Press deneme sitesini de engellerdi. Press `sınır <= toplam` denetimi yapar. 0 dolar 0 dolara eşittir.
 5. Press düzeyi `update_team_tier` kuralıyla yükseltir. Kural 3 ödenmiş fatura ister. Kural yalnız son fatura tutarına bakar.
-6. Kural `paying_user_since` alanını okumaz. Bu yüzden Advance düzeyi 6 ay yerine 3 ay sonra gelebilir.
+6. Kural `paying_user_since` alanını okumaz. Bu yüzden tablo bu alana 0 yazar.
 7. Beginner ve Growth düzeylerinde son fatura eşiği 0 dolardır. Press iki düzeyi bu eşikle sıralar. Ekip 400 dolardan az öderse Press Beginner düzeyini seçebilir.
 
 Bu çelişkiler için Press'e yama yazılmadı. Karar ürün sahibinindir.
