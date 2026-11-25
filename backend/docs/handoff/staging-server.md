@@ -27,6 +27,31 @@ Alpha son kodu çalıştırır. Beta ürün ekibinin deneme ortamıdır. Alpha i
 RC son kabul ortamıdır. RC ile prod ayrı sunucularda çalışır. Prod, müşterilerin kullandığı canlı ortamdır.
 Geçiş sırası alpha, beta, rc ve prod olur.
 
+## İlk kurulum
+
+Bu bölümün görev sahibi Hüseyin Cengiz'dir. Adımlar sunucuda henüz denenmedi.
+
+Bir ortamda ilk kez çalışan sürüm yoktur. Bu durumda `apply` betiği yalnız `ATONOTA_FIRST_INSTALL=1` ile çalışır. Jenkins bu değişkeni sunucuya geçirmez. Bu yüzden ilk kurulumu Hüseyin Cengiz sunucuda elle yapar.
+
+Aşağıdaki örneklerde `<ortam>` ortamın adıdır. Örneğin `alpha` yazın. `<paket>` paketin kimliğidir. Örneğin `backend-1a2b3c4d5e6f-b1` yazın.
+
+1. `/etc/atonota/<ortam>/` altındaki sır dosyalarını açın. Dosya listesi ve anahtarlar [ortamlar belgesinde](../dagitim/ortamlar.md) yazılıdır. Her dosyanın izni `0600` olur. Dosyanın sahibi `deploy-<ortam>` kullanıcısıdır.
+2. `/etc/atonota/edge.env` dosyasını da açın.
+3. Jenkins'te o ortamın dağıtımını başlatın. Jenkins paketi `/srv/atonota/<ortam>/incoming/<paket>` klasörüne kopyalar. Sonra betik "has no running release" hatasıyla durur. Bu hata ilk kurulumda beklenir.
+4. Sunucuya `deploy-<ortam>` kullanıcısıyla girin.
+5. Betiği ilk kurulum değişkeniyle çalıştırın: `ATONOTA_FIRST_INSTALL=1 /srv/atonota/<ortam>/incoming/<paket>/apply <ortam> /srv/atonota/<ortam>/incoming/<paket>`.
+6. Betik veritabanlarını ve Keycloak'ı başlatır. Kiracı sitesi yoksa betik "does not exist" hatasıyla durur. Bu hata da ilk kurulumda beklenir.
+7. Her kiracı sitesini `bench new-site <site adı>` komutuyla açın. Site adları ortam dosyasındaki `ATONOTA_TENANT_SITES` değerindedir. Komutu paketin Compose projesinde, terminalli olarak çalıştırın. Komutun biçimi `remote/common.sh` dosyasındaki `stack` işlevindedir.
+8. `bench new-site` veritabanı kök parolasını sorar. Parolayı soruya yazın. Parolayı komut satırına yazmayın. Parola `tenant-db.env` dosyasındadır.
+9. Sitenin `site_config.json` ayarlarını `tenant-site.production.env.example` listesine göre yazın.
+10. `/srv/atonota/<ortam>/backend-pending` bağlantısını silin.
+11. 5. adımdaki komutu yeniden çalıştırın. Betik siteleri taşır ve bütün servisleri başlatır.
+12. Betik "is current" yazınca ilk kurulum biter. Sonraki sürümleri Jenkins normal yolla taşır.
+
+Press sitesi ayrı adımlarla açılır. Bu adımlar [Press imajı belgesindedir](../dagitim/press-imaji.md). Press yalnız alpha ve beta'da açılır.
+
+prod ve rc ilk kurulumda da sunucu dışı yedek ayarı ister. `offsite.env` dosyası yoksa betik durur.
+
 ## Doğrulama
 
 - Hazırlık sunucusunda `docker compose ls` ile proje adlarını karşılaştırın.
