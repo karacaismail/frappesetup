@@ -4,13 +4,18 @@ The ledger is the "Kaynak defteri" table in src/content/docs/izlenebilirlik.md. 
 and the site documents. It only reads files; it changes nothing.
 
 Rules:
-- The section line carries the verification date (YYYY-MM-DD). A row may carry its own date at the
-  end of the method cell, for example "Kod okuma + deney (2026-11-20)". A row without its own date
-  takes the section date. A row verified on another day than the section date must carry its own
-  date. Both dates must be real calendar days.
-- Each row has a KD-nn number, a claim, a source, a version and a verification method.
+- Dates use the site form "8 Ekim 2026": day, Turkish month name, year, and an optional day name
+  ("22 Kasım 2026 Pazar"). A named day must match the date. A YYYY-MM-DD verification date is
+  refused, because the site does not write dates that way.
+- The first date in the section text is the default verification date. A row may carry its own
+  date at the end of the method cell, for example "Kod okuma + deney (20 Kasım 2026)". A row
+  without its own date takes the section date. A row verified on another day than the section
+  date must carry its own date. Both dates must be real calendar days.
+- Each row has a KD-nn number, a claim, a source, a version and a verification method. A row
+  split from KD-nn may add one capital letter: KD-06A, KD-06B.
 - Each part of the method maps to one of the requirement types: kod okuma, resmi doküman,
-  sürüm notu, deney. A user's own note is a separate type ("kullanıcı notu").
+  sürüm notu, deney. A user's own note is a separate type ("kullanıcı notu"). This repo's own
+  record, contract and decision notes are a separate type too ("proje belgesi").
 - A GitHub link is evidence only when it pins a 40-character commit SHA or a version tag
   (v15.2.0, 26.8.0). Every branch name is rejected: main, master, HEAD, refs/heads/..., version-15.
   The rule covers github.com and raw.githubusercontent.com, in any letter case, with or without a
@@ -19,7 +24,7 @@ Rules:
   class Cf and Default_Ignorable_Code_Point) are removed first, after NFC. Only GitHub links are
   checked; GitLab and others are not.
 - A "(doğrulandı)" mark must cite a known KD row inside its own parentheses, for example
-  "(doğrulandı, KD-01)". A KD number elsewhere on the line belongs to another claim and does not
+  "(doğrulandı, KD-01)" or "(doğrulandı, KD-06A)". A KD number elsewhere on the line belongs to another claim and does not
   count. The search reads NFC text, drops the same invisible characters as the link check, and
   ignores letter case, Turkish dotted and dotless i, and accents, so "(DOĞRULANDI)", "(Doğrulandi)" and "(dogrulandi)" are marks too.
   A .json file is decoded with json.loads first, because the site shows the decoded text, so an
@@ -71,9 +76,18 @@ BASELINE_TOTAL = 63
 
 SECTION = "## Kaynak defteri"
 MARK = re.compile(r"\(\s*dogrulandi")
-NUMBER = re.compile(r"^KD-\d{2,}$")
-CITATION = re.compile(r"\bKD-\d{2,}\b")
-DATE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
+NUMBER = re.compile(r"^KD-\d{2,}[A-Z]?$")
+CITATION = re.compile(r"\bKD-\d{2,}[A-Z]?\b")
+MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+          "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
+DAYS = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
+# "8 Ekim 2026" or "22 Kasım 2026 Pazar". The day name group is optional.
+SITE_DATE = (
+    r"(\d{1,2}) (" + "|".join(MONTHS) + r") (\d{4})"
+    r"(?: (" + "|".join(sorted(DAYS, key=len, reverse=True)) + r")(?!\w))?"
+)
+DATE = re.compile(r"(?<!\w)" + SITE_DATE)
+ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 # Raw HTML the Markdown renderer hides from the reader. A comment and a tag may span lines.
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 HTML_TAG = re.compile(
@@ -84,7 +98,7 @@ HTML_TAG = re.compile(
 )
 # Markdown emphasis and code marks. The mark search skips them, so "(**doğ**rulandı)" is a mark.
 MARKUP_CHARS = frozenset("*_~`")
-ROW_DATE = re.compile(r"^(.*?)\s*\((\d{4}-\d{2}-\d{2})\)\s*$")
+ROW_DATE = re.compile(r"^(.*?)\s*\((" + SITE_DATE + r"|\d{4}-\d{2}-\d{2})\)\s*$")
 SHA = re.compile(r"^[0-9a-f]{40}$", re.IGNORECASE)
 # A version tag: digits with at least one dot, an optional leading v, an optional pre-release.
 TAG = re.compile(r"^v?\d+(?:\.\d+)+(?:-[0-9a-z]+(?:\.[0-9a-z]+)*)?$", re.IGNORECASE)
@@ -111,6 +125,9 @@ METHODS = {
     "sürüm duyurusu": "sürüm notu",
     "deney": "deney",
     "kullanıcı notu": "kullanıcı notu",
+    "proje kaydı": "proje belgesi",
+    "tasarım sözleşmesi": "proje belgesi",
+    "karar notları": "proje belgesi",
 }
 
 
@@ -220,16 +237,45 @@ def moving_links(source):
     return [link for link in GITHUB_LINK.findall(source) if not pinned_github_link(link)]
 
 
-def real_day(text):
+def site_form(year, month, day):
+    """Write a date the way the site does: "8 Ekim 2026"."""
+    return f"{int(day)} {MONTHS[int(month) - 1]} {int(year)}" if 1 <= int(month) <= 12 else ""
+
+
+def read_date(text):
+    """Read one written date. Return (YYYY-MM-DD, error). Exactly one of them is empty."""
+    iso = ISO_DATE.fullmatch(text)
+    if iso:
+        wanted = site_form(*iso.groups())
+        hint = f"{wanted} biçiminde" if wanted else "'8 Ekim 2026' biçiminde"
+        return "", f"tarihi sitedeki gibi {hint} yazın: {text}"
+    found = DATE.fullmatch(text)
+    if not found:
+        return "", f"tarih okunamadı: {text}"
+    day, month, year, day_name = found.groups()
     try:
-        calendar_date.fromisoformat(text)
+        value = calendar_date(int(year), MONTHS.index(month) + 1, int(day))
     except ValueError:
-        return False
-    return True
+        return "", f"tarih geçerli bir gün değil: {text}"
+    if day_name and DAYS[value.weekday()] != day_name:
+        return "", f"gün adı tarihe uymuyor: {text} {DAYS[value.weekday()]} günüdür"
+    return value.isoformat(), ""
+
+
+def section_date(prose):
+    """Return (YYYY-MM-DD or "", errors) for the first date in the section text."""
+    found = DATE.search(prose)
+    iso = ISO_DATE.search(prose)
+    if iso and (not found or iso.start() < found.start()):
+        return "", [f"defter bölümündeki {read_date(iso.group(0))[1]}"]
+    if not found:
+        return "", []
+    value, error = read_date(found.group(0))
+    return value, [f"defter bölümündeki {error}"] if error else []
 
 
 def split_row_date(method):
-    """Split "Kod okuma (2026-11-20)" into ("Kod okuma", "2026-11-20"). No date gives ""."""
+    """Split "Kod okuma (20 Kasım 2026)" into ("Kod okuma", "20 Kasım 2026"). No date gives ""."""
     found = ROW_DATE.match(method)
     return (found.group(1), found.group(2)) if found else (method, "")
 
@@ -266,13 +312,8 @@ def check_ledger(text):
     body = section_lines(text)
     if body is None:
         return [], [f"'{SECTION}' bölümü bulunamadı"]
-    errors = []
     prose = [line for line in body if line.strip() and not line.lstrip().startswith("|")]
-    found = DATE.search(" ".join(prose))
-    date = found.group(1) if found else ""
-    if date and not real_day(date):
-        errors.append(f"defter bölümündeki tarih geçerli bir gün değil: {date}")
-        date = ""
+    date, errors = section_date(" ".join(prose))
     table = [line for line in body if line.lstrip().startswith("|")]
     entries, seen = [], set()
     for line in table[2:]:
@@ -282,13 +323,14 @@ def check_ledger(text):
             errors.append(f"{label}: 5 sütun bekleniyor, {len(row)} var")
             continue
         number, claim, source, version, method = row
-        method, row_date = split_row_date(method)
-        if row_date and not real_day(row_date):
-            errors.append(f"{number}: satır tarihi geçerli bir gün değil: {row_date}")
+        method, row_text = split_row_date(method)
+        row_date, row_error = read_date(row_text) if row_text else ("", "")
+        if row_error:
+            errors.append(f"{number}: satır {row_error}")
         elif not row_date and not date:
             errors.append(
                 f"{number}: doğrulama tarihi yok. Bölüme ya da satırın doğrulama türüne "
-                "(YYYY-MM-DD) biçiminde tarih yazın."
+                "(8 Ekim 2026) biçiminde tarih yazın."
             )
         if not NUMBER.match(number):
             errors.append(f"{number}: numara KD-nn biçiminde olmalı")

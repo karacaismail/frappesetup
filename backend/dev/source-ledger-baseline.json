@@ -5,13 +5,13 @@
     "src/content/docs/admin-shell.md": 1,
     "src/content/docs/app-cercevesi.md": 1,
     "src/content/docs/gereksinimler.md": 1,
-    "src/content/docs/rail-1-press.md": 9,
+    "src/content/docs/rail-1-press.md": 8,
     "src/content/docs/rail-2-gelistirme.md": 2,
     "src/content/docs/rail-2-yapilandirma.md": 6,
     "src/content/docs/rail-3-frontend.md": 2,
-    "src/content/docs/rail-4-keycloak.md": 5,
+    "src/content/docs/rail-4-keycloak.md": 2,
     "src/content/docs/rail-5-ai.md": 1,
     "src/content/docs/yardim-tur.md": 1,
-    "src/data/requirements.json": 33
+    "src/data/requirements.json": 31
   }
 }
