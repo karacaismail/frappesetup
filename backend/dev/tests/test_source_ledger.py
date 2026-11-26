@@ -23,7 +23,7 @@ SHA_LINK = "[app.py](https://github.com/frappe/frappe/blob/6b450a166e076dd842e4d
 TAG_LINK = "[LICENSE](https://github.com/frappe/frappe/blob/v16.51.0/LICENSE)"
 
 
-def page(rows, date_line="Her satır 2026-10-08'de doğrulandı. Hareketli dal kanıt sayılmaz (G-128)."):
+def page(rows, date_line="Her satır 8 Ekim 2026 tarihinde doğrulandı. Hareketli dal kanıt sayılmaz (G-128)."):
     return f"# Başlık\n\n## Kaynak defteri\n\n{date_line}\n\n{HEAD}{rows}\n## Sonraki bölüm\n\nMetin.\n"
 
 
@@ -212,7 +212,7 @@ class LedgerRows(unittest.TestCase):
         self.assertEqual(entries[0].method, "Kaynak dosya")
 
     def test_row_can_carry_its_own_date(self):
-        rows = row() + row("KD-02", "CORS", SHA_LINK, "`6b450a1`", "Kod okuma + deney (2026-11-20)")
+        rows = row() + row("KD-02", "CORS", SHA_LINK, "`6b450a1`", "Kod okuma + deney (20 Kasım 2026)")
         entries, errors = self.check(page(rows))
         self.assertEqual(errors, [])
         self.assertEqual([e.date for e in entries], ["2026-10-08", "2026-11-20"])
@@ -220,28 +220,70 @@ class LedgerRows(unittest.TestCase):
         self.assertEqual(LEDGER.method_types(entries[1].method), {"kod okuma", "deney"})
 
     def test_row_date_must_be_a_real_day(self):
-        _, errors = self.check(page(row(method="Kaynak dosya (2026-02-30)")))
+        _, errors = self.check(page(row(method="Kaynak dosya (30 Şubat 2026)")))
         self.assertTrue(any("tarih" in e for e in errors), errors)
 
     def test_section_date_must_be_a_real_day(self):
-        _, errors = self.check(page(row(), date_line="Her satır 2026-13-01'de doğrulandı."))
+        _, errors = self.check(page(row(), date_line="Her satır 31 Nisan 2026 tarihinde doğrulandı."))
         self.assertTrue(any("tarih" in e for e in errors), errors)
 
     def test_row_with_its_own_date_needs_no_section_date(self):
-        entries, errors = self.check(page(row(method="Kaynak dosya (2026-11-20)"), date_line="Satırlar."))
+        entries, errors = self.check(page(row(method="Kaynak dosya (20 Kasım 2026)"), date_line="Satırlar."))
         self.assertEqual(errors, [])
         self.assertEqual(entries[0].date, "2026-11-20")
 
     def test_row_without_any_date_fails(self):
-        rows = row(method="Kaynak dosya (2026-11-20)") + row("KD-02")
+        rows = row(method="Kaynak dosya (20 Kasım 2026)") + row("KD-02")
         _, errors = self.check(page(rows, date_line="Satırlar."))
         self.assertTrue(any("KD-02" in e and "tarih" in e for e in errors), errors)
 
-    def test_repository_ledger_rows_keep_the_section_date(self):
+    def test_repository_ledger_rows_keep_their_dates(self):
+        # The section says external records were verified on 8 Ekim 2026. The backend sources
+        # were read on 22 Kasım 2026, so those rows carry their own date.
         entries, errors = LEDGER.check_ledger(LEDGER.LEDGER_PAGE.read_text(encoding="utf-8"))
         self.assertEqual(errors, [])
         self.assertTrue(entries)
-        self.assertEqual({e.date for e in entries}, {"2026-10-08"})
+        backend_rows = {"KD-05", "KD-06A", "KD-06B", "KD-06C"}
+        self.assertTrue(backend_rows <= {e.number for e in entries})
+        for entry in entries:
+            with self.subTest(row=entry.number):
+                self.assertEqual(entry.date, "2026-11-22" if entry.number in backend_rows else "2026-10-08")
+
+    def test_site_date_form_is_read(self):
+        for line, day in (
+            ("Kayıtlar 8 Ekim 2026 tarihinde doğrulandı.", "2026-10-08"),
+            ("Kayıtlar 22 Kasım 2026 Pazar günü okundu.", "2026-11-22"),
+            ("Kayıtlar 1 Ocak 2027 Cuma günü okundu.", "2027-01-01"),
+        ):
+            with self.subTest(line=line):
+                entries, errors = self.check(page(row(), date_line=line))
+                self.assertEqual(errors, [])
+                self.assertEqual(entries[0].date, day)
+
+    def test_first_section_date_is_the_row_default(self):
+        line = "Dış kayıtlar 8 Ekim 2026 tarihinde doğrulandı. Backend 22 Kasım 2026 Pazar günü okundu."
+        entries, errors = self.check(page(row(), date_line=line))
+        self.assertEqual(errors, [])
+        self.assertEqual(entries[0].date, "2026-10-08")
+
+    def test_row_date_may_name_the_day(self):
+        entries, errors = self.check(page(row(method="Kod okuma (22 Kasım 2026 Pazar)")))
+        self.assertEqual(errors, [])
+        self.assertEqual(entries[0].date, "2026-11-22")
+        self.assertEqual(entries[0].method, "Kod okuma")
+
+    def test_wrong_day_name_is_rejected(self):
+        _, errors = self.check(page(row(), date_line="Kayıtlar 22 Kasım 2026 Cuma günü okundu."))
+        self.assertTrue(any("gün adı" in e for e in errors), errors)
+        _, errors = self.check(page(row(method="Kod okuma (22 Kasım 2026 Salı)")))
+        self.assertTrue(any("KD-01" in e and "gün adı" in e for e in errors), errors)
+
+    def test_iso_date_is_rejected_in_site_text(self):
+        # The site writes dates as "8 Ekim 2026". A YYYY-MM-DD verification date is refused.
+        _, errors = self.check(page(row(), date_line="Her satır 2026-10-08'de doğrulandı."))
+        self.assertTrue(any("8 Ekim 2026" in e and "biçim" in e for e in errors), errors)
+        _, errors = self.check(page(row(method="Kod okuma (2026-11-20)")))
+        self.assertTrue(any("KD-01" in e and "20 Kasım 2026" in e for e in errors), errors)
 
     def test_empty_fields_are_rejected(self):
         for field in ("claim", "source", "version", "method"):
@@ -257,6 +299,20 @@ class LedgerRows(unittest.TestCase):
         _, errors = self.check(page(row(method="Kod okuma + söylenti")))
         self.assertTrue(any("doğrulama türü" in e for e in errors), errors)
 
+    def test_project_documents_are_their_own_type(self):
+        # A row backed by this repo's own record, contract or decision notes. Like a user's
+        # note, it is not one of the four requirement types and is named as its own type.
+        for method in ("Proje kaydı", "Tasarım sözleşmesi", "Karar notları"):
+            with self.subTest(method=method):
+                self.assertEqual(LEDGER.method_types(method), {"proje belgesi"})
+                _, errors = self.check(page(row(method=method)))
+                self.assertEqual(errors, [])
+        self.assertEqual(LEDGER.method_types("Kod okuma + proje kaydı"), {"kod okuma", "proje belgesi"})
+
+    def test_status_text_is_not_a_method(self):
+        _, errors = self.check(page(row(method="Yerel Press yamalarla açıldı. Sunucu kurma akışı açık iş.")))
+        self.assertTrue(any("doğrulama türü tanınmıyor" in e for e in errors), errors)
+
     def test_methods_map_to_the_requirement_types(self):
         self.assertEqual(LEDGER.method_types("Kod okuma + deney"), {"kod okuma", "deney"})
         self.assertEqual(LEDGER.method_types("Sürüm duyurusu, doküman"), {"sürüm notu", "resmi doküman"})
@@ -267,6 +323,18 @@ class LedgerRows(unittest.TestCase):
         self.assertTrue(any("tekrar" in e for e in errors), errors)
         _, errors = self.check(page(row(no="K-1")))
         self.assertTrue(any("KD-" in e for e in errors), errors)
+        for bad in ("KD-6A", "KD-06AB", "KD-06a", "KD-06-A"):
+            with self.subTest(number=bad):
+                _, errors = self.check(page(row(no=bad)))
+                self.assertTrue(any("KD-" in e and "biçim" in e for e in errors), errors)
+
+    def test_split_row_number_with_one_letter_is_accepted(self):
+        rows = row("KD-06") + row("KD-06A") + row("KD-06B")
+        entries, errors = self.check(page(rows))
+        self.assertEqual(errors, [])
+        self.assertEqual([e.number for e in entries], ["KD-06", "KD-06A", "KD-06B"])
+        _, errors = self.check(page(row("KD-06A") + row("KD-06A")))
+        self.assertTrue(any("tekrar" in e for e in errors), errors)
 
     def test_short_rows_are_rejected(self):
         _, errors = self.check(page("| KD-01 | Frappe MIT | x |\n"))
@@ -404,6 +472,15 @@ class VerifiedMarks(unittest.TestCase):
         errors = self.marks({}, known=("KD-01",))
         self.assertTrue(any("KD-99" in e for e in errors), errors)
         self.assertFalse(any("atıfsız" in e for e in errors), errors)
+
+    def test_lettered_citation_counts_as_that_row(self):
+        self.write("a.md", "Kayıt (doğrulandı, KD-06A).\n")
+        self.assertEqual(self.marks({}, known=("KD-06A",)), [])
+        errors = self.marks({}, known=("KD-06",))
+        self.assertTrue(any("KD-06A defterde yok" in e for e in errors), errors)
+        self.write("a.md", "Kayıt (doğrulandı, KD-06D).\n")
+        errors = self.marks({}, known=("KD-06A",))
+        self.assertTrue(any("KD-06D defterde yok" in e for e in errors), errors)
 
     def test_upper_case_mark_with_citation_passes(self):
         self.write("a.md", "İddia (DOĞRULANDI, KD-01).\nİddia (Doğrulandı: KD-01).\n")
