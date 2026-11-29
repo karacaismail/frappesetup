@@ -37,8 +37,8 @@ Müşteri 27 Kasım 2026 Cuma günü birleştirme ve commit kimliği kuralını 
 
 1. `metafrappe` depolarında PR'ları ProPR birleştirir.
 2. `metafrappe` depolarında ProPR'ın her commit'inde yazar ve committer `karacaismail <35493655+karacaismail@users.noreply.github.com>` olur.
-3. `metafrappe` depolarında GitHub'ın birleştirme servisi son birleşme commit'inin committer alanına GitHub yazar. Müşteri bu tek istisnayı yalnız `metafrappe` depoları için kabul etti.
-4. `karacaismail/frappesetup` deposunda PR'ları orkestratör yerelde `--no-ff` ile birleştirir ve GitHub'a gönderir. Commit kimliği `karacaismail` olur. Yazar koruması açık kalır.
+3. GitHub'ın birleştirme servisi son birleşme commit'inin committer alanına GitHub yazar. Müşteri bu tek istisnayı kabul etti. İstisna `metafrappe` depolarında ve `karacaismail/frappesetup` deposunda geçerlidir.
+4. `karacaismail/frappesetup` deposunda PR'ları Committer `gh pr merge --merge` komutuyla birleştirir. Bu, T-4 kuralıdır. Müşteri bu kuralı 29 Kasım 2026 Pazar günü onayladı. Orkestratör PR birleştirmez. Committer birleştirmeden önce commit kimliğini denetler.
 
 ProPR kuralı `metafrappe` depolarında ProPR'ın üç commit türünü kapsar:
 
@@ -63,7 +63,7 @@ PROPR_AGENT_COMMIT_AUTHOR_EMAIL=35493655+karacaismail@users.noreply.github.com
 
 Bu iki değişkeni boş bırakmayın. Bu iki değişkeni silmeyin. Değişken boş kalırsa ProPR yazar alanına `propr-dev[bot]` yazar.
 
-ProPR Git'i hook'lar kapalı çalıştırır. Hook, Git'in her commit'te çalıştırdığı denetimdir. Bu yüzden `metafrappe` depolarında yazar koruması ProPR commit'lerini denetlemez. Kimliği yalnız bu iki değişken korur. `karacaismail/frappesetup` deposunda birleştirmeyi orkestratör yerelde yapar. Bu depoda yazar koruması açık kalır.
+ProPR Git'i hook'lar kapalı çalıştırır. Hook, Git'in her commit'te çalıştırdığı denetimdir. Bu yüzden `metafrappe` depolarında yazar koruması ProPR commit'lerini denetlemez. Kimliği yalnız bu iki değişken korur. `karacaismail/frappesetup` deposunda birleştirmeyi Committer `gh pr merge --merge` ile yapar (T-4). Bu depoda commit'ler yerel `git commit` ile oluşur. Yazar koruması bu commit'leri denetler.
 
 ### Eski kurulumdan kalan bölümler
 
@@ -680,7 +680,7 @@ LC_ALL=C sed -i '' -E '/(^|;)[0-9a-f]{40}$/d' ~/.zsh_history
 
 5. İndirilenler klasöründeki `.pem` dosyasını çöp kutusuna taşıyabilirsiniz. ProPR bu dosyanın kendi kopyasını sakladı.
 6. ProPR'da ajan tanımlı değildir. Bu durum bilinçli bir seçimdir.
-7. `metafrappe` depoları için GitHub izinlerini ve "Yapmayın" bölümünü K-64 ile AJA-2553 kuralına göre gözden geçirin. `karacaismail/frappesetup` deposunda ProPR kullanılmaz; birleştirmeyi orkestratör yerelde `--no-ff` ile yapar ve yazar koruması açık kalır. Bu belge değişkenlerin çalıştığını doğrulamaz. ProPR'ın gerçek bir commit'i denetlenmedi.
+7. `metafrappe` depoları için GitHub izinlerini ve "Yapmayın" bölümünü K-64 ile AJA-2553 kuralına göre gözden geçirin. `karacaismail/frappesetup` deposunda ProPR kullanılmaz. Bu depoda birleştirmeyi Committer `gh pr merge --merge` ile yapar (T-4). Bu belge değişkenlerin çalıştığını doğrulamaz. ProPR'ın gerçek bir commit'i denetlenmedi.
 
 ## 11. Yapmayın
 
