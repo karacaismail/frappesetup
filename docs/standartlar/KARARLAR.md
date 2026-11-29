@@ -1,6 +1,6 @@
 # Proje sahibinin kararları
 
-Bu dosya dört günün kararlarını toplar. İlk gün 20 Kasım 2026 Cuma günüdür. Son gün 23 Kasım 2026 Pazartesi günüdür.
+Bu dosya sekiz günün kararlarını toplar. İlk gün 20 Kasım 2026 Cuma günüdür. Son gün 27 Kasım 2026 Cuma günüdür.
 
 Çalışma Frappe için kod standartlarıyla başladı. Sonra mobil uygulamaya ve KVKK uyumuna genişledi.
 
@@ -70,6 +70,7 @@ Bu dosyanın iki kopyası var. Biri `rules ai` klasöründe, öteki frappesetup 
 23. Bütün kod adları İngilizce ve ASCII olur. Eski adlar da kurallara göre güncellenir (Karar 40).
 24. Kural dosyasının sınırı varsayılan olarak 36.000 bayttır. Özel durumda en çok 39.000 bayttır (Karar 41).
 25. AtonotA Login bağımsız ve ücretli bir üründür. Ürünün geliştirilmesi MVP sonrasıdır (Karar 42).
+26. Varsayılan dil İngiliz İngilizcesidir (`en-GB`). Ölçü birimi kullanıcının ülkesine göre seçilir (Karar 44).
 
 ## 20 Kasım 2026 Cuma günü
 
@@ -902,6 +903,70 @@ Sitedeki karşılığı şudur:
 - Ürün sayfası sitenin “AtonotA Login” bölümüdür.
 - Sitedeki karar kaydı K-61'dir.
 - Ürünün fazı P7'dir. Gereksinimler G-157 ile başlar.
+
+### Karar 43. GILT kuralları onaylandı
+
+Proje sahibi GILT kuralını 27 Kasım 2026 Cuma günü onayladı.
+GILT, arayüzün birden çok dili desteklemesi için gereken hazırlıkları kapsar.
+Proje sahibi şöyle dedi: "Evet, onaylıyorum".
+Onay kaydı AJA-1350 işindedir.
+
+Kuralları ekleyen Git kaydı (commit) `d8822566` kimliğini taşır.
+Onay şu kapsamı içerir:
+
+- Sunucu tarafındaki `frappe-python-standartlari.md` dosyasının M-9 kuralı onaylandı.
+- Arayüz tarafındaki `headless-frontend-standartlari.md` dosyasının GILT bölümü onaylandı. Bölüm, IC-9 ile IC-16 arasındaki kuralları kapsar. AD-11 ve AX-9 kuralları da onaylandı.
+- G-73 gereksinimindeki GILT altyapısı onaylandı.
+
+Bu onay, G-73 gereksinimindeki kapsamı korur.
+İlk kullanılabilir sürümde yalnız dil altyapısı kurulur.
+Metin çevirisi ve varsayılan dili İngilizce yapma işi sonraya kalır.
+
+Karar 44, varsayılan dili İngilizce yapma işinin ertelenmesi hükmünü kaldırdı.
+Kaynak dil ve kullanıcı tercihi için Karar 44 geçerlidir.
+
+### Karar 44. Varsayılan dil İngiliz İngilizcesi olacak
+
+Proje sahibi dil kararını 27 Kasım 2026 Cuma günü verdi.
+Kararın kaydı AJA-1407 işindedir.
+
+Karar şu beş kuralı içerir:
+
+1. Varsayılan dil İngiliz İngilizcesidir (`en-GB`).
+2. Bütün içerik önce İngiliz İngilizcesiyle yazılır. Türkçe ve diğer diller kullanıcının tercihiyle sunulur.
+3. Bütün kod İngilizce yazılır. Karar 40 bu kuralı zaten belirler.
+4. Ölçü birimi kullanıcının ülkesine göre seçilir. Uzunluk için metre ya da inç kullanılır. Ağırlık için kilogram ya da libre kullanılır.
+5. GILT altyapısı MVP'de tamamlanır. MVP, ürünün ilk kullanılabilir sürümüdür. Mimar, üst yapının kapsamını AJA-1408 işinde araştırır.
+
+Bu karar, Karar 43'teki varsayılan dili İngilizce yapmayı erteleme hükmünü kaldırır.
+Karar 43'ün GILT altyapısına ilişkin onayı geçerlidir.
+Bu karar üst yapının kapsamını belirlemez.
+
+### Karar 45. Depo ayrımına göre PR birleştirme ve commit kimliği
+
+Müşteri bu kuralı 27 Kasım 2026 Cuma günü koydu. Kural değişmez. Kuralı yalnız müşterinin açık yeni kararı değiştirir. İlk kararın kaydı AJA-1489 işindedir.
+
+Müşteri 28 Kasım 2026 Cumartesi günü depo ayrımını netleştirdi. Bu kararın kaydı AJA-2553 işindedir. ProPR, `karacaismail/frappesetup` deposuna erişemiyor. ProPR yalnız `metafrappe` depolarında çalışır.
+
+Müşteri 29 Kasım 2026 Pazar günü birleştirme kural dosyasını onayladı. Dosyadaki T-4 kuralı frappesetup deposunun birleştirme yolunu değiştirdi. Eski kurala göre bu depoda orkestratör birleştiriyordu. Bu eski kural kalktı.
+
+Karar şu altı kuralı içerir:
+
+1. `karacaismail/frappesetup` deposunda PR'ları Committer `gh pr merge --merge` komutuyla birleştirir. Bu, T-4 kuralıdır. Müşteri bu kuralı 29 Kasım 2026 Pazar günü onayladı. Orkestratör PR birleştirmez. Commit'ler yerel `git commit` ile oluşur. Yazar koruması bu commit'leri denetler.
+2. `metafrappe` depolarında PR'ları ProPR birleştirir.
+3. `metafrappe` depolarında ProPR'ın her commit'inde yazar ve committer `karacaismail <35493655+karacaismail@users.noreply.github.com>` olur. Kural üç commit türünü kapsar. Bunlar ana dalı PR dalına birleştiren commit, çakışma çözen commit ve ProPR düzeltme commit'idir.
+4. `metafrappe` depolarında kimliği iki değişken verir. Değişkenler şunlardır: `PROPR_AGENT_COMMIT_AUTHOR_NAME=karacaismail` ve `PROPR_AGENT_COMMIT_AUTHOR_EMAIL=35493655+karacaismail@users.noreply.github.com`. Değişkenler boş bırakılmaz ve silinmez.
+5. GitHub'ın birleştirme servisi son birleşme commit'inin committer alanına GitHub yazar. Müşteri bu tek istisnayı kabul etti. İstisna `metafrappe` depolarında ve `karacaismail/frappesetup` deposunda geçerlidir.
+6. `metafrappe` depolarında ProPR Git'i hook'lar kapalı çalıştırır. Yazar koruması ProPR commit'lerini denetlemez. Kimliği değişkenler korur.
+
+Bu karar eski kuralın yerine geçer. Eski kurala göre ProPR yalnız gözlemciydi. Birleştirmeyi kapı betiği yapıyordu.
+
+Sitedeki karşılığı şudur:
+
+- Sitedeki karar kaydı K-64'tür. İş tanımı bu kararı K-62 diye anıyordu. K-62 ve K-63 numaraları sitede zaten kullanılıyordu.
+- Kuralı sitenin “ProPR” sayfası anlatır.
+- Kurulum adımları `Propr_setup/propr_setup.md` belgesindedir.
+- Committer'ın denetimi `review-template.md` dosyasındadır.
 
 ## Modellerin kararları
 

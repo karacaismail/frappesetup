@@ -9,12 +9,26 @@ import frappe
 from frappe import _
 
 REVIEW_DOCTYPE = "PTR Recovery Review"
+# AJA-421: only a named person with this role decides. System Manager alone is not enough.
+REVIEWER_ROLE = "Recovery Reviewer"
 OPEN = "Open"
 DECISIONS = ("Approved", "Rejected")
 MAX_EMAIL_LENGTH = 254
 
 
+def request_review(email: str) -> None:
+	# The request does the same work for every address. The account lookup and the new
+	# record run later in a background job, so the answer time does not show who has an account.
+	# The queued address is cut one character past the limit. open_review still rejects it.
+	frappe.enqueue(
+		"press_tr.press_identity.recovery.open_review",
+		queue="short",
+		email=(email or "").strip()[: MAX_EMAIL_LENGTH + 1],
+	)
+
+
 def open_review(email: str) -> None:
+	# Runs in a background job. The request never waits for this lookup.
 	address = (email or "").strip().lower()
 	if not address or len(address) > MAX_EMAIL_LENGTH or "@" not in address:
 		return
@@ -41,14 +55,66 @@ FIELDS = ("identity_link", "status", "requested_at", "review_note", "reviewed_by
 FIXED_WHILE_OPEN = ("identity_link", "requested_at", "reviewed_by", "reviewed_at")
 
 
+DATETIME_FIELDS = ("requested_at", "reviewed_at")
+
+
 def _value(record, field):
-	# Stored datetimes and API strings compare by their text form.
+	# The database gives a datetime. An API client may send the same moment as
+	# "2026-11-20 10:00:00" or as "2026-11-20T10:00:00", so dates compare by value.
 	value = getattr(record, field, None)
-	return "" if value is None else str(value)
+	if value is None or value == "":
+		return None
+	if field in DATETIME_FIELDS:
+		try:
+			return frappe.utils.get_datetime(value)
+		except (TypeError, ValueError, OverflowError):
+			# An unreadable date never matches a stored one.
+			return str(value)
+	return str(value)
 
 
 def _changed(doc, previous, fields):
 	return [field for field in fields if _value(doc, field) != _value(previous, field)]
+
+
+def ensure_reviewer_role() -> None:
+	"""Opens the reviewer role when it is missing. Runs after install and migrate (AJA-421).
+
+	The role is not a fixture. Frappe rewrites every fixture record on each migrate (AJA-857).
+	An existing role is left alone, so a change made on the site stays.
+	"""
+	if frappe.db.exists("Role", REVIEWER_ROLE):
+		return
+	frappe.get_doc(doctype="Role", role_name=REVIEWER_ROLE, desk_access=1, is_custom=1).insert(
+		ignore_permissions=True
+	)
+
+
+def require_reviewer(doc) -> str:
+	"""Return the session user if they may decide this recovery review, else raise PermissionError.
+
+	DocType permissions can be widened by a System Manager in Role Permissions Manager,
+	so the decision step checks the role itself.
+	"""
+	reviewer = frappe.session.user
+	if reviewer in ("Guest", "Administrator"):
+		# Administrator gets every role and is a shared account, so the reviewer would not be named.
+		frappe.throw(
+			_("A named recovery reviewer must make this decision.", context="press_tr"),
+			frappe.PermissionError,
+		)
+	if REVIEWER_ROLE not in frappe.get_roles(reviewer):
+		frappe.throw(
+			_("Only a Recovery Reviewer can decide a recovery request.", context="press_tr"),
+			frappe.PermissionError,
+		)
+	owner = frappe.db.get_value("PTR Identity Link", doc.identity_link, "user")
+	if reviewer == owner:
+		frappe.throw(
+			_("The account owner cannot review their own recovery request.", context="press_tr"),
+			frappe.PermissionError,
+		)
+	return reviewer
 
 
 def check_decision(doc) -> None:
@@ -72,13 +138,7 @@ def check_decision(doc) -> None:
 		return
 	if doc.status not in DECISIONS:
 		frappe.throw(_("Choose Approved or Rejected.", context="press_tr"), frappe.PermissionError)
-	reviewer = frappe.session.user
-	owner = frappe.db.get_value("PTR Identity Link", doc.identity_link, "user")
-	if reviewer in ("Guest", owner):
-		frappe.throw(
-			_("The account owner cannot review their own recovery request.", context="press_tr"),
-			frappe.PermissionError,
-		)
+	reviewer = require_reviewer(doc)
 	if not (doc.review_note or "").strip():
 		frappe.throw(_("Write a review note before you decide.", context="press_tr"), frappe.PermissionError)
 	doc.reviewed_by = reviewer

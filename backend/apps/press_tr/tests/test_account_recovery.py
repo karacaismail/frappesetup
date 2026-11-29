@@ -9,17 +9,27 @@ Expected behaviour comes from the G-163 gap table (AJA-354, rows 3, 5 and 11):
 import ast
 import json
 import unittest
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 APP = Path(__file__).resolve().parents[1] / "press_tr"
 DOCTYPE = APP / "press_identity/doctype/ptr_recovery_review/ptr_recovery_review.json"
+FIXTURES = APP / "fixtures"
+SETUP_STEP = "press_tr.press_identity.recovery.ensure_reviewer_role"
+REVIEWER = "Recovery Reviewer"
 
 
-def _framework(user=None, link=None, open_review=False, session_user="reviewer@example.test"):
+def _framework(
+	user=None, link=None, open_review=False, session_user="reviewer@example.test", roles=(REVIEWER,)
+):
 	framework = Mock()
 	framework.session = SimpleNamespace(user=session_user)
+	# Administrator receives every role from frappe.get_roles, so the stand-in does the same.
+	framework.get_roles.side_effect = lambda user=None: (
+		[REVIEWER, "System Manager", "Administrator"] if session_user == "Administrator" else list(roles)
+	)
 
 	def get_value(doctype, filters, field):
 		if doctype == "User":
@@ -31,6 +41,10 @@ def _framework(user=None, link=None, open_review=False, session_user="reviewer@e
 	framework.db.get_value.side_effect = get_value
 	framework.db.exists.return_value = open_review
 	framework.throw.side_effect = PermissionError
+	# Stand-in for frappe.utils.get_datetime: both "2026-11-20 10:00:00" and "2026-11-20T10:00:00" parse.
+	framework.utils.get_datetime.side_effect = lambda value: (
+		value if isinstance(value, datetime) else datetime.fromisoformat(value)
+	)
 	return framework
 
 
@@ -88,6 +102,64 @@ class RecoveryRequestTest(unittest.TestCase):
 		framework.get_doc.assert_not_called()
 
 
+class RecoveryRequestQueueTest(unittest.TestCase):
+	# AJA-505: the account lookup ran inside the request. An address with an account took
+	# more queries than one without, so the answer time showed who has an account.
+	def setUp(self):
+		from press_tr.press_identity import recovery
+
+		self.recovery = recovery
+
+	def test_request_does_the_same_work_for_every_address(self):
+		calls = []
+		for user, link, email in (
+			("customer@example.test", "link-1", "customer@example.test"),
+			("customer@example.test", None, "customer@example.test"),
+			(None, None, "nobody@example.test"),
+		):
+			with self.subTest(email=email, link=link):
+				framework = _framework(user=user, link=link)
+				with patch.object(self.recovery, "frappe", framework):
+					self.recovery.request_review(f"  {email} ")
+				# The request itself never looks up the account and never writes a record.
+				framework.db.get_value.assert_not_called()
+				framework.db.exists.assert_not_called()
+				framework.get_doc.assert_not_called()
+				framework.enqueue.assert_called_once()
+				calls.append(framework.enqueue.call_args)
+		job = calls[0]
+		self.assertEqual(job.args, ("press_tr.press_identity.recovery.open_review",))
+		self.assertEqual(job.kwargs["email"], "customer@example.test")
+		self.assertEqual(calls[1], calls[0])
+		self.assertEqual(
+			{key: value for key, value in calls[2].kwargs.items() if key != "email"},
+			{key: value for key, value in job.kwargs.items() if key != "email"},
+		)
+
+	def test_request_does_not_queue_an_unbounded_address(self):
+		framework = _framework()
+		with patch.object(self.recovery, "frappe", framework):
+			self.recovery.request_review("a" * 10_000 + "@example.test")
+		queued = framework.enqueue.call_args.kwargs["email"]
+		# The stored job stays small, and the background job still rejects the long address.
+		self.assertEqual(len(queued), self.recovery.MAX_EMAIL_LENGTH + 1)
+
+	def test_recovery_route_queues_the_request(self):
+		tree = ast.parse((APP / "api/account.py").read_text(encoding="utf-8"))
+		route = next(
+			node
+			for node in ast.walk(tree)
+			if isinstance(node, ast.FunctionDef) and node.name == "request_recovery"
+		)
+		called = {
+			node.func.id
+			for node in ast.walk(route)
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+		}
+		self.assertIn("request_review", called)
+		self.assertNotIn("open_review", called)
+
+
 class RecoveryDecisionTest(unittest.TestCase):
 	def setUp(self):
 		from press_tr.press_identity import recovery
@@ -111,8 +183,8 @@ class RecoveryDecisionTest(unittest.TestCase):
 			get_doc_before_save=lambda: previous,
 		)
 
-	def _check(self, doc, session_user="reviewer@example.test"):
-		framework = _framework(user="customer@example.test", session_user=session_user)
+	def _check(self, doc, session_user="reviewer@example.test", roles=(REVIEWER,)):
+		framework = _framework(user="customer@example.test", session_user=session_user, roles=roles)
 		with (
 			patch.object(self.recovery, "frappe", framework),
 			patch.object(self.recovery, "_", lambda text, context=None: text),
@@ -143,6 +215,64 @@ class RecoveryDecisionTest(unittest.TestCase):
 		for doc, user in cases:
 			with self.subTest(user=user, note=doc.review_note), self.assertRaises(PermissionError):
 				self._check(doc, session_user=user)
+
+	def test_system_manager_without_reviewer_role_cannot_decide(self):
+		# AJA-421, acceptance 1: System Manager alone is not enough to approve a recovery request.
+		for roles in (("System Manager",), ()):
+			for status in ("Approved", "Rejected"):
+				doc = self._doc(status, before="Open")
+				with self.subTest(roles=roles, status=status), self.assertRaises(PermissionError):
+					self._check(doc, session_user="manager@example.test", roles=roles)
+				self.assertIsNone(doc.reviewed_by)
+				self.assertIsNone(doc.reviewed_at)
+
+	def test_reviewer_role_approves_another_persons_request(self):
+		# AJA-421, acceptance 2.
+		doc = self._doc("Approved", before="Open")
+		framework = self._check(doc, session_user="reviewer@example.test", roles=(REVIEWER,))
+		self.assertEqual(doc.reviewed_by, "reviewer@example.test")
+		self.assertIs(doc.reviewed_at, framework.utils.now_datetime.return_value)
+		framework.get_roles.assert_called_with("reviewer@example.test")
+
+	def test_owner_with_reviewer_role_cannot_approve_own_request(self):
+		# AJA-421, acceptance 3: the role does not lift the owner rule.
+		doc = self._doc("Approved", before="Open")
+		with self.assertRaises(PermissionError):
+			self._check(doc, session_user="customer@example.test", roles=(REVIEWER, "System Manager"))
+		self.assertIsNone(doc.reviewed_by)
+
+	def test_administrator_cannot_decide(self):
+		# Administrator holds every role and is a shared account, so the decision would have no named reviewer.
+		doc = self._doc("Approved", before="Open")
+		with self.assertRaises(PermissionError):
+			self._check(doc, session_user="Administrator")
+		self.assertIsNone(doc.reviewed_by)
+
+	def test_reviewer_role_name_is_one_constant(self):
+		self.assertEqual(self.recovery.REVIEWER_ROLE, REVIEWER)
+
+	def test_require_reviewer_returns_the_named_reviewer(self):
+		doc = self._doc("Approved", before="Open")
+		framework = _framework(user="customer@example.test")
+		with (
+			patch.object(self.recovery, "frappe", framework),
+			patch.object(self.recovery, "_", lambda text, context=None: text),
+		):
+			self.assertEqual(self.recovery.require_reviewer(doc), "reviewer@example.test")
+		for user, roles in (
+			("Guest", (REVIEWER,)),
+			("Administrator", (REVIEWER,)),
+			("manager@example.test", ("System Manager",)),
+			("customer@example.test", (REVIEWER,)),
+		):
+			framework = _framework(user="customer@example.test", session_user=user, roles=roles)
+			with (
+				self.subTest(user=user),
+				patch.object(self.recovery, "frappe", framework),
+				patch.object(self.recovery, "_", lambda text, context=None: text),
+				self.assertRaises(PermissionError),
+			):
+				self.recovery.require_reviewer(doc)
 
 	def test_decision_is_final(self):
 		for before, after in (("Approved", "Open"), ("Rejected", "Approved"), ("Approved", "Rejected")):
@@ -228,6 +358,42 @@ class RecoveryRecordFreezeTest(unittest.TestCase):
 		doc = self._set_value_through_api(self.STORED, "review_note", self.STORED["review_note"])
 		self.assertEqual(doc.reviewed_by, "reviewer@example.test")
 
+	def test_dates_compare_by_value_not_by_text(self):
+		# The database returns a datetime. An API client may send it back in Frappe form or in ISO form
+		# with "T". Both name the same moment, so the decision goes through (orchestrator test, AJA-410).
+		stored = self.STORED | {
+			"status": "Open",
+			"review_note": "",
+			"reviewed_by": None,
+			"reviewed_at": None,
+			"requested_at": datetime(2026, 11, 20, 10, 0, 0, 123456),
+		}
+		for text in ("2026-11-20 10:00:00.123456", "2026-11-20T10:00:00.123456"):
+			with self.subTest(text=text):
+				previous = SimpleNamespace(**stored)
+				doc = SimpleNamespace(**stored, get_doc_before_save=lambda: previous)
+				doc.requested_at = text
+				doc.status = "Approved"
+				doc.review_note = "Identity confirmed by phone call."
+				framework = _framework(session_user="reviewer@example.test")
+				framework.db.get_value.side_effect = lambda doctype, name, column: "customer@example.test"
+				with (
+					patch.object(self.recovery, "frappe", framework),
+					patch.object(self.recovery, "_", lambda text, context=None: text),
+				):
+					self.recovery.check_decision(doc)
+				self.assertEqual(doc.reviewed_by, "reviewer@example.test")
+
+	def test_a_different_date_is_still_a_change_in_either_form(self):
+		stored = self.STORED | {"requested_at": datetime(2026, 11, 20, 10, 0)}
+		for text in ("2026-11-22 08:00:00", "2026-11-22T08:00:00"):
+			with self.subTest(text=text), self.assertRaises(PermissionError):
+				self._set_value_through_api(stored, "requested_at", text)
+		open_record = stored | {"status": "Open", "review_note": "", "reviewed_by": None, "reviewed_at": None}
+		for text in ("2026-11-22 08:00:00", "2026-11-22T08:00:00"):
+			with self.subTest(open_text=text), self.assertRaises(PermissionError):
+				self._set_value_through_api(open_record, "requested_at", text)
+
 	def test_new_record_cannot_arrive_already_reviewed(self):
 		framework = _framework()
 		doc = SimpleNamespace(
@@ -262,7 +428,7 @@ class RecoveryRouteTest(unittest.TestCase):
 		returns = [ast.unparse(node.value) for node in ast.walk(route) if isinstance(node, ast.Return)]
 		self.assertEqual(returns, ["{'received': True}"])
 		calls = {ast.unparse(node.func) for node in ast.walk(route) if isinstance(node, ast.Call)}
-		self.assertIn("open_review", calls)
+		self.assertIn("request_review", calls)
 
 	def test_review_doctype_is_desk_only_with_final_states(self):
 		doc = json.loads(DOCTYPE.read_text(encoding="utf-8"))
@@ -277,9 +443,153 @@ class RecoveryRouteTest(unittest.TestCase):
 		self.assertTrue(fields["identity_link"].get("set_only_once"))
 		self.assertTrue(all(field.get("description") for field in doc["fields"]))
 		roles = {permission["role"]: permission for permission in doc["permissions"]}
-		self.assertEqual(set(roles), {"System Manager"})
-		self.assertFalse(roles["System Manager"].get("create"))
-		self.assertFalse(roles["System Manager"].get("delete"))
+		self.assertEqual(set(roles), {"System Manager", REVIEWER})
+		# AJA-421: System Manager only reads. Only the reviewer role writes the decision.
+		manager = roles["System Manager"]
+		self.assertTrue(manager.get("read"))
+		for right in ("write", "create", "delete", "submit", "cancel", "amend"):
+			self.assertFalse(manager.get(right), right)
+		reviewer = roles[REVIEWER]
+		for right in ("read", "write", "report"):
+			self.assertTrue(reviewer.get(right), right)
+		for right in ("create", "delete", "submit", "cancel", "amend"):
+			self.assertFalse(reviewer.get(right), right)
+
+
+class ReviewerRoleSetupTest(unittest.TestCase):
+	"""AJA-421, AJA-857: a setup step opens the role, not a fixture.
+
+	Frappe rewrites every fixture record on each migrate. The setup step opens the role
+	only when it is missing and leaves an existing role alone.
+	"""
+
+	def setUp(self):
+		from press_tr.press_identity import recovery
+
+		self.recovery = recovery
+
+	def _hooks(self):
+		tree = ast.parse((APP / "hooks.py").read_text(encoding="utf-8"))
+		return {
+			node.targets[0].id: node.value
+			for node in tree.body
+			if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+		}
+
+	def _ensure(self, existing):
+		framework = Mock()
+		framework.db.exists.return_value = existing
+		with patch.object(self.recovery, "frappe", framework):
+			self.recovery.ensure_reviewer_role()
+		return framework
+
+	def test_no_fixture_opens_the_role(self):
+		self.assertFalse((FIXTURES / "role.json").exists())
+		if FIXTURES.exists():
+			for path in FIXTURES.glob("*.json"):
+				records = json.loads(path.read_text(encoding="utf-8"))
+				self.assertNotIn(REVIEWER, {record.get("name") for record in records}, path.name)
+		self.assertNotIn("fixtures", self._hooks())
+
+	def test_setup_step_runs_after_install_and_migrate(self):
+		hooks = self._hooks()
+		for name in ("after_install", "after_migrate"):
+			with self.subTest(hook=name):
+				self.assertIn(SETUP_STEP, ast.literal_eval(hooks[name]))
+
+	def test_missing_role_is_opened(self):
+		framework = self._ensure(existing=None)
+		framework.db.exists.assert_called_once_with("Role", REVIEWER)
+		framework.get_doc.assert_called_once_with(
+			doctype="Role", role_name=REVIEWER, desk_access=1, is_custom=1
+		)
+		framework.get_doc.return_value.insert.assert_called_once_with(ignore_permissions=True)
+
+	def test_existing_role_is_left_alone(self):
+		# A second install or migrate finds the role and changes nothing, so it raises no error.
+		for _attempt in range(2):
+			framework = self._ensure(existing=REVIEWER)
+			framework.get_doc.assert_not_called()
+			framework.db.set_value.assert_not_called()
+
+	def test_user_validate_hook_guards_the_role(self):
+		hooks = ast.literal_eval(
+			next(
+				node.value
+				for node in ast.parse((APP / "hooks.py").read_text(encoding="utf-8")).body
+				if isinstance(node, ast.Assign) and node.targets[0].id == "doc_events"
+			)
+		)
+		self.assertEqual(
+			hooks["User"],
+			{
+				"on_update": "press_tr.press_identity.accounts.revoke_disabled_user_keys",
+				"validate": "press_tr.press_identity.accounts.guard_reviewer_role",
+			},
+		)
+
+
+class ReviewerRoleGrantTest(unittest.TestCase):
+	"""AJA-421: only Administrator gives or takes the reviewer role.
+
+	A System Manager can edit users in Desk. Without this check a taken over
+	System Manager account could give itself the role and approve requests.
+	"""
+
+	def setUp(self):
+		from press_tr.press_identity import accounts
+
+		self.accounts = accounts
+
+	def _user(self, before, after):
+		previous = (
+			None if before is None else SimpleNamespace(roles=[SimpleNamespace(role=r) for r in before])
+		)
+		return SimpleNamespace(
+			name="operator@example.test",
+			roles=[SimpleNamespace(role=role) for role in after],
+			get_doc_before_save=lambda: previous,
+		)
+
+	def _validate(self, doc, session_user):
+		framework = Mock()
+		framework.session = SimpleNamespace(user=session_user)
+		framework.throw.side_effect = PermissionError
+		with (
+			patch.object(self.accounts, "frappe", framework),
+			patch.object(self.accounts, "_", lambda text, context=None: text),
+		):
+			self.accounts.guard_reviewer_role(doc, "validate")
+		return framework
+
+	def test_system_manager_cannot_give_or_take_the_role(self):
+		for before, after in (
+			(["System Manager"], ["System Manager", REVIEWER]),
+			(["System Manager", REVIEWER], ["System Manager"]),
+			(None, ["System Manager", REVIEWER]),
+		):
+			with self.subTest(before=before, after=after), self.assertRaises(PermissionError):
+				self._validate(self._user(before, after), "manager@example.test")
+
+	def test_administrator_gives_and_takes_the_role(self):
+		for before, after in (
+			(["System Manager"], ["System Manager", REVIEWER]),
+			(["System Manager", REVIEWER], ["System Manager"]),
+			(None, [REVIEWER]),
+		):
+			with self.subTest(before=before, after=after):
+				framework = self._validate(self._user(before, after), "Administrator")
+				framework.throw.assert_not_called()
+
+	def test_other_role_changes_are_not_blocked(self):
+		for before, after in (
+			(["System Manager"], ["System Manager", "Press Admin"]),
+			([REVIEWER], [REVIEWER, "Press Admin"]),
+			(None, ["Press User"]),
+		):
+			with self.subTest(before=before, after=after):
+				framework = self._validate(self._user(before, after), "manager@example.test")
+				framework.throw.assert_not_called()
 
 
 if __name__ == "__main__":
