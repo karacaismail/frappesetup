@@ -12,14 +12,14 @@ ProPR, GitHub'daki PR'ları izleyen açık kaynak bir uygulamadır. ProPR bu bil
 
 ## Birleştirme kuralı
 
-Müşteri 27 Kasım 2026 Cuma günü birleştirme ve commit kimliği kuralını koydu. Müşteri 28 Kasım 2026 Cumartesi günü depo ayrımını netleştirdi. Kural değişmez. Sitedeki karar kaydı K-64'tür.
+Müşteri 27 Kasım 2026 Cuma günü birleştirme ve commit kimliği kuralını koydu. Müşteri 28 Kasım 2026 Cumartesi günü depo ayrımını netleştirdi. Müşteri 29 Kasım 2026 Pazar günü T-4 kuralını onayladı. Kural değişmez. Sitedeki karar kaydı K-64'tür.
 
 ProPR, `karacaismail/frappesetup` deposuna erişemiyor. ProPR yalnız `metafrappe` depolarında çalışır.
 
-1. `karacaismail/frappesetup` deposunda PR'ları orkestratör yerelde `--no-ff` ile birleştirir ve GitHub'a gönderir. Commit kimliği `karacaismail` olur. Yazar koruması açık kalır.
+1. `karacaismail/frappesetup` deposunda PR'ları Committer `gh pr merge --merge` komutuyla birleştirir. Bu, T-4 kuralıdır. Müşteri bu kuralı 29 Kasım 2026 Pazar günü onayladı. Orkestratör PR birleştirmez. Commit kimliği `karacaismail` olur. Yazar koruması açık kalır.
 2. `metafrappe` depolarında PR'ları ProPR birleştirir.
 3. `metafrappe` depolarında ProPR'ın her commit'inde yazar ve committer `karacaismail` hesabı olur.
-4. `metafrappe` depolarında GitHub'ın birleştirme servisi son birleşme commit'inin committer alanına GitHub yazar. Müşteri bu tek istisnayı yalnız `metafrappe` depolarında kabul etti.
+4. GitHub'ın birleştirme servisi son birleşme commit'inin committer alanına GitHub yazar. Müşteri bu tek istisnayı kabul etti. İstisna `metafrappe` depolarında ve `karacaismail/frappesetup` deposunda geçerlidir.
 
 ProPR kuralı `metafrappe` depolarında üç commit türünü kapsar:
 
