@@ -782,7 +782,7 @@
  {
   "id": "G-79",
   "title": "Kayıt, davet ve çoklu uygulama tek hesap akışı",
-  "detail": "Kendi kendine kayıt yalnız `press_tr.api.trial.start` deneme akışında açılır. Müşteri Keycloak’ta e-postasını doğrular. identity-sync kuruluş, takım ve Press hesabını açar. Takım yöneticisi panelden davet yollar. Admin API kullanıcıyı açar veya mevcut kullanıcıyı kuruluşa ekler. `execute actions email` parola bağlantısı yollar. Sistem Press üyeliğini ve kiracı Website User hesabını açar. Panel, Press ve kiracılar aynı Keycloak oturumunu kullanır. Geçici e-posta Press ve Keycloak’ta reddedilir.",
+  "detail": "Hesap yalnız deneme akışından açılır. Kayıt formunu Press’teki `/trial/` deneme sayfası gösterir. Form `press_tr.api.trial.start` yöntemini çağırır. Keycloak’ta doğrudan kayıt kapalıdır. Keycloak’ın e-posta doğrulaması ve parola ekranı aynen kullanılır. identity-sync kuruluş, takım ve Press hesabını açar. Takım yöneticisi panelden davet yollar. Admin API kullanıcıyı açar veya mevcut kullanıcıyı kuruluşa ekler. `execute actions email` parola bağlantısı yollar. Sistem Press üyeliğini ve kiracı Website User hesabını açar. Panel, Press ve kiracılar aynı Keycloak oturumunu kullanır. Geçici e-posta Press ve Keycloak’ta reddedilir.",
   "rail": "R4 Keycloak",
   "priority": "MUST",
   "phase": "P1",

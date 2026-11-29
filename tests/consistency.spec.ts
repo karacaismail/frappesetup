@@ -528,6 +528,18 @@ test.describe('content consistency', () => {
     for (const kept of ['iyzico', 'ALLOWED_DOCTYPES', 'Method Permission', 'negatif test']) expect(g11.detail, kept).toContain(kept);
   });
 
+  test('G-79 shows the form on the Press trial page and keeps direct sign-up closed (AJA-3556)', () => {
+    const g79 = reqs.find((r) => r.id === 'G-79')!;
+    // AJA-3547 tasarımı: formu Press /trial/ sayfası gösterir, Keycloak kayıt sayfası kapalı kalır.
+    expect(g79.title).toBe('Kayıt, davet ve çoklu uygulama tek hesap akışı');
+    expect(g79.detail).not.toMatch(/Keycloak kayıt sayfası/);
+    expect(g79.detail).toContain('`/trial/`');
+    expect(g79.detail).toMatch(/[Dd]oğrudan kayıt kapalıdır/);
+    expect(g79.detail).toMatch(/e-posta doğrulaması ve parola/);
+    for (const kept of ['press_tr.api.trial.start', 'identity-sync', 'execute actions email', 'Website User', 'Geçici e-posta'])
+      expect(g79.detail, kept).toContain(kept);
+  });
+
   test('phase decisions from the evaluation report hold (Y-01, Y-02)', () => {
     const phaseOf = (id: string) => reqs.find((r) => r.id === id)!.phase;
     // P2 kabulü operasyon sitesi finans çekirdeğine dayanır: çekirdek P2'de, P6'da değil.
