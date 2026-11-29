@@ -1,5 +1,6 @@
-// Bölüm üst verisi: navigasyon grubu, ikon adı ve tek cümlelik özet.
-// İçeriğin kendisi src/content/docs içindedir; burada yalnızca sunum bilgisi tutulur.
+import { PRODUCT_NAME } from './site';
+// Section metadata: navigation group, icon name and one-sentence summary.
+// The content itself is in src/content/docs; only presentation data is kept here.
 export type IconName =
   | 'home'
   | 'scale'
@@ -35,7 +36,7 @@ export interface SectionMeta {
 
 export const GROUP_ORDER: SectionMeta['group'][] = ['Çerçeve', 'Raylar', 'Sözleşmeler', 'Teslim', 'AI'];
 
-// Kenar çubuğunda açılır-kapanır tek bir üst öğe olarak çizilen gruplar (grup adı → ikon).
+// Groups drawn in the sidebar as a single collapsible parent item (group name → icon).
 export const COLLAPSIBLE_GROUPS: Record<string, IconName> = { AI: 'sparkles' };
 
 export const SECTIONS: Record<string, SectionMeta> = {
@@ -81,6 +82,11 @@ export const SECTIONS: Record<string, SectionMeta> = {
     group: 'Teslim',
     icon: 'key',
     summary: 'Bağımsız giriş ürünü: Keycloak ile Frappe iş bölümü, giriş yolu, platformlar ve ücretli kullanım.',
+  },
+  'atonota-login-tanitim': {
+    group: 'Teslim',
+    icon: 'key',
+    summary: `${PRODUCT_NAME} tanıtım taslağı: değer önerileri, gereksinim bağları, biten ve yakında gelen özellikler.`,
   },
   'acik-kararlar': { group: 'Teslim', icon: 'alert', summary: 'Açık kararlar, riskler ve dış bağımlılıklar.' },
   izlenebilirlik: {

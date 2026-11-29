@@ -9,7 +9,7 @@ import { admin, base32Decode, createUser, KC, loginUrl, openLogin, PASSWORD, REA
 async function signIn(page: Page, email: string, password = PASSWORD): Promise<void> {
   await page.getByLabel('E-posta').fill(email);
   await page.getByLabel('Parola', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Oturum açın', exact: true }).click();
+  await page.getByRole('button', { name: 'Giriş yap', exact: true }).click();
 }
 
 const accountUrl = new RegExp(`${KC}/realms/${REALM}/account/`);
@@ -83,11 +83,11 @@ test('TOTP: kurulum tamamlanır ve sonraki girişte kod sorulur', async ({ page,
   await submitPassword(page, email);
   await expect(page.locator('#kc-otp-login-form')).toBeVisible();
   await page.getByLabel('Doğrulama uygulamasındaki kod').fill('000000');
-  await page.getByRole('button', { name: 'Oturum açın', exact: true }).click();
+  await page.getByRole('button', { name: 'Giriş yap', exact: true }).click();
   await expect(page.locator('#input-error-otp')).toHaveText('Kod yanlış. Uygulamadaki yeni kodu yazın.');
-  // Keycloak aynı kodu iki kez kabul etmez. Bu yüzden bir sonraki 30 saniyenin kodu yazılır.
+  // Keycloak does not accept the same code twice. So the code for the next 30 seconds is typed.
   await page.getByLabel('Doğrulama uygulamasındaki kod').fill(totp(base32Decode(key), Date.now() + 30_000));
-  await page.getByRole('button', { name: 'Oturum açın', exact: true }).click();
+  await page.getByRole('button', { name: 'Giriş yap', exact: true }).click();
   await expect(page).toHaveURL(accountUrl, { timeout: 20_000 });
 });
 
@@ -105,7 +105,7 @@ test('passkey: anahtar kaydedilir ve anahtarla oturum açılır', async ({ page,
       automaticPresenceSimulation: true,
     },
   });
-  // Keycloak anahtar adını tarayıcının soru penceresiyle sorar. Test varsayılan adı kabul eder.
+  // Keycloak asks for the key name in a browser prompt. The test accepts the default name.
   page.on('dialog', (dialog) => dialog.accept());
   const email = await createUser({ requiredActions: ['webauthn-register-passwordless'] });
   await openLogin(page);
@@ -121,11 +121,11 @@ test('passkey: anahtar kaydedilir ve anahtarla oturum açılır', async ({ page,
   // The account console has loaded when its form is on screen. Only then is the session complete.
   await expect(page.locator('#save-btn')).toBeVisible({ timeout: 30_000 });
   await context.clearCookies();
-  // Sanal anahtar soruyu kendiliğinden yanıtlar. Düğmeyi sınamak için yanıt önce durdurulur.
+  // The virtual key answers the prompt by itself. To test the button, the answer is held back first.
   await cdp.send('WebAuthn.setAutomaticPresenceSimulation', { authenticatorId, enabled: false });
   await openLogin(page);
   await cdp.send('WebAuthn.setAutomaticPresenceSimulation', { authenticatorId, enabled: true });
-  const usePasskey = page.getByRole('link', { name: 'Geçiş anahtarıyla oturum açın', exact: true });
+  const usePasskey = page.getByRole('link', { name: 'Geçiş anahtarıyla giriş yapın', exact: true });
   await expect(usePasskey).toBeVisible({ timeout: 20_000 });
   await page.waitForLoadState('load');
   await usePasskey.click();
@@ -211,10 +211,48 @@ test('sign-out: the confirmation signs the user out', async ({ page }) => {
   await expect(page).toHaveURL(accountUrl, { timeout: 20_000 });
   await expect(page.locator('#save-btn')).toBeVisible({ timeout: 20_000 });
   await screen('sign-out-confirm').open(page);
-  await page.getByRole('button', { name: 'Oturumu kapatın', exact: true }).click();
+  await page.getByRole('button', { name: 'Bu oturumu kapatın', exact: true }).click();
   await expect(page.locator('#kc-page-title')).toHaveText('Oturumu kapattınız');
   await page.goto(`${KC}/realms/${REALM}/account/`);
   await expect(page.locator('#kc-form-login')).toBeVisible({ timeout: 20_000 });
+});
+
+test('sign-out: the screen offers three scopes, and every device ends the sessions of all devices', async ({ page, browser }) => {
+  const email = await createUser();
+  // A second device: another browser with its own Keycloak session.
+  const other = await browser.newContext({ locale: 'tr-TR' });
+  const otherPage = await other.newPage();
+  await openLogin(otherPage);
+  await submitPassword(otherPage, email);
+  await expect(otherPage).toHaveURL(accountUrl, { timeout: 20_000 });
+  await openLogin(page);
+  await submitPassword(page, email);
+  await expect(page).toHaveURL(accountUrl, { timeout: 20_000 });
+  await expect(page.locator('#save-btn')).toBeVisible({ timeout: 20_000 });
+
+  await screen('sign-out-confirm').open(page);
+  const scopes = page.locator('#kc-logout-scopes > li');
+  await expect(scopes).toHaveCount(3);
+  await expect(scopes.getByRole('heading', { level: 2 })).toHaveText(['Bu oturum', 'Başka bir oturum', 'Bütün cihazlar']);
+  await expect(page.getByRole('button', { name: 'Bu oturumu kapatın', exact: true })).toBeVisible();
+  const deviceActivity = `/realms/${REALM}/account/account-security/device-activity`;
+  for (const name of ['Başka bir oturumu kapatın', 'Bütün cihazlarda oturumu kapatın']) {
+    await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('href', deviceActivity);
+  }
+
+  await page.getByRole('link', { name: 'Bütün cihazlarda oturumu kapatın', exact: true }).click();
+  await expect(page).toHaveURL(`${KC}${deviceActivity}`, { timeout: 20_000 });
+  // The every-device text names this button. The account console shows it when another device is signed in.
+  await page.getByRole('button', { name: 'Bütün cihazlarda oturumu kapatın', exact: true }).click({ timeout: 20_000 });
+  const signedOutAll = page.waitForResponse((response) => response.request().method() === 'DELETE' && response.url().includes('/account/sessions'));
+  await page.getByRole('dialog').getByRole('button', { name: 'Onaylayın', exact: true }).click();
+  expect((await signedOutAll).ok()).toBe(true);
+
+  // Both devices must sign in again. The account console reloads this device by itself.
+  await expect(page.locator('#kc-form-login')).toBeVisible({ timeout: 20_000 });
+  await otherPage.goto(`${KC}/realms/${REALM}/account/`);
+  await expect(otherPage.locator('#kc-form-login')).toBeVisible({ timeout: 20_000 });
+  await other.close();
 });
 
 for (const choice of ['decline', 'confirm'] as const) {

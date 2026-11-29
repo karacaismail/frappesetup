@@ -1,10 +1,10 @@
 ---
-title: "AtonotA Login: bağımsız giriş ürünü"
-nav: "AtonotA Login"
+title: "{{PRODUCT_NAME}}: bağımsız giriş ürünü"
+nav: "{{PRODUCT_NAME}}"
 order: 28
 ---
 
-AtonotA Login bir giriş ürünüdür. Kullanıcı uygulamaya bu ürünle girer. Ürünün adı tam olarak "AtonotA Login" yazılır. Ad büyük A ile başlar ve büyük A ile biter.
+{{PRODUCT_NAME}} bir giriş ürünüdür. Kullanıcı uygulamaya bu ürünle girer. Ürünün adı tam olarak "{{PRODUCT_NAME}}" yazılır. Ürünün görünen adını ortak marka ayarı belirler.
 
 Ürünün kararlarını proje sahibi 23 Kasım 2026 Pazartesi günü verdi. Kararlar kesindir. Sitedeki karar kaydı K-61'dir. Ürün P7 fazındadır.
 
@@ -14,18 +14,18 @@ Bugünkü durum sayfanın sonundaki [Bugünkü durum](#bugünkü-durum) bölüm�
 
 ## Ürün nedir?
 
-AtonotA Login, uygulamalar için ortak bir giriş kapısıdır. Kullanıcı bir uygulamada "AtonotA Login" düğmesine basar. Giriş ekranı açılır. Kullanıcı kimliğini doğrular ve uygulamaya döner.
+{{PRODUCT_NAME}}, uygulamalar için ortak bir giriş kapısıdır. Kullanıcı bir uygulamada "{{PRODUCT_NAME}}" düğmesine basar. Giriş ekranı açılır. Kullanıcı kimliğini doğrular ve uygulamaya döner.
 
 Ürün üç gruba hizmet eder:
 
 - **Platformun kendi uygulamaları.** Panel, kiracı siteleri ve sonraki uygulamalar bu kapıyı kullanır.
-- **Ücretli müşteriler.** Bir şirket kendi uygulaması için AtonotA Login'i satın alabilir.
+- **Ücretli müşteriler.** Bir şirket kendi uygulaması için {{PRODUCT_NAME}} ürününü satın alabilir.
 - **Son kullanıcılar.** Kullanıcı tek hesapla birçok uygulamaya girer.
 
 Ürün bağımsızdır. Bunun üç nedeni vardır:
 
 1. Müşteri ürünü platformun geri kalanını almadan kullanabilir.
-2. Giriş ayrı bir alan adında durur. Bu alan adı `atonota.net` olur.
+2. Giriş ayrı bir alan adında durur. Bu alan adı `{{BRAND_DOMAIN}}` olur.
 3. Ürünün kendi tanıtım sayfası ve kendi fiyatı olur.
 
 ## Önce Keycloak, eksikleri Frappe tamamlar
@@ -65,13 +65,13 @@ Bilinmeyen zorunlu koşul işlemi açmaz. Bu kuralın gereksinimi G-161'dir.
 
 Kullanıcının tarayıcısı şu adreslerden geçer:
 
-1. Kullanıcı bir uygulamada "AtonotA Login" düğmesine basar.
-2. Tarayıcı giriş ekranını açar. Adres çubuğunda `api.login.atonota.net` görünür.
+1. Kullanıcı bir uygulamada "{{PRODUCT_NAME}}" düğmesine basar.
+2. Tarayıcı giriş ekranını açar. Adres çubuğunda `api.login.{{BRAND_DOMAIN}}` görünür.
 3. Kullanıcı "Google ile oturum aç" düğmesine basabilir. O zaman tarayıcı `accounts.google.com` adresine gider. Bu adres Google'ındır ve değiştirilemez.
-4. Google işini bitirir. Tarayıcı `api.login.atonota.net` adresine geri döner.
+4. Google işini bitirir. Tarayıcı `api.login.{{BRAND_DOMAIN}}` adresine geri döner.
 5. Giriş sunucusu tarayıcıyı uygulamaya geri gönderir.
 
-Dönüş yolunun örneği şudur: `https://api.login.atonota.net/realms/platform/broker/google/endpoint`. Yoldaki `platform` realm adıdır. Realm, Keycloak'taki kullanıcı ve ayar kümesidir. MVP'de realm adı değişmez. Öteki platformlar da aynı yolu izler. Tarayıcı önce platformun kendi adresine, sonra `api.login.atonota.net` adresine gider.
+Dönüş yolunun örneği şudur: `https://api.login.{{BRAND_DOMAIN}}/realms/platform/broker/google/endpoint`. Yoldaki `platform` realm adıdır. Realm, Keycloak'taki kullanıcı ve ayar kümesidir. MVP'de realm adı değişmez. Öteki platformlar da aynı yolu izler. Tarayıcı önce platformun kendi adresine, sonra `api.login.{{BRAND_DOMAIN}}` adresine gider.
 
 **Google ile giriş yolu**
 
@@ -80,12 +80,12 @@ sequenceDiagram
   autonumber
   participant U as Kullanıcı
   participant A as Uygulama
-  participant L as AtonotA Login
+  participant L as {{PRODUCT_NAME}}
   participant G as Google
   participant F as Frappe
-  U->>A: AtonotA Login düğmesine basar
+  U->>A: {{PRODUCT_NAME}} düğmesine basar
   A-->>U: Tarayıcıyı giriş ekranına gönderir
-  U->>L: api.login.atonota.net giriş ekranı açılır
+  U->>L: api.login.{{BRAND_DOMAIN}} giriş ekranı açılır
   U->>L: Google ile oturum aç düğmesine basar
   L-->>U: Tarayıcıyı Google'a gönderir
   U->>G: accounts.google.com adresinde Google girişi
@@ -102,14 +102,14 @@ Ortamların adresleri şöyledir:
 
 | Ortam | Giriş adresi |
 | --- | --- |
-| Canlı ortam | `api.login.atonota.net` |
-| alpha | `api.login.alpha.atonota.net` |
-| beta | `api.login.beta.atonota.net` |
-| rc | `api.login.rc.atonota.net` |
+| Canlı ortam | `api.login.{{BRAND_DOMAIN}}` |
+| alpha | `api.login.alpha.{{BRAND_DOMAIN}}` |
+| beta | `api.login.beta.{{BRAND_DOMAIN}}` |
+| rc | `api.login.rc.{{BRAND_DOMAIN}}` |
 
 Ortam adresi `<servis>.<ortam tabanı>` kuralına uyar. Adres koda yazılmaz, ortam ayarından gelir. Eski `id.` adı kalktı. Ürün canlıda olmadığı için yönlendirme gerekmez. Bu kuralların gereksinimi G-158'dir.
 
-DNS kaydını iki kişi hazırlar. DevOps sorumlusu kaydın değerlerini yazar. Alan adı sorumlusu kaydı `atonota.net` bölgesine girer. Sonra DevOps sorumlusu adresin çalıştığını doğrular.
+DNS kaydını iki kişi hazırlar. DevOps sorumlusu kaydın değerlerini yazar. Alan adı sorumlusu kaydı `{{BRAND_DOMAIN}}` bölgesine girer. Sonra DevOps sorumlusu adresin çalıştığını doğrular.
 
 ## Birden çok platformla giriş
 
@@ -133,6 +133,8 @@ Beş platformun kaydı hazırdır:
 | Facebook | Kapalı |
 | X | Kapalı |
 
+Google, Apple ve LinkedIn geliştirici hesaplarını hesap sorumlusu açar (K-63). Hesaplar açılınca DevOps sorumlusu istemcileri bu hesaplarda açar.
+
 Facebook ve X, e-postanın doğrulandığını Keycloak'a bildirmez. Bu yüzden iki kayıt kapalıdır. Önce ek bir denetim yazılır. Sonra kayıtlar açılır.
 
 Platformun gizli anahtarı veri dosyasına yazılmaz. Dosya yalnız ortam değişkeninin adını yazar. Bütün değişkenleri dolu olan platform açılır. Bir değişken boşsa platform kapalı kalır. O zaman düğmesi giriş ekranında görünmez.
@@ -155,7 +157,23 @@ Bu kurallar önceden ele geçirmeyi önler. Önceden ele geçirme, başkasının
 
 Parolası olmayan kullanıcı bu yolla bağ kuramaz. Bu kişi önce hesabına parola ekler. Bu kısıtlama bilinçlidir.
 
-Kuruluş şirket girişini zorunlu kılabilir. O zaman kullanıcı sosyal platformla giremez. Bu kural bir role bağlıdır. Rolü veren üyelik kodu henüz yazılmadı. Kuruluşların kendi giriş sağlayıcılarını açan kod da henüz yoktur. Bu kuralların gereksinimi G-160'tır.
+Kuruluş şirket girişini zorunlu kılabilir. O zaman kullanıcı sosyal platformla giremez. Bu kural bir role bağlıdır. Rolü veren üyelik kodu henüz yazılmadı. Bu kuralların gereksinimi G-160'tır.
+
+### Şirket giriş sağlayıcısı
+
+Şirket giriş sağlayıcısı, kuruluşun kendi giriş sistemidir. Bu sağlayıcı da e-postanın doğrulandığını bildirmelidir. Bildirmeyen sağlayıcı önceden ele geçirmeye açıktır.
+
+DevOps sorumlusu `atonota-login apply` komutunu çalıştırır. Komut her şirket sağlayıcısını denetler. Komut şu durumlarda hata verir:
+
+- Sağlayıcı e-postaya denetimsiz güvenir.
+- Sağlayıcıda e-posta kuralı yoktur. Onaylı istisna kaydı da yoktur.
+- İstisna kaydının süresi geçmiştir.
+
+Komut sağlayıcıyı kapatmaz. Sağlayıcıyı kapatma kararını DevOps sorumlusu verir.
+
+İstisna kaydı Frappe'de durur. Kaydı bir kişi ister. Başka bir kişi kaydı onaylar. Ajan kaydı onaylayamaz. Onaylanan kayıt değişmez ve silinmez. Değişiklik için yeni bir kayıt açılır.
+
+Sosyal platform istisna alamaz. Kayıttaki alan adı kuruluşa ait olmalıdır. Herkese açık e-posta servisleri kabul edilmez. Örneğin `gmail.com` kabul edilmez. Alan adını DNS'te sorgulayan kod henüz yoktur. Bu kod yazılana kadar kayıt yalnız kanıt alanını zorunlu tutar.
 
 ## Kullanıcı yolculukları
 
@@ -219,7 +237,7 @@ Bazı kuralların değeri henüz belirlenmedi. Örneğin doğrulama sağlayıcı
 
 ## Tanıtım sayfası
 
-Ürünün bir tanıtım sayfası olur. Sayfa bu işte yapılmadı. Sayfanın içeriği ve kuralları aşağıdadır (G-165).
+Ürünün bir tanıtım sayfası olur (G-165). Sayfanın taslağı [{{PRODUCT_NAME}} tanıtımı](/frappesetup/atonota-login-tanitim/) sayfasındadır. Ürün sahibi taslağı henüz onaylamadı. Sayfanın kuralları aşağıdadır.
 
 Sayfa şu değer önerilerini anlatır. Her öneri, yeteneği kurulunca tanıtım sayfasına girer:
 
@@ -252,7 +270,7 @@ Tahsilat P2 ticari katmanının akışını kullanır. Ayrı bir ödeme altyapı
 
 | Parça | Lisans |
 | --- | --- |
-| AtonotA Login'in kodu: tema, eklentiler, Frappe uygulaması ve kurulum dosyaları | MIT |
+| {{PRODUCT_NAME}} ürününün kodu: tema, eklentiler, Frappe uygulaması ve kurulum dosyaları | MIT |
 | Keycloak | Apache-2.0 |
 
 Keycloak'ın kodu ürüne kopyalanmaz ve değiştirilmez. Ürün Keycloak'ın eklenti yollarını kullanır. Bu kuralın gereksinimi G-157'dir.
@@ -270,7 +288,7 @@ Kararın gerekçesi şudur:
 - Ürün ücretlidir. Tahsilat P2'de kurulur.
 - Ürün ayrı satılır. Bu yüzden kendi çıkış ölçütü olmalıdır.
 
-Önce MVP'de yalnız çelişen yerler düzeltildi. Örneğin eski `id.` adresi `api.login.atonota.net` oldu. Proje sahibi sonra ürünün geliştirilmesini başlattı (O-56). Ürün P7 fazında kalır.
+Önce MVP'de yalnız çelişen yerler düzeltildi. Örneğin eski `id.` adresi `api.login.{{BRAND_DOMAIN}}` oldu. Proje sahibi sonra ürünün geliştirilmesini başlattı (O-56). Ürün P7 fazında kalır.
 
 ## Gereksinimler
 
@@ -292,29 +310,30 @@ Kararın gerekçesi şudur:
 
 ## Bugünkü durum
 
-Bu bölüm 24 Kasım 2026 Salı günkü durumu yazar. Durumlar görev panosundaki durumlarla aynıdır. Hiçbir kalem "Bitti" değildir. Yerel testler geçti. Ama her kalemde kalan bir iş vardır.
+Bu bölüm 24 Kasım 2026 Salı günkü durumu yazar. Durumlar görev panosundaki durumlarla aynıdır. Yalnız G-157 "Bitti" durumundadır. Bu kalemin testi yalnız yerel yığında geçti. Öteki kalemlerin yerel testleri geçti. Ama her birinde kalan bir iş vardır.
 
 | Kimlik | Durum | Kalan iş |
 | --- | --- | --- |
-| G-157 | Sürüyor | Giriş ekranı, e-posta ve hata sayfalarındaki ad ekranda denenmedi. |
+| G-157 | Bitti | Kanıt `test_product_boundary.py` ve `brand.spec.ts` dosyalarıdır. Ad canlı sunucuda denenmedi. |
 | G-158 | Sürüyor | DNS kaydı ve canlı adres denemesi dış iştir. |
 | G-159 | Sürüyor | Gerçek platform hesapları açılmadı. Facebook ve X kapalıdır. |
-| G-160 | Sürüyor | Kurumsal giriş sağlayıcısı ve rolü veren üyelik kodu yoktur. Üyelik kanıtı şimdilik masaüstü rolünden okunur. Masaüstü rolü, Frappe yönetim ekranını açan roldür. Kuruluş üyelik kaydı gelince kanıt o kayda bağlanır. |
+| G-160 | Sürüyor | İstisna kaydı ve `apply` denetimi PR 27 ile yayımlandı. Yerel testler geçti. Bu iş canlıda denenmedi. DNS sorgusu ve rolü veren üyelik kodu yoktur. Üyelik kanıtı şimdilik masaüstü rolünden okunur. Masaüstü rolü, Frappe yönetim ekranını açan roldür. |
 | G-161 | Sürüyor | İşlem kararı Frappe ucuna bağlandı. Uç yerel testlerden geçti. Uç canlı sunucuda denenmedi. |
 | G-162 | Sürüyor | Bağlantı tek kullanımlıktır. Aynı yanıt ve ekranda onay denenmedi. |
 | G-163 | Sürüyor | İkinci adım vardır. Kurtarma, cihaz ve çıkış kapsamı yoktur. |
 | G-164 | Sürüyor | Bildirim ucu Frappe'de vardır. Uç yerel testlerden geçti. Sağlayıcı seçilmediği için uç her bildirimi geri çevirir. Doğrulamayı başlatan kod yoktur. Uç canlı sunucuda denenmedi. |
-| G-165 | Başlamadı | Tanıtım sayfası yapılmadı. |
+| G-165 | Sürüyor | [Tanıtım sayfası](/frappesetup/atonota-login-tanitim/) yazıldı. Ürün sahibi metni onaylamadı. |
 | G-166 | Sürüyor | Fiyat kararı açıktır. Frappe'deki kapı `open_paid_plan` ucudur. Fiyat kuralı boş olduğu için kapı kapalıdır. |
 | G-167 | Sürüyor | Kural boşsa Frappe bir görev açar. Görev "System Manager" rolüne açılır. Kural sahibinin adı görevin metnindedir. Bu kod `decision_api.py` dosyasındadır. Kod canlı sunucuda denenmedi. Kural sahipleri değerleri henüz girmedi. |
 
 ## Kaynak
 
-Bu sayfa dört kaynağa dayanır:
+Bu sayfa beş kaynağa dayanır:
 
-- Proje sahibinin AtonotA Login kararları, 23 Kasım 2026 Pazartesi günü.
+- Proje sahibinin {{PRODUCT_NAME}} kararları, 23 Kasım 2026 Pazartesi günü.
 - Backend proje kaydındaki O-51 ve O-56 kararları ve ürün klasörünün belgesi.
-- Backend dalındaki `e7130aaa` ve `6730160f` birleşmeleri. Birinci birleşme işlem kararını Frappe'ye bağladı. İkinci birleşme bildirim ucunu ekledi. Birleşmeler henüz yayımlanmadı.
+- Backend dalındaki `e7130aaa` ve `6730160f` birleşmeleri. Birinci birleşme işlem kararını Frappe'ye bağladı. İkinci birleşme bildirim ucunu ekledi. İki birleşme PR 25 ile yayımlandı.
+- Backend dalındaki `43f13477` birleşmesi. Bu birleşme şirket sağlayıcısının istisna kaydını ekledi. Birleşme PR 27 ile yayımlandı.
 - "Kurumsal kimlik ve erişim" analizi, 23 Kasım 2026 Pazartesi günü. Proje sahibi bu analizi yeterli buldu.
 
 Analiz başka ürünlerin belgelerinden alıntılar ve görseller içerir. Bu içerik depoya kopyalanmadı. Sayfa analizi kendi sözleriyle özetler.
