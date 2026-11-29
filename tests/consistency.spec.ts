@@ -1,3 +1,4 @@
+import { parseBrand, fillBrand, fillBrandData } from '../src/lib/brand.mjs';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -7,15 +8,17 @@ import { test, expect } from '@playwright/test';
 // İçerik tutarlılığı (rapor E-15): gereksinim JSON'u, fazlar, açık kararlar ve markdown sayfaları aynı karar setine
 // bağlı kalmalı. Tarayıcı gerektirmez; tek projede koşar.
 const root = new URL('../', import.meta.url);
+const brand = parseBrand(readFileSync(new URL('backend/brand.env', root), 'utf8'));
+const domainPattern = brand.BRAND_DOMAIN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const read = (p: string) => readFileSync(new URL(p, root), 'utf8');
 type Req = { id: string; title: string; detail: string; rail: string; priority: string; phase: string; source: string; owner?: string };
-const reqs: Req[] = JSON.parse(read('src/data/requirements.json'));
+const reqs: Req[] = fillBrandData(JSON.parse(read('src/data/requirements.json')), brand);
 type Phase = { id: string; after: string[]; entryGate?: string };
-const phases: Phase[] = JSON.parse(read('src/data/phases.json'));
+const phases: Phase[] = fillBrandData(JSON.parse(read('src/data/phases.json')), brand);
 const docsDir = new URL('src/content/docs/', root);
 const docs = readdirSync(docsDir)
   .filter((f) => f.endsWith('.md'))
-  .map((f) => ({ slug: f.replace(/\.md$/, ''), text: readFileSync(new URL(f, docsDir), 'utf8') }));
+  .map((f) => ({ slug: f.replace(/\.md$/, ''), text: fillBrand(readFileSync(new URL(f, docsDir), 'utf8'), brand) }));
 const ids = new Set(reqs.map((r) => r.id));
 // release: commit'i içeren main yayını (PR numarası ve yayın commit'i); null ise commit henüz yayımlanmadı.
 type Release = { pr: number; commit: string } | null;
@@ -131,8 +134,62 @@ const releaseShape = (label: string, rel: unknown): string[] => {
 };
 
 test.describe('content consistency', () => {
+  const processDocuments = [
+    'task-template.md',
+    'developer-first-comment.md',
+    'review-template.md',
+    'definition-of-done.md',
+    'rule-change-process.md',
+  ];
+  const ruleDocuments = [
+    'frappe-python-standartlari.md',
+    'frappe-python-disi-standartlari.md',
+    'headless-frontend-standartlari.md',
+    'mobile.md',
+  ];
+
+  for (const file of processDocuments) {
+    test(`rule process document ${file} exists and cites defined rules`, () => {
+      const path = `docs/standartlar/${file}`;
+      expect(existsSync(new URL(path, root)), `${path} is missing`).toBe(true);
+      expect(statSync(new URL(path, root)).isFile(), `${path} must be a file`).toBe(true);
+      const text = read(path);
+      expect(text, `${path} needs a concrete example`).toMatch(/^## Somut örnek$/m);
+      const definedCodes = new Set(ruleDocuments.flatMap((source) =>
+        [...read(`docs/standartlar/${source}`).matchAll(/^\*\*([A-Z]{1,2}-\d+)\s/gm)].map((match) => match[1]),
+      ));
+      const citedCodes = [...text.matchAll(/\b[A-Z]{1,2}-\d+\b/g)].map((match) => match[0]);
+      expect(citedCodes.length, `${path} needs an existing rule code`).toBeGreaterThan(0);
+      expect(citedCodes.filter((code) => !definedCodes.has(code)), `${path} cites undefined rules`).toEqual([]);
+    });
+  }
+
   test.beforeEach(({ browserName }) => {
     test.skip(browserName !== 'chromium', 'Dosya düzeyi denetim; tek motorda koşar.');
+  });
+
+  test('standards folder holds the naming report and README lists every file', () => {
+    // docs/standartlar kuralların tek doğruluk kaynağıdır (AJA-1310). README klasördeki her .md dosyasına bağlantı verir.
+    const dir = new URL('docs/standartlar/', root);
+    expect(existsSync(new URL('naming_rules_report.md', dir)), 'naming_rules_report.md yok').toBe(true);
+    const readme = readFileSync(new URL('README.md', dir), 'utf8');
+    const files = readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md');
+    expect(files.filter((f) => !readme.includes(`](${f})`)), "README'de bağlantısı olmayan dosya").toEqual([]);
+  });
+
+  test('standards README links the five rule process documents', () => {
+    // A Takımının beş süreç belgesi (AJA-1309) README'den bağlantı alır; her hedef dosya depoda vardır (AJA-1336).
+    const dir = new URL('docs/standartlar/', root);
+    const readme = readFileSync(new URL('README.md', dir), 'utf8');
+    const processFiles = [
+      'task-template.md',
+      'developer-first-comment.md',
+      'review-template.md',
+      'definition-of-done.md',
+      'rule-change-process.md',
+    ];
+    expect(processFiles.filter((f) => !readme.includes(`](${f})`)), "README'de bağlantısı olmayan süreç belgesi").toEqual([]);
+    expect(processFiles.filter((f) => !existsSync(new URL(f, dir))), 'depoda olmayan süreç belgesi').toEqual([]);
   });
 
   test('task board covers every requirement with a valid epic, status and level', () => {
@@ -254,6 +311,46 @@ test.describe('content consistency', () => {
     if (hasCommit(u.commit) && hasCommit(a.commit)) {
       expect(gitOk('merge-base', '--is-ancestor', a.commit, u.commit), `update.commit ${u.commit}, audit.commit ${a.commit} torunu`).toBe(true);
     }
+  });
+
+  test('task board update note names a test file from its own merge', () => {
+    // The update note names its evidence: it mentions at least one test file path (AJA-464).
+    // Every file path in the note exists in the repository. If the commit is local, the test file changed in that merge.
+    const u: TaskBoard['update'] = JSON.parse(read('src/data/task-board.json')).update;
+    const paths = [...u.note.matchAll(/(?:[\w.-]+\/)+[\w.-]+\.(?:py|ts|tsx|mjs|js|json|ftl|yaml)\b/g)].map((m) => m[0]);
+    expect(paths.filter((p) => !existsSync(new URL(p, root))), 'notta adı geçen ama depoda olmayan dosya').toEqual([]);
+    const tests = paths.filter((p) => /(^|\/)tests?\/|\.spec\.ts$|(^|\/)test_[\w-]+\.py$/.test(p));
+    expect(tests.length, 'update.note en az bir test dosyasını adıyla anar').toBeGreaterThan(0);
+    if (hasCommit(u.commit)) {
+      const parents = git('rev-list', '--parents', '-n', '1', u.commit).split(' ');
+      const base = parents.length > 1 ? parents[1] : `${u.commit}^`;
+      const changed = new Set(git('diff', '--name-only', base, u.commit).split('\n'));
+      expect(tests.filter((p) => changed.has(p)).length, `notta ${u.commit} birleşmesinde değişen test dosyası`).toBeGreaterThan(0);
+    }
+  });
+
+  test('brand merge review preserves released product evidence and incomplete delivery', () => {
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const product = board.items['G-157'];
+    expect.soft(product.status).toBe('done');
+    expect.soft(product.evidence).toEqual({
+      commit: '18a9fff8',
+      release: { pr: 23, commit: '22e70ad7' },
+      tests: [
+        'backend/identity/atonota_login/tests/test_product_boundary.py',
+        'backend/identity/keycloak/themes/atonota/test/tests/brand.spec.ts',
+      ],
+    });
+    expect.soft(board.update.note).toContain('Marka ayarı 30494610 birleşmesiyle geldi.');
+    expect.soft(board.update.note).toContain('backend/brand.env');
+    expect.soft(board.update.note).toContain('backend/brand-exclusions.txt');
+    // A shared brand setting does not finish mail delivery, theme acceptance or live DNS.
+    for (const id of ['G-47', 'G-80', 'G-158']) {
+      expect.soft(board.items[id].status, id).toBe('in-progress');
+      expect.soft(board.update.note, id).toContain(`${id} için kanıt 30494610`);
+    }
+    expect.soft(board.items['G-17'].status).toBe('not-started');
+    expect.soft(board.items['G-2'].status).toBe('not-started');
   });
 
   test('fabricated evidence commits fail in full history', () => {
@@ -513,6 +610,117 @@ test.describe('content consistency', () => {
     }
   });
 
+  test('G-73 requires British English source content and fallbacks (AJA-1414)', () => {
+    const g73 = reqs.find((r) => r.id === 'G-73');
+    expect(g73, 'G-73 keeps its identity').toBeDefined();
+    const detail = g73!.detail;
+    for (const required of [
+      "Varsayılan dil MVP'de İngiliz İngilizcesidir (`en-GB`).",
+      'Kaynak katalog İngiliz İngilizcesidir (`en-GB`).',
+      'Bütün içerik önce İngiliz İngilizcesiyle yazılır.',
+      'Türkçe ve öteki diller kullanıcının tercihiyle gelir.',
+      'İngilizce metin özenle yazılır ve gözden geçirilir.',
+      'Arayüzün yedek dili `en-GB` olur.',
+      "Backend'in yedek dili `en` kalır.",
+    ]) expect.soft(detail, required).toContain(required);
+    for (const superseded of [
+      'Varsayılan dilin İngilizce olması da MVP dışıdır.',
+      'İngilizce metin uydurulmaz.',
+      'Varsayılan dil sonra İngilizce yapılır.',
+      "Arayüzün yedek dili MVP'de `tr` olur.",
+      'Var olan Türkçe metin bugün `tr` kataloğuna harfi harfine girer.',
+      'İngilizce metin çeviri işinde girer.',
+    ]) expect.soft(detail, superseded).not.toContain(superseded);
+  });
+
+  test('G-171 appends country-based units with an unstarted board item (AJA-1414)', () => {
+    const units = reqs.find((r) => r.id === 'G-171');
+    const g73 = reqs.find((r) => r.id === 'G-73');
+    expect(units, 'Country-based units have a requirement').toBeDefined();
+    expect(g73).toBeDefined();
+    expect(reqs.at(-1)?.id, 'New requirements are appended').toBe('G-171');
+    expect(units).toMatchObject({ rail: 'R3 Frontend', priority: g73!.priority, phase: g73!.phase });
+    expect(units!.detail).toContain('Ölçü birimi kullanıcının ülkesine göre değişir.');
+    expect(units!.detail).toContain('metre ya da inç');
+    expect(units!.detail).toContain('kilogram ya da libre');
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    expect(board.items['G-171']).toMatchObject({ epic: 'panel-core', status: 'not-started', level: 'mvp' });
+  });
+
+  test('GILT approval is recorded in decision 43 (AJA-1358)', () => {
+    const decisions = read('docs/standartlar/KARARLAR.md');
+    expect(decisions).toMatch(/^### Karar 43\./m);
+    const decision = decisions.split(/^### Karar 43\./m)[1]?.split(/^#{1,3} /m)[0];
+    for (const reference of [
+      'd8822566', 'G-73', '27 Kasım 2026 Cuma günü', '"Evet, onaylıyorum"',
+      'frappe-python-standartlari.md', 'M-9', 'headless-frontend-standartlari.md',
+      'IC-9', 'IC-16', 'AD-11', 'AX-9',
+    ]) expect(decision, reference).toContain(reference);
+    expect(decisions.indexOf('### Karar 43.')).toBeGreaterThan(decisions.indexOf('### Karar 42.'));
+    const introduction = decisions.split(/^## /m)[0];
+    expect(introduction).toContain('sekiz günün');
+    expect(introduction).toContain('İlk gün 20 Kasım 2026 Cuma günüdür.');
+    expect(introduction).toContain('Son gün 27 Kasım 2026 Cuma günüdür.');
+  });
+
+  test('ProPR merge and commit identity rule reflects AJA-2553 repo split (AJA-1497, AJA-2576)', () => {
+    const identityVariables = [
+      'PROPR_AGENT_COMMIT_AUTHOR_NAME=karacaismail',
+      'PROPR_AGENT_COMMIT_AUTHOR_EMAIL=35493655+karacaismail@users.noreply.github.com',
+    ];
+    const setup = read('Propr_setup/propr_setup.md');
+    for (const variable of identityVariables) expect(setup, variable).toContain(variable);
+    expect(setup).not.toContain('ProPR PR birleştirmez');
+    expect(setup).not.toContain('ProPR, `karacaismail/frappesetup` deposunu izler.');
+    expect(setup).not.toContain("1. PR'ları ProPR birleştirir.");
+    for (const reference of ['AJA-2553', 'metafrappe', 'karacaismail/frappesetup', '--no-ff'])
+      expect(setup, `propr_setup ${reference}`).toContain(reference);
+    expect(setup).toMatch(/orkestratör/i);
+    expect(setup).toMatch(/yazar koruması/i);
+
+    const page = docs.find((d) => d.slug === 'ai-propr')?.text ?? '';
+    expect(page).not.toContain('ProPR PR birleştirmez');
+    expect(page).not.toContain("1. PR'ları ProPR birleştirir.");
+    for (const reference of ['K-64', 'metafrappe', 'karacaismail/frappesetup', '--no-ff'])
+      expect(page, `ai-propr ${reference}`).toContain(reference);
+    expect(page).toMatch(/orkestratör/i);
+    expect(page).toMatch(/yazar koruması/i);
+    expect(page).toMatch(/metafrappe[\s\S]*ProPR birleştirir/i);
+
+    const k64 = (docs.find((d) => d.slug === 'kararlar')?.text ?? '')
+      .split('\n')
+      .find((line) => line.startsWith('| K-64 |')) ?? '';
+    for (const reference of ['28 Kasım 2026 Cumartesi', 'metafrappe', 'karacaismail/frappesetup', '--no-ff'])
+      expect(k64, `K-64 ${reference}`).toContain(reference);
+    expect(k64).toMatch(/orkestratör/i);
+    expect(k64).toMatch(/yazar koruması/i);
+
+    const decisions = read('docs/standartlar/KARARLAR.md');
+    const decision = decisions.split(/^### Karar 45\./m)[1]?.split(/^#{1,3} /m)[0] ?? '';
+    for (const reference of [
+      ...identityVariables,
+      '27 Kasım 2026 Cuma günü',
+      '28 Kasım 2026 Cumartesi',
+      'K-64',
+      'AJA-1489',
+      'AJA-2553',
+      'metafrappe',
+      'karacaismail/frappesetup',
+      '--no-ff',
+    ])
+      expect(decision, `Karar 45 ${reference}`).toContain(reference);
+    expect(decision).toMatch(/orkestratör/i);
+    expect(decision).toMatch(/yazar koruması/i);
+    expect(decisions.indexOf('### Karar 45.')).toBeGreaterThan(decisions.indexOf('### Karar 44.'));
+
+    const review = read('docs/standartlar/review-template.md');
+    for (const reference of ['karacaismail', 'Karar 45', 'metafrappe', 'karacaismail/frappesetup', '--no-ff'])
+      expect(review, `review-template ${reference}`).toContain(reference);
+    expect(review).toMatch(/commit kimliğini denetler/);
+    expect(review).toMatch(/orkestratör/i);
+    expect(review).toMatch(/yazar koruması/i);
+  });
+
   test('built pages have no table rows rendered as paragraphs', () => {
     // Tablo içindeki boş satır markdown tablosunu böler; kalan satırlar `<p>| …` olarak yayımlanır.
     const dist = new URL('dist/', root);
@@ -683,7 +891,7 @@ test.describe('content consistency', () => {
     const RULES: [RegExp, string][] = [
       // Adın geçersiz olduğunu söyleyen yasak cümleleri ("... adı kullanılmaz", "... açılmaz") muaftır.
       [/(?<![_\w])press\.api\.ops(?!.{0,40}(kullanılmaz|açılmaz))/, 'press.api.ops (press_tr.api.ops olmalı)'],
-      [/<marka>\.com\.tr|<kiracı>\.atonota\.net/, 'eski ad: kiracı <kiracı>.app.atonota.net, marka alanı atonota.net olmalı (backend ad haritası)'],
+      [new RegExp(`<marka>\\.com\\.tr|<kiracı>\\.${domainPattern}`), `eski ad: kiracı <kiracı>.app.${brand.BRAND_DOMAIN}, marka alanı ${brand.BRAND_DOMAIN} olmalı (backend ad haritası)`],
       [/buy_credits_iyzico|press\.api\.billing\.create_iyzico/, 'iyzico ucu press_tr.api.billing.create_iyzico_checkout_form olmalı'],
       [/kullanıcının Keycloak token/, 'kiracı verisi kullanıcının Keycloak belirteciyle değil aracı belirteciyle (G-148)'],
     ];
