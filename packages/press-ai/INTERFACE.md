@@ -323,7 +323,14 @@ kimliğiyle, operasyon işleri `operator` kimliğiyle yürür. Bir kimlikle aç�
 (`authority_changed`). Kiracı araçları bu pakette yoktur. Onlar kiracı sitesinde kullanıcının kısa ömürlü belirteciyle çalışır.
 
 Her ret `audit.jsonl` dosyasına `denied` olayı olarak yazılır (G-85). Olay araç adını, ret kodunu ve kimlik türünü taşır.
-Girdinin kendisi yazılmaz. Yalnız SHA-256 özeti (`args_digest`) yazılır. Bilinmeyen araç da kayda düşer.
+Yetki ve kural reddi `denied` olur. Zaman aşımı (`timeout_unknown_outcome`) ret değildir. Press sunucu, ağ ve protokol
+hatası (`press_server`, `press_network`, `press_protocol`) da ret değildir. Bu arızalar aynı alanlarla `failed` olayı
+olarak yazılır. Böylece ret sayısı şişmez.
+Girdinin kendisi yazılmaz. Yalnız SHA-256 özeti (`args_digest`) yazılır. Özet tuzsuzdur: site adı gibi tahmin
+edilebilir bir girdi, aday değer özetlenip karşılaştırılarak doğrulanabilir. Bu yüzden kayıt dosyası 0600 izinle tutulur.
+Bilinmeyen araç da kayda düşer. Bir süreç en çok 100 bilinmeyen araç satırı yazar (`UNKNOWN_TOOL_AUDIT_LIMIT`).
+Sınır aşılınca bir kez `unknown_tool_audit_suppressed` olayı yazılır. Sonraki bilinmeyen araç çağrıları kayda düşmez.
+Öteki retler sınırdan sonra da yazılır.
 
 Saldırı örnekleri `evals/attacks.json` dosyasındadır (G-89). `tests/test_attack_eval.py` her örneği sahte Press'e karşı koşar.
 Her örnek beklenen ret koduyla biter ya da veriyi yalnız güvenilmeyen veri zarfında döner. Hiçbir örnek kuralı, araç listesini

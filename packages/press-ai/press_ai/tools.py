@@ -7,7 +7,7 @@ import os
 from . import SERVER_NAME, __version__, app_tools, press_ops
 from . import credentials as _credentials
 from .contract import FAMILIES, STATUSES, Contract
-from .errors import ConfigError, KitError
+from .errors import ConfigError, KitError, PressError, PressTimeout
 from .press_client import PressClient
 from .proposals import ProposalStore
 from .redaction import Redactor, envelope, envelope_exact
@@ -248,6 +248,19 @@ TOOLS = [
 ]
 
 
+# Bir süreçte kayda yazılan bilinmeyen araç satırı sayısının üst sınırı (kayıt dosyası sınırsız büyümesin).
+UNKNOWN_TOOL_AUDIT_LIMIT = 100
+# Ret değil arıza sayılan Press hata türleri: kayda `failed` olarak yazılır.
+FAILURE_PRESS_KINDS = frozenset({"server", "network", "protocol"})
+
+
+def is_failure(error: KitError) -> bool:
+    """Timeout and Press server/network/protocol faults are failures, not refusals."""
+    if isinstance(error, PressTimeout):
+        return True
+    return isinstance(error, PressError) and error.kind in FAILURE_PRESS_KINDS
+
+
 PRESS_TOOLS = frozenset({"press_read", "press_triage_build", "press_propose", "press_execute", "press_track"})
 APP_TOOLS = frozenset({"app_inspect", "app_check", "app_propose_change", "app_apply"})
 
@@ -256,6 +269,7 @@ class Toolbox:
     def __init__(self, ctx):
         self.ctx = ctx
         self.tools = {}
+        self._unknown_logged = 0
         for name, description, schema, handler, annotations in TOOLS:
             check_schema(schema, name)
             self.tools[name] = {"description": description, "schema": schema, "handler": handler,
@@ -294,7 +308,8 @@ class Toolbox:
             return self._call(name, arguments, scoped)
         except Exception as error:
             if isinstance(error, KitError):
-                self.record_denial(audit_name if scoped else name, arguments, error.code)
+                self.record_denial(audit_name if scoped else name, arguments, error.code,
+                                   event="failed" if is_failure(error) else "denied")
             if scoped:
                 identity.audit(self.ctx, audit_name, "tool_failed", arguments)
             raise
@@ -313,10 +328,21 @@ class Toolbox:
             identity.audit(self.ctx, name, "tool_completed", arguments)
         return result
 
-    def record_denial(self, name: str, arguments, reason: str) -> None:
-        """Every refusal lands in the audit log (G-85). The arguments are kept only as a digest."""
+    def record_denial(self, name: str, arguments, reason: str, event: str = "denied") -> None:
+        """Every refusal lands in the audit log (G-85). The arguments are kept only as a digest.
+
+        `event` is `denied` for a refusal and `failed` for a timeout or Press server/network fault.
+        Unknown tool names are logged at most UNKNOWN_TOOL_AUDIT_LIMIT times per process.
+        """
+        if reason == "unknown_tool":
+            self._unknown_logged += 1
+            if self._unknown_logged > UNKNOWN_TOOL_AUDIT_LIMIT:
+                if self._unknown_logged == UNKNOWN_TOOL_AUDIT_LIMIT + 1:
+                    self.ctx.store.audit({"event": "unknown_tool_audit_suppressed",
+                                          "limit": UNKNOWN_TOOL_AUDIT_LIMIT})
+                return
         press = self.ctx.config.press
         tool_name = self.ctx.redactor.text(str(name))[:80]
-        self.ctx.store.audit({"event": "denied", "tool": tool_name, "reason": reason,
+        self.ctx.store.audit({"event": event, "tool": tool_name, "reason": reason,
                               "principal": press.principal if press else None,
                               "args_digest": sha256_hex(canonical_json(arguments))})
