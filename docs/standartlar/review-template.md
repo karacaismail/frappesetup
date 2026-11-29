@@ -64,7 +64,7 @@ karacaismail <35493655+karacaismail@users.noreply.github.com>
 Depo ayrımı şöyledir:
 
 - `karacaismail/frappesetup` deposunda ProPR çalışmaz. Bu depoda PR'ları Committer `gh pr merge --merge` komutuyla birleştirir. Bu, T-4 kuralıdır. Orkestratör PR birleştirmez. Commit kimliği `karacaismail` olur. Yazar koruması açık kalır. Bu depoda da tek istisna GitHub'ın son birleşme commit'idir. GitHub bu commit'in committer alanına GitHub yazar.
-- `metafrappe` depolarında PR'ları ProPR birleştirir. Karar 45'teki ProPR commit kimliği kuralı ve GitHub birleştirme servisi istisnası yalnız `metafrappe` depolarında geçerlidir. Ana dalı PR dalına birleştiren commit, çakışma çözen commit ve ProPR düzeltme commit'i bu kapsamdadır. Bu depolarda tek istisna GitHub'ın son birleşme commit'idir. GitHub bu commit'in committer alanına GitHub yazar. Müşteri bu istisnayı yalnız `metafrappe` depoları için kabul etti. Bu commit'in yazar alanı yine `karacaismail` olmalı.
+- `metafrappe` depolarında PR'ları ProPR birleştirir. Karar 45'teki ProPR commit kimliği kuralı yalnız `metafrappe` depolarında geçerlidir. Ana dalı PR dalına birleştiren commit, çakışma çözen commit ve ProPR düzeltme commit'i bu kapsamdadır. Bu depolarda tek istisna GitHub'ın son birleşme commit'idir. GitHub bu commit'in committer alanına GitHub yazar. Bu istisna `karacaismail/frappesetup` deposunda da geçerlidir. Bu commit'in yazar alanı yine `karacaismail` olmalı.
 
 Committer kimliği şu komutla listeler:
 
