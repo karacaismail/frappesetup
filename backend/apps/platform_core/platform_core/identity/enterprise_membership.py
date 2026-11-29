@@ -336,6 +336,7 @@ def active_organizations(user: str) -> list[str]:
 	"""The organisations in which `user` has an active membership record."""
 	if not user or user == "Guest":
 		return []
+	# list-limit: the role check needs every active membership of one user. A manager adds each one.
 	return frappe.get_all(
 		MEMBERSHIP_DOCTYPE,
 		filters={"user": user, "status": ACTIVE},

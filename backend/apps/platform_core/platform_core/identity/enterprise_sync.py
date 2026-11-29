@@ -78,6 +78,7 @@ def export_exceptions(path: str) -> int:
 def realm_role_entries() -> list[dict]:
 	"""One entry per linked member who needs a realm role, keyed by the platform realm subject."""
 	issuer = site_settings.issuer()
+	# list-limit: the export must hold every active member. A cut list would take roles away.
 	users = frappe.get_all(
 		enterprise_membership.MEMBERSHIP_DOCTYPE,
 		filters={"status": enterprise_membership.ACTIVE},
@@ -104,6 +105,7 @@ def source_organizations() -> list[str]:
 	"""
 	found = set()
 	for doctype in (enterprise_membership.POLICY_DOCTYPE, enterprise_membership.MEMBERSHIP_DOCTYPE):
+		# list-limit: the apply step needs every organisation. A cut list would keep old roles.
 		found.update(frappe.get_all(doctype, pluck="organization", distinct=True))
 	return sorted(organization for organization in found if organization)
 
