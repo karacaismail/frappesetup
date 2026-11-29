@@ -669,7 +669,7 @@ test.describe('content consistency', () => {
       'PROPR_AGENT_COMMIT_AUTHOR_EMAIL=35493655+karacaismail@users.noreply.github.com',
     ];
     // Rule T-4 (29 November 2026): the Committer merges frappesetup PRs with `gh pr merge --merge`.
-    const staleMerge = /orkestratör[^.\n]*birleştir/i;
+    const staleMerge = /orkestratör[^.\n]*birleştirir/i;
     const expectT4 = (text: string, label: string) => {
       for (const reference of ['karacaismail/frappesetup', 'Committer', 'gh pr merge --merge', 'T-4'])
         expect(text, `${label} ${reference}`).toContain(reference);
