@@ -9,6 +9,7 @@ counted in a baseline file. Their count may fall but must not grow.
 
 import importlib.util
 import json
+import runpy
 import tempfile
 import unittest
 from pathlib import Path
@@ -650,6 +651,20 @@ class BaselineOnlyShrinks(unittest.TestCase):
 
 
 class RepositoryLedger(unittest.TestCase):
+    def test_source_ledger_comments_follow_repository_language_rule(self):
+        root = LEDGER.REPO
+        scan = runpy.run_path(str(root / "scripts" / "turkish_comments.py"))["scan"]
+        paths = [
+            "backend/dev/source_ledger.py",
+            "backend/dev/tests/test_source_ledger.py",
+        ]
+        result = scan(root, paths)
+        self.assertEqual(result.errors, [])
+        self.assertEqual(
+            [f"{finding.path}:{finding.line}" for finding in result.findings],
+            [],
+        )
+
     def test_repository_ledger_and_marks_pass(self):
         self.assertEqual(LEDGER.check_repository(), [])
 
