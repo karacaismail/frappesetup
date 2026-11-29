@@ -1,21 +1,19 @@
 """G-128 source ledger check.
 
-The ledger is the "Kaynak defteri" table in src/content/docs/izlenebilirlik.md. The check reads it
+The ledger is the source ledger table in src/content/docs/izlenebilirlik.md. The check reads it
 and the site documents. It only reads files; it changes nothing.
 
 Rules:
-- Dates use the site form "8 Ekim 2026": day, Turkish month name, year, and an optional day name
-  ("22 Kasım 2026 Pazar"). A named day must match the date. A YYYY-MM-DD verification date is
-  refused, because the site does not write dates that way.
-- The first date in the section text is the default verification date. A row may carry its own
-  date at the end of the method cell, for example "Kod okuma + deney (20 Kasım 2026)". A row
-  without its own date takes the section date. A row verified on another day than the section
-  date must carry its own date. Both dates must be real calendar days.
+- Dates use day, Turkish month name and year, with an optional matching day name. ISO dates
+  are rejected because the site does not use them for verification dates.
+- The first date in the section text is the default verification date. A row may end its
+  method cell with its own date in parentheses. A row verified on another day must carry its
+  own date. Both dates must be real calendar days.
 - Each row has a KD-nn number, a claim, a source, a version and a verification method. A row
   split from KD-nn may add one capital letter: KD-06A, KD-06B.
-- Each part of the method maps to one of the requirement types: kod okuma, resmi doküman,
-  sürüm notu, deney. A user's own note is a separate type ("kullanıcı notu"). This repo's own
-  record, contract and decision notes are a separate type too ("proje belgesi").
+- Each part of the method maps to one of the requirement types: code review, official documentation,
+  release notes or experiment. A user's own note is a separate type (user note). This repo's own
+  record, contract and decision notes are a separate type too (project document).
 - A GitHub link is evidence only when it pins a 40-character commit SHA or a version tag
   (v15.2.0, 26.8.0). Every branch name is rejected: main, master, HEAD, refs/heads/..., version-15.
   The rule covers github.com and raw.githubusercontent.com, in any letter case, with or without a
@@ -23,10 +21,9 @@ Rules:
   A path with "." or "..", a backslash, %5c or %2f is rejected. Invisible characters (Unicode
   class Cf and Default_Ignorable_Code_Point) are removed first, after NFC. Only GitHub links are
   checked; GitLab and others are not.
-- A "(doğrulandı)" mark must cite a known KD row inside its own parentheses, for example
-  "(doğrulandı, KD-01)" or "(doğrulandı, KD-06A)". A KD number elsewhere on the line belongs to another claim and does not
-  count. The search reads NFC text, drops the same invisible characters as the link check, and
-  ignores letter case, Turkish dotted and dotless i, and accents, so "(DOĞRULANDI)", "(Doğrulandi)" and "(dogrulandi)" are marks too.
+- A verification mark must cite a known row, such as KD-01 or KD-06A, inside its own parentheses.
+  A KD number elsewhere on the line does not count. The search reads NFC text, drops the same
+  invisible characters as the link check, and ignores case, Turkish i variants and accents.
   A .json file is decoded with json.loads first, because the site shows the decoded text, so an
   escape such as \\u0064 cannot hide a mark. Every string and object key is searched. A .json
   file that does not decode is an error, not a skipped file. A .md file is read as the site
@@ -81,7 +78,7 @@ CITATION = re.compile(r"\bKD-\d{2,}[A-Z]?\b")
 MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
           "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 DAYS = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
-# "8 Ekim 2026" or "22 Kasım 2026 Pazar". The day name group is optional.
+# A Turkish date may end with a day name.
 SITE_DATE = (
     r"(\d{1,2}) (" + "|".join(MONTHS) + r") (\d{4})"
     r"(?: (" + "|".join(sorted(DAYS, key=len, reverse=True)) + r")(?!\w))?"
@@ -96,7 +93,7 @@ HTML_TAG = re.compile(
     r"|<\?.*?\?>",  # processing instruction
     re.DOTALL,
 )
-# Markdown emphasis and code marks. The mark search skips them, so "(**doğ**rulandı)" is a mark.
+# The search ignores Markdown emphasis and code delimiters inside a verification mark.
 MARKUP_CHARS = frozenset("*_~`")
 ROW_DATE = re.compile(r"^(.*?)\s*\((" + SITE_DATE + r"|\d{4}-\d{2}-\d{2})\)\s*$")
 SHA = re.compile(r"^[0-9a-f]{40}$", re.IGNORECASE)
@@ -175,7 +172,7 @@ def invisible(char):
     """True for a character the reader does not see inside a word.
 
     Classes Cf, Zl, Zp and Cc (except tab, LF, CR) and Default_Ignorable_Code_Point.
-    A browser shows "(doğ" + U+2028 + "rulandı)" as "(doğrulandı)", so U+2028 is dropped too.
+    Drop U+2028 as well, so it cannot split a verification mark.
     """
     category = unicodedata.category(char)
     if category in ("Cf", "Zl", "Zp") or (category == "Cc" and char not in KEPT_CONTROLS):
@@ -275,7 +272,7 @@ def section_date(prose):
 
 
 def split_row_date(method):
-    """Split "Kod okuma (20 Kasım 2026)" into ("Kod okuma", "20 Kasım 2026"). No date gives ""."""
+    """Split the method from its final Turkish date. Return an empty date if absent."""
     found = ROW_DATE.match(method)
     return (found.group(1), found.group(2)) if found else (method, "")
 
@@ -357,11 +354,10 @@ def fold(text):
     """Fold text for the mark search. Return (folded text, index of each folded char in text).
 
     The text must already be NFC. Invisible characters are skipped, the same set that
-    without_format_chars() drops, so "(do" + soft hyphen + "ğrulandı)" is a mark too.
-    The Markdown marks * _ ~ ` are skipped too, so "(**doğ**rulandı)" is a mark.
+    without_format_chars() drops, including soft hyphens.
+    Markdown emphasis and code delimiters are skipped too.
     Each other character is folded alone: NFKD, accents dropped, Turkish i forms joined, lower case.
-    "İ" becomes "i" and "I" becomes "i", so str.lower() surprises with Turkish letters do not
-    matter. The index list maps a match back to the original line.
+    The index list maps a match back to the original line.
     """
     chars, origin = [], []
     for index, char in enumerate(text):
@@ -414,8 +410,8 @@ def rendered_markdown(text):
     """Return the text the reader sees after the site renders Markdown to HTML.
 
     HTML comments go first, then HTML tags, then character references are decoded with
-    html.unescape. "(doğ<!-- -->rulandı)", "(doğ<span></span>rulandı)" and "&#40;doğrulandı)"
-    all become "(doğrulandı)". "x < 5" is not a tag and stays. Line ends inside a removed comment
+    html.unescape. A mark split by a tag or comment becomes contiguous again.
+    Text such as "x < 5" remains visible. Line ends inside a removed comment
     or tag are kept, so line numbers do not move.
     """
     text = HTML_COMMENT.sub(keep_newlines, text.replace("\r\n", "\n").replace("\r", "\n"))

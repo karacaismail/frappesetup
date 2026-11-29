@@ -1,8 +1,8 @@
 """G-128: the source ledger must back every verified claim.
 
-The ledger is the "Kaynak defteri" table in src/content/docs/izlenebilirlik.md. Each row names a
+The ledger is the source ledger table in src/content/docs/izlenebilirlik.md. Each row names a
 claim, a permanent source, a version and a verification method. The section line gives the date.
-A link to a moving branch (master, main, develop) is not evidence. A new "(doğrulandı)" mark in
+A link to a moving branch (master, main, develop) is not evidence. A new verification mark in
 the docs must cite a ledger row (KD-nn) on the same line. Marks written before this check are
 counted in a baseline file. Their count may fall but must not grow.
 """
@@ -239,8 +239,8 @@ class LedgerRows(unittest.TestCase):
         self.assertTrue(any("KD-02" in e and "tarih" in e for e in errors), errors)
 
     def test_repository_ledger_rows_keep_their_dates(self):
-        # The section says external records were verified on 8 Ekim 2026. The backend sources
-        # were read on 22 Kasım 2026, so those rows carry their own date.
+        # The section says external records were verified on 8 October 2026. The backend sources
+        # were read on 22 November 2026, so those rows carry their own date.
         entries, errors = LEDGER.check_ledger(LEDGER.LEDGER_PAGE.read_text(encoding="utf-8"))
         self.assertEqual(errors, [])
         self.assertTrue(entries)
@@ -280,7 +280,7 @@ class LedgerRows(unittest.TestCase):
         self.assertTrue(any("KD-01" in e and "gün adı" in e for e in errors), errors)
 
     def test_iso_date_is_rejected_in_site_text(self):
-        # The site writes dates as "8 Ekim 2026". A YYYY-MM-DD verification date is refused.
+        # The site writes dates as "8 October 2026". A YYYY-MM-DD verification date is refused.
         _, errors = self.check(page(row(), date_line="Her satır 2026-10-08'de doğrulandı."))
         self.assertTrue(any("8 Ekim 2026" in e and "biçim" in e for e in errors), errors)
         _, errors = self.check(page(row(method="Kod okuma (2026-11-20)")))
@@ -397,7 +397,7 @@ class VerifiedMarks(unittest.TestCase):
                 self.assertIn("atıfsız", errors[0])
 
     def test_invisible_characters_do_not_hide_a_mark(self):
-        # AJA-555. The reader sees each of these as "(doğrulandı)".
+        # AJA-555. The reader sees each of these as a verification mark.
         variants = (
             "(\u200bdoğrulandı)",
             "(do\u00adğrulandı)",
@@ -416,7 +416,7 @@ class VerifiedMarks(unittest.TestCase):
                 self.assertIn("2 atıfsız", errors[0])
 
     def test_line_separator_characters_do_not_hide_a_mark(self):
-        # AJA-562. str.splitlines() also splits on these. The reader sees "(doğrulandı)".
+        # AJA-562. str.splitlines() also splits on these. The reader sees a verification mark.
         for sep in ("\u2028", "\u2029", "\u001d"):
             mark = f"(doğ{sep}rulandı)"
             with self.subTest(sep=ascii(sep)):
@@ -426,7 +426,7 @@ class VerifiedMarks(unittest.TestCase):
                 self.assertIn("2 atıfsız", errors[0])
 
     def test_markdown_rendering_does_not_hide_a_mark(self):
-        # AJA-571. The site renders Markdown to HTML. The reader sees each of these as "(doğrulandı)".
+        # AJA-571. The site renders Markdown to HTML. The reader sees each of these as a verification mark.
         variants = (
             "(do&#287;rulandı)",
             "(&#100;oğrulandı)",
@@ -532,7 +532,7 @@ class JsonMarks(unittest.TestCase):
         return LEDGER.check_marks([self.path], self.root, set(known), baseline)
 
     def test_escape_sequences_do_not_hide_a_mark(self):
-        # Each raw JSON value below decodes to text the reader sees as "(doğrulandı)".
+        # Each raw JSON value below decodes to text the reader sees as a verification mark.
         variants = (
             r'"(\u200bdoğrulandı)"',
             r'"(\u0064oğrulandı)"',
