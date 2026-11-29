@@ -676,6 +676,8 @@ test.describe('content consistency', () => {
       expect(text, `${label} --no-ff`).not.toContain('--no-ff');
       expect(text, `${label} orkestratör birleştirir`).not.toMatch(staleMerge);
       expect(text, `${label} istisna`).not.toContain('istisnası bu depoda geçerli değildir');
+      // The GitHub final merge commit exception applies to frappesetup too (AJA-3132).
+      expect(text, `${label} istisna yalnız metafrappe`).not.toMatch(/istisna[^.\n]*yalnız `?metafrappe/i);
     };
 
     const setup = read('Propr_setup/propr_setup.md');
