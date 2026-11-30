@@ -6,6 +6,28 @@ order: 16
 
 Satılan her uygulama (HRMS TR, CRM, Webshop ve sonrakiler) aynı çerçeveden geçer: ortak admin shell'in içine oturur, aynı yetki/AI/abonelik sözleşmelerini uygular ve Press'e aynı zincirle kaydolur. Çerçeve bir manifesttir; uygulama ekibi her kalemi doldurur, CI ve X-09 uyumluluk betiği doğrular, Marketplace App yayımı bu listenin tamamlanmasına bağlıdır.
 
+## corecore nedir?
+
+Bu sitedeki kurallarla kurulan ürünün adı corecore olur. Ad tamamen küçük harfle yazılır. Proje sahibi bu tanımı 30 Kasım 2026 Pazartesi günü verdi.
+
+corecore, SaaS uygulamaları yazmak için bir SDK'dır. SaaS, internetten hizmet olarak satılan ve kullanılan yazılımdır. SDK, geliştiricilerin kendi yazılımını kurduğu araç takımıdır. Bu araç takımını biz kullanırız. Dış geliştiriciler de kullanır.
+
+corecore şöyle çalışır:
+
+- Backend, verileri ve iş kurallarını tutan sunucu tarafıdır. corecore backend için Frappe 16 kullanır. Frappe, uygulama yazmaya yarayan açık kaynak bir yazılımdır.
+- Press, Frappe sitelerini yöneten bir Frappe uygulamasıdır. Press kiracı sitelerini, planları ve faturaları yönetir. Kiracı, ürünü kullanan müşteri şirkettir.
+- Her kiracının kendi Frappe sitesi ve kendi veritabanı olur.
+- Son kullanıcılar yalnız ayrı React panelini görür. React, web ekranı yazmaya yarayan bir araçtır.
+- Panel tamamen headless yazılır. Headless, arayüzün backend'den ayrı yazılması demektir. Panel backend ile yalnız API üzerinden konuşur. API, yazılımların birbiriyle konuştuğu kapıdır.
+- Operatör, platformu işleten ekip üyesidir. Operatörler MVP'de Frappe Desk ekranını kullanır. MVP, ürünün ilk kullanılabilir sürümüdür. Frappe Desk, Frappe'nin hazır yönetim ekranıdır. Operatör paneli MVP'den sonraki hedeftir.
+- corecore girişi [{{PRODUCT_NAME}}](/frappesetup/atonota-login/) ürününden alır.
+
+corecore ile yazılan ilk uygulama HRMS TR olur. HRMS TR bir insan kaynakları uygulamasıdır.
+
+Dış geliştiriciler için lisans ve paketleme henüz açık karardır. Paketleme, aracın geliştiriciye hangi biçimde verileceğidir.
+
+corecore ile panelin iç paketi `@platform/frappe-sdk` aynı şey değildir (G-68).
+
 ## App Frame manifesti (kontrol listesi)
 
 | # | Katman | Zorunlu çıktı | Gereksinim |

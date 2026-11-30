@@ -14,7 +14,13 @@ Bugünkü durum sayfanın sonundaki [Bugünkü durum](#bugünkü-durum) bölüm�
 
 ## Ürün nedir?
 
-{{PRODUCT_NAME}}, uygulamalar için ortak bir giriş kapısıdır. Kullanıcı bir uygulamada "{{PRODUCT_NAME}}" düğmesine basar. Giriş ekranı açılır. Kullanıcı kimliğini doğrular ve uygulamaya döner.
+{{PRODUCT_NAME}}, Keycloak üzerine kurulu bir SaaS uygulamasıdır. Keycloak açık kaynak bir giriş sunucusudur. SaaS, internetten hizmet olarak satılan ve kullanılan yazılımdır. Ürünü biz işletiriz. Proje sahibi bu tanımı 30 Kasım 2026 Pazartesi günü verdi.
+
+Ürün, uygulamalar için ortak bir giriş kapısıdır. Örneğin [corecore](/frappesetup/app-cercevesi/#corecore-nedir) girişi bu üründen alır. Başka şirketler de ürünü kendi uygulamaları için kullanabilir. Bu kullanım ücretlidir. Plan ve fiyat henüz açık bir karardır (G-166).
+
+Ürünün iki parçası vardır. Keycloak, girişi, giriş yöntemlerini ve oturumu yönetir. Ürünün Frappe ile yazılan parçası üyeliği ve işlem kararlarını yönetir. Örneğin bu parça, kişinin sipariş verip veremeyeceğine karar verir.
+
+Kullanıcı bir uygulamada "{{PRODUCT_NAME}}" düğmesine basar. Giriş ekranı açılır. Kullanıcı kimliğini doğrular ve uygulamaya döner.
 
 Ürün üç gruba hizmet eder:
 
