@@ -452,6 +452,56 @@ class VerifiedMarks(unittest.TestCase):
         self.assertTrue(any("KD-99" in e for e in errors), errors)
         self.assertFalse(any("atıfsız" in e for e in errors), errors)
 
+    def test_markdown_links_and_images_do_not_hide_a_mark(self):
+        # AJA-3565. An empty link or image renders as nothing. The reader sees one mark.
+        variants = (
+            "(doğ[](x)rulandı)",
+            "(doğ![](x)rulandı)",
+            "(doğ[](x \"başlık\")rulandı)",
+            "(doğ![](<x y>)rulandı)",
+            "(doğ[](x(y))rulandı)",
+            "(doğ[][r]rulandı)",
+            "(doğ[rula](x)ndı)",
+        )
+        for mark in variants:
+            with self.subTest(mark=mark):
+                self.write("a.md", f"Eski iddia (doğrulandı).\nYeni iddia {mark}.\n\n[r]: x\n")
+                errors = self.marks({"docs/a.md": 1})
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("2 atıfsız", errors[0])
+
+    def test_html_attribute_does_not_hide_a_mark(self):
+        # AJA-3565. A title or alt text is shown to the reader on hover or by a screen reader.
+        variants = (
+            '<abbr title="(doğrulandı)">iddia</abbr>',
+            "<abbr title='(doğrulandı)'>iddia</abbr>",
+            '<span\ntitle="(do&#287;rulandı)">iddia</span>',
+            '<img alt="(doğrulandı)" src="x.png">',
+            "![(doğrulandı)](x.png)",
+            '[iddia](x "(doğrulandı)")',
+        )
+        for mark in variants:
+            with self.subTest(mark=mark):
+                self.write("a.md", f"Eski iddia (doğrulandı).\nYeni {mark}.\n")
+                errors = self.marks({"docs/a.md": 1})
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("2 atıfsız", errors[0])
+
+    def test_links_and_attributes_keep_the_citation(self):
+        self.write(
+            "a.md",
+            "İddia (doğrulandı, [KD-01](#kd-01)).\n"
+            "İddia <abbr title=\"(doğrulandı, KD-01)\">x</abbr>.\n"
+            "Satır\n<abbr title=\"(doğrulandı, KD-99)\">x</abbr>.\n",
+        )
+        errors = self.marks({}, known=("KD-01",))
+        self.assertTrue(any("a.md:4" in e and "KD-99" in e for e in errors), errors)
+        self.assertFalse(any("atıfsız" in e for e in errors), errors)
+
+    def test_attribute_inside_a_comment_stays_hidden(self):
+        self.write("a.md", "Metin <!-- <abbr title=\"(doğrulandı)\">x</abbr> -->.\n")
+        self.assertEqual(self.marks({}), [])
+
     def test_multi_line_comment_keeps_line_numbers(self):
         self.write("a.md", "Giriş <!-- bir\niki\n--> son.\nİddia (doğrulandı, KD-99).\n")
         errors = self.marks({})
