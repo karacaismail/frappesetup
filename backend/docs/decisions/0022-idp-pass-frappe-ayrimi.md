@@ -174,3 +174,24 @@ Süre yazılmadı. Sıra yalnız bağımlılıktır.
 - Kod, klasör ve değişken adları için yeni ad kararı yoktur.
 - Organization ayrımı gerçek Keycloak ile denenmedi (`not_run`).
 - Sağlayıcı değişikliği (başka OIDC ile giriş) denenmedi (`not_run`).
+
+## Proje sahibinin son iki kararı (30 Kasım 2026 Pazartesi)
+
+### Keycloak kalır, Casdoor yeniden değerlendirilmez
+
+Proje sahibinin sözü: "yeniden değerlendirmeyeceğim. keycloack arkada, idpass ürünü, geliştirilecek."
+
+- K-44 kapandı. KM-13 "Kapandı" oldu.
+- Başka bir giriş sunucusu aday değildir. Bu not Keycloak seçimini yeniden açmaz.
+- Bu karar corecore'un sağlayıcı değiştirilebilirliğini kaldırmaz. O, corecore'un standart OIDC desteğidir. idp pass ürününün arkasında yine Keycloak vardır.
+
+### İş sırası
+
+Proje sahibi "aynen devam" dedi. Sıra şöyledir:
+
+1. corecore SDK hazırlanır.
+2. idp pass'in Frappe katmanı corecore SDK ile yazılır.
+
+- 24 Kasım 2026 Salı günkü "önce kimlik ürünü bitsin, sonra MVP" sırası geçersizdir.
+- Keycloak tarafı bu sıraya bağlı değildir. corecore'un MVP girişi Keycloak ile sürer.
+- Frappe katmanının bugünkü kodu SDK'dan sonra taşınır. O zamana kadar `platform_core` içinde kalır.

@@ -53,7 +53,7 @@ Bu bölüm açık kararları ve dış bağımlılıkları gösterir. Kararlar ü
 
 ## Karar notlarından gelen kararlar ve çelişkiler
 
-Kararların metni [Karar kataloğu](/frappesetup/karar-katalogu/) sayfasındadır. K-37 ile K-44 arasındaki kararlar açıktır. K-45 ile K-60 arasındaki satırlar notlardaki çelişkileri gösterir. Notlardaki fazlar yol haritası fazlarıyla eşlenmedi.
+Kararların metni [Karar kataloğu](/frappesetup/karar-katalogu/) sayfasındadır. K-37 ile K-43 arasındaki kararlar açıktır. K-44 kapandı. K-45 ile K-60 arasındaki satırlar notlardaki çelişkileri gösterir. Notlardaki fazlar yol haritası fazlarıyla eşlenmedi.
 
 | # | Karar | Tür | Seçenekler | Öneri | Faz |
 | --- | --- | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ Kararların metni [Karar kataloğu](/frappesetup/karar-katalogu/) sayfasındadı
 | K-41 | Oturum süreleri (KM-14) | Ürün sahibi | Boşta kalma ve toplam süre | Kiracı ve telefon için boşta kalma sınırı 1 saattir. Toplam süre 24 saattir. Press için boşta kalma sınırı 7 gündür. Toplam süre 30 gündür (O-25, G-78). Erişim belirteci 5 dakika yaşar. Bu karar K-8 içindeki oturum seçeneğinin yerini alır. | Faz yok |
 | K-42 | Giriş süresi hedefi (KM-15) | Ürün sahibi | Yük altında azami süre | PERF-01 k6 hipotezdir, sayı yok | Faz yok |
 | K-43 | Teknik inceleyici (KM-16) | Ürün sahibi | Ekipten geliştirici / dış güvenlik danışmanı | Notta öneri yok | Faz yok |
-| K-44 | Casdoor yeniden değerlendirme (KM-13) | Ürün sahibi | Ekip CERT/CC bulgularının ve CVE-2026-90942 açığının hedef sürümde düzeldiğini gösterir. İmza ve anahtar işlemlerinde yeni kritik açık bulunmamalıdır. Güvenlik ekibi bildirimlere yanıt vermelidir. | Koşullar sağlanana kadar aday değil | Faz yok |
+| K-44 | Casdoor yeniden değerlendirme (KM-13) | Ürün sahibi | Ekip CERT/CC bulgularının ve CVE-2026-90942 açığının hedef sürümde düzeldiğini gösterir. İmza ve anahtar işlemlerinde yeni kritik açık bulunmamalıdır. Güvenlik ekibi bildirimlere yanıt vermelidir. | Kapandı. Proje sahibi 30 Kasım 2026 Pazartesi günü şöyle dedi: "yeniden değerlendirmeyeceğim. keycloack arkada, idpass ürünü, geliştirilecek." Başka bir giriş sunucusu aday değildir (karar 0022) | Faz yok |
 | K-45 | Keycloak sürüm serisi (KM-01) | Teknik | 26.7 serisi sabit / repo: 26.x, son 26.8.0 (G-76) | Onay bekliyor | Faz yok |
 | K-46 | Organizations (KM-02) | Teknik | MVP'de kullanılmaz / repo: her Press Team bir Organization (G-77), identity-sync açar | Onay bekliyor | Faz yok |
 | K-47 | Frappe kimlik köprüsü (KM-03) | Teknik + güvenlik | Not, doğrulanmış e-postayla ilk bağ ve e-posta değişikliği için ayrı köprü önerir. Site kendi Keycloak dönüş ucunu kullanır. Kullanıcıyı `(iss, sub)` bağıyla bulur (G-44, G-12, G-120). Kullanıcı önceden açılır. E-posta değişikliğini identity-sync işler. Gerekirse sistem `rename_doc` çağırır. | Onay bekliyor | Faz yok |
