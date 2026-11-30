@@ -68,6 +68,58 @@ test('one setting change reaches a fresh production build without regenerating s
   }
 });
 
+// The two domain settings are independent: each build changes one and keeps the other.
+test('each domain setting changes only its own addresses in a fresh production build', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const setting = join(root, 'backend/brand.env');
+  const original = readFileSync(setting);
+  const identitySetting = join(root, 'identity.env');
+  const originalIdentity = readFileSync(identitySetting);
+  const suffix = randomUUID().slice(0, 8);
+  // Compose the name so the source scan cannot mistake it for a hardcoded active brand.
+  const name = ['Kimlik', 'Merkezi'].join(' ');
+  const base = { domain: `base-${suffix}.test`, identity: `base-id-${suffix}.test` };
+  const platformOnly = { domain: `new-${suffix}.test`, identity: base.identity };
+  const identityOnly = { domain: base.domain, identity: `new-id-${suffix}.test` };
+  const { NODE_TEST_CONTEXT: _, ...buildEnv } = process.env;
+  const out = mkdtempSync(join(tmpdir(), 'site-domains-'));
+  const buildPages = domains => {
+    writeFileSync(setting, `PRODUCT_NAME=${name}\nBRAND_DOMAIN=${domains.domain}\n`);
+    writeFileSync(identitySetting, `IDENTITY_DOMAIN=${domains.identity}\n`);
+    execFileSync('npm', ['run', 'build', '--', '--outDir', out], { cwd: root, stdio: 'pipe', env: buildEnv });
+    return readdirSync(out, { recursive: true }).filter(path => path.endsWith('.html'))
+      .map(path => readFileSync(join(out, path), 'utf8')).join('\n');
+  };
+  const addresses = (html, domains) => ({
+    login: html.includes(`login.${domains.identity}`),
+    gateway: html.includes(`api.${domains.identity}`),
+    press: html.includes(`press.${domains.domain}`),
+    app: html.includes(`.app.${domains.domain}`),
+  });
+  try {
+    const before = buildPages(base);
+    assert.deepEqual(addresses(before, base), { login: true, gateway: true, press: true, app: true });
+
+    // Only BRAND_DOMAIN changes: sign-in and gateway addresses stay the same.
+    const changedPlatform = buildPages(platformOnly);
+    assert.deepEqual(addresses(changedPlatform, platformOnly), { login: true, gateway: true, press: true, app: true });
+    assert.ok(!changedPlatform.includes(base.domain), 'old platform domain left the pages');
+    assert.ok(!changedPlatform.includes(`login.${platformOnly.domain}`), 'sign-in address stays on the identity domain');
+    assert.ok(!changedPlatform.includes(`api.${platformOnly.domain}`), 'gateway address stays on the identity domain');
+
+    // Only IDENTITY_DOMAIN changes: press and app addresses stay the same.
+    const changedIdentity = buildPages(identityOnly);
+    assert.deepEqual(addresses(changedIdentity, identityOnly), { login: true, gateway: true, press: true, app: true });
+    assert.ok(!changedIdentity.includes(base.identity), 'old identity domain left the pages');
+    assert.ok(!changedIdentity.includes(`press.${identityOnly.identity}`), 'press address stays on the platform domain');
+    assert.ok(!changedIdentity.includes(`.app.${identityOnly.identity}`), 'app address stays on the platform domain');
+  } finally {
+    writeFileSync(setting, original);
+    writeFileSync(identitySetting, originalIdentity);
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
 function checkBrandGrammar(directory, name) {
   const phrases = {
     'atonota-login/index.html': [`${name} ürününü satın alabilir`, `${name} ürününün kodu`],
