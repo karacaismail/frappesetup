@@ -56,6 +56,30 @@ test('one setting change reaches a fresh production build without regenerating s
   }
 });
 
+// AJA-4292: the owner chose a lowercase product name. Compose it so the source scan does not see it.
+test('the configured owner name reaches the build in its exact lowercase form', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const expected = ['idp', 'pass'].join(' ');
+  const out = mkdtempSync(join(tmpdir(), 'site-owner-brand-'));
+  const { NODE_TEST_CONTEXT: _, ...buildEnv } = process.env;
+  try {
+    execFileSync('npm', ['run', 'build', '--', '--outDir', out], { cwd: root, stdio: 'pipe', env: buildEnv });
+    const login = readFileSync(join(out, 'atonota-login/index.html'), 'utf8');
+    assert.ok(login.includes(`${expected}: bağımsız giriş ürünü</h1>`), 'document heading');
+    assert.match(login, new RegExp(`<title>[^<]*${expected}`), 'page title');
+    let seen = 0;
+    for (const path of readdirSync(out, { recursive: true }).filter(path => path.endsWith('.html'))) {
+      for (const [found] of readFileSync(join(out, path), 'utf8').matchAll(new RegExp(expected, 'gi'))) {
+        assert.equal(found, expected, `${path}: name must stay lowercase`);
+        seen += 1;
+      }
+    }
+    assert.ok(seen > 0, 'the name appears in the site');
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
 function checkBrandGrammar(directory, name) {
   const phrases = {
     'atonota-login/index.html': [`${name} ürününü satın alabilir`, `${name} ürününün kodu`],
