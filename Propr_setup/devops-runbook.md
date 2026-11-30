@@ -123,7 +123,7 @@ Yeni reponun adresini de denetleyin:
 gh api repos/<sahip>/<repo> --jq .full_name
 ```
 
-Çıktı yeni adresi göstermeli. Örnek çıktı `metafrappe/backend` olur.
+Çıktı yeni adresi göstermeli. Örnek çıktı `atonota/corecore` olur.
 
 ### Madde 4: branch koruması ve auto-merge ayarı
 
@@ -221,7 +221,7 @@ T=$(date +%Y-%m-%d)
 Y="yedek/$(printf '%s' "$D" | tr / -)-$T"
 ```
 
-`<sahip>/<repo>` yerine reponun adını yazın. Örnek `metafrappe/backend` olur. `<dal>` yerine hatadaki dal adını yazın.
+`<sahip>/<repo>` yerine reponun adını yazın. Örnek `atonota/corecore` olur. `<dal>` yerine hatadaki dal adını yazın.
 
 Takılı commit'leri görün:
 
