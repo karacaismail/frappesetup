@@ -24,7 +24,9 @@
    "G-168",
    "G-169",
    "G-170",
-   "G-171"
+   "G-171",
+   "G-172",
+   "G-173"
   ]
  },
  "update": {
@@ -124,7 +126,8 @@
     "G-147",
     "G-160",
     "SA-25",
-    "SA-26"
+    "SA-26",
+    "G-173"
    ]
   }
  ],
@@ -1492,6 +1495,16 @@
    "epic": "compliance",
    "status": "unverified",
    "level": "post-mvp"
+  },
+  "G-172": {
+   "epic": "help",
+   "status": "unverified",
+   "level": "mvp"
+  },
+  "G-173": {
+   "epic": "help",
+   "status": "unverified",
+   "level": "enterprise"
   }
  }
 }

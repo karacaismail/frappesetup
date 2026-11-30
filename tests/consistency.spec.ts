@@ -824,7 +824,7 @@ test.describe('content consistency', () => {
     expect(g116.detail).not.toMatch(/Anthropic/i);
 
     const g171 = reqs.find((r) => r.id === 'G-171')!;
-    expect(reqs.at(-1)?.id, 'G-171 listenin sonunda olmalı').toBe('G-171');
+    expect(reqs.map((r) => r.id).slice(-3), 'G-171 yeni kalemlerden önce gelir; yeni kalemler sona eklenir').toEqual(['G-171', 'G-172', 'G-173']);
     expect(g171.priority).toBe('SHOULD');
     expect(g171.phase).toBe('P2');
     expect(g171.rail).toBe('Çapraz');
