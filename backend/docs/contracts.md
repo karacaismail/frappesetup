@@ -33,7 +33,8 @@ Ayrıntılı istek ve yanıt biçimi `contracts/` klasöründeki OpenAPI dosyala
 - Belirteçteki `iss` değeri `<keycloak_public_url>/realms/platform` olur.
 - Sunucu Keycloak'a başka adresten ulaşacaksa `keycloak_internal_url` ayarını kullanın. Bu ayar boşsa genel adres kullanılır.
 - Realm'in görünen adı `PRODUCT_NAME` ayarından gelir. Realm adı, istemci kimlikleri ve tema adı değişmez. Giriş ve e-posta teması `atonota` adını taşır.
-- Tema Keycloak'ın kendi tema yapısıyla kurulur (Proje kaydı O-4).
+- Giriş ekranları Keycloakify ile yazılır (Proje kaydı D-17, karar notu 0021). Ekranları Keycloak sunar. Parola ve iki adımlı giriş akışları Keycloak'ta kalır.
+- Tema özel Java kodu içermez (G-152). Tema adı `atonota` kalır.
 - Varsayılan dil Türkçedir. İkinci dil İngilizcedir.
 
 ### İstemciler

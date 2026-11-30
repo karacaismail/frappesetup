@@ -68,6 +68,6 @@ Bu iş Keycloak'ı geliştirme ortamında kurar. `platform` realm'ini kod olarak
 
 ## Kapsam dışı
 
-- Atonota teması ayrı iştir. Tema Keycloak'ın kendi tema yapısıyla kurulacak (O-4).
+- Atonota teması ayrı iştir. Tema Keycloakify ile yazılır (D-17). Bu karar eski O-4 kararının yerine geçti.
 - Kiracı ve Press kurulumu başka işlerindir.
 - HA kurulumu ve sunucu ayarı DevOps sorumlusunundur.
