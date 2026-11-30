@@ -1,8 +1,12 @@
 # Atonota Keycloak teması
 
-Bu klasör Keycloak'ın giriş ve e-posta ekranlarını Atonota markasıyla giydirir. Tema Keycloak'ın kendi tema yapısıyla kurulur (proje kaydı O-4). Keycloakify kullanılmaz.
+Bu klasör Keycloak'ın giriş ve e-posta ekranlarını Atonota markasıyla giydirir. Bugünkü tema Keycloak'ın kendi tema yapısıyla kuruldu.
 
-Hedef sürüm Keycloak 26.8.2 sürümüdür. Giriş teması `keycloak.v2` temasından türer.
+Proje sahibi 30 Kasım 2026 Pazartesi günü yeni bir karar verdi. Giriş ekranları Keycloakify ile yazılacak (proje kaydı D-17). Bu klasör geçiş bitene kadar çalışır. Geçişin parçaları `backend/docs/decisions/0021-keycloakify-login-screens.md` dosyasındadır.
+
+Geçişte bu belgedeki erişilebilirlik düzeltmeleri korunur. Örneğin “Temel temadan kopyalanan şablonlar” tablosundaki her düzeltme yeni ekranda da bulunur. Testler de yeni temada koşar.
+
+Hedef sürüm Keycloak 26.8.2 sürümüdür. Bugünkü giriş teması `keycloak.v2` temasından türer.
 
 ## Klasörler
 

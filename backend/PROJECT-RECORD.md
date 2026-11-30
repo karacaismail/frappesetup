@@ -134,6 +134,15 @@ Kararlar 22 Kasım 2026 Pazar günü alındı.
   5. Ortak işlerde yazışma kanalı proje Telegram grubudur. Grubun adresi ve kişi adları depoya yazılmaz.
   - `backend/dev/tests/test_release_residue.py` depoyu tarar. Test Telegram grup bağlantısını, genel IP adresini ve `.env` dosyasındaki gerçek parolayı yakalar.
 
+- **D-17. Giriş ekranları Keycloakify ile yazılır.** Proje sahibi bu kararı 30 Kasım 2026 Pazartesi günü verdi (AJA-4393). Proje sahibi şöyle yazdı: “ben UI (keycloack'dan) farklı olsun istiyorum.”
+  - Takım giriş, kayıt, parola yenileme ve onay ekranlarını Keycloakify ile yazar.
+  - Ekranları yine Keycloak sunar. Parola, iki adımlı giriş, geçiş anahtarı ve sosyal giriş akışları Keycloak'ta kalır.
+  - Bizim kodumuz parolayı alıp Keycloak'a programla sormaz. Parola ile token alma yolu kapalı kalır (G-144).
+  - Ekranlar panelin tasarım değerlerini kullanır. Kullanıcı ekrana bakınca Keycloak'ı tanımamalıdır.
+  - Tema özel Java kodu içermez (G-152). Keycloakify bu kuralı bozmaz. Kanıt karar notu 0021'dedir.
+  - Hesap sayfası, Keycloak 26.8 için hesap paketi yayımlanınca Keycloakify'a geçer. O güne kadar bugünkü hesap teması kalır. Ayrıntı karar notu 0021'dedir.
+  - Bu karar O-4 kararının yerine geçer. Karar sitesindeki K-6 ertelemesi kalkar.
+
 ## Orkestratörün seçtiği varsayılanlar
 
 Proje sahibi bu konularda karar vermedi. Orkestratör şu varsayılanları seçti. Proje sahibi bunları değiştirebilir.
@@ -151,7 +160,7 @@ Proje sahibi 22 Kasım 2026 Pazar günü şöyle yazdı: “Herşeyi onaylıyoru
 - **O-1. Keycloak'ın sunucu adı `id.atonota.net` olur.** Bu adres O-51 ile değişti. Yeni adres `api.login.atonota.net` olur. Kök alan adı markanın tanıtım sayfasına kalır. DNS değerini DevOps sorumlusu hazırlar. Kaydı alan adı sorumlusu uygular. Ajan DNS'e dokunmaz. Alan adının kayıt yeri doğrulanmadı.
 - **O-2. Platformun alan adı ayardan gelir.** Karar sitesi `<marka>.com.tr` yazar. Marka belli olunca yalnız ayar değişir.
 - **O-3. Kiracıda son kullanıcı “Website User” olur.** Bu, Karar 10'dur. Frappe 16 bu yolu engellerse işçi engeli kaynakla raporlar.
-- **O-4. Giriş teması Keycloak'ın kendi tema yapısıyla kurulur.** Tema `keycloak.v2` temasından türer. Renkler ve yazılar CSS değişkeniyle verilir. Bu yol yeni teknoloji eklemez (T-1). Keycloakify (G-80), panelin tasarım tokenları hazır olunca yeniden değerlendirilir.
+- **O-4. Bu kararın yerini D-17 aldı (30 Kasım 2026 Pazartesi).** Eski metin aşağıdadır. **Giriş teması Keycloak'ın kendi tema yapısıyla kurulur.** Tema `keycloak.v2` temasından türer. Renkler ve yazılar CSS değişkeniyle verilir. Bu yol yeni teknoloji eklemez (T-1). Keycloakify (G-80), panelin tasarım tokenları hazır olunca yeniden değerlendirilir.
 - **O-5. Web realm'i G-78 süreleriyle kurulur.** Mobil iş başlayınca Karar 19 süreleri mobil istemcilere uygulanır.
 - **O-6. Sihirli bağlantı ve Apple ile giriş MVP'ye girer.** Bu, Karar 17'dir. Eklentiyi kimlik-realm işi T-2 notuyla seçer. Eklentinin lisansı Apache-2.0 ya da MIT olmalıdır.
 - **O-7. Press dağıtımında her uygulama ayrı depoya bölünür.** Bölme `git subtree split` ile dağıtım zamanında yapılır. Geliştirmede `backend/apps/` yapısı kalır.
@@ -447,7 +456,6 @@ Backend kararları karar sitesinin bazı maddelerini değiştirdi. Site ayrı bi
 | Rail 5: Onay `confirm=true` alanıyla verilir. | Modelde onay alanı yoktur. Onay insan oturumundaki ayrı uçtan gelir. | Sözleşme 10. bölüm |
 | G-64: Günlük model, token ve maliyet tutar. | Bu alanlar “AI Usage Log” kaydındadır. | Karar notu 0002 |
 | G-57: Kiracıda kullanıcı “System User” olur. | Son kullanıcı “Website User” olur. | D-5, O-3 |
-| G-80: Tema Keycloakify ile yapılır. | Tema Keycloak'ın kendi tema yapısıyla yapılır. | O-4 |
 | Rail 4: Saatlik yoklama ve gece mutabakatı | Zamanlanmış iş yok. Mutabakat elle başlar. | D-6, O-11 |
 | Keycloak'ın sunucu adı `id.atonota.net` | Giriş ürününün adı “AtonotA Login”, adresi `api.login.atonota.net` | O-51 |
 

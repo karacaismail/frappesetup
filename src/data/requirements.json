@@ -792,7 +792,7 @@
  {
   "id": "G-80",
   "title": "Keycloak giriş teması Türkçe ve markalı",
-  "detail": "Login/registration/forgot-password/OTP/consent ekranları Keycloak'ın kendi tema yapısıyla marka kimliğinde yapılır: tema `keycloak.v2` temasından türer, renk ve yazılar CSS değişkeniyle verilir (backend O-4). Keycloakify, panelin tasarım tokenları hazır olunca yeniden değerlendirilir. Türkçe birinci dil; 320 px'ten başlayan mobil kabul; tek odak göstergesi, ≥1rem metin; Playwright E2E Keycloak akışlarını da kapsar; tema sürümü Keycloak sürüm yükseltmelerinde regresyon testinden geçer.",
+  "detail": "Login/registration/forgot-password/OTP/consent ekranları Keycloakify ile React'te marka kimliğinde yazılır (backend D-17, karar notu 0021). Ekranları Keycloak sunar; parola, iki adımlı giriş, passkey ve sosyal giriş akışları Keycloak'ta kalır; parola ile token alma yolu kapalı kalır (G-144). Ekranlar panelin tasarım değerlerini kullanır; kullanıcı ekrana bakınca Keycloak'ı tanımaz. Tema özel Java kodu içermez (G-152). Bugünkü temanın erişilebilirlik düzeltmeleri korunur. Türkçe birinci dil; 320 px'ten başlayan mobil kabul; tek odak göstergesi, ≥1rem metin; Playwright E2E Keycloak akışlarını da kapsar; tema sürümü Keycloak sürüm yükseltmelerinde regresyon testinden geçer.",
   "rail": "R4 Keycloak",
   "priority": "MUST",
   "phase": "P1",
@@ -1512,7 +1512,7 @@
  {
   "id": "G-152",
   "title": "Realm-as-code ve SPI istisna politikası",
-  "detail": "Realm, client, rol ve akış tanımları Git'te sürümlenir ve uygulanır. Operatör farkı elle denetler (proje kaydı D-6). Varsayılan olarak özel Keycloak SPI yazılmaz. Tek istisna küçük ve sürümlü identity-sync olay köprüsüdür (Event Listener, proje kaydı O-11). Ekip her Keycloak alt sürümünde sözleşme testi yapar. Tema `keycloak.v2` üzerinden kurulur (proje kaydı O-4). Sapma raporu sıfır olmalıdır. SPI sözleşme testi geçmeden sürüm yükseltilmez. Tema özel Java kodu içermez.",
+  "detail": "Realm, client, rol ve akış tanımları Git'te sürümlenir ve uygulanır. Operatör farkı elle denetler (proje kaydı D-6). Varsayılan olarak özel Keycloak SPI yazılmaz. İki istisna vardır. Birincisi küçük ve sürümlü identity-sync olay köprüsüdür (Event Listener, proje kaydı O-11). İkincisi hesap silme bağlantısı eklentisidir (backend karar notu 0014). Ekip her Keycloak alt sürümünde sözleşme testi yapar. Giriş teması Keycloakify ile derlenir (proje kaydı D-17). Keycloakify'ın Java eklentisi isteyen hesap sayfası seçeneği kullanılmaz. Sapma raporu sıfır olmalıdır. SPI sözleşme testi geçmeden sürüm yükseltilmez. Tema özel Java kodu içermez.",
   "rail": "R4 Keycloak",
   "priority": "MUST",
   "phase": "P1",
@@ -2002,7 +2002,7 @@
  {
   "id": "G-157",
   "title": "{{PRODUCT_NAME}} ürün ve lisans sınırı",
-  "detail": "{{PRODUCT_NAME}} bağımsız bir giriş ürünüdür (K-61). Ürün Keycloak üzerine kurulur. Keycloak kodu çatallanmaz. Ürünün kendi kodu MIT lisanslıdır. Bu kod tema, eklenti, Frappe uygulaması ve kurulum dosyalarıdır. Keycloak Apache-2.0 lisanslıdır. İki lisans aynı dosyada karışmaz. Görünen ad her yerde \"{{PRODUCT_NAME}}\" olarak yazılır. MVP'de realm adı, istemci kimlikleri ve tema klasörü değişmez. Kabul: lisans dosyaları ve bağımlılık listesi iki lisansı ayrı gösterir. Giriş ekranında, e-posta şablonlarında ve hata sayfalarında görünen ad doğru yazılır.",
+  "detail": "{{PRODUCT_NAME}} bağımsız bir giriş ürünüdür (K-61). Ürün Keycloak üzerine kurulur. Keycloak kodu çatallanmaz. Ürünün kendi kodu MIT lisanslıdır. Bu kod tema, eklenti, Frappe uygulaması ve kurulum dosyalarıdır. Keycloak Apache-2.0 lisanslıdır. İki lisans aynı dosyada karışmaz. Görünen ad her yerde \"{{PRODUCT_NAME}}\" olarak yazılır. MVP'de realm adı, istemci kimlikleri ve tema klasörü değişmez. Tema Keycloakify ile derlense de tema adı aynı kalır (D-17). Kabul: lisans dosyaları ve bağımlılık listesi iki lisansı ayrı gösterir. Giriş ekranında, e-posta şablonlarında ve hata sayfalarında görünen ad doğru yazılır.",
   "rail": "R4 Keycloak",
   "priority": "MUST",
   "phase": "P7",

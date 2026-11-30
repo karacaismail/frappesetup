@@ -783,7 +783,7 @@ Sonuç şudur. Claude açık kararları kapattı. Kararların tam listesi `backe
 | Konu | Karar |
 |---|---|
 | Keycloak'ın sunucu adı | `login.idpass.dev`. Bu ad Karar 42 ve AJA-4396 kararından gelir. |
-| Giriş teması | Keycloak'ın kendi tema yapısı. Keycloakify sonra yeniden değerlendirilir. |
+| Giriş teması | Keycloakify ile yazılır. Proje sahibi bu kararı 30 Kasım 2026 Pazartesi günü verdi (proje kaydı D-17). Eski karar Keycloak'ın kendi tema yapısıydı. |
 | Sihirli bağlantı ve Apple ile giriş | MVP'ye girer. Eklentinin lisansı Apache-2.0 ya da MIT olur. |
 | `press_tr` lisansı | AGPL-3.0. Press AGPL-3.0'dır. Hukuk görüşü alınmadı. |
 | Press'in üretim sürümü | Frappe 16. Sunucu kurma akışı çalışmadan üretime çıkılmaz. |

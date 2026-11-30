@@ -5,10 +5,11 @@ Bu iş Keycloak'ın giriş ve e-posta ekranlarını Atonota markasıyla yeniden 
 Önce şu dosyaları okuyun:
 
 1. `backend/AGENTS.md`
-2. `backend/PROJECT-RECORD.md`, özellikle O-1 ve O-4
-3. `backend/docs/contracts.md`, 1 ve 2. bölümler
-4. `docs/standartlar/headless-frontend-standartlari.md` içindeki güvenlik ve erişilebilirlik kuralları
-5. Ortak arayüz rehberleri: `~/.claude/skills/coding-standards/references/adaptive-ui.md`, `adaptive-qa.md`, `ui-motion.md` ve `ai-first-ui.md`
+2. `backend/PROJECT-RECORD.md`, özellikle O-1 ve D-17
+3. `backend/docs/decisions/0021-keycloakify-login-screens.md`
+4. `backend/docs/contracts.md`, 1 ve 2. bölümler
+5. `docs/standartlar/headless-frontend-standartlari.md` içindeki güvenlik ve erişilebilirlik kuralları
+6. Ortak arayüz rehberleri: `~/.claude/skills/coding-standards/references/adaptive-ui.md`, `adaptive-qa.md`, `ui-motion.md` ve `ai-first-ui.md`
 
 ## Sahip olduğunuz yer
 
@@ -16,7 +17,11 @@ Bu iş Keycloak'ın giriş ve e-posta ekranlarını Atonota markasıyla yeniden 
 
 ## Kararlar
 
-- Tema Keycloak'ın kendi tema yapısıyla kurulur. Tema `keycloak.v2` temasından türer (O-4). Keycloakify kullanılmaz.
+- Giriş ekranları Keycloakify ile yazılır (D-17). Bu karar 30 Kasım 2026 Pazartesi günü eski O-4 kararının yerine geçti.
+- Ekranları Keycloak sunar. Parola, iki adımlı giriş, geçiş anahtarı ve sosyal giriş akışları Keycloak'ta kalır.
+- Ekranlar panelin tasarım değerlerini kullanır. Kullanıcı ekrana bakınca Keycloak'ı tanımamalıdır.
+- Tema özel Java kodu içermez (G-152). Hesap sayfasında Java eklentisi isteyen "Multi-Page" seçeneğini kullanmayın.
+- Geçişin parça listesi karar notu 0021'dedir. Aşağıdaki iki kontrol noktası ilk FTL temasının kaydıdır.
 - Görsel kimliği markanın amacından türetin. Atonota bir kimlik ve güven markasıdır. Hazır temayı ya da başka projenin görünüşünü kopyalamayın.
 - Renk, yazı, boşluk ve köşe değerlerini merkezi CSS değişkenlerinde tutun.
 
