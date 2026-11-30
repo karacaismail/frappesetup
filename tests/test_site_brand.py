@@ -53,6 +53,15 @@ class SiteBrandTests(unittest.TestCase):
                                  scanner.read_exclusions(scanner.EXCLUSIONS))
         self.assertEqual(hits, [])
 
+    def test_previous_name_is_gone_outside_history(self):
+        # History files keep the old name. The setting file itself must not keep it.
+        previous = " ".join(["AtonotA", "Login"])
+        root, files = scanner.tracked_files()
+        setting = scanner.BRAND_ENV.relative_to(root).as_posix()
+        entries = [entry for entry in scanner.read_exclusions(scanner.EXCLUSIONS) if entry[0] != setting]
+        hits = scanner.find_hits(root, files, {key: previous for key in scanner.KEYS}, entries)
+        self.assertEqual(hits, [], "Eski ad hâlâ geçiyor: " + ", ".join(hits))
+
 
 if __name__ == "__main__":
     unittest.main()
