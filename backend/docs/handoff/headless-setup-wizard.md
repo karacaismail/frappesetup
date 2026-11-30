@@ -41,3 +41,7 @@ Press'te bu alanı doğrulamak için `Site.is_setup_wizard_complete()` yöntemin
 - Yerel imaj, Frappe 16.56.0 ve ERPNext 16.55.0 sürümlerini içerir.
 - Frappe, `frappe/desk/page/setup_wizard/setup_wizard.py`, `setup_complete`.
 - ERPNext, `erpnext/accounts/doctype/account/chart_of_accounts/verified/tr_chart_of_accounts.json`.
+
+## Yazışma kanalı
+
+Ortak işlerde ekip proje Telegram grubunda yazışır. Bu kural 26 Kasım 2026 Perşembe günü konuldu. Grubun adresi ve kişi adları depoya yazılmaz.
