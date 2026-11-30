@@ -24,7 +24,13 @@
    "G-168",
    "G-169",
    "G-170",
-   "G-171"
+   "G-171",
+   "G-172",
+   "G-173",
+   "G-174",
+   "G-175",
+   "G-176",
+   "G-177"
   ]
  },
  "update": {
@@ -1492,6 +1498,36 @@
    "epic": "compliance",
    "status": "unverified",
    "level": "post-mvp"
+  },
+  "G-172": {
+   "epic": "app-framework",
+   "status": "unverified",
+   "level": "scale"
+  },
+  "G-173": {
+   "epic": "app-framework",
+   "status": "unverified",
+   "level": "scale"
+  },
+  "G-174": {
+   "epic": "app-framework",
+   "status": "unverified",
+   "level": "scale"
+  },
+  "G-175": {
+   "epic": "app-framework",
+   "status": "unverified",
+   "level": "scale"
+  },
+  "G-176": {
+   "epic": "app-framework",
+   "status": "unverified",
+   "level": "scale"
+  },
+  "G-177": {
+   "epic": "app-framework",
+   "status": "unverified",
+   "level": "scale"
   }
  }
 }

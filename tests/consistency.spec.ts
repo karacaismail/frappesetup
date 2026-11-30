@@ -824,7 +824,9 @@ test.describe('content consistency', () => {
     expect(g116.detail).not.toMatch(/Anthropic/i);
 
     const g171 = reqs.find((r) => r.id === 'G-171')!;
-    expect(reqs.at(-1)?.id, 'G-171 listenin sonunda olmalı').toBe('G-171');
+    // Yeni kalem listenin sonuna eklenir (AJA-4532: G-172..G-177 G-171'den sonra gelir).
+    expect(reqs.at(-1)?.id, 'G-171 sonrası yalnız yeni G kalemleri gelir').toMatch(/^G-\d+$/);
+    expect(reqs.findIndex((r) => r.id === 'G-171'), 'G-171 G-170 kalemini izler').toBe(reqs.findIndex((r) => r.id === 'G-170') + 1);
     expect(g171.priority).toBe('SHOULD');
     expect(g171.phase).toBe('P2');
     expect(g171.rail).toBe('Çapraz');
