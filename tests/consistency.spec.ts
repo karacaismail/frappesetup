@@ -169,7 +169,7 @@ test.describe('content consistency', () => {
   });
 
   test('standards folder holds the naming report and README lists every file', () => {
-    // docs/standartlar kuralların tek doğruluk kaynağıdır (AJA-1310). README klasördeki her .md dosyasına bağlantı verir.
+    // docs/standartlar is the single source of truth for the rules (AJA-1310). The README links every .md file in the folder.
     const dir = new URL('docs/standartlar/', root);
     expect(existsSync(new URL('naming_rules_report.md', dir)), 'naming_rules_report.md yok').toBe(true);
     const readme = readFileSync(new URL('README.md', dir), 'utf8');
@@ -178,7 +178,7 @@ test.describe('content consistency', () => {
   });
 
   test('standards README links the five rule process documents', () => {
-    // A Takımının beş süreç belgesi (AJA-1309) README'den bağlantı alır; her hedef dosya depoda vardır (AJA-1336).
+    // The README links the five process documents of Team A (AJA-1309); every target file exists in the repository (AJA-1336).
     const dir = new URL('docs/standartlar/', root);
     const readme = readFileSync(new URL('README.md', dir), 'utf8');
     const processFiles = [
