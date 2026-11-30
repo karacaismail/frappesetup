@@ -2152,7 +2152,7 @@
  {
   "id": "G-172",
   "title": "corecore herkese açık paketler ve sürüm kuralı",
-  "detail": "corecore'un dış geliştiricinin kullanacağı paketleri herkese açık paket kayıt defterinde yayımlanır. İç paket `@platform/frappe-sdk` (G-68) bu iş için ayrı bir dış yüze ayrılır. Her paket anlamsal sürüm kuralına uyar. Büyük sürüm yalnız uyumsuz değişiklikte artar. Her sürümün değişiklik notu vardır. Paketler kayıt defterine yayımlanmadan önce lisans kararı (K-65) kapanmış olur. Bu gereksinim lisans seçmez. Kabul: yayımlanan her pakette sürüm numarası, değişiklik notu ve lisans dosyası bulunur. Lisans kararı yoksa yayın adımı başarısız olur.",
+  "detail": "corecore'un dış geliştiricinin kullanacağı paketleri herkese açık paket kayıt defterinde yayımlanır. İç paket `@platform/frappe-sdk` (G-68) bu iş için ayrı bir dış yüze ayrılır. Her paket anlamsal sürüm kuralına uyar. Büyük sürüm yalnız uyumsuz değişiklikte artar. Her sürümün değişiklik notu vardır. corecore'un kendi kodu MIT lisanslıdır (D-19). Paketler kayıt defterine yayımlanmadan önce dağıtım modeli kararı (K-65) kapanmış olur. Bağlı bileşenlerin lisansı değişmez. Kabul: yayımlanan her pakette sürüm numarası, değişiklik notu ve lisans dosyası bulunur. Lisans dosyası eksikse yayın adımı başarısız olur.",
   "rail": "App çerçevesi",
   "priority": "SHOULD",
   "phase": "P5",

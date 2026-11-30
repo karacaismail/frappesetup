@@ -64,4 +64,4 @@ Kapılar ve son durum [İzlenebilirlik](https://karacaismail.github.io/frappeset
 
 - Kaynak kod: [MIT](LICENSE)
 - İçerik (metin, tablo, diyagram; `src/content/`, `src/data/` ve bunlardan üretilen sayfalar): [CC BY 4.0](LICENSE-CONTENT)
-- Bu seçimin ürün sahibi onay kaydı açık karardır (K-32); lisans dosyaları bu sürümde değiştirilmedi.
+- Kod lisansı MIT'in onayı verildi (30 Kasım 2026 Pazartesi, D-19). İçerik lisansının (CC BY 4.0) onay kaydı açık karardır (K-32). Lisans dosyaları bu sürümde değiştirilmedi.
