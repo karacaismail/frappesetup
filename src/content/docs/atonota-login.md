@@ -18,7 +18,11 @@ Bugünkü durum sayfanın sonundaki [Bugünkü durum](#bugünkü-durum) bölüm�
 
 Ürün, uygulamalar için ortak bir giriş kapısıdır. Örneğin [corecore](/frappesetup/app-cercevesi/#corecore-nedir) girişi bu üründen alır. Başka şirketler de ürünü kendi uygulamaları için kullanabilir. Bu kullanım ücretlidir. Plan ve fiyat henüz açık bir karardır (G-166).
 
-Ürünün iki parçası vardır. Keycloak, girişi, giriş yöntemlerini ve oturumu yönetir. Ürünün Frappe ile yazılan parçası üyeliği ve işlem kararlarını yönetir. Örneğin bu parça, kişinin sipariş verip veremeyeceğine karar verir.
+Ürünün iki parçası vardır. Birinci parça Keycloak olur. Keycloak, girişi, giriş yöntemlerini ve oturumu yönetir. İkinci parça Frappe parçasıdır. Bu parça Frappe ile yazılır.
+
+Keycloak bazı işleri yapmaz. Frappe parçası bu boşlukları doldurur. Frappe parçası üyeliği ve işlem kararlarını yönetir. Örneğin bu parça, kişinin sipariş verip veremeyeceğine karar verir.
+
+Frappe parçası corecore SDK ile yazılır. SDK, geliştiricilerin kendi yazılımını kurduğu araç takımıdır. Frappe parçası, corecore SDK hazır olduktan sonra tamamlanır.
 
 Kullanıcı bir uygulamada "{{PRODUCT_NAME}}" düğmesine basar. Giriş ekranı açılır. Kullanıcı kimliğini doğrular ve uygulamaya döner.
 
