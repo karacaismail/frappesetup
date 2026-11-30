@@ -28,7 +28,10 @@ Rules:
   escape such as \\u0064 cannot hide a mark. Every string and object key is searched. A .json
   file that does not decode is an error, not a skipped file. A .md file is read as the site
   renders it: HTML comments, then HTML tags are removed, then html.unescape decodes character
-  references such as &#40; and &shy;. The mark search also skips the Markdown marks * _ ~ `.
+  references such as &#40; and &shy;. A Markdown link keeps only its text and an image leaves
+  nothing, so "(dog[](x)rulandi)" is one mark. HTML attribute values, image alt text and link
+  titles are searched as their own text, because a tooltip or screen reader shows them.
+  The mark search also skips the Markdown marks * _ ~ `.
   The citation search reads the same cleaned text. Marks older than this check
   are counted in source-ledger-baseline.json. A file may not exceed its count, and the count must
   be lowered when old marks get a citation. The baseline itself may only shrink: BASELINE_CEILING
@@ -92,6 +95,16 @@ HTML_TAG = re.compile(
     r"|<![A-Za-z][^<>]*>"  # declaration
     r"|<\?.*?\?>",  # processing instruction
     re.DOTALL,
+)
+# One attribute inside an HTML tag: name="value", name='value' or name=value.
+HTML_ATTRIBUTE = re.compile(r"""\s[^\s"'=<>/]+\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""")
+# A Markdown link or image: [text](url "title"), ![alt](<url>), [text][ref] or [text][].
+# The URL may hold one level of balanced parentheses, such as x(y).
+MD_LINK = re.compile(
+    r"(!?)\[([^\[\]\n]*)\]"
+    r"(?:\(\s*(?:<[^<>\n]*>|(?:[^()\s]|\([^()\s]*\))*)"
+    r"""(?:\s+(?:"([^"\n]*)"|'([^'\n]*)'|\(([^()\n]*)\)))?\s*\)"""
+    r"|\[[^\[\]\n]*\])"
 )
 # The search ignores Markdown emphasis and code delimiters inside a verification mark.
 MARKUP_CHARS = frozenset("*_~`")
@@ -406,17 +419,52 @@ def keep_newlines(found):
     return "\n" * found.group(0).count("\n")
 
 
+def line_of(text, index):
+    return text.count("\n", 0, index) + 1
+
+
+def without_comments(text):
+    return HTML_COMMENT.sub(keep_newlines, text.replace("\r\n", "\n").replace("\r", "\n"))
+
+
+def visible_link(found):
+    """A link shows its text. An image shows nothing in the line, so it reads as empty."""
+    return "" if found.group(1) else found.group(2)
+
+
 def rendered_markdown(text):
     """Return the text the reader sees after the site renders Markdown to HTML.
 
-    HTML comments go first, then HTML tags, then character references are decoded with
-    html.unescape. A mark split by a tag or comment becomes contiguous again.
-    Text such as "x < 5" remains visible. Line ends inside a removed comment
-    or tag are kept, so line numbers do not move.
+    HTML comments go first, then HTML tags, then Markdown links and images, then character
+    references are decoded with html.unescape. A link keeps only its text, an image leaves
+    nothing. So "(dog[](x)rulandi)" becomes contiguous again. A mark split by a tag or comment
+    becomes contiguous too. Text such as "x < 5" remains visible. Line ends inside a removed
+    comment or tag are kept, so line numbers do not move.
     """
-    text = HTML_COMMENT.sub(keep_newlines, text.replace("\r\n", "\n").replace("\r", "\n"))
+    text = HTML_TAG.sub(keep_newlines, without_comments(text))
+    return html.unescape(MD_LINK.sub(visible_link, text))
+
+
+def hidden_markdown_texts(text):
+    """Yield (line number, text) for text the reader meets outside the line itself.
+
+    These are HTML attribute values such as title and alt, Markdown image alt text and
+    Markdown link titles. A tooltip or a screen reader shows them. Text inside a comment
+    stays hidden. Values are decoded with html.unescape, as the browser does.
+    """
+    text = without_comments(text)
+    for tag in HTML_TAG.finditer(text):
+        for attribute in HTML_ATTRIBUTE.finditer(tag.group(0)):
+            value = next(v for v in attribute.groups() if v is not None)
+            yield line_of(text, tag.start() + attribute.start()), html.unescape(value)
     text = HTML_TAG.sub(keep_newlines, text)
-    return html.unescape(text)
+    for link in MD_LINK.finditer(text):
+        line = line_of(text, link.start())
+        if link.group(1) and link.group(2):
+            yield line, html.unescape(link.group(2))
+        for title in link.groups()[2:]:
+            if title:
+                yield line, html.unescape(title)
 
 
 def mark_texts(path):
@@ -437,6 +485,9 @@ def mark_texts(path):
                 yield place, line
         return
     if path.suffix == ".md":
+        for line, value in hidden_markdown_texts(raw):
+            for part in text_lines(unicodedata.normalize("NFC", value)):
+                yield line, part
         raw = rendered_markdown(raw)
     text = unicodedata.normalize("NFC", raw)
     yield from enumerate(text_lines(text), 1)
