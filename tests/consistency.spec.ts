@@ -661,6 +661,21 @@ test.describe('content consistency', () => {
     ]) expect.soft(row!, required).toContain(required);
   });
 
+  test('rail-2 setup wizard row passes en-GB and the baseline sentence is complete (AJA-3931)', () => {
+    const page = read('src/content/docs/rail-2-yapilandirma.md');
+    const rows = page.split('\n');
+    const baseline = rows.find((l) => l.startsWith('| Türkiye temel çizgisi |'));
+    const wizard = rows.find((l) => l.startsWith('| Başsız setup wizard |'));
+    expect(baseline, 'rail-2 keeps the Türkiye baseline row').toBeDefined();
+    expect(wizard, 'rail-2 keeps the headless setup wizard row').toBeDefined();
+    expect.soft(page).not.toContain("language 'tr'");
+    expect.soft(page).not.toContain("language='tr'");
+    expect.soft(wizard!).toContain("language 'en-GB'");
+    expect.soft(baseline!, 'The baseline sentence ends with its verb').toMatch(
+      /`setup_wizard_complete` \+ idempotent `after_migrate` ile yazılır\. \|$/,
+    );
+  });
+
   test('G-171 appends country-based units with an unstarted board item (AJA-1414)', () => {
     const units = reqs.find((r) => r.id === 'G-171');
     const g73 = reqs.find((r) => r.id === 'G-73');
