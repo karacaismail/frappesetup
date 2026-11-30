@@ -26,7 +26,7 @@ corecore şöyle çalışır:
 
 corecore ile yazılan ilk uygulama HRMS TR olur. HRMS TR bir insan kaynakları uygulamasıdır.
 
-Dış geliştiriciler için lisans ve paketleme henüz açık karardır. Paketleme, aracın geliştiriciye hangi biçimde verileceğidir.
+corecore'un kendi kodu MIT lisanslıdır. MIT, kodu kullanmaya ve değiştirmeye izin veren açık kaynak lisansıdır. Bağlı bileşenler kendi lisansını korur. Dağıtım modeli henüz açık karardır. Dağıtım modeli, aracın geliştiriciye hangi yolla verileceğidir.
 
 corecore ile panelin iç paketi `@platform/frappe-sdk` aynı şey değildir (G-68).
 

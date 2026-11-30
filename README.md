@@ -18,7 +18,7 @@ corecore şöyle çalışır:
 
 İki ürün tasarım gereği birbirine bağlıdır. corecore girişi kimlik ürününden alır. Kimlik ürününün Frappe parçası da corecore ile yazılır. Bu parça, Keycloak tarafında olmayan işleri yapar.
 
-corecore ile yazılan ilk uygulama HRMS TR olur. HRMS TR bir insan kaynakları uygulamasıdır. Dış geliştiriciler için lisans ve paketleme henüz açık karardır. Paketleme, aracın geliştiriciye hangi biçimde verileceğidir.
+corecore ile yazılan ilk uygulama HRMS TR olur. HRMS TR bir insan kaynakları uygulamasıdır. corecore'un kendi kodu MIT lisanslıdır. MIT, kodu kullanmaya ve değiştirmeye izin veren açık kaynak lisansıdır. Bağlı bileşenler kendi lisansını korur. Dağıtım modeli henüz açık karardır. Dağıtım modeli, aracın geliştiriciye hangi yolla verileceğidir.
 
 Yayın: **https://karacaismail.github.io/frappesetup/**
 
