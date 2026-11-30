@@ -402,7 +402,7 @@
  {
   "id": "G-41",
   "title": "Türkiye temel çizgisi: System Settings ve Global Defaults setup_wizard_complete kancasıyla",
-  "detail": "Frappe v16 ülke anahtarı 'Türkiye'dir (doğrulandı); country='Türkiye', language='tr', `time_zone='Europe/Istanbul'`, currency='TRY', number_format '#.###,##', date_format 'dd.mm.yyyy', time_format 'HH:mm', `first_day_of_the_week` Monday, float_precision=2, currency_precision=2, rounding_method ürün sahibi kararı, app_name=<marka>; Global Defaults `default_company`, `country` ve `currency` ve Accounts/Selling/Buying TR değerleri. Setup wizard `update_system_settings` float_precision=3 ve Country tarihi (Türkiye için boş) yazarak after_install değerlerini ezdiği için (doğrulandı) uygulama `platform_core` `setup_wizard_complete` hook'unda ve idempotent `after_migrate` ile yapılır.",
+  "detail": "Frappe v16 ülke anahtarı 'Türkiye'dir (doğrulandı); country='Türkiye', language='en-GB' (site dili İngiliz İngilizcesi kalır, Karar 44), `time_zone='Europe/Istanbul'`, currency='TRY', number_format '#.###,##', date_format 'dd.mm.yyyy', time_format 'HH:mm', `first_day_of_the_week` Monday, float_precision=2, currency_precision=2, rounding_method ürün sahibi kararı, app_name=<marka>. Kullanıcı dili kullanıcı kaydında seçilir. Örneğin Türk kullanıcı `tr` seçer. Global Defaults `default_company`, `country` ve `currency` ve Accounts/Selling/Buying TR değerleri. Setup wizard `update_system_settings` float_precision=3 ve Country tarihi (Türkiye için boş) yazarak after_install değerlerini ezdiği için (doğrulandı) uygulama `platform_core` `setup_wizard_complete` hook'unda ve idempotent `after_migrate` ile yapılır.",
   "rail": "R2 Frappe yapılandırma",
   "priority": "MUST",
   "phase": "P1",
