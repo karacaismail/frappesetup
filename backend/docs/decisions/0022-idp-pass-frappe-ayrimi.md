@@ -1,150 +1,176 @@
-# Karar notu 0022: idp pass'in Frappe katmanı corecore'dan ayrılır
+# Karar notu 0022: idp pass'in Frappe katmanı ve corecore ile bağı
 
-Not 30 Kasım 2026 Pazartesi günü yazıldı. Notu Team SAFe System Architect yazdı. Kaynak görev AJA-4525 kaydıdır. Bu bir T-2 notudur: ürün sınırını ve kod sahipliğini değiştirir.
+Not 30 Kasım 2026 Pazartesi günü yazıldı. Notu Team SAFe System Architect yazdı. Kaynak görev AJA-4525 kaydıdır. Bu bir T-2 notudur: ürün sınırını, bağımlılık yönünü ve adres sözleşmesini belirler.
 
-Bu not bir karar önerisidir. Uygulama işi başlamadı. Orkestratör notu proje sahibine iletir. Proje sahibi onaylayana kadar kod taşınmaz.
+Bu not bir karar önerisidir. Uygulama işi başlamadı. Orkestratör notu proje sahibine iletir. Not ilk sürümde "corecore, idp pass'i dış müşteri gibi kullanır" diyordu. Proje sahibi bunu değiştirdi. Bu sürüm yeni karara göredir.
 
-## Bağlam
+## Proje sahibinin kararı (30 Kasım 2026 Pazartesi)
 
-Proje sahibi iki ürünü şöyle tanımladı:
+1. corecore ve idp pass birbirine bağlıdır. Bu bilinçli bir karardır.
+2. idp pass'in Frappe katmanı corecore SDK ile yazılır. Katman, Keycloak'ta olmayan boşlukları doldurur.
+3. Bu katmanın geliştirilmesi corecore SDK'dan sonra gelir.
+4. corecore'un varsayılan giriş yöntemi idp pass'tir.
+5. Genel ölçüt: "önemli olan mimari yapının sürdürülebilir olması."
 
-- corecore: Frappe tabanlı backend, tam başsız (headless) arayüz ve bir SaaS SDK.
-- idp pass: Keycloak tabanlı bir SaaS uygulaması. Alan adı `idpass.dev` adresidir.
+## Mevcut durum
 
-`login.idpass.dev` insanların gördüğü giriş ekranıdır. `api.idpass.dev` programların istek gönderdiği geçittir.
+- idp pass'in Frappe bağı bugün `platform_core` içindedir: `identity/atonota/decision_api.py`, `identity/atonota/verification_api.py`, `api/atonota_login.py` ve `hooks.py`.
+- İş mantığı Frappe'siz `atonota_login` kitaplığındadır. Taşıma bu yüzden ucuzdur.
+- Bugün tek realm vardır: `platform`.
 
-Proje sahibinin ölçütü: "önemli olan mimari yapının sürdürülebilir olması."
+## Karar önerisi: dört konu
 
-## Bulgular
+### 1. Kod bağının yönü: tek yönlü
 
-1. idp pass yalnız Keycloak değildir. Üyeliği, işlem kararını ve kimlik kontrolü sonucunu bir Frappe katmanı tutar (G-161, G-164, `atonota-login.md`).
-2. Bu katmanın Frappe bağı `platform_core` uygulamasındadır. Dosyalar `identity/atonota/decision_api.py` ve `identity/atonota/verification_api.py` dosyalarıdır. Uçlar `api/atonota_login.py` dosyasındadır. Kancalar `hooks.py` içindedir.
-3. İş mantığı zaten ayrıdır. `atonota_login` kitaplığı Frappe kullanmadan yazıldı. Bu yüzden ayırma ucuzdur. Taşınacak olan yalnız Frappe bağıdır.
-4. Başka şirketler idp pass'i kendi uygulamaları için satın alabilir (G-157). Bugün tek realm vardır: `platform`. Dış müşterinin kaydı ve ayrımı yazılı değildir (G-77).
-5. Dağıtım modeli SaaS olarak söylendi. KM-17 açık kalır. Lisans konusu bu notta açılmadı.
+```
+idp_pass  ──kullanır──▶  corecore SDK paketleri
+corecore  ──╳──▶  idp_pass   (kod bağı yok)
+```
 
-Sonuç: Bağımsız satılan ürünün karar katmanı başka ürünün kodunda durursa ürün bağımsız olmaz. Üç somut risk vardır:
+- `idp_pass` uygulaması corecore SDK paketlerini kullanır.
+- corecore'un kodu `idp_pass` koduna bağlanmaz.
+- `idp_pass`, `platform_core` uygulamasının iç kodunu içe aktarmaz. `platform_core` corecore'un kendi panel ve kiracı kurallarını tutar. İdp pass yalnız SDK sınırından geçer.
+- Bir CI denetimi iki yasağı doğrular: corecore'dan `idp_pass`'e içe aktarma yok. `idp_pass`'ten `platform_core` iç koduna içe aktarma yok.
+- Açık nokta: SDK paketlerinin sınırı henüz yazılı değil. Hangi kodun SDK'ya, hangisinin `platform_core` içinde kalacağı SDK işinde belirlenir. Bu not o sınırı çizmez.
 
-- corecore sürümü idp pass'i etkiler. idp pass müşterisi corecore hatasından etkilenir.
-- Ortak veritabanında müşteri verisi ile corecore kiracı verisi karışır.
-- Müşterinin kayıtlarını silmek, yedeklemek ve ayırmak (G-13, KVKK) zorlaşır.
+### 2. Çalışma bağının protokolü: OIDC
 
-## Karar önerisi
+- corecore girişi idp pass'ten OIDC ile alır. OIDC, uygulamaların girişi doğruladığı standart yoldur.
+- corecore kodu `idp_pass` uygulamasını çağırmaz. Giriş için Keycloak'ın standart uçlarını kullanır.
+- Üyelik, işlem kararı ve kimlik kontrolü sonucu gibi ürün hizmetleri için corecore yalnız `api.idpass.dev` HTTP arayüzünü çağırır. Bu da kod bağı değil, protokol bağıdır.
 
-### 1. Ayrı Frappe uygulaması
+### 3. Varsayılan sağlayıcı değiştirilebilir
 
-idp pass kendi uygulamasını alır. Uygulama adı `idp_pass` olur. Uygulama `backend/apps/idp_pass` klasöründe durur. Aynı depoda kalır. Ayrı depo gerekmez.
+- idp pass corecore'un varsayılan giriş sağlayıcısıdır. Zorunlu sağlayıcı değildir.
+- Sağlayıcı ayarla seçilir: kimlik veren adres (issuer), istemci kimliği ve istemci gizli anahtarı. Bugünkü `kimlik_yalniz_keycloak` ayarının çizgisi korunur (karar 0012).
+- corecore standart bir OIDC sağlayıcısıyla da çalışmalıdır. Dış geliştiriciler için bu gereklidir.
+- Kabul: idp pass kapalıyken, başka bir OIDC sağlayıcısı ayarlanmış corecore kurulumu giriş yapar.
+- corecore'un çekirdeği `idpass.dev` adreslerini koda gömmez. Adresler ayardan gelir. Varsayılan değer olarak idp pass adresleri verilir.
+- Üyelik ve işlem kararı gibi ürün hizmetleri idp pass'e özgüdür. Başka sağlayıcıda bu hizmetler yoktur. corecore bu durumu "hizmet yok" diye açık bir sonuçla ele almalıdır. Sessizce izin vermemelidir (G-161: bilinmeyen zorunlu koşul işlemi açmaz).
 
-Kural: `idp_pass` uygulaması `platform_core` kodunu içe aktarmaz. `platform_core` da `idp_pass` kodunu içe aktarmaz. Ortak kod yalnız `backend/libs` altındaki kitaplıklardan gelir. Örnekler `oidc_verify` ve `atonota_login` kitaplıklarıdır. Kitaplık adı sonra değişebilir. Kod, klasör ve değişken adları kendiliğinden yeniden adlandırılmaz.
+### 4. Başlangıç sırası
 
-### 2. Ayrı Frappe sitesi
+Döngü olmaması için sıra şöyledir:
 
-idp pass kendi Frappe sitesinde çalışır. Site kendi veritabanını ve kendi Redis anahtar alanını kullanır. Site corecore sitelerinden ayrı yedeklenir ve ayrı silinir.
+1. Keycloak ve `idpass` realm'i açılır. Giriş yalnız Keycloak ile çalışır. Frappe katmanı gerekmez.
+2. idp pass'in kendi corecore kurulumu, girişi kendi Keycloak'ından alır. Başka bir sağlayıcıya ihtiyaç duymaz.
+3. Diğer corecore kurulumları (panel, Press, kiracı siteleri) girişi idp pass'ten alır. Bunlar 1. adımdan sonra açılır.
+4. idp pass'in Frappe katmanı corecore SDK'dan sonra geliştirilir. O zamana kadar işlem kararı bugünkü yerinde kalır.
 
-Ayrı bench şimdi gerekmez. Ayrı bench kuralı (karar 0020) kiracılar içindir. idp pass bir kiracı değil, ayrı üründür. Ayrı bench sonra, ayrı dağıtım gerektiğinde açılır.
+Böylece iki ürün birbirini beklemez. Girişin çalışması Frappe katmanına bağlı değildir. Frappe katmanı yalnız işlem kararı içindir.
 
-Bu site `api.idpass.dev` geçidinin arkasında durur. Programlar üyelik, işlem kararı ve kimlik kontrolü sonucu için bu geçide gelir.
+## Ayrı site ve ayrı veri
 
-### 3. Keycloak bölümü
+- idp pass kendi Frappe sitesinde çalışır. Kendi veritabanı ve Redis anahtar alanı olur. Ayrı yedeklenir ve ayrı silinir.
+- Ayrı bench şimdi gerekmez. Karar 0020 kiracılar içindir.
+- Bağımlılık kod düzeyindedir. Veri ortak değildir.
 
-Keycloak'ın OIDC uçları `login.idpass.dev` adresinde kalır. Token, imza anahtarı (JWKS) ve oturum kapatma uçları buradadır.
+## Dış müşteri ayrımı
 
-Bu yüzden iki adres iki iş yapar:
-
-| Adres | Kim kullanır | Ne sunar |
-| --- | --- | --- |
-| `login.idpass.dev` | İnsan ve OIDC istemcisi | Giriş ekranı, OIDC uçları |
-| `api.idpass.dev` | Program | Üyelik, işlem kararı, kimlik kontrolü sonucu |
-
-### 4. corecore dış müşteri gibi davranır
-
-`platform_core` yalnız corecore'un kendi yetki kurallarını tutar. Örnekler panel rolleri, kiracı üyeliği ve erişim kuralıdır (G-168, G-169, G-170).
-
-corecore, idp pass'i yalnız iki yoldan kullanır:
-
-- OIDC ile giriş yapar.
-- `api.idpass.dev` uçlarını çağırır.
-
-corecore idp pass'in veritabanına ve Frappe koduna bakmaz.
-
-### 5. Dış müşteri ayırma modeli
-
-Öneri: tek ürün realm'i ve müşteri başına bir Keycloak Organization.
+Önceki sürümdeki öneri geçerli kalır:
 
 | Konu | Karar |
 | --- | --- |
-| Realm | idp pass'in tek ürün realm'i olur. Adı `idpass` olur. |
+| Realm | Tek ürün realm'i: `idpass`. |
 | Müşteri | Her müşteri şirketi bir Keycloak Organization olur. |
-| Uygulama | Her müşteri uygulaması ayrı bir client olur. Client müşteriye bağlanır. |
-| Doğruluk kaynağı | Müşteri, uygulama ve üyelik kaydı `idp_pass` sitesindedir. Token'daki `organization` claim'i yetki kaynağı değildir. Sunucu üyeliği kendi kaydına karşı denetler. Bu kural G-77 ile aynıdır. |
-| Müşteri verisi | Her `idp_pass` kaydı müşteri alanı taşır. Her sorgu müşteri alanıyla süzülür. |
+| Uygulama | Her müşteri uygulaması ayrı bir client olur ve müşteriye bağlanır. |
+| Doğruluk kaynağı | Müşteri ve üyelik kaydı `idp_pass` sitesindedir. Token'daki `organization` claim'i yetki kaynağı değildir (G-77). |
+| Veri | Her `idp_pass` kaydı müşteri alanı taşır. Her sorgu müşteri alanıyla süzülür. |
 
-Gerekçe: Ürünün sözü "kullanıcı tek hesapla birçok uygulamaya girer." Müşteri başına realm bu sözü bozar. Çünkü kullanıcı realm'e aittir. Müşteri başına realm ayrıca Keycloak işletme yükünü müşteri sayısıyla büyütür.
+Müşteri başına realm seçilmedi. Bu seçim "tek hesapla birçok uygulama" sözünü bozar ve işletme yükünü büyütür. Sıkı ayrım isteyen kurumsal müşteri için ayrı realm sonra ayrı karar ister.
 
-Geri dönüş: Çok sıkı ayrım isteyen bir kurumsal müşteri için ayrı realm ya da ayrı Keycloak kurulumu açılabilir. Bu ayrı bir karar notu ister. İlk sürümde bu yol yazılmaz.
+Kabul: A müşterisinin yöneticisi B müşterisinin client ve üye listesini okuyamaz.
 
-Sınır: Organization ayrımı, bir müşterinin yöneticisinin başka müşteriyi görmesini engellemelidir. Bu bir gereksinim olarak yazılır ve testle kanıtlanır. Test: A müşterisinin yöneticisi B müşterisinin client ve üye listesini okuyamaz.
+## Adres sözleşmesi ve geçidin yol planı
 
-## Önerinin değerlendirmesi
+Programların iki tür isteği vardır. Her tür ayrı adrese gider.
 
-Orkestratörün önerisine katılıyorum. Beş maddesi de korunur. İki ekleme yapıldı:
+| İstek | Adres | Kimde |
+| --- | --- | --- |
+| Giriş doğrulama (OIDC): belirteç alma, imza anahtarını okuma, çıkış | `login.idpass.dev` | Keycloak |
+| Ürünün kendi hizmetleri: üyelik, işlem kararı, kimlik kontrolü sonucu | `api.idpass.dev` | `idp_pass` sitesi |
 
-1. İki uygulama arasında kod bağı yasaktır. Yalnız `backend/libs` ortak olabilir. Bu kural olmazsa ayrım zamanla yeniden karışır. Kuralı bir CI denetimi doğrular (içe aktarma denetimi).
-2. Ayırma modeli tek realm ve Organization olarak seçildi. Müşteri başına realm seçilmedi. Gerekçe yukarıdadır.
+### Geçit yol planı (öneri)
 
-Reddedilen seçenekler:
+Yollar sürümlüdür. Her yol `idp_pass` uygulamasındaki bir uca gider. Bugün yol listesi boştur. Aşağıdaki liste hedeftir.
 
-| Seçenek | Neden reddedildi? |
+| Hizmet | Geçit yolu | Yöntem | Gereksinim |
+| --- | --- | --- | --- |
+| İşlem kararı | `/v1/decisions/evaluate` | POST | G-161, G-167 |
+| Ücretli plan açma | `/v1/plans/open` | POST | G-166 |
+| Kimlik kontrolü bildirimi (sağlayıcıdan) | `/v1/verifications/notice` | POST, misafir, imza denetimli | G-164 |
+| Platformla giriş listesi | `/v1/login-providers` | GET | G-159 |
+| Bağlı hesap listesi | `/v1/linked-accounts` | GET | G-160 |
+
+Yol adları öneridir. Son adı SDK işi belirler. Ortak kurallar:
+
+- Her yol sürüm öneki taşır (`/v1`).
+- Yetki kişi bilgisini istekten değil, doğrulanmış belirteçten alır.
+- Kimlik kontrolü bildirimi işlenmemiş gövdeden imza doğrular (G-164).
+
+### Bugünkü `platform_core` kimlik uçları ve hedefleri
+
+| Bugünkü uç | Hedef |
 | --- | --- |
-| Katman `platform_core` içinde kalır | Ürün bağımsız olmaz. Yukarıdaki üç risk sürer. |
-| Ayrı depo | Şimdi gereksiz yük getirir. Ortak kitaplıkları sürümlemek gerekir. Aynı depo ve yasak içe aktarma yeterlidir. |
-| Müşteri başına realm | Tek hesap sözünü bozar. İşletme yükü büyür. |
-| Her müşteriye ayrı Frappe sitesi | Bu ölçekte gereksiz. Müşteri alanıyla süzme yeterlidir. Sonra gerekirse açılır. |
+| `platform_core.api.atonota_login.evaluate` | `api.idpass.dev` `/v1/decisions/evaluate` |
+| `platform_core.api.atonota_login.open_paid_plan` | `api.idpass.dev` `/v1/plans/open` |
+| `platform_core.api.atonota_login.verification_notice` | `api.idpass.dev` `/v1/verifications/notice` |
+| `platform_core.api.auth.list_login_providers` | `api.idpass.dev` `/v1/login-providers` |
+| `platform_core.api.auth.list_linked_accounts` | `api.idpass.dev` `/v1/linked-accounts` |
+| `platform_core.api.auth.get_login_url`, `start_login`, `keycloak_callback` | corecore'da kalır. corecore'un OIDC istemcisidir. Sağlayıcı ayarla seçilir. |
+| `platform_core.api.auth.logout`, `get_csrf_token` | corecore'da kalır. Kendi oturumunu yönetir. |
+| `platform_core.api.auth.setup_keycloak_login` | corecore'da kalır. Sağlayıcı ayarını kurar. |
+| `platform_core.api.identity.provision`, `set_enabled`, `change_email`, `anonymize_user`, `list_identities` | corecore'da kalır. corecore'un kendi kullanıcı kaydıdır. identity-sync çağırır (G-81). |
+| `platform_core.api.identity.set_user_role_profiles`, `invite_user` | corecore'da kalır. Panel rolleridir (G-168 ile G-170). |
 
-## Açık sorular (proje sahibine)
+Ayrı bir not: idp pass çıkış yaptığında corecore oturumlarının kapanması arka kanal çıkışla olur (G-163). Bu yol OIDC protokolündedir. Geçit yolu gerekmez.
 
-1. corecore'un bugünkü `platform` realm'i ne olur? İki yol var: corecore kullanıcıları `idpass` realm'ine taşınır ya da `platform` realm'i corecore'a özel kalır ve idp pass ile federasyon kurulur. İlk yol "corecore ilk müşteri" fikrine uyar. İkinci yol riski düşürür. Bu karar kullanıcı taşıma işi içerir. Karar gelene kadar `platform` realm'ine dokunulmaz.
-2. G-166 "Tahsilat P2 ticari katmanının akışını kullanır" diyor. P2 corecore'un katmanıdır. idp pass bağımsız olacaksa kendi faturalamasına ihtiyaç duyar. Bu bir bağımlılıktır. Plan ve fiyat zaten açık karardır (K-61). Bu soru fiyat kararı gelince kapanır.
+Bu plan bir hedeftir. Taşıma SDK'dan sonra yapılır. Siteye bu plan eklenmedi. PR 122 birleşmeden siteyi değiştirmek yasaktır. Birleşince adres bölümüne eklenecek.
+
+## Alternatif ürünler
+
+Proje sahibi alternatiflerin incelendiğini söyledi. Bu not Keycloak seçimini yeniden değerlendirmez. Kaynaklar: KM-13, K-44 ve karar 0003.
 
 ## Etkilenen gereksinimler
 
 | Gereksinim | Etki |
 | --- | --- |
-| G-77 | Realm modeli. `idpass` realm'i ve müşteri başına Organization eklenir. `platform` realm'i corecore'a özel yazılır. |
-| G-157 | Ürün ve lisans sınırı. Sınıra "ayrı Frappe uygulaması ve ayrı site" eklenir. |
-| G-158 | Giriş adresi. Yeni adlar `login.idpass.dev` ve `api.idpass.dev` olur. Eski ad metinden çıkar. |
-| G-159 | Platformla giriş listesi `idp_pass` sitesinin verisinden gelir. |
-| G-160 | Dış hesap bağlama müşteri alanıyla süzülür. |
-| G-161 | Üyelik ve işlem kararı `idp_pass` uygulamasına taşınır. Kabul ölçütü korunur. |
-| G-162 | E-posta bağlantısı `idp_pass` sitesinde ve `login.idpass.dev` üzerinde çalışır. |
-| G-163 | Çıkış, uygulamaların oturumlarını arka kanaldan kapatır. corecore Frappe oturumları bu yoldan kapanır. |
-| G-164 | Dış doğrulama gelen kutusu ve imza denetimi `idp_pass` sitesine taşınır. |
+| G-77 | `idpass` realm'i ve müşteri başına Organization eklenir. Bugünkü `platform` realm'inin akıbeti açık sorudur. |
+| G-157 | Ürün sınırına "bağımlılık tek yönlüdür, giriş OIDC iledir" yazılır. |
+| G-158 | Adresler `login.idpass.dev` ve `api.idpass.dev` olur. İki adresin işi ayrı yazılır. |
+| G-159, G-160 | Veri `api.idpass.dev` yollarıyla sunulur. |
+| G-161, G-167 | İşlem kararı `idp_pass` uygulamasına taşınır. Kabul ölçütü korunur. |
+| G-162, G-163 | Giriş ve çıkış `login.idpass.dev` üzerindedir. Çıkış corecore oturumlarını arka kanaldan kapatır. |
+| G-164 | Dış doğrulama gelen kutusu `idp_pass` sitesine taşınır. |
 | G-165 | Tanıtım sayfası `idpass.dev` adresine bağlanır. |
-| G-166 | Ücretli kullanım. Tahsilat bağımlılığı açık soru 2'dedir. |
-| G-167 | Değer bekleyen kurallar `idp_pass` uygulamasına taşınır. |
-| G-79 | Kayıt, davet ve tek hesap akışı `idpass` realm'inde yürür. |
-| G-120 | `(issuer, sub)` eşlemesi iki ürün için ayrı tutulur. |
-| G-81 | identity-sync corecore'da kalır. idp pass olaylarını dışarıdan tüketir. |
-| G-124 | Özel alan adı akışı müşteri uygulamaları için ayrıca düşünülür. |
-| G-152 | Realm kodu `idpass` realm'ini de kapsar. |
-| G-144 | Sertleştirme listesi iki Keycloak kullanımını da kapsar. |
+| G-166 | Tahsilat bağımlılığı açık sorudur (aşağıda). |
+| G-79, G-120 | Tek hesap akışı ve `(issuer, sub)` eşlemesi `idpass` realm'inde yürür. Sağlayıcı değişirse `issuer` değişir. |
+| G-81 | identity-sync corecore'da kalır. Sağlayıcı olaylarını tüketir. |
+| G-124, G-152, G-144 | Özel alan adı, realm kodu ve sertleştirme `idpass` realm'ini de kapsar. |
+| G-76, G-82 | Keycloak kurulumu ve servis kimlikleri iki ürünü de kapsar. |
 
 Diğer kayıtlar: K-61, K-2, K-49 ve KM-17 yeni adlarla gözden geçirilir. Karar 0001, 0012 ve 0021 notları `platform_core` yolunu anar. Taşıma işinde güncellenir.
 
+## Açık sorular (proje sahibine)
+
+1. corecore'un varsayılan girişi idp pass olunca bugünkü `platform` realm'i ne olur? Kullanıcılar `idpass` realm'ine mi taşınır, yoksa `platform` realm'i `idpass` olarak mı yeniden adlandırılır? Karar gelene kadar `platform` realm'ine dokunulmaz.
+2. SDK sınırı: Hangi paketler SDK sayılır? Bu SDK işinin ilk kararıdır. Bu not o kararı bekler.
+3. G-166 tahsilatı "P2 ticari katman" ile bağlıyor. P2 corecore'un katmanıdır. Bağlılık kasıtlıysa yönü yazılmalıdır: idp pass corecore'un ticari katmanını SDK ile kullanır. Fiyat kararıyla (K-61) kapanır.
+
 ## Uygulama sırası (iş açılmadı)
 
-Bağımlılık sırası şöyledir. Süre yazılmadı.
+Süre yazılmadı. Sıra yalnız bağımlılıktır.
 
-1. Proje sahibi bu notu ve açık soruları onaylar.
+1. Proje sahibi bu notu onaylar.
 2. Gereksinim kayıtları güncellenir.
-3. `idp_pass` uygulaması ve sitesi iskeleti açılır. Taşıma testle başlar.
-4. Frappe bağı `platform_core` içinden `idp_pass` içine taşınır. Uçlar yeni geçide bağlanır.
-5. İçe aktarma yasağı CI denetimine eklenir.
-6. `idpass` realm'i ve Organization modeli kurulur.
+3. corecore SDK sınırı belirlenir ve SDK yazılır.
+4. `idp_pass` uygulaması ve sitesi açılır. İşlem kararı SDK ile yeniden bağlanır.
+5. Geçit yolları açılır. Eski uçlar kaldırılır.
+6. İçe aktarma denetimi CI'a eklenir.
 
 ## Bilinen sınırlar
 
-- Not canlı sunucuya dokunmaz.
-- Lisans konusu bu notta açılmadı.
-- Kod, klasör ve değişken adları için yeni ad kararı yoktur. `atonota_login` kitaplığının adı değişmedi.
-- Organization ayrımının gücü gerçek Keycloak ile denenmedi. Bu `not_run` durumudur.
+- Canlı sunucuya dokunulmadı. Lisans konusu açılmadı (KM-17 açık).
+- Kod, klasör ve değişken adları için yeni ad kararı yoktur.
+- Organization ayrımı gerçek Keycloak ile denenmedi (`not_run`).
+- Sağlayıcı değişikliği (başka OIDC ile giriş) denenmedi (`not_run`).
