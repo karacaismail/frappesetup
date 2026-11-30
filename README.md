@@ -14,7 +14,7 @@ corecore şöyle çalışır:
 - Son kullanıcılar yalnız ayrı React panelini görür. React, web ekranı yazmaya yarayan bir araçtır.
 - Panel tamamen headless yazılır. Headless, arayüzün backend'den ayrı yazılması demektir. Panel backend ile yalnız API üzerinden konuşur. API, yazılımların birbiriyle konuştuğu kapıdır.
 - Operatör, platformu işleten ekip üyesidir. Operatörler MVP'de Frappe Desk ekranını kullanır. MVP, ürünün ilk kullanılabilir sürümüdür. Frappe Desk, Frappe'nin hazır yönetim ekranıdır. Operatör paneli MVP'den sonraki hedeftir.
-- corecore girişi idp pass ürününden alır. idp pass, Keycloak üzerine kurulu bir SaaS uygulamasıdır.
+- corecore girişi ayrı bir kimlik ürününden alır. Bu ürün Keycloak üzerine kurulu bir SaaS uygulamasıdır. Ayrıntılar [kimlik ürünü sayfasındadır](https://karacaismail.github.io/frappesetup/atonota-login/).
 
 corecore ile yazılan ilk uygulama HRMS TR olur. HRMS TR bir insan kaynakları uygulamasıdır. Dış geliştiriciler için lisans ve paketleme henüz açık karardır. Paketleme, aracın geliştiriciye hangi biçimde verileceğidir.
 
