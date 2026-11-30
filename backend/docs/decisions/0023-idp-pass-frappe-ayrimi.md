@@ -1,4 +1,4 @@
-# Karar notu 0022: idp pass'in Frappe katmanı ve corecore ile bağı
+# Karar notu 0023: idp pass'in Frappe katmanı ve corecore ile bağı
 
 Not 30 Kasım 2026 Pazartesi günü yazıldı. Notu Team SAFe System Architect yazdı. Kaynak görev AJA-4525 kaydıdır. Bu bir T-2 notudur: ürün sınırını, bağımlılık yönünü ve adres sözleşmesini belirler.
 
@@ -181,7 +181,7 @@ Süre yazılmadı. Sıra yalnız bağımlılıktır.
 
 Proje sahibinin sözü: "yeniden değerlendirmeyeceğim. keycloack arkada, idpass ürünü, geliştirilecek."
 
-- K-44 kapandı. KM-13 "Kapandı" oldu.
+- K-44 kapandı. Katalogda KM-13 durumu "Kesin" oldu.
 - Başka bir giriş sunucusu aday değildir. Bu not Keycloak seçimini yeniden açmaz.
 - Bu karar corecore'un sağlayıcı değiştirilebilirliğini kaldırmaz. O, corecore'un standart OIDC desteğidir. idp pass ürününün arkasında yine Keycloak vardır.
 
