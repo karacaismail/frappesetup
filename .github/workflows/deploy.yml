@@ -2,7 +2,8 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    # A push to backend runs the gate only. Publishing stays on main: see the ref conditions below.
+    branches: [main, backend]
   workflow_dispatch:
     inputs:
       visual_baseline:
@@ -14,7 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  # Yayın kuyruğu yalnız main'de ortaktır: dal üzerindeki elle koşular bekleyen bir main dağıtımını iptal ettiremez.
+  # Only main shares the publishing queue. A backend push and a manual run on a branch get their own
+  # group per ref, so they cannot cancel a pending main deployment.
   group: ${{ github.ref == 'refs/heads/main' && !inputs.visual_baseline && 'pages' || format('gate-{0}', github.ref) }}
   cancel-in-progress: false
 
@@ -220,7 +222,7 @@ jobs:
   deploy:
     name: Deploy
     needs: build
-    # Yalnız main'den ve referans üretim modu dışında yayın yapılır; dal üzerinde elle tetikleme yalnız kapıyı koşar.
+    # Publishing runs only on main and outside the baseline mode. A backend push and a manual run on a branch run the gate only.
     if: ${{ github.ref == 'refs/heads/main' && !inputs.visual_baseline }}
     runs-on: ubuntu-latest
     permissions:
