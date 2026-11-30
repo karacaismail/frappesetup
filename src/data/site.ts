@@ -1,8 +1,10 @@
 // Site genel sabitleri — tek kaynak; Site.astro, index.astro ve bileşenler buradan okur.
 import brandSource from '../../backend/brand.env?raw';
+// Kimlik alan adı geçiş dosyası: backend/brand.env IDENTITY_DOMAIN taşıyınca silinir.
+import identitySource from '../../identity.env?raw';
 import { parseBrand, fillBrand as fill, fillBrandData as fillData } from '../lib/brand.mjs';
-const brand = parseBrand(brandSource);
-export const { PRODUCT_NAME, BRAND_DOMAIN } = brand;
+const brand = parseBrand(brandSource, identitySource);
+export const { PRODUCT_NAME, BRAND_DOMAIN, IDENTITY_DOMAIN } = brand;
 export const fillBrand = (text: string): string => fill(text, brand);
 export const fillBrandData = <T,>(data: T): T => fillData(data, brand);
 export const SITE_TITLE = 'frappesetup';

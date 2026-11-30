@@ -1,4 +1,5 @@
-import { parseBrand, fillBrandData } from '../src/lib/brand.mjs';
+import { readBrand } from '../src/lib/brand-file.mjs';
+import { fillBrandData } from '../src/lib/brand.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { gzipSync } from 'node:zlib';
@@ -7,7 +8,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { waitForRequirementsView } from './requirements-view';
 
 const require = createRequire(import.meta.url);
-const brand = parseBrand(readFileSync(new URL('../backend/brand.env', import.meta.url), 'utf8'));
+const brand = readBrand(new URL('../', import.meta.url));
 const requirements: { id: string; title: string; detail: string; priority: string; phase: string; owner?: string }[] =
   fillBrandData(require('../src/data/requirements.json'), brand);
 type Release = { pr: number; commit: string } | null;
