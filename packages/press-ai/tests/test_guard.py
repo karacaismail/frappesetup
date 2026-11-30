@@ -112,6 +112,15 @@ class ToolListFollowsConfiguration(unittest.TestCase):
         self.assertEqual(caught.exception.code, "not_configured")
         self.assertEqual(audit_events(self.home)[-1]["reason"], "not_configured")
 
+    def test_app_tool_without_a_workspace_is_refused_and_logged(self):
+        _, config = support.make_config(self.home, "http://127.0.0.1:9")
+        tools = Toolbox(Context(config))
+        with self.assertRaises(KitError) as caught:
+            tools.call("app_inspect", {"app_path": "sample_app"})
+        self.assertEqual(caught.exception.code, "not_configured")
+        event = audit_events(self.home)[-1]
+        self.assertEqual((event["event"], event["tool"], event["reason"]), ("denied", "app_inspect", "not_configured"))
+
 
 class RefusalsAreLogged(PressCase):
     PRINCIPAL = "team"
@@ -128,6 +137,83 @@ class RefusalsAreLogged(PressCase):
     def test_successful_read_is_not_a_denial(self):
         self.call("press_read", operation="site.get", params={"site": "school.example.test"})
         self.assertFalse([e for e in audit_events(self.home) if e.get("event") == "denied"])
+
+
+class FailuresAreNotDenials(PressCase):
+    """Timeouts and Press 5xx are failures, not refusals: they must not inflate the denial count."""
+
+    def test_press_server_error_is_logged_as_failed(self):
+        self.fake.fail["press.api.site.get"] = (500, "Exception", "Internal error")
+        with self.assertRaises(KitError) as caught:
+            self.call("press_read", operation="site.get", params={"site": "school.example.test"})
+        self.assertEqual(caught.exception.code, "press_server")
+        event = audit_events(self.home)[-1]
+        self.assertEqual((event["event"], event["tool"], event["reason"]), ("failed", "press_read", "press_server"))
+        self.assertFalse([e for e in audit_events(self.home) if e.get("event") == "denied"])
+
+    def test_timeout_is_logged_as_failed(self):
+        _, config = support.make_config(self.home, self.server.url, timeout=1)
+        tools = Toolbox(Context(config, clock=self.clock))
+        self.fake.delay["press.api.site.get"] = 2
+        with self.assertRaises(KitError) as caught:
+            tools.call("press_read", {"operation": "site.get", "params": {"site": "school.example.test"}})
+        self.assertEqual(caught.exception.code, "timeout_unknown_outcome")
+        event = audit_events(self.home)[-1]
+        self.assertEqual((event["event"], event["reason"]), ("failed", "timeout_unknown_outcome"))
+        self.assertFalse([e for e in audit_events(self.home) if e.get("event") == "denied"])
+
+    def test_permission_and_rule_refusals_stay_denied(self):
+        self.fake.sites["school.example.test"]["team"] = "team-beta"
+        with self.assertRaises(KitError):
+            self.call("press_read", operation="site.get", params={"site": "school.example.test"})
+        with self.assertRaises(KitError):
+            self.call("press_read", operation="site.get", params={"site": "../../etc"})
+        reasons = [(e["event"], e["reason"]) for e in audit_events(self.home)]
+        self.assertEqual(reasons[0], ("denied", "press_permission"))
+        self.assertEqual(reasons[1][0], "denied")
+
+
+class UnknownToolLoggingIsBounded(PressCase):
+    def test_unknown_tool_lines_stop_at_the_limit(self):
+        from press_ai.tools import UNKNOWN_TOOL_AUDIT_LIMIT
+
+        for index in range(UNKNOWN_TOOL_AUDIT_LIMIT + 25):
+            with self.assertRaises(KitError) as caught:
+                self.tools.call("nope_{}".format(index), {})
+            self.assertEqual(caught.exception.code, "unknown_tool")
+        events = audit_events(self.home)
+        unknown = [e for e in events if e.get("reason") == "unknown_tool"]
+        self.assertEqual(len(unknown), UNKNOWN_TOOL_AUDIT_LIMIT)
+        self.assertEqual([e["event"] for e in events].count("unknown_tool_audit_suppressed"), 1)
+        # Other refusals are still logged after the limit.
+        self.fake.sites["school.example.test"]["team"] = "team-beta"
+        with self.assertRaises(KitError):
+            self.call("press_read", operation="site.get", params={"site": "school.example.test"})
+        self.assertEqual(audit_events(self.home)[-1]["reason"], "press_permission")
+
+
+class ScopedRefusalsNameTheTool(unittest.TestCase):
+    def test_scoped_identity_logs_the_tool_name(self):
+        from press_ai.config import PressConfig
+
+        home = support.TempHome()
+        self.addCleanup(home.cleanup)
+        fake = FakePress(principal="operator")
+        server = FakePressServer(fake).__enter__()
+        self.addCleanup(server.__exit__, None, None, None)
+        _, config = support.make_config(home, server.url, "operator", "team-alpha")
+        config.press = PressConfig({"base_url": server.url, "principal": "operator", "team": "team-alpha",
+                                    "identity": "service_account", "subject": fake.user,
+                                    "allow_insecure_loopback": True, "enabled_mutations": [],
+                                    "credentials": {"source": "file", "path": home.credentials()}})
+        tools = Toolbox(Context(config))
+        with self.assertRaises(KitError):
+            tools.call("app_inspect", {"app_path": "sample_app"})
+        with self.assertRaises(KitError):
+            tools.call("press-grant-local", {})
+        denied = [e for e in audit_events(home) if e.get("event") == "denied"]
+        self.assertEqual([(e["tool"], e["reason"]) for e in denied],
+                         [("app_inspect", "identity_scope"), ("unknown_tool", "unknown_tool")])
 
 
 class StdioUnknownToolIsLogged(unittest.TestCase):
