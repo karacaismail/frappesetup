@@ -528,6 +528,19 @@ test.describe('content consistency', () => {
     for (const kept of ['iyzico', 'ALLOWED_DOCTYPES', 'Method Permission', 'negatif test']) expect(g11.detail, kept).toContain(kept);
   });
 
+  test('rail-1-press access step lists press_tr.api methods one by one, without a wildcard path (AJA-3587)', () => {
+    const rail1 = docs.find((d) => d.slug === 'rail-1-press')!.text;
+    const access = rail1.split('\n').find((line) => line.includes('**Erişim**'));
+    expect(access, 'Erişim maddesi').toBeTruthy();
+    // G-11 joker yolu kaldırdı. Belge de `press_tr.api.` joker yolunu anlatmamalı.
+    expect(rail1).not.toMatch(/`press_tr\.api\.`/);
+    expect(access).toMatch(/joker yol kullanılmaz/);
+    expect(access!.replace('joker yol kullanılmaz', '')).not.toMatch(/wildcard|joker/i);
+    expect(access).toMatch(/ALLOWED_PATHS/);
+    expect(access).toMatch(/tek tek/);
+    for (const kept of ['iyzico', 'ALLOWED_DOCTYPES', 'get_list_query', 'X-IYZ-SIGNATURE-V3']) expect(access, kept).toContain(kept);
+  });
+
   test('G-79 shows the form on the Press trial page and keeps direct sign-up closed (AJA-3556)', () => {
     const g79 = reqs.find((r) => r.id === 'G-79')!;
     // AJA-3547 tasarımı: formu Press /trial/ sayfası gösterir, Keycloak kayıt sayfası kapalı kalır.

@@ -122,7 +122,7 @@ class PressAccessTest(unittest.TestCase):
 	def test_every_press_tr_api_method_has_a_documented_route(self):
 		methods = press_tr_api_methods()
 		self.assertTrue(methods)
-		# G-11 names `/api/method/press_tr.api.` as a wildcard. press_tr lists each method instead,
+		# G-11 lists each allowed press_tr.api method in ALLOWED_PATHS and uses no wildcard path,
 		# so a new method stays closed until it is documented. Every current method is reachable.
 		for method in methods:
 			with self.subTest(method=method):
