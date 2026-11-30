@@ -633,6 +633,34 @@ test.describe('content consistency', () => {
     ]) expect.soft(detail, superseded).not.toContain(superseded);
   });
 
+  test('G-41 keeps the site language en-GB and leaves the user language to the user record (AJA-3661)', () => {
+    const g41 = reqs.find((r) => r.id === 'G-41');
+    expect(g41, 'G-41 keeps its identity').toBeDefined();
+    const detail = g41!.detail;
+    expect.soft(detail).not.toContain("language='tr'");
+    for (const required of [
+      "language='en-GB'",
+      'Karar 44',
+      'Kullanıcı dili kullanıcı kaydında seçilir',
+      "country='Türkiye'",
+      "`time_zone='Europe/Istanbul'`",
+      "currency='TRY'",
+    ]) expect.soft(detail, required).toContain(required);
+  });
+
+  test('rail-2 page keeps the site language en-GB like G-41 (AJA-3767)', () => {
+    const page = read('src/content/docs/rail-2-yapilandirma.md');
+    const row = page.split('\n').find((l) => l.startsWith('| Türkiye temel çizgisi |'));
+    expect(row, 'rail-2 keeps the Türkiye baseline row').toBeDefined();
+    expect.soft(page).not.toContain("language='tr'");
+    for (const required of [
+      "language='en-GB'",
+      'Kullanıcı dili kullanıcı kaydında seçilir',
+      "time\\_zone='Europe/Istanbul'",
+      "currency='TRY'",
+    ]) expect.soft(row!, required).toContain(required);
+  });
+
   test('G-171 appends country-based units with an unstarted board item (AJA-1414)', () => {
     const units = reqs.find((r) => r.id === 'G-171');
     const g73 = reqs.find((r) => r.id === 'G-73');
