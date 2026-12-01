@@ -2,6 +2,7 @@ import { readBrand } from '../src/lib/brand-file.mjs';
 import { fillBrand, fillBrandData } from '../src/lib/brand.mjs';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
@@ -273,9 +274,45 @@ test.describe('content consistency', () => {
     for (const id of ['G-168', 'G-169', 'G-170']) {
       expect.soft(board.items[id].status, id).toBe('done');
       expect.soft(board.items[id].evidence?.release, id).toEqual({ pr: 57, commit: 'd5ec6fe5' });
-      expect.soft(board.items[id].evidence?.tests, id).toContain('backend/apps/platform_core/platform_core/setup/tests/test_panel_roles.py');
+      expect.soft(board.items[id].evidence?.tests, id).toContain('metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py');
     }
     expect.soft(board.update.note).toContain('AJA-2202');
+  });
+
+  test('G-178 white label rule is the last requirement, a P1 MVP item and names no vendor (AJA-5398)', () => {
+    // Proje sahibi 1 Aralık 2026 Salı gecesi beyaz etiket kararını verdi. Kalem gereksinim listesinin sonundadır.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const r = reqs.at(-1)!;
+    expect(r.id).toBe('G-178');
+    expect.soft(r.priority).toBe('MUST');
+    expect.soft(r.phase).toBe('P1');
+    expect.soft(r.rail).toBe('Çapraz');
+    expect.soft(board.items['G-178']).toEqual({ epic: 'security', status: 'not-started', level: 'mvp' });
+    expect.soft(board.audit.addedAfter).toContain('G-178');
+    expect.soft(board.update.reviewed).toContain('G-178');
+    // Kabul ölçütü: denetim derleme çıktısını tarar ve yasak adda derlemeyi durdurur.
+    for (const part of ['derleme çıktısını tarar', 'derleme durur', 'SHA-256', 'OIDC', 'commit mesajları', 'PR başlıkları']) {
+      expect.soft(r.detail, part).toContain(part);
+    }
+    // Depo herkese açıktır. Yasak adlar düz metin yazılmaz; test yalnız küçük harfli adların SHA-256 özetini tutar.
+    const banned = new Set([
+      '88ccab686a7b6a5c5615cf91f96036853635b6a7c3bc29521dd1622f882af9e0',
+      '9ad0884adda0b06bda82ab0f9519489d989ea43c02ae442f955fe0df8ff1924e',
+      '842fcb5e60989a03d08ee07f9bea0a0a4a824d991fe8cc055f3a89e05c5c392e',
+      '294aa8d75483b8331e3ba6a7f24aea15202747f36de65197e7bc6194880b2558',
+      'd63f4a0cdaab52726d1ce895e4ac8c3507049e617b0a97d0a0af508bdad34a8d',
+      '4b57195e8504cbd5cefa658a8ec2740c9723723e91fd0bf0805b35e4e38b1d26',
+      'e08f4c9c36148019458d78d4baa84cbfa4beeb6e36be36c96f74c8655723b1ba',
+      'a478b4566be5cb007a5d8ae532c7eeac2cd3be26ad639a65c1dd11b3bf95c51b',
+      '34fb46c847bb9df96e5205a39d382f648a6e8dce1e014cd85b4ca6a88d88ed03',
+      '424e9661130eeeb05edccfd89125d903eafd4e9f9cdf6d0b88fff6b51df92a69',
+      'f24fd3749c1368328e2b149bec149cb6795619f244c5b584e844961215dadd16',
+      '670d47ccb9a6cdef180e87d03ef6a3b783c771ecac19fb76c3ba5551ab369da8',
+      '4abdd086cac36e8f0519f5fc5ff8d7e9bbe861bbc747ead311a6331bf2271b3f',
+    ]);
+    const words = `${r.title} ${r.detail}`.toLocaleLowerCase('en-US').match(/[a-z0-9]+/g) ?? [];
+    const hits = words.filter((w) => banned.has(createHash('sha256').update(w).digest('hex')));
+    expect(hits.length, 'G-178 metninde yasak ad').toBe(0);
   });
 
   test('task board update names a commit that is an ancestor of HEAD', () => {
