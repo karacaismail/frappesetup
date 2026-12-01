@@ -53,6 +53,15 @@ class StaticTenantBlock(unittest.TestCase):
         self.assertEqual(handles, ["@tenant_private", "@tenant_refused_path", "@tenant_admin", ""])
         self.assertNotRegex(block, r"(?m)^\treverse_proxy", "every proxy sits inside a handle")
 
+    def test_both_open_handles_serve_the_same_routes(self):
+        block = site_block(template(), "__TENANT_SITES__")
+        bodies = dict(re.findall(r"(?ms)^\thandle( @\w+)? \{\n(.*?)^\t\}", block))
+        self.assertEqual(bodies[" @tenant_private"], bodies[""])
+        self.assertIn("reverse_proxy __ENV__-tenant:8080", bodies[""])
+        self.assertIn("handle_path /panel/assets/*", bodies[""])
+        for name in (" @tenant_refused_path", " @tenant_admin"):
+            self.assertEqual(bodies[name].strip(), "respond 404")
+
 
 def docker_ready() -> bool:
     if not shutil.which("docker"):
