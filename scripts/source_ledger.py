@@ -27,10 +27,10 @@ Rules:
   A .json file is decoded with json.loads first, because the site shows the decoded text, so an
   escape such as \\u0064 cannot hide a mark. Every string and object key is searched. A .json
   file that does not decode is an error, not a skipped file. A .md file is read as the site
-  renders it: HTML comments, then HTML tags are removed, then html.unescape decodes character
-  references such as &#40; and &shy;. A Markdown link keeps only its text and an image leaves
-  nothing, so "(dog[](x)rulandi)" is one mark. HTML attribute values, image alt text and link
-  titles are searched as their own text, because a tooltip or screen reader shows them.
+  renders it: scripts/source_ledger_render.mjs runs Sätteri, the site's own parser, parses the
+  HTML with the HTML5 rules and returns the visible text. Every attribute value (title, alt,
+  href) and the front matter are searched as their own text, because a tooltip or screen reader
+  shows them. Comments, including <!--> and CDATA, stay hidden. The check needs node and npm ci.
   The mark search also skips the Markdown marks * _ ~ `.
   The citation search reads the same cleaned text. Marks older than this check
   are counted in source-ledger-baseline.json. A file may not exceed its count, and the count must
@@ -40,9 +40,9 @@ Rules:
 Run: python3 -I scripts/source_ledger.py
 """
 
-import html
 import json
 import re
+import subprocess
 from datetime import date as calendar_date
 import sys
 import unicodedata
@@ -56,6 +56,8 @@ LEDGER_PAGE = REPO / "src" / "content" / "docs" / "izlenebilirlik.md"
 DOCS = REPO / "src" / "content" / "docs"
 REQUIREMENTS = REPO / "src" / "data" / "requirements.json"
 BASELINE = DEV / "source-ledger-baseline.json"
+RENDERER = DEV / "source_ledger_render.mjs"
+RENDER_TIMEOUT = 60
 
 # The baseline on 24 November 2026 (AJA-537). It may only shrink. Do not raise these numbers.
 BASELINE_CEILING = {
@@ -88,24 +90,6 @@ SITE_DATE = (
 )
 DATE = re.compile(r"(?<!\w)" + SITE_DATE)
 ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
-# Raw HTML the Markdown renderer hides from the reader. A comment and a tag may span lines.
-HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
-HTML_TAG = re.compile(
-    r"</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>"  # open, close or self-closing tag
-    r"|<![A-Za-z][^<>]*>"  # declaration
-    r"|<\?.*?\?>",  # processing instruction
-    re.DOTALL,
-)
-# One attribute inside an HTML tag: name="value", name='value' or name=value.
-HTML_ATTRIBUTE = re.compile(r"""\s[^\s"'=<>/]+\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""")
-# A Markdown link or image: [text](url "title"), ![alt](<url>), [text][ref] or [text][].
-# The URL may hold one level of balanced parentheses, such as x(y).
-MD_LINK = re.compile(
-    r"(!?)\[([^\[\]\n]*)\]"
-    r"(?:\(\s*(?:<[^<>\n]*>|(?:[^()\s]|\([^()\s]*\))*)"
-    r"""(?:\s+(?:"([^"\n]*)"|'([^'\n]*)'|\(([^()\n]*)\)))?\s*\)"""
-    r"|\[[^\[\]\n]*\])"
-)
 # The search ignores Markdown emphasis and code delimiters inside a verification mark.
 MARKUP_CHARS = frozenset("*_~`")
 ROW_DATE = re.compile(r"^(.*?)\s*\((" + SITE_DATE + r"|\d{4}-\d{2}-\d{2})\)\s*$")
@@ -414,57 +398,43 @@ def json_strings(value, where="$"):
             yield from json_strings(item, f"{where}.{key}")
 
 
-def keep_newlines(found):
-    """Replace a match with its own line ends, so line numbers stay the same."""
-    return "\n" * found.group(0).count("\n")
+def render_markdown(raw):
+    """Return (frontmatter, text, attributes) the reader meets after the site renders Markdown.
 
-
-def line_of(text, index):
-    return text.count("\n", 0, index) + 1
-
-
-def without_comments(text):
-    return HTML_COMMENT.sub(keep_newlines, text.replace("\r\n", "\n").replace("\r", "\n"))
-
-
-def visible_link(found):
-    """A link shows its text. An image shows nothing in the line, so it reads as empty."""
-    return "" if found.group(1) else found.group(2)
-
-
-def rendered_markdown(text):
-    """Return the text the reader sees after the site renders Markdown to HTML.
-
-    HTML comments go first, then HTML tags, then Markdown links and images, then character
-    references are decoded with html.unescape. A link keeps only its text, an image leaves
-    nothing. So "(dog[](x)rulandi)" becomes contiguous again. A mark split by a tag or comment
-    becomes contiguous too. Text such as "x < 5" remains visible. Line ends inside a removed
-    comment or tag are kept, so line numbers do not move.
+    The site renders with Sätteri. scripts/source_ledger_render.mjs runs the same parser, parses
+    the HTML it makes with the HTML5 rules and returns the visible text and every attribute
+    value. No pattern of ours decides what is hidden. A missing node or a failing renderer raises
+    ValueError. It is never skipped.
     """
-    text = HTML_TAG.sub(keep_newlines, without_comments(text))
-    return html.unescape(MD_LINK.sub(visible_link, text))
+    try:
+        done = subprocess.run(
+            ["node", str(RENDERER)], input=raw.encode("utf-8"), capture_output=True,
+            timeout=RENDER_TIMEOUT, check=False, cwd=REPO,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError(f"Markdown çözücü çalışmadı (node ve npm ci gerekir): {error}") from error
+    if done.returncode != 0:
+        detail = done.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or ["?"]
+        raise ValueError(f"Markdown çözücü hata verdi: {detail[0]}")
+    result = json.loads(done.stdout.decode("utf-8"))
+    return result["frontmatter"] or "", result["text"], result["attrs"]
 
 
-def hidden_markdown_texts(text):
-    """Yield (line number, text) for text the reader meets outside the line itself.
+def source_line(lines, ref, used):
+    """Best effort line number of a citation. The renderer does not keep source lines.
 
-    These are HTML attribute values such as title and alt, Markdown image alt text and
-    Markdown link titles. A tooltip or a screen reader shows them. Text inside a comment
-    stays hidden. Values are decoded with html.unescape, as the browser does.
+    Take the next source line, after the ones already used for this ref, whose folded text holds
+    the ref. Fall back to line 1.
     """
-    text = without_comments(text)
-    for tag in HTML_TAG.finditer(text):
-        for attribute in HTML_ATTRIBUTE.finditer(tag.group(0)):
-            value = next(v for v in attribute.groups() if v is not None)
-            yield line_of(text, tag.start() + attribute.start()), html.unescape(value)
-    text = HTML_TAG.sub(keep_newlines, text)
-    for link in MD_LINK.finditer(text):
-        line = line_of(text, link.start())
-        if link.group(1) and link.group(2):
-            yield line, html.unescape(link.group(2))
-        for title in link.groups()[2:]:
-            if title:
-                yield line, html.unescape(title)
+    wanted = ref.lower()
+    seen = 0
+    for number, line in enumerate(lines, 1):
+        if wanted in fold(line)[0]:
+            if seen == used.get(ref, 0):
+                used[ref] = seen + 1
+                return number
+            seen += 1
+    return 1
 
 
 def mark_texts(path):
@@ -472,7 +442,7 @@ def mark_texts(path):
 
     A .json file is decoded first, because the site shows the decoded text: "\\u0064" is "d".
     A file that does not decode raises ValueError. It is never skipped.
-    A .md file is read as rendered text first. See rendered_markdown().
+    A .md file is read as the site renders it. See render_markdown(). Its place is 0.
     """
     raw = path.read_text(encoding="utf-8")
     if path.suffix == ".json":
@@ -485,10 +455,11 @@ def mark_texts(path):
                 yield place, line
         return
     if path.suffix == ".md":
-        for line, value in hidden_markdown_texts(raw):
+        frontmatter, text, attributes = render_markdown(raw)
+        for value in [frontmatter, *attributes, text]:
             for part in text_lines(unicodedata.normalize("NFC", value)):
-                yield line, part
-        raw = rendered_markdown(raw)
+                yield 0, part
+        return
     text = unicodedata.normalize("NFC", raw)
     yield from enumerate(text_lines(text), 1)
 
@@ -496,11 +467,17 @@ def mark_texts(path):
 def count_marks(path):
     """Return (uncited count, list of citations inside marks with their places)."""
     uncited, cited = 0, []
+    lines, used = None, {}
     for place, line in mark_texts(path):
         for span in mark_spans(line):
             refs = CITATION.findall(span)
             if refs:
-                cited.extend((place, ref) for ref in refs)
+                if place == 0:
+                    if lines is None:
+                        lines = text_lines(unicodedata.normalize("NFC", path.read_text(encoding="utf-8")))
+                    cited.extend((source_line(lines, ref, used), ref) for ref in refs)
+                else:
+                    cited.extend((place, ref) for ref in refs)
             else:
                 uncited += 1
     return uncited, cited
