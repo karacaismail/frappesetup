@@ -69,7 +69,8 @@ __TENANT_SITES__ {
 	import security_headers
 	@tenant_private remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
 	@tenant_refused_path vars_regexp {http.request.orig_uri.path} (?i)(\.\.|%2e|%2f|%5c|\\|//|;|\x23|[\x00-\x1f\x7f]|(^|/)\x20|\x20($|/))
-	@tenant_admin path /app /app/* /desk /desk/*
+	# The application drops a trailing ".html", so "/app.html" also opens the admin screen.
+	@tenant_admin path_regexp (?i)^/(app|desk)(\.html)?(/.*)?$
 	handle @tenant_private {
 		handle_path /panel/assets/* {
 			root * /srv/web/__ENV__/current/assets
