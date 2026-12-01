@@ -14,6 +14,8 @@ test('one setting change reaches a fresh production build without regenerating s
   const root = fileURLToPath(new URL('../', import.meta.url));
   const setting = join(root, 'backend/brand.env');
   const original = readFileSync(setting);
+  const identitySetting = join(root, 'identity.env');
+  const originalIdentity = readFileSync(identitySetting);
   const untouched = [
     'src/components/Timeline.astro', 'src/data/task-board.json',
     'src/content/docs/acik-kararlar.md', 'src/content/docs/karar-katalogu.md',
@@ -22,8 +24,12 @@ test('one setting change reaches a fresh production build without regenerating s
   const out = mkdtempSync(join(tmpdir(), 'site-brand-'));
   const suffix = randomUUID().slice(0, 8);
   // Compose the fixture so the source scan cannot mistake it for a hardcoded active brand.
-  const first = { name: ['Kimlik', 'Merkezi'].join(' '), domain: `first-${suffix}.test` };
-  const second = { name: `Kurumsal; Kimlik ve Güvenli Giriş Merkezi ${suffix}`, domain: `brand-${suffix}.test` };
+  const first = { name: ['Kimlik', 'Merkezi'].join(' '), domain: `first-${suffix}.test`, identity: `first-id-${suffix}.test` };
+  const second = { name: `Kurumsal; Kimlik ve Güvenli Giriş Merkezi ${suffix}`, domain: `brand-${suffix}.test`, identity: `id-${suffix}.test` };
+  const writeBrand = brand => {
+    writeFileSync(setting, `PRODUCT_NAME=${brand.name}\nBRAND_DOMAIN=${brand.domain}\n`);
+    writeFileSync(identitySetting, `IDENTITY_DOMAIN=${brand.identity}\n`);
+  };
   const escapedName = second.name.replaceAll('&', '&amp;');
   const { NODE_TEST_CONTEXT: _, ...buildEnv } = process.env;
   const build = () => execFileSync('npm', ['run', 'build', '--', '--outDir', out], {
@@ -31,27 +37,85 @@ test('one setting change reaches a fresh production build without regenerating s
   });
   try {
     // A second build with unchanged Markdown must invalidate cached rendered content.
-    writeFileSync(setting, `PRODUCT_NAME=${first.name}\nBRAND_DOMAIN=${first.domain}\n`);
+    writeBrand(first);
     build();
     checkBrandGrammar(out, first.name);
-    writeFileSync(setting, `PRODUCT_NAME=${second.name}\nBRAND_DOMAIN=${second.domain}\n`);
+    writeBrand(second);
     build();
     checkBrandGrammar(out, second.name);
     const login = readFileSync(join(out, 'atonota-login/index.html'), 'utf8');
     assert.ok(login.includes(`${escapedName}: bağımsız giriş ürünü</h1>`), 'document heading');
-    assert.ok(login.includes(`api.login.${second.domain}`), 'document body domain');
-    assert.ok(!login.includes(first.domain) && !login.includes(first.name), 'previous brand must leave the content cache');
+    assert.ok(login.includes(`login.${second.identity}`), 'sign-in address uses the identity domain');
+    assert.ok(login.includes(`api.${second.identity}`), 'gateway address uses the identity domain');
+    assert.ok(login.includes(`login.beta.${second.identity}`), 'environment sign-in address');
+    assert.ok(!login.includes(`login.${second.domain}`), 'sign-in address leaves the platform domain');
+    assert.ok(!login.includes(first.domain) && !login.includes(first.identity) && !login.includes(first.name), 'previous brand must leave the content cache');
     const roadmap = readFileSync(join(out, 'yol-haritasi/index.html'), 'utf8');
     assert.ok(roadmap.includes(`P7 ${escapedName} ürünü`), 'generated diagram');
     const requirements = readFileSync(join(out, 'gereksinimler/index.html'), 'utf8');
-    assert.ok(requirements.includes(`api.login.${second.domain}`), 'requirements data');
+    assert.ok(requirements.includes(`login.${second.identity}`), 'requirements data: sign-in');
+    assert.ok(requirements.includes(`api.${second.identity}`), 'requirements data: gateway');
+    assert.ok(requirements.includes(`press.${second.domain}`), 'platform addresses keep the brand domain');
     for (const path of readdirSync(out, { recursive: true }).filter(path => path.endsWith('.html'))) {
-      assert.doesNotMatch(readFileSync(join(out, path), 'utf8'), /\{\{(?:PRODUCT_NAME|BRAND_DOMAIN)\}\}|%7B%7B(?:PRODUCT_NAME|BRAND_DOMAIN)/i, path);
+      assert.doesNotMatch(readFileSync(join(out, path), 'utf8'), /\{\{(?:PRODUCT_NAME|BRAND_DOMAIN|IDENTITY_DOMAIN)\}\}|%7B%7B(?:PRODUCT_NAME|BRAND_DOMAIN|IDENTITY_DOMAIN)/i, path);
     }
     for (const [path, content] of untouched) assert.deepEqual(readFileSync(join(root, path)), content, path);
     await checkDiagrams(out, second.name);
   } finally {
     writeFileSync(setting, original);
+    writeFileSync(identitySetting, originalIdentity);
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+// The two domain settings are independent: each build changes one and keeps the other.
+test('each domain setting changes only its own addresses in a fresh production build', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const setting = join(root, 'backend/brand.env');
+  const original = readFileSync(setting);
+  const identitySetting = join(root, 'identity.env');
+  const originalIdentity = readFileSync(identitySetting);
+  const suffix = randomUUID().slice(0, 8);
+  // Compose the name so the source scan cannot mistake it for a hardcoded active brand.
+  const name = ['Kimlik', 'Merkezi'].join(' ');
+  const base = { domain: `base-${suffix}.test`, identity: `base-id-${suffix}.test` };
+  const platformOnly = { domain: `new-${suffix}.test`, identity: base.identity };
+  const identityOnly = { domain: base.domain, identity: `new-id-${suffix}.test` };
+  const { NODE_TEST_CONTEXT: _, ...buildEnv } = process.env;
+  const out = mkdtempSync(join(tmpdir(), 'site-domains-'));
+  const buildPages = domains => {
+    writeFileSync(setting, `PRODUCT_NAME=${name}\nBRAND_DOMAIN=${domains.domain}\n`);
+    writeFileSync(identitySetting, `IDENTITY_DOMAIN=${domains.identity}\n`);
+    execFileSync('npm', ['run', 'build', '--', '--outDir', out], { cwd: root, stdio: 'pipe', env: buildEnv });
+    return readdirSync(out, { recursive: true }).filter(path => path.endsWith('.html'))
+      .map(path => readFileSync(join(out, path), 'utf8')).join('\n');
+  };
+  const addresses = (html, domains) => ({
+    login: html.includes(`login.${domains.identity}`),
+    gateway: html.includes(`api.${domains.identity}`),
+    press: html.includes(`press.${domains.domain}`),
+    app: html.includes(`.app.${domains.domain}`),
+  });
+  try {
+    const before = buildPages(base);
+    assert.deepEqual(addresses(before, base), { login: true, gateway: true, press: true, app: true });
+
+    // Only BRAND_DOMAIN changes: sign-in and gateway addresses stay the same.
+    const changedPlatform = buildPages(platformOnly);
+    assert.deepEqual(addresses(changedPlatform, platformOnly), { login: true, gateway: true, press: true, app: true });
+    assert.ok(!changedPlatform.includes(base.domain), 'old platform domain left the pages');
+    assert.ok(!changedPlatform.includes(`login.${platformOnly.domain}`), 'sign-in address stays on the identity domain');
+    assert.ok(!changedPlatform.includes(`api.${platformOnly.domain}`), 'gateway address stays on the identity domain');
+
+    // Only IDENTITY_DOMAIN changes: press and app addresses stay the same.
+    const changedIdentity = buildPages(identityOnly);
+    assert.deepEqual(addresses(changedIdentity, identityOnly), { login: true, gateway: true, press: true, app: true });
+    assert.ok(!changedIdentity.includes(base.identity), 'old identity domain left the pages');
+    assert.ok(!changedIdentity.includes(`press.${identityOnly.identity}`), 'press address stays on the platform domain');
+    assert.ok(!changedIdentity.includes(`.app.${identityOnly.identity}`), 'app address stays on the platform domain');
+  } finally {
+    writeFileSync(setting, original);
+    writeFileSync(identitySetting, originalIdentity);
     rmSync(out, { recursive: true, force: true });
   }
 });

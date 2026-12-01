@@ -66,12 +66,12 @@ Bilinmeyen zorunlu koşul işlemi açmaz. Bu kuralın gereksinimi G-161'dir.
 Kullanıcının tarayıcısı şu adreslerden geçer:
 
 1. Kullanıcı bir uygulamada "{{PRODUCT_NAME}}" düğmesine basar.
-2. Tarayıcı giriş ekranını açar. Adres çubuğunda `api.login.{{BRAND_DOMAIN}}` görünür.
+2. Tarayıcı giriş ekranını açar. Adres çubuğunda `login.{{IDENTITY_DOMAIN}}` görünür.
 3. Kullanıcı "Google ile oturum aç" düğmesine basabilir. O zaman tarayıcı `accounts.google.com` adresine gider. Bu adres Google'ındır ve değiştirilemez.
-4. Google işini bitirir. Tarayıcı `api.login.{{BRAND_DOMAIN}}` adresine geri döner.
+4. Google işini bitirir. Tarayıcı `login.{{IDENTITY_DOMAIN}}` adresine geri döner.
 5. Giriş sunucusu tarayıcıyı uygulamaya geri gönderir.
 
-Dönüş yolunun örneği şudur: `https://api.login.{{BRAND_DOMAIN}}/realms/platform/broker/google/endpoint`. Yoldaki `platform` realm adıdır. Realm, Keycloak'taki kullanıcı ve ayar kümesidir. MVP'de realm adı değişmez. Öteki platformlar da aynı yolu izler. Tarayıcı önce platformun kendi adresine, sonra `api.login.{{BRAND_DOMAIN}}` adresine gider.
+Dönüş yolunun örneği şudur: `https://login.{{IDENTITY_DOMAIN}}/realms/platform/broker/google/endpoint`. Yoldaki `platform` realm adıdır. Realm, Keycloak'taki kullanıcı ve ayar kümesidir. MVP'de realm adı değişmez. Öteki platformlar da aynı yolu izler. Tarayıcı önce platformun kendi adresine, sonra `login.{{IDENTITY_DOMAIN}}` adresine gider.
 
 **Google ile giriş yolu**
 
@@ -85,7 +85,7 @@ sequenceDiagram
   participant F as Frappe
   U->>A: {{PRODUCT_NAME}} düğmesine basar
   A-->>U: Tarayıcıyı giriş ekranına gönderir
-  U->>L: api.login.{{BRAND_DOMAIN}} giriş ekranı açılır
+  U->>L: login.{{IDENTITY_DOMAIN}} giriş ekranı açılır
   U->>L: Google ile oturum aç düğmesine basar
   L-->>U: Tarayıcıyı Google'a gönderir
   U->>G: accounts.google.com adresinde Google girişi
@@ -100,16 +100,20 @@ sequenceDiagram
 
 Ortamların adresleri şöyledir:
 
-| Ortam | Giriş adresi |
-| --- | --- |
-| Canlı ortam | `api.login.{{BRAND_DOMAIN}}` |
-| alpha | `api.login.alpha.{{BRAND_DOMAIN}}` |
-| beta | `api.login.beta.{{BRAND_DOMAIN}}` |
-| rc | `api.login.rc.{{BRAND_DOMAIN}}` |
+| Ortam | Giriş adresi | Geçit adresi |
+| --- | --- | --- |
+| Canlı ortam | `login.{{IDENTITY_DOMAIN}}` | `api.{{IDENTITY_DOMAIN}}` |
+| alpha | `login.alpha.{{IDENTITY_DOMAIN}}` | `api.alpha.{{IDENTITY_DOMAIN}}` |
+| beta | `login.beta.{{IDENTITY_DOMAIN}}` | `api.beta.{{IDENTITY_DOMAIN}}` |
+| rc | `login.rc.{{IDENTITY_DOMAIN}}` | `api.rc.{{IDENTITY_DOMAIN}}` |
+
+Kimlik ürününün kendi alan adı vardır. Bu alan adı `IDENTITY_DOMAIN` ayarından gelir. Platform adresleri ise `BRAND_DOMAIN` ayarından gelir. Örneğin Press adresi `press.{{BRAND_DOMAIN}}` olarak kalır.
+
+Giriş adresi Keycloak giriş ekranıdır. Belirteç ve imza anahtarı uçları da bu adrestedir. Geçit adresi ürünün program arayüzüdür. Geçit, açıkça listelenmeyen her yola 404 yanıtı verir. Bugün listede hiç yol yoktur. Keycloak yönetim konsolu iki adreste de kapalıdır (G-144).
 
 Ortam adresi `<servis>.<ortam tabanı>` kuralına uyar. Adres koda yazılmaz, ortam ayarından gelir. Eski `id.` adı kalktı. Ürün canlıda olmadığı için yönlendirme gerekmez. Bu kuralların gereksinimi G-158'dir.
 
-DNS kaydını iki kişi hazırlar. DevOps sorumlusu kaydın değerlerini yazar. Alan adı sorumlusu kaydı `{{BRAND_DOMAIN}}` bölgesine girer. Sonra DevOps sorumlusu adresin çalıştığını doğrular.
+DNS kaydını iki kişi hazırlar. DevOps sorumlusu kaydın değerlerini yazar. Alan adı sorumlusu kaydı `{{IDENTITY_DOMAIN}}` bölgesine girer. Sonra DevOps sorumlusu adresin çalıştığını doğrular.
 
 ## Birden çok platformla giriş
 
@@ -288,7 +292,7 @@ Kararın gerekçesi şudur:
 - Ürün ücretlidir. Tahsilat P2'de kurulur.
 - Ürün ayrı satılır. Bu yüzden kendi çıkış ölçütü olmalıdır.
 
-Önce MVP'de yalnız çelişen yerler düzeltildi. Örneğin eski `id.` adresi `api.login.{{BRAND_DOMAIN}}` oldu. Proje sahibi sonra ürünün geliştirilmesini başlattı (O-56). Ürün P7 fazında kalır.
+Önce MVP'de yalnız çelişen yerler düzeltildi. Örneğin eski `id.` adresi kalktı. Giriş adresi bugün `login.{{IDENTITY_DOMAIN}}` olur. Proje sahibi sonra ürünün geliştirilmesini başlattı (O-56). Ürün P7 fazında kalır.
 
 ## Gereksinimler
 
