@@ -563,6 +563,50 @@ class VerifiedMarks(unittest.TestCase):
         self.assertTrue(any("taban" in e for e in errors), errors)
 
 
+class SatteriRenderedMarks(unittest.TestCase):
+    """AJA-4692: the check reads the text the site's own parser renders (Sätteri + HTML5)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "docs").mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def uncited(self, text):
+        path = self.root / "docs" / "a.md"
+        path.write_text(text, encoding="utf-8")
+        return LEDGER.count_marks(path)[0]
+
+    def test_each_hiding_input_counts_as_one_mark(self):
+        cases = {
+            "image inside a link": "(doğ[![](y)](x)rulandı)",
+            "nested parentheses, two levels": "(doğ[](x(y(z)))rulandı)",
+            "escaped parenthesis in url": "(doğ[](x\\)y)rulandı)",
+            "multi-line link title": '(doğ[](x "a\nb")rulandı)',
+            "double quoted attribute with >": '(doğ<a title="x>y">rulandı)',
+            "single quoted attribute with >": "(doğ<a title='x>y'>rulandı)",
+            "tag with a line end": '(doğ<a\ntitle="x">rulandı)',
+            "attribute value with <": '(doğ<a title="<">rulandı)',
+            "empty comment <!-->": "(doğ<!-->rulandı)",
+            "empty comment <!--->": "(doğ<!--->rulandı)",
+            "CDATA is a bogus comment": "(doğ<![CDATA[x]]>rulandı)",
+        }
+        for name, text in cases.items():
+            with self.subTest(name):
+                self.assertEqual(self.uncited(text + "\n"), 1)
+
+    def test_plain_comment_and_text_stay_correct(self):
+        self.assertEqual(self.uncited("Metin <!-- (doğrulandı) --> son.\n"), 0)
+        self.assertEqual(self.uncited("Koşul x < 5 (doğrulandı) ve y > 3.\n"), 1)
+
+    def test_citation_inside_a_hidden_form_counts(self):
+        path = self.root / "docs" / "a.md"
+        path.write_text("(doğ[](x(y(z)))rulandı, KD-01)\n", encoding="utf-8")
+        self.assertEqual(LEDGER.check_marks([path], self.root, {"KD-01"}, {}), [])
+
+
 class JsonMarks(unittest.TestCase):
     """AJA-557. The site decodes requirements.json, so the check must read the decoded text."""
 
