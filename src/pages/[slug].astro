@@ -7,6 +7,7 @@ import Mermaid from '../components/Mermaid.tsx';
 import DocumentContent from '../components/DocumentContent.astro';
 import PhaseTable from '../components/PhaseTable.astro';
 import PressAiDownloads from '../components/PressAiDownloads.astro';
+import ProductLogo from '../components/ProductLogo.astro';
 import RequirementsExplorer, { toBoardMeta, toRequirementRow } from '../components/RequirementsExplorer.tsx';
 import TaskBoardRules from '../components/TaskBoardRules.astro';
 import Rails from '../components/Rails.astro';
@@ -156,6 +157,7 @@ const hasMermaid = (entry.body ?? '').includes('```mermaid');
       <div slot="dl-skills" data-embed-source="dl-skills"><PressAiDownloads group="skills" /></div>
       <div slot="dl-agents" data-embed-source="dl-agents"><PressAiDownloads group="agents" /></div>
       <div slot="dl-package" data-embed-source="dl-package"><PressAiDownloads group="package" /></div>
+      <div slot="product-logo" data-embed-source="product-logo"><ProductLogo /></div>
     </DocumentContent>
 
     <nav class="pager" aria-label="Bölümler arası geçiş">

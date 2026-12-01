@@ -308,6 +308,66 @@ Kararın gerekçesi şudur:
 | G-166 | Ücretli kullanım |
 | G-167 | Değer bekleyen kurallar |
 
+## Logo
+
+Bu bölüm {{PRODUCT_NAME}} ürününün logosunu anlatır. Proje sahibi logonun depoya eklenmesini 30 Kasım 2026 Pazartesi günü istedi.
+
+<div data-embed="product-logo"></div>
+
+### Logo dosyası
+
+Logo dosyası depoda `public/brand/idp-pass-logo.svg` yolundadır. Site bu dosyayı `/frappesetup/brand/idp-pass-logo.svg` adresinden sunar. Dosya bir SVG dosyasıdır. SVG, çizimi metinle tarif eden bir resim türüdür. Dosya başka bir dosya yüklemez.
+
+### Hareket
+
+Logo kendi kendine hareket eder. Yeni harfler kenardan kayarak gelir. Fazla harfler yerinde silinir. Logo bu görünümleri sırayla gösterir:
+
+1. "idpass"
+2. "{{PRODUCT_NAME}}"
+3. "idp"
+4. "pass"
+5. "id pass"
+6. "id"
+
+Altıncı görünümden sonra logo yine "{{PRODUCT_NAME}}" görünümüne geçer. Sonra sıra baştan başlar.
+
+Logonun ana görünümü "{{PRODUCT_NAME}}" yazısıdır. Logo durunca bu görünümde kalır.
+
+Bu sayfada logonun altında bir düğme vardır. "Logoyu durdur" düğmesi hareketi durdurur. "Logoyu oynat" düğmesi hareketi yeniden başlatır.
+
+### Logoyu kullanma
+
+Logoyu bir sayfaya iki yolla ekleyebilirsiniz:
+
+- `<img>` ile ekleyin. Logo bu yolda resim gibi durur.
+- `<object>` ile ekleyin. Logo bu yolda hareket eder. Logonun yanına bir durdurma düğmesi koyun.
+
+Hareket kendiliğinden başlar ve uzun sürer. Bu yüzden okur hareketi durdurabilmelidir.
+
+Logonun kodunu sayfanın HTML koduna yapıştırmayın. Yapıştırılan logonun programı bozulur.
+
+### Hareketsiz logo
+
+Logo üç durumda hareket etmez:
+
+- `<img>` ile eklenen logo hareket etmez.
+- Cihaz az hareket isterse logo hareket etmez. Bu ayar çoğu cihazda erişilebilirlik ayarlarındadır. Bu durumda düğmenin adı "Logoyu oynat" olur. Düğmeye basarsanız logo yine görünüm değiştirir.
+- Tarayıcıda JavaScript kapalıysa logo hareket etmez. Düğme de görünmez.
+
+Logo bu üç durumda "{{PRODUCT_NAME}}" görünümüyle açılır.
+
+### Koyu zemin
+
+Logonun harfleri pastel renklerdedir. Pastel, açık ve yumuşak renk demektir. Bu renkler koyu zemin için seçildi. Logoyu her zaman koyu bir zeminin üstüne koyun. Bu sayfa logoyu iki temada da koyu zeminde gösterir. Logo dosyasının kendi zemini yoktur. Bu yüzden logonun arkasındaki zemin görünür.
+
+### Harfler ve lisans
+
+Harflerin biçimi Outfit yazı tipinden alındı. Outfit, SIL Open Font License 1.1 lisansıyla dağıtılır. Bu lisansın kısa adı OFL'dir. Lisans notu logo dosyasının başında yazılıdır.
+
+### Dosyanın kaynağı
+
+Logonun asıl dosyası depo dışındaki logo çalışmasındadır. Depodaki dosya o dosyadan bir programla üretildi. Program koyu zemini sildi. Program çizim alanını da harflere göre kırptı. Depodaki dosyayı elle değiştirmeyin. Logo değişirse dosyayı programla yeniden üretin. Sonra yeni dosyayı depoya kopyalayın.
+
 ## Bugünkü durum
 
 Bu bölüm 24 Kasım 2026 Salı günkü durumu yazar. Durumlar görev panosundaki durumlarla aynıdır. Yalnız G-157 "Bitti" durumundadır. Bu kalemin testi yalnız yerel yığında geçti. Öteki kalemlerin yerel testleri geçti. Ama her birinde kalan bir iş vardır.
