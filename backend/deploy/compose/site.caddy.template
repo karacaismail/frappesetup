@@ -11,6 +11,16 @@ __ID_HOST__ {
 	# The admin console and the Admin REST API stay closed on the public host (P0 exit rule).
 	@admin path /admin /admin/* /realms/master /realms/master/*
 	respond @admin 404
+	# The stock account console and its files stay closed for every client (decision 0021, AJA-5428).
+	# Its page is the vendor's own application and gives the product away. No customer flow uses it:
+	# account deletion starts in the panel and recovery starts on the tenant management host.
+	@account_console path_regexp (?i)^/(realms/[^/]+|resources/[^/]+)/account(/.*)?$
+	respond @account_console 404
+	# The identity server decodes the path itself. This matcher reads the raw request path, so encoded
+	# letters, encoded slashes, dot segments, double slashes, backslashes and path parameters cannot
+	# reach a closed path. No sign-in path needs them.
+	@id_refused_path vars_regexp {http.request.orig_uri.path} (?i)(\.\.|%2e|%2f|%5c|\\|//|;|/\./|/\.$)
+	respond @id_refused_path 404
 	reverse_proxy __ENV__-keycloak:8080
 }
 
