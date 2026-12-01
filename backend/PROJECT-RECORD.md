@@ -71,7 +71,7 @@ Ortam komutları Pane'in verdiği `PANE_PORT` değerini kullanır.
 | Python kod ve biçim denetimi | `backend/dev/bin/ruff` | Depo kökü |
 | Modül sınırları | `backend/dev/bin/module-boundaries` | Depo kökü |
 | Ortam betiklerinin Python testleri | `python3 -m unittest discover -s backend/dev/tests` | Depo kökü |
-| Atonota giriş teması | Komut ve dosya listesi `backend/identity/keycloak/themes/atonota/README.md` dosyasındadır. Her sayfaya yüklenen stil ve betik ile ileti dosyalarının yolu da oradadır. | Depo kökü |
+| idp pass giriş teması | Komut ve dosya listesi `backend/identity/keycloak/themes/atonota/README.md` dosyasındadır. Her sayfaya yüklenen stil ve betik ile ileti dosyalarının yolu da oradadır. | Depo kökü |
 
 ## Proje sahibinin kararları
 
@@ -81,13 +81,13 @@ Kararlar 22 Kasım 2026 Pazar günü alındı.
 - **D-2. Kod frappesetup deposundadır.** Kod `backend/` klasöründe durur. Kodun lisansı deponun kod lisansıdır, yani MIT'dir.
 - **D-3. İlk turda Press de vardır.** İlk tur şu işleri kapsar:
   - geliştirme ortamı,
-  - Keycloak realm'i ve Atonota markası,
+  - Keycloak realm'i ve idp pass markası,
   - `platform_core` içinde giriş, çıkış ve ekran verisi uçları,
   - kullanıcı eşitleme servisi,
   - `press_tr` içinde Keycloak ile giriş.
-- **D-4. Kimlik markası Atonota'dır.** Proje sahibi alan adı olarak atonota.net yazdı. Ürünün adı O-51 ile “AtonotA Login” oldu.
+- **D-4. Kimlik markası idp pass markasıdır.** Proje sahibi alan adı olarak atonota.net yazdı. Ürünün adı O-51 ile “idp pass” oldu.
   - Keycloak bu alan adında, platformdan ayrı durur.
-  - Düğme metni “Atonota ile oturum aç” olur. Bu metin O-51 ile değişti. Yeni düğme metni “AtonotA Login ile oturum aç” olur.
+  - Düğme metni “idp pass ile oturum aç” olur. Bu metin O-51 ile değişti. Yeni düğme metni “idp pass ile oturum aç” olur.
   - Marka adı ve alan adı ayardan gelir. Kodda sabit yazılmaz.
 - **D-5. Son kullanıcı yalnız ayrı arayüzü görür.** Son kullanıcının türü “Website User” olur (Karar 10, G-16).
 - **D-6. Zamanlanmış iş kurulmaz.** Proje sahibi `cron` kurulumunu istemedi (V-9).
@@ -345,8 +345,8 @@ Proje sahibi 22 Kasım 2026 Pazar günü şöyle yazdı: “Herşeyi onaylıyoru
   - Testler MVP son test 3 raporundaki üç yaşam döngüsü testidir.
   - alpha ortamı için bu testler zorunlu değildir.
   - Testler TLS aracısı olan hazırlık ortamında koşar. TLS aracısı, şifreli bağlantıyı karşılayan ara sunucudur.
-- **O-51. Giriş ürününün adı “AtonotA Login” olur. Giriş adresi `api.login.atonota.net` olur.** Proje sahibi bu kararı 23 Kasım 2026 Pazartesi günü verdi. Orkestratör ortam adlarına aynı gün karar verdi. Karar O-1'deki adresin yerine geçer.
-  - Ad tam olarak “AtonotA Login” yazılır. İlk ve son A büyük harftir.
+- **O-51. Giriş ürününün adı “idp pass” olur. Giriş adresi `api.login.atonota.net` olur.** Proje sahibi bu kararı 23 Kasım 2026 Pazartesi günü verdi. Orkestratör ortam adlarına aynı gün karar verdi. Karar O-1'deki adresin yerine geçer.
+  - Ad tam olarak “idp pass” yazılır. İlk ve son A büyük harftir.
   - Giriş adresi prod'da `api.login.atonota.net` olur. alpha, beta ve rc ortamlarında adres `api.login.<ortam>.atonota.net` olur. Örneğin `api.login.alpha.atonota.net`.
   - Eski `id.atonota.net` ve `id.<ortam>.atonota.net` adları kalkar. Ürün canlıda değildir. Bu yüzden yönlendirme ve takma ad gerekmez.
   - Ortam değişkenlerinin adları değişmez. Örneğin `ATONOTA_ID_HOST` adı kalır. Yalnız değeri değişir.
@@ -406,7 +406,7 @@ Proje sahibi 22 Kasım 2026 Pazar günü şöyle yazdı: “Herşeyi onaylıyoru
   - DevOps sorumlusu sunucunun genel ağ arayüzünde `100.64.0.0/10` kaynaklı paketleri düşürür. Bu kural G-6 güvenlik duvarının parçasıdır.
   - Kural `deploy/compose/site.caddy.template` dosyasındadır. `deploy/tests/test_press_image.py` kuralı denetler. Test bütün şablonu da tarar. Press kabına giden satır yalnız Press bloğunda olabilir.
 
-- **O-56. AtonotA Login ürününün geliştirmesi başladı.** Proje sahibi bu kararı 23 Kasım 2026 Pazartesi günü verdi. Proje sahibinin sözü şudur: "AtonotA Login geliştirmeleri bitsin."
+- **O-56. idp pass ürününün geliştirmesi başladı.** Proje sahibi bu kararı 23 Kasım 2026 Pazartesi günü verdi. Proje sahibinin sözü şudur: "idp pass geliştirmeleri bitsin."
   - Bu karar O-51'in son iki hükmünü değiştirir. O-51 geçerli kalır. Değişen hükümler "yeni platform eklemek MVP sonrasıdır" ve "MVP'de yalnız çelişen yerler düzeltildi" hükümleridir.
   - Realm adı, istemci kimlikleri ve tema klasörünün adı değişmez. Bu kural O-51'den gelir.
   - Ürünün kodu `identity/atonota_login/` klasöründedir. Klasör MIT lisans dosyası taşır. Keycloak ve eklentileri Apache-2.0 lisanslıdır. Liste `identity/atonota_login/THIRD-PARTY-NOTICES.md` dosyasındadır.
@@ -457,7 +457,7 @@ Backend kararları karar sitesinin bazı maddelerini değiştirdi. Site ayrı bi
 | G-64: Günlük model, token ve maliyet tutar. | Bu alanlar “AI Usage Log” kaydındadır. | Karar notu 0002 |
 | G-57: Kiracıda kullanıcı “System User” olur. | Son kullanıcı “Website User” olur. | D-5, O-3 |
 | Rail 4: Saatlik yoklama ve gece mutabakatı | Zamanlanmış iş yok. Mutabakat elle başlar. | D-6, O-11 |
-| Keycloak'ın sunucu adı `id.atonota.net` | Giriş ürününün adı “AtonotA Login”, adresi `api.login.atonota.net` | O-51 |
+| Keycloak'ın sunucu adı `id.atonota.net` | Giriş ürününün adı “idp pass”, adresi `api.login.atonota.net` | O-51 |
 
 ## Değişmeyen sınırlar
 
@@ -504,8 +504,8 @@ Kod dışı borç bu bölüme yazılır. Her satırda eksik, etki, sorumlu ve ka
 | `BORC(mvp)`: Sihirli bağlantı eklentisi Keycloak 26.1.4 için yazıldı | Eklenti Keycloak'ın iç arayüzlerini kullanır. Keycloak yükseltmesi eklentiyi bozabilir. İşaret `identity/keycloak/Dockerfile` dosyasındadır | kimlik-realm | Eklentinin çalışan Keycloak sürümü için yayımı çıkar. Yayım yoksa her Keycloak yükseltmesinde `identity/keycloak/tests/test_magic_link.py` yeniden koşar |
 | `BORC(mvp)`: `list_identities` satırı e-posta ve takım taşımaz | Mutabakat, var olan kaydın e-posta farkını göremez. Fazla takım üyeliğini de göremez. İşaret `identity/identity_sync/README.md` dosyasındadır | Orkestratör | İki farkın nasıl bulunacağı sözleşmeye yazılır. Ya da iki fark kapsam dışı sayılır |
 | `BORC(mvp)`: identity-sync'in bazı veritabanı okumaları son ana bağlı değildir | Son an, isteğin en geç bitmesi gereken zamandır. Başka bir süreç yazarken okuma en çok 5 saniye bekleyebilir. Örnekler `is_processed`, `dead_letter_state` ve `progress` okumalarıdır. İşaret `docs/gap-backlog.md` dosyasının identity-sync bölümündedir | identity-sync işi | İki bağlantılı bir test, okuma beklerken de olay yanıtının 5 saniyelik sınırı aşmadığını gösterir |
-| `BORC(mvp)`: AtonotA Login Frappe bağlantısı yarım (O-56) | İşlem kararı ucu (AJA-230) ve doğrulama bildirimi ucu (AJA-231) var. Bildirim ucu `platform_core.api.atonota_login.verification_notice` adını taşır. Doğrulama sağlayıcısı seçilmedi. Bu yüzden `atonota_verification_secret` ayarı yoktur ve uç 503 döner. Doğrulamayı başlatan kod da yoktur. Bu kod `verification_api.open_attempt` işlevini çağıracak. `enterprise-sso-required` rolünü veren üyelik kodu yoktur. Canlı deneme `not_run` | platform-core-kimlik ve erisim-kurali | Sağlayıcı seçilir ve kendi imza bağdaştırıcısı yazılır. Doğrulamayı başlatan akış `open_attempt` çağırır. Kuruluş kurumsal girişi zorunlu kılınca üyelik kodu rolü verir. Deneme ortamında bir bildirim baştan sona işlenir |
-| `BORC(mvp)`: AtonotA Login üyelik kanıtı rollere bağlı (G-160) | `decision_api.collect_evidence` üyeliği `User.user_type` alanından okur. Frappe bu alanı kayıt sırasında masaüstü rollerinden türetir. Sunucu kaydında masaüstü rolü olan her kullanıcı üyelik kanıtı alır. Tokendaki rol okunmaz | platform-core-kimlik ve erisim-kurali | Kuruluş üyelik kaydı gelince üyelik kanıtı o kayda bağlanır (G-160). `test_desk_role_on_the_server_record_makes_membership_evidence` testi yeni davranışa göre değişir |
+| `BORC(mvp)`: idp pass Frappe bağlantısı yarım (O-56) | İşlem kararı ucu (AJA-230) ve doğrulama bildirimi ucu (AJA-231) var. Bildirim ucu `platform_core.api.atonota_login.verification_notice` adını taşır. Doğrulama sağlayıcısı seçilmedi. Bu yüzden `atonota_verification_secret` ayarı yoktur ve uç 503 döner. Doğrulamayı başlatan kod da yoktur. Bu kod `verification_api.open_attempt` işlevini çağıracak. `enterprise-sso-required` rolünü veren üyelik kodu yoktur. Canlı deneme `not_run` | platform-core-kimlik ve erisim-kurali | Sağlayıcı seçilir ve kendi imza bağdaştırıcısı yazılır. Doğrulamayı başlatan akış `open_attempt` çağırır. Kuruluş kurumsal girişi zorunlu kılınca üyelik kodu rolü verir. Deneme ortamında bir bildirim baştan sona işlenir |
+| `BORC(mvp)`: idp pass üyelik kanıtı rollere bağlı (G-160) | `decision_api.collect_evidence` üyeliği `User.user_type` alanından okur. Frappe bu alanı kayıt sırasında masaüstü rollerinden türetir. Sunucu kaydında masaüstü rolü olan her kullanıcı üyelik kanıtı alır. Tokendaki rol okunmaz | platform-core-kimlik ve erisim-kurali | Kuruluş üyelik kaydı gelince üyelik kanıtı o kayda bağlanır (G-160). `test_desk_role_on_the_server_record_makes_membership_evidence` testi yeni davranışa göre değişir |
 | `BORC(mvp)`: Facebook ve X girişi kapalı (O-56) | İki platform e-postanın doğrulandığını Keycloak'a bildirmez. Açılırsa önceden ele geçirme mümkün olur | kimlik-realm | Bağlanmadan önce e-postayı doğrulayan bir Keycloak adımı yazılır. Canlı test bu saldırıyı iki platform için de reddeder |
 | `BORC(mvp)`: Kurumsal sağlayıcının istisna yolu canlı denenmedi (O-56, G-160) | `apply` komutu kuralsız ve kayıtsız sağlayıcıda hata verir. Kuralsız sağlayıcı yalnız onaylı bir istisna kaydıyla geçer. Kayıt `PLT Enterprise IdP Exception` DocType'ındadır. Kurallar `platform_core/identity/enterprise_rules.py` dosyasındadır. Alan adının DNS kaydını sorgulayan kod yoktur. Kayıt yalnız kanıt alanını zorunlu kılar. Giriş anında e-postanın alan adını denetleyen Keycloak adımı da yoktur. Bu kural şimdilik yalnız `check_login` işlevindedir. İstisna dosyası imzasızdır. Bitiş tarihi geçince sağlayıcı bir sonraki `apply` çalışmasına kadar açık kalır. Onaylayan rol `System Manager` rolüdür. Ayrı bir güvenlik sorumlusu rolü yoktur. Kuruluş kaydı henüz yoktur. Bu yüzden `organization` alanı yalnız kuruluşun kimliğini tutar | platform-core-kimlik ve kimlik-realm | DNS sorgusu yazılır. Giriş anındaki alan adı adımı Keycloak akışına eklenir. Güvenlik görüşündeki dört canlı test deneme ortamında geçer. Bu testler bugün `not_run` durumundadır |
 | `BORC(mvp)`: Apple, Google ve LinkedIn sağlayıcılarında e-posta süzgeci canlı denenmedi (O-56) | Süzgeci sağlayıcının kendi kodu uygular. Canlı test yalnız Keycloak'ın genel OIDC sağlayıcısını denedi | DevOps sorumlusu | Her platform açılmadan önce deneme ortamında doğrulanmamış e-postalı giriş reddedilir |

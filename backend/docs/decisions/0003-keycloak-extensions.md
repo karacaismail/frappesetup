@@ -91,7 +91,7 @@ Bileşik roller `services/src/main/java/org/keycloak/services/managers/RealmMana
 
 Canlı test (`test_identity_sync_admin_scope_can_create_user_and_organization`) admin-api belirteciyle kullanıcı ve kuruluş açar (201). Aynı belirteçle istemci açma 403 alır. Kiracı hedefli belirteç Admin API'de 401 ya da 403 alır (`test_kiraci_belirtecinde_yonetim_yetkisi_yok`).
 
-### AtonotA Login okuma uçları (AJA-459)
+### idp pass okuma uçları (AJA-459)
 
 Bu bölüm 24 Kasım 2026 Salı günü eklendi. Kaynak güvenlik incelemesidir (AJA-458).
 

@@ -6,7 +6,7 @@ Belgede üç liste var:
 
 1. Üretimde yalnız Keycloak girişi (AJA-419).
 2. G-13 panel oturumu ve anlık olay.
-3. AtonotA Login giriş adresi `api.login.atonota.net`.
+3. idp pass giriş adresi `api.login.atonota.net`.
 
 Kodu ve yerel testleri ekip bitirdi. Canlı denemeyi DevOps sorumlusu yapar. Bu belgeyi yazan ajan sunucuya bağlanmadı.
 
@@ -180,11 +180,11 @@ Belgedeki `stack exec -T tenant-web bench ...` komutları bu kısaltmayı kullan
    - Komut: bilinmiyor. Press açılmadan deneme yapılamaz.
    - Kabul: `not_run` yazın. Press açılınca aynı 1. ile 3. adımlar `press.` adında Tailscale ağından denenir.
 
-## 3. Liste: AtonotA Login `api.login.atonota.net`
+## 3. Liste: idp pass `api.login.atonota.net`
 
 ### Bugünkü durum
 
-- AtonotA Login Keycloak üzerinde çalışır. Kod `backend/identity/atonota_login/` klasöründedir.
+- idp pass Keycloak üzerinde çalışır. Kod `backend/identity/atonota_login/` klasöründedir.
 - Açık kayıtlar `google`, `apple` ve `linkedin` kayıtlarıdır. `facebook` ve `x` kayıtları kapalıdır (`"active": false`).
 - Platform panellerinin işi `backend/docs/handoff/atonota-login-platforms.md` belgesindedir.
 - Gerçek platform hesapları henüz yoktur. Kaynak görev panosunun notudur.

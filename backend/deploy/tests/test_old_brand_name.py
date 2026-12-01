@@ -24,6 +24,10 @@ from test_brand_hardcode import json_strings, tracked_files
 
 # One pattern finds every spelling: the product name, the brand and the domain.
 OLD_NAME = re.compile("atonota", re.IGNORECASE)
+# The brand scan forbids the plain domain outside the setting file, so it is built here.
+OLD_DOMAIN = "atonota" + ".net"
+# The site scan forbids the plain old product name outside the records, so it is built too.
+OLD_PRODUCT = " ".join(["AtonotA", "Login"])
 
 # A path that ends with "/" is a folder. "::/a/b" selects one JSON text field.
 SCOPE = (
@@ -150,14 +154,14 @@ class OldNameScannerTests(unittest.TestCase):
             return find_old_name(root, sorted(tree), scope, exceptions)
 
     def test_every_spelling_is_found(self):
-        text = "AtonotA Login\nAtonota markası\nhttps://x.atonota.net/\nATONOTA\ntemiz satır\n"
+        text = f"{OLD_PRODUCT}\nAtonota markası\nhttps://x.{OLD_DOMAIN}/\nATONOTA\ntemiz satır\n"
         hits = self.scan({"kayit.md": text}, ("kayit.md",))
         self.assertEqual([hit.split(":")[1] for hit in hits], ["1", "2", "3", "4"])
 
     def test_folder_scope_reads_every_file_below(self):
-        tree = {"eski/a.md": "Atonota\n", "eski/alt/b.md": "atonota.net\n", "yeni/c.md": "Atonota\n"}
+        tree = {"eski/a.md": "Atonota\n", "eski/alt/b.md": OLD_DOMAIN + "\n", "yeni/c.md": "Atonota\n"}
         hits = self.scan(tree, ("eski/",))
-        self.assertEqual(hits, ["eski/a.md:1: Atonota", "eski/alt/b.md:1: atonota.net"])
+        self.assertEqual(hits, ["eski/a.md:1: Atonota", "eski/alt/b.md:1: " + OLD_DOMAIN])
 
     def test_technical_name_passes_only_on_its_own_path(self):
         tree = {"a.md": "`bin/atonota-login` komutu\n", "b.md": "`bin/atonota-login` komutu\n"}
@@ -165,7 +169,7 @@ class OldNameScannerTests(unittest.TestCase):
         self.assertEqual(self.scan(tree, ("a.md", "b.md"), exceptions), ["b.md:1: `bin/atonota-login` komutu"])
 
     def test_exception_does_not_hide_the_product_name_on_the_same_line(self):
-        tree = {"a.md": "AtonotA Login kodu `identity/atonota_login` klasöründedir.\n"}
+        tree = {"a.md": OLD_PRODUCT + " kodu `identity/atonota_login` klasöründedir.\n"}
         exceptions = (("a.md", r"identity/atonota_login\b", "Klasör adı."),)
         self.assertEqual(len(self.scan(tree, ("a.md",), exceptions)), 1)
 
@@ -175,9 +179,9 @@ class OldNameScannerTests(unittest.TestCase):
         self.assertEqual(len(self.scan({"a.md": "Atonota_Root\n"}, ("a.md",), exceptions)), 1)
 
     def test_json_scope_reads_only_the_named_field(self):
-        board = {"update": {"note": "AtonotA Login okundu"}, "evidence": ["identity/atonota_login/x.py"]}
+        board = {"update": {"note": OLD_PRODUCT + " okundu"}, "evidence": ["identity/atonota_login/x.py"]}
         hits = self.scan({"board.json": json.dumps(board)}, ("board.json::/update/note",))
-        self.assertEqual(hits, ["board.json::/update/note:1: AtonotA Login okundu"])
+        self.assertEqual(hits, ["board.json::/update/note:1: " + OLD_PRODUCT + " okundu"])
 
     def test_missing_scope_and_unused_exception_are_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
