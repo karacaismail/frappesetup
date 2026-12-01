@@ -44,7 +44,8 @@ SCOPE = (
 
 ADDRESS = (
     "Adres ad eşlemesinde yok. Eşleme yalnız giriş ve geçit adresini yazar. "
-    "Karar PO'dadır (AJA-4857)."
+    f"Alan adı adresleri değişmez. DNS kaydı ve brand.env henüz {OLD_DOMAIN} gösterir. "
+    "PO kararı, 1 Aralık 2026 (AJA-4857)."
 )
 HANDOFF = "backend/docs/handoff/"
 DECISIONS = "backend/docs/decisions/"
