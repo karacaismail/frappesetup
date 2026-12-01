@@ -17,9 +17,10 @@ PRODUCT_PAGE = 'data-page="product-page"'
 
 class TestErrorPages(FrappeAPITestCase):
 	def assert_product_page(self, html: str, status: int, expected_status: int):
-		self.assertEqual(status, expected_status, html[:300])
-		self.assertIn(PRODUCT_PAGE, html)
-		self.assertEqual(page_problems(html), [], html[:2000])
+		# Failure messages stay constant: the page body is never copied into test output.
+		self.assertEqual(status, expected_status, "unexpected status code")
+		self.assertIn(PRODUCT_PAGE, html, "product page marker not found")
+		self.assertEqual(page_problems(html), [], "white-label problems found on the page")
 
 	def test_guard_finds_the_framework_page(self):
 		# A page that still uses the framework's web template shows that the guard sees the leaks
@@ -30,7 +31,7 @@ class TestErrorPages(FrappeAPITestCase):
 		self.assertIn("generator meta tag", problems)
 		self.assertIn("script from a banned asset folder", problems)
 		self.assertIn("built-on or powered-by attribution", problems)
-		self.assertTrue(any(p.startswith("banned name") for p in problems), problems)
+		self.assertTrue(any(p.startswith("banned name") for p in problems), "banned name not found")
 
 	def test_guest_404_page(self):
 		response = self.get("/no-such-page-aja5424")

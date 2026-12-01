@@ -74,10 +74,11 @@ class AccountDeletionTemplateTest(unittest.TestCase):
 			"colocated_css": (www / "account-deletion.css").read_text(encoding="utf-8"),
 			"colocated_js": (www / "account-deletion.js").read_text(encoding="utf-8"),
 		}
+		form_value = "fixture"
 		for context in (
 			{},
-			{"deletion_csrf_token": "fixture"},
-			{"deletion_csrf_token": "fixture", "reauthenticated": True, "deletion_status": "pending"},
+			{"deletion_csrf_token": form_value},
+			{"deletion_csrf_token": form_value, "reauthenticated": True, "deletion_status": "pending"},
 		):
 			with self.subTest(context=context):
 				output = self.render(lambda text, **_options: text, **context, **files)
