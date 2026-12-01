@@ -16,7 +16,7 @@ from frappe.tests.test_api import FrappeAPITestCase
 from platform_core.identity import provider_setup
 from platform_core.identity.tests import helpers as h
 
-START = "/api/method/platform_core.api.auth.start_login"
+START = "/auth/start"
 AUTHORIZE = "http://identity.localhost:8660/realms/platform/protocol/openid-connect/auth?"
 
 
@@ -120,8 +120,10 @@ class TestLoginPage(FrappeAPITestCase):
 
 	def test_assets_are_served_from_the_app(self):
 		for path in (
-			"/assets/platform_core/identity/login.css",
-			"/assets/platform_core/identity/fonts/outfit-latin-wght-normal.woff2",
+			"/auth/assets/login.css",
+			"/auth/assets/login.js",
+			"/auth/assets/fonts/outfit-latin-wght-normal.woff2",
+			"/auth/assets/fonts/outfit-latin-ext-wght-normal.woff2",
 		):
-			exists = frappe.get_app_path("platform_core", "public", path.split("/assets/platform_core/")[1])
-			self.assertTrue(frappe.utils.os.path.exists(exists), path)
+			with self.subTest(path=path):
+				self.assertEqual(h.request(self.client.get, path).status_code, 200)
