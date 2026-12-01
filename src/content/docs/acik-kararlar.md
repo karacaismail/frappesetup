@@ -44,12 +44,13 @@ Bu bölüm açık kararları ve dış bağımlılıkları gösterir. Kararlar ü
 | K-35 | Tur erteleme süresi ve öneri sıklığı (G-139, G-140) | Ürün sahibi | Erteleme bir sonraki oturuma / N güne; oturum başına öneri sayısı | Kullanım ölçümüyle (G-149) belirlenir | P4 |
 | K-61 | AtonotA Login ürünü, adresi ve ücretli kullanımı (G-157..G-167) | Ürün sahibi | Ürün, ad, adres ve lisans kapandı (23 Kasım 2026 Pazartesi). Plan, fiyat ve ölçü birimi açık | Ürün bağımsızdır. Giriş adresi `login.idpass.dev` olur. Geçit adresi `api.idpass.dev` olur. alpha, beta ve rc için adresler `login.<ortam>.idpass.dev` ve `api.<ortam>.idpass.dev` olur. Adres 30 Kasım 2026 Pazartesi günü değişti (AJA-4396). Ürün kodu MIT, Keycloak Apache-2.0 lisanslıdır. Fiyatı ürün sahibi belirler. Belgede fiyat yazılmaz. Ayrıntı [AtonotA Login](/frappesetup/atonota-login/) sayfasındadır | P7 |
 | K-64 | KVKK veri işleyen sözleşmesi, aktarım şablonu ve kendi VERBİS değerlendirmemiz (G-116, G-171) | Hukuk ve ürün sahibi | Müşteri sözleşmesinde veri işleyen maddesi, Standart Sözleşme 2 veya 3 seçimi ("doğrulanmadı"), kendi şirketimizin VERBİS muafiyet durumu ("doğrulanmadı") ve 72 saatlik ihlal kuralı teyidi ("doğrulanmadı") | Teknik ekip veri işleyen sözleşmesi ve düzenlenebilir veri envanteri özeti önerir (G-171). Kesin hukuki görüş verilmez. Nihai sözleşme, şablon ve Kurul bildirimleri avukat incelemesiyle kapanır. Ayrıntı [KVKK ve VERBİS](/frappesetup/kvkk-roller-verbis/) sayfasındadır | P2 |
+| K-65 | corecore dağıtım modeli (G-172..G-177, KM-17) | Ürün sahibi + hukuk | Lisans kapandı: corecore'un kendi kodu MIT lisanslıdır (30 Kasım 2026 Pazartesi, D-19). Açık kalan soru dağıtım modelidir: yalnız SaaS mı, müşteriye kurulum da var mı | Öneri yok. Bağlı bileşenlerin lisansı değişmez: ERPNext ve HRMS GPL-3.0, Press AGPL-3.0, Keycloak Apache-2.0, Frappe MIT. idp pass için karar kapandı: Keycloak tabanlı SaaS uygulaması. Paket yayını (G-172) dağıtım modeli kapanmadan başlamaz. Lisans listesi karar notu 0022'dedir | P5 |
 
 ### Bu dokümantasyon deposuna ait kararlar
 
 | # | Karar | Tür | Durum | Öneri |
 | --- | --- | --- | --- | --- |
-| K-32 | Bu deponun lisans onay kaydı (kod MIT, içerik CC BY 4.0) | Ürün sahibi | Lisans dosyaları değiştirilmedi; onayın kaydı depoda yok | Ürün sahibi onayı ADR olarak yazılır; onay yoksa lisans kararı yeniden açılır |
+| K-32 | Bu deponun içerik lisansı onayı (içerik CC BY 4.0) | Ürün sahibi | Kod lisansı kapandı: kod MIT (30 Kasım 2026 Pazartesi, D-19). İçerik lisansı için proje sahibi yeni karar vermedi | İçerik lisansına dokunulmaz. Onay ADR olarak yazılır; onay yoksa içerik lisansı kararı yeniden açılır |
 
 ## Karar notlarından gelen kararlar ve çelişkiler
 

@@ -18,7 +18,7 @@ Bu sayfa değerlendirme raporundaki her maddenin sonucunu ve bu sürümdeki doğ
 | Y-05 | Fatura senkronu için birden fazla olay modeli | Matris kapatıldı (SA-41); vergi ve belge zamanlaması karar bekliyor | [Rail 6](/frappesetup/rail-6-operasyon/), K-13 |
 | Y-06 | AI yazma onayı | Kapatıldı: her yazma önizle + onayla; risk sınıfı manifest ve sunucuda (G-86) | [Rail 5](/frappesetup/rail-5-ai/) |
 | Y-07 | "Veri Hetzner'de" ile AI aktarımı, maskeleme sırası | Kapatıldı: saklama, işleme, aktarım ayrı; ilk dış çağrıdan önce yerel maskeleme (G-90); aktarım mekanizması hukuk kararı | [Rail 5](/frappesetup/rail-5-ai/), G-116 |
-| Y-08 | Lisans gerekçesi | Gerekçe düzeltildi (Frappe MIT, ERPNext GPL-3.0); seçim karar bekliyor; bu deponun onay kaydı karar bekliyor | K-1, K-32 |
+| Y-08 | Lisans gerekçesi | Gerekçe düzeltildi (Frappe MIT, ERPNext GPL-3.0); seçim karar bekliyor; bu deponun kod lisansı MIT onaylandı (D-19); içerik lisansının onay kaydı karar bekliyor | K-1, K-32 |
 | Y-09 | WBS yerine teknik ağaç | Kapatıldı: kod ağacı, çalışma/veri ağacı ve teslim WBS'si | [Raylar](/frappesetup/raylar/), [Yol haritası](/frappesetup/yol-haritasi/) |
 | Y-10 | Hidrasyon düzeltmesinin testte kalması | Kapatıldı: ürün kök neden düzeltmesi + yinelemesiz regresyon testi; ara yayın `692a380` main'de ([CI koşusu](https://github.com/karacaismail/frappesetup/actions/runs/37760273507): Ubuntu'da 230 passed, Pages dağıtımı başarılı) | Bu depo |
 | Y-11 | axe ve görsel doğrulamanın kapsamı | axe kapısı tüm sayfalar, tüm etki düzeyleri ve best-practice; görsel regresyon durumu aşağıda | Bu sayfa, QA kanıtı |

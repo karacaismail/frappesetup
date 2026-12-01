@@ -1,6 +1,6 @@
 # frappesetup
 
-Frappe üzerinde çok kiracılı SaaS için **mimari karar çerçevesi ve yol haritası** — Press kontrol düzlemi (Frappe 16), ERPNext v16 müşteri siteleri, Keycloak kimlik, Ant Design tabanlı headless React panel, sağlayıcıdan bağımsız MCP ve AI katmanı ve superadmin operasyon düzlemi. On sabit karar, altı ray, ürün sözleşmeleri (kalite kuralları, URL ve paylaşım, ölçüm, yardım ve tur, KVKK ve VERBİS), 215 numaralı gereksinim (G-1..G-171, SA-1..SA-44) ve sekiz fazlı yol haritası. SaaS henüz kurulmadı: sayfalardaki kontroller tasarım sözleşmesidir, uygulanmış güvenlik sayılmaz.
+Frappe üzerinde çok kiracılı SaaS için **mimari karar çerçevesi ve yol haritası** — Press kontrol düzlemi (Frappe 16), ERPNext v16 müşteri siteleri, Keycloak kimlik, Ant Design tabanlı headless React panel, sağlayıcıdan bağımsız MCP ve AI katmanı ve superadmin operasyon düzlemi. On sabit karar, altı ray, ürün sözleşmeleri (kalite kuralları, URL ve paylaşım, ölçüm, yardım ve tur, KVKK ve VERBİS), 221 numaralı gereksinim (G-1..G-177, SA-1..SA-44) ve sekiz fazlı yol haritası. SaaS henüz kurulmadı: sayfalardaki kontroller tasarım sözleşmesidir, uygulanmış güvenlik sayılmaz.
 
 Yayın: **https://karacaismail.github.io/frappesetup/**
 
@@ -64,4 +64,4 @@ Kapılar ve son durum [İzlenebilirlik](https://karacaismail.github.io/frappeset
 
 - Kaynak kod: [MIT](LICENSE)
 - İçerik (metin, tablo, diyagram; `src/content/`, `src/data/` ve bunlardan üretilen sayfalar): [CC BY 4.0](LICENSE-CONTENT)
-- Bu seçimin ürün sahibi onay kaydı açık karardır (K-32); lisans dosyaları bu sürümde değiştirilmedi.
+- Kod lisansı MIT'in onayı verildi (30 Kasım 2026 Pazartesi, D-19). İçerik lisansının (CC BY 4.0) onay kaydı açık karardır (K-32). Lisans dosyaları bu sürümde değiştirilmedi.

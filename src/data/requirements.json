@@ -2148,5 +2148,65 @@
   "phase": "P2",
   "source": "develop",
   "owner": "Platform ekibi + Frontend ekibi; Hukuk (şablon onayı)"
+ },
+ {
+  "id": "G-172",
+  "title": "corecore herkese açık paketler ve sürüm kuralı",
+  "detail": "corecore'un dış geliştiricinin kullanacağı paketleri herkese açık paket kayıt defterinde yayımlanır. İç paket `@platform/frappe-sdk` (G-68) bu iş için ayrı bir dış yüze ayrılır. Her paket anlamsal sürüm kuralına uyar. Büyük sürüm yalnız uyumsuz değişiklikte artar. Her sürümün değişiklik notu vardır. corecore'un kendi kodu MIT lisanslıdır (D-19). Paketler kayıt defterine yayımlanmadan önce dağıtım modeli kararı (K-65) kapanmış olur. Bağlı bileşenlerin lisansı değişmez. Kabul: yayımlanan her pakette sürüm numarası, değişiklik notu ve lisans dosyası bulunur. Lisans dosyası eksikse yayın adımı başarısız olur.",
+  "rail": "App çerçevesi",
+  "priority": "SHOULD",
+  "phase": "P5",
+  "source": "develop",
+  "owner": "Platform ekibi"
+ },
+ {
+  "id": "G-173",
+  "title": "corecore kararlı API sözleşmesi ve kullanımdan kaldırma kuralı",
+  "detail": "corecore dış geliştiriciye açtığı API'leri `kararlı` ve `deneysel` diye işaretler. Kararlı API bir büyük sürüm boyunca uyumsuz değişmez. Bir API kaldırılacaksa önce `kullanımdan kalkacak` olarak işaretlenir. Uyarı değişiklik notunda ve çalışma anında görünür. Kaldırma, bir sonraki büyük sürümde olur. Kabul: sözleşme testi kararlı API'lerin imzasını önceki sürümle karşılaştırır. Uyumsuz değişiklik büyük sürüm artmadan birleşemez.",
+  "rail": "App çerçevesi",
+  "priority": "SHOULD",
+  "phase": "P5",
+  "source": "develop",
+  "owner": "Platform ekibi"
+ },
+ {
+  "id": "G-174",
+  "title": "corecore genişletme noktaları",
+  "detail": "Dış geliştirici corecore'un çekirdek kodunu değiştirmeden uygulamasını ekler. Bunun için adı yazılı genişletme noktaları vardır. Örnekler menü kaydı, belge türü, yetki kuralı, olay dinleyici ve ayar sayfasıdır. Her genişletme noktasının girdisi, çıktısı ve hata davranışı belgelenir. Dış uygulama, yetki ve kiracı sınırını aşamaz. Kabul: örnek bir dış uygulama yalnız genişletme noktalarıyla kurulur. Çekirdek dosyaya dokunulmaz ve kiracı sınırı testi geçer.",
+  "rail": "App çerçevesi",
+  "priority": "SHOULD",
+  "phase": "P5",
+  "source": "develop",
+  "owner": "Platform ekibi"
+ },
+ {
+  "id": "G-175",
+  "title": "corecore.dev geliştirici belgeleri",
+  "detail": "`corecore.dev` adresinde dış geliştirici belgeleri yayımlanır. Belgeler hızlı başlangıç, API başvurusu, genişletme noktaları, sürüm ve uyumluluk tablosu ile güvenlik kurallarını içerir. API başvurusu koddan üretilir. Böylece belge ile kod ayrışmaz. Sayfalar 320 CSS px genişlikte okunur. Kabul: yeni bir geliştirici yalnız belgeye bakarak örnek uygulamayı (G-176) kurar. API başvurusunda kod ile belge arasındaki fark CI'da hata verir.",
+  "rail": "App çerçevesi",
+  "priority": "SHOULD",
+  "phase": "P5",
+  "source": "develop",
+  "owner": "Platform ekibi"
+ },
+ {
+  "id": "G-176",
+  "title": "corecore örnek uygulama",
+  "detail": "Depoda dış geliştiricinin kopyalayıp başlayacağı küçük bir örnek uygulama bulunur. Örnek, kimlik doğrulamayı, bir belge türünü, bir yetki kuralını ve bir arayüz ekranını gösterir. Örnek her corecore sürümüyle CI'da derlenir ve test edilir. Kabul: örnek uygulama temiz bir ortamda belgedeki adımlarla kurulur ve testleri geçer. Bir corecore değişikliği örneği bozarsa CI başarısız olur.",
+  "rail": "App çerçevesi",
+  "priority": "SHOULD",
+  "phase": "P5",
+  "source": "develop",
+  "owner": "Platform ekibi"
+ },
+ {
+  "id": "G-177",
+  "title": "Dış geliştirici uygulamasını yayınlama yolu",
+  "detail": "Dış geliştirici uygulamasını corecore üzerinde yayınlamanın yazılı bir yolu vardır. Yol sırayla şunları içerir: uygulamanın bildirimi, otomatik güvenlik ve uyumluluk denetimi, insan incelemesi, sürüm kaydı ve geri çekme. Bildirim uygulamanın istediği izinleri açıkça yazar. Onaylanmamış uygulama kiracıya kurulamaz. Satış, gelir paylaşımı ve ticari koşullar bu gereksinimin dışındadır. Bu konular proje sahibi kararıdır. Kabul: örnek uygulama (G-176) bu yoldan geçer. İzin bildirimi eksik olan uygulama reddedilir.",
+  "rail": "App çerçevesi",
+  "priority": "SHOULD",
+  "phase": "P5",
+  "source": "develop",
+  "owner": "Platform ekibi"
  }
 ]

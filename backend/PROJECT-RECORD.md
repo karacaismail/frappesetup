@@ -143,6 +143,19 @@ Kararlar 22 Kasım 2026 Pazar günü alındı.
   - Hesap sayfası, Keycloak 26.8 için hesap paketi yayımlanınca Keycloakify'a geçer. O güne kadar bugünkü hesap teması kalır. Ayrıntı karar notu 0021'dedir.
   - Bu karar O-4 kararının yerine geçer. Karar sitesindeki K-6 ertelemesi kalkar.
 
+- **D-18. corecore bir SaaS SDK'dır. idp pass bir SaaS uygulamasıdır.** Proje sahibi bu kararı 30 Kasım 2026 Pazartesi günü verdi (AJA-4532). Proje sahibi şöyle yazdı: “corecore nedir?= frappe_base (frappe tabanlı) backend, %100 headless frontend, bir saas sdk.” Yalnız biz mi kullanırız, dış geliştiriciler de mi diye sorulunca cevap şu oldu: “Dış geliştiriciler de”. idp pass için şunu yazdı: “idpass nedir?= keycloack_base (keycloack tabanlı), bir saas app.”
+  - corecore'u biz kullanırız. Dış geliştiriciler de kullanır.
+  - idp pass, Keycloak tabanlı bir SaaS uygulamasıdır. Ürünü biz işletiriz.
+  - KM-17 için idp pass cevabı “SaaS” olur. corecore'un dağıtım modeli açık kalır (K-65). Lisans kararı D-19 ile kapandı.
+  - Dış geliştirici kullanımı G-172 ile G-177 arasındaki gereksinimlerle yazıldı. Hepsi P5 önerisidir. MVP kapsamı büyümedi. Gerekçe: dış yüz, iç SDK'nın (G-68, P1) kararlı hâle gelmesine ve dağıtım modeli kararına bağlıdır.
+
+- **D-19. corecore'un kendi kodu MIT lisanslıdır.** Proje sahibi bu kararı 30 Kasım 2026 Pazartesi günü verdi (AJA-4532). Orkestratör lisans kararının proje sahibinde olduğunu yazmıştı. Proje sahibinin cevabı şudur: “MIT”.
+  - idp pass'in kendi kodu da MIT lisanslıdır. Bu karar 23 Kasım 2026 Pazartesi günü verilmişti (G-157).
+  - Karar yalnız corecore'un kendi kodunu kapsar. Bağlı bileşenlerin lisansı değişmez: Frappe MIT, ERPNext ve HRMS GPL-3.0, Press AGPL-3.0, Keycloak Apache-2.0.
+  - Karar K-32 içindeki kod lisansı onayını kapatır. Sitenin içerik lisansına (CC BY 4.0) dokunulmaz. Proje sahibi içerik için yeni karar vermedi.
+  - K-65 yalnız dağıtım modeli için açık kalır.
+  - Paket lisans listesi ve eksikler [karar notu 0022'dedir](docs/decisions/0022-corecore-mit-lisansi.md).
+
 ## Orkestratörün seçtiği varsayılanlar
 
 Proje sahibi bu konularda karar vermedi. Orkestratör şu varsayılanları seçti. Proje sahibi bunları değiştirebilir.
