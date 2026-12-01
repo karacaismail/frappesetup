@@ -78,3 +78,50 @@ test('marka ayarı sitenin kendi kopyasıdır', () => {
   const files = execFileSync('git', ['ls-files', 'brand.env', 'brand-exclusions.txt'], { cwd: ROOT, encoding: 'utf8' });
   assert.deepEqual(files.trim().split('\n').sort(), ['brand-exclusions.txt', 'brand.env']);
 });
+
+// AJA-1531 İş 8 (AJA-5341): eski kod klasörleri depodan çıkar.
+const STANDARDS = ['docs', 'standartlar/'].join('/');
+const OLD_DIRS = [BACKEND, `${PRESS_AI}/`, STANDARDS];
+
+test('eski kod klasörleri depoda yoktur', () => {
+  const out = execFileSync('git', ['ls-files', '-z', '--', ...OLD_DIRS], { cwd: ROOT, encoding: 'utf8' });
+  const files = out.split('\0').filter(Boolean);
+  assert.deepEqual(files.slice(0, 5), [], `Depoda ${files.length} eski dosya var`);
+});
+
+// Belgeler yeni depoya bağlantı verir. Yol `metafrappe/backend:<yol>` ya da GitHub adresi olur.
+// Tarihsel kayıtlar o günkü commit'e bağlı yolu korur. Bu dosyalar taranmaz.
+const HISTORICAL = new Set([
+  'src/content/docs/izlenebilirlik.md',
+]);
+const DOC_PATTERN = new RegExp(`(?<![\\w.:/-])(?:${BACKEND}|${PRESS_AI}|${STANDARDS})`);
+// Satır commit kodunu yazıyorsa o günkü yol tarihsel kayıttır. Örnek: K-31 satırı.
+const COMMIT_ROW = /`c1fd2c6` kaydında/;
+
+/** @param {string} text */
+export function oldDocPaths(text) {
+  const hits = [];
+  text.split('\n').forEach((line, i) => {
+    if (COMMIT_ROW.test(line)) return;
+    if (DOC_PATTERN.test(line.replace(REPO_NAME, ''))) hits.push(`${i + 1}: ${line.trim().slice(0, 160)}`);
+  });
+  return hits;
+}
+
+test('belge kalıbı eski yolu bulur, yeni depo yolunu geçer', () => {
+  assert.equal(oldDocPaths(`Kaynak \`${BACKEND}PROJECT-RECORD.md\` dosyasıdır.`).length, 1);
+  assert.equal(oldDocPaths(`${PRESS_AI}/ eski kopya`).length, 1);
+  assert.equal(oldDocPaths(`Bkz. ${STANDARDS}`).length, 1);
+  assert.equal(oldDocPaths(`Kaynak \`metafrappe/${BACKEND}PROJECT-RECORD.md\` dosyasıdır.`).length, 0);
+  assert.equal(oldDocPaths(`Kaynak \`metafrappe/${BACKEND.slice(0, -1)}:PROJECT-RECORD.md\` dosyasıdır.`).length, 0);
+  assert.equal(oldDocPaths('Paket `tools/press-ai` klasöründedir.').length, 0);
+});
+
+test('belgeler eski kod klasörlerine yol vermez', () => {
+  const out = execFileSync('git', ['ls-files', '-z', '--', 'src/content/docs', 'README.md', 'AGENTS.md'], { cwd: ROOT, encoding: 'utf8' });
+  const files = out.split('\0').filter((f) => f && !HISTORICAL.has(f));
+  assert.ok(files.length > 10, `taranan belge sayısı az: ${files.length}`);
+  const hits = [];
+  for (const f of files) for (const h of oldDocPaths(readFileSync(join(ROOT, f), 'utf8'))) hits.push(`${f}:${h}`);
+  assert.deepEqual(hits, [], `Belgeler eski yolu yazıyor:\n${hits.join('\n')}`);
+});
