@@ -14,7 +14,7 @@ Yerel deneme sürümleri İzlenebilirlik sayfasındaki KD-05 kaydında yer alır
 
 Yerel kurulum kaydı aşağıdaki paket kapsamını değiştirmez. Canlı Press üzerinde paket işlemleri ve gerçek MCP istemci oturumu denenmedi (`not_run`). Canlı Keycloak ile kullanıcı eşitlemesi de denenmedi (`not_run`).
 
-Kaynak `backend/PROJECT-RECORD.md` içindeki “Sürümler”, O-9 ve “Teknik borç” kayıtlarıdır.
+Kaynak `metafrappe/backend:PROJECT-RECORD.md` içindeki “Sürümler”, O-9 ve “Teknik borç” kayıtlarıdır.
 
 ## Statüler
 

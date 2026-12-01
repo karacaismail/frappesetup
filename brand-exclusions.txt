@@ -5,9 +5,6 @@
 # Listedeki bir yol artık yoksa test düşer.
 # Test: tests/test_site_brand.py. Tarayıcı: scripts/brand_scanner.py.
 brand.env  # Tek kaynak. Değerler burada yazılıdır. Dosya metafrappe/backend kopyasıdır.
-backend/  # Eski backend kopyası. Kopya metafrappe/backend deposunda kendi listesiyle taranır. 2. PR klasörü siler.
-packages/press-ai/  # Eski press-ai kopyası. Paket metafrappe/backend tools/press-ai klasöründe taranır. 2. PR klasörü siler.
-docs/standartlar/  # Eski kural belgeleri. Belgeler metafrappe/backend docs/standards klasöründedir. 2. PR klasörü siler.
 src/content/docs/acik-kararlar.md  # Açık kararlar kaydı. Kayıt ürün adını ve o günkü adresleri yazar.
 src/content/docs/karar-katalogu.md  # Karar kataloğu. Katalog ürün adını yazar.
 src/content/docs/izlenebilirlik.md  # İzlenebilirlik kaydı. Kayıt o günkü kiracı adresini yazar.

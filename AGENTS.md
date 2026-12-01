@@ -59,10 +59,16 @@ Astro 7 + React 19 + Mantine 9 statik dokümantasyon sitesi; GitHub Pages'te `ht
 - Betiksiz masaüstü görünümünde AI bağlantıları adlandırılmış bir grupta kalır. Betiksiz telefonda “Doküman bölümlerini aç” bağlantısı ana sayfadaki bölüm listesine gider.
 - Renk şeması: `ColorSchemeScript defaultColorScheme="auto"` + `data-mantine-color-scheme`; koyu tema tokenları `global.css` içinde yeniden tanımlanır.
 
-## Backend ve press-ai ayrımı (AJA-5308)
+## Depo düzeni: yalnız belge (AJA-5308, AJA-5341)
 
+- Bu depo yalnız belge sitesini tutar. Kod iki ayrı depodadır.
 - Backend kodu ve press-ai paketi metafrappe/backend deposundadır. Paket orada `tools/press-ai` klasöründedir. Paketin testleri ve kontrat denetimi o deponun CI'ında koşar.
-- Site derlemesi ve testleri `backend/` ve `packages/press-ai` klasörlerini okumaz. `tests/site-separation.test.mjs` site kodunda bu yolları arar. CI bu iki klasörü siler ve siteyi onlarsız derleyip test eder. Klasörleri 2. PR siler.
+- Panel kodu metafrappe/frontend deposundadır.
+- Kural belgeleri metafrappe/backend deposundaki `docs/standards` klasöründedir.
+- Eski backend, press-ai ve standartlar kod klasörleri depodan silindi. `tests/site-separation.test.mjs` klasörlerin depoda olmadığını denetler. Test, belgelerde bu klasörlere giden yolu da arar.
+- Belge backend dosyasını `metafrappe/backend:<yol>` biçiminde yazar. Örnek: `metafrappe/backend:PROJECT-RECORD.md`.
+- `izlenebilirlik.md` tarihsel kayıttır. Kayıt o günkü commit'e bağlı eski yolu korur.
+- CI işlerinde eski klasörleri silen adım kaldı. Bu adım artık yalnız ek güvencedir. Klasörler zaten yoktur.
 - Site press-ai için ZIP üretmez. AI sayfaları `PressAiSource.astro` ile paket klasörüne bağlantı verir. Bu bir PM kararıdır.
 - Görev panosunda backend kanıt yolu `metafrappe/backend:<yol>` biçimindedir. Site dosya listesini `src/data/backend-sources.json` içinde tutar. Liste backend commit'ini ve dosya adlarını yazar. Test bu listeye bakar ve ağa çıkmaz. Listeyi `node scripts/backend-sources.mjs --repo <metafrappe/backend kopyası>` ile denetleyin.
 
@@ -138,7 +144,7 @@ Ağır test komutları ortak bir kilitle koşar. Kilidin 2 yeri vardır. Üçün
 Ağır testler şunlardır:
 
 - `npm run test:e2e` komutu ve her Playwright koşusu,
-- `backend/e2e` altındaki uçtan uca test yığını.
+- metafrappe/backend deposundaki `e2e` uçtan uca test yığını.
 
 Backend yığınının açılışı, testi ve kapanışı aynı kilidin içindedir. İki test türü aynı kilidi paylaşır. `metafrappe` deposu da ağır test koşarsa aynı kilidi kullanır.
 

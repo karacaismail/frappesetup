@@ -8,7 +8,7 @@ P1'de bu katmanın yalnız beta ortamında bir prototipi vardır (G-129). Bu ray
 
 ## 8.0 Backend durumu ve mimari kararı (D-9, D-11, O-10, O-13)
 
-Bu bölüm backend'in 23 Kasım 2026 Pazartesi günkü durumunu anlatır. Kaynak `backend/PROJECT-RECORD.md`, `backend/docs/contracts.md` (10. ve 11. bölüm) ve karar notları 0002 ile 0004'tür. Canlı sunucu yoktur. Kod yalnız yerelde denendi.
+Bu bölüm backend'in 23 Kasım 2026 Pazartesi günkü durumunu anlatır. Kaynak `metafrappe/backend:PROJECT-RECORD.md`, `metafrappe/backend:docs/contracts.md` (10. ve 11. bölüm) ve karar notları 0002 ile 0004'tür. Canlı sunucu yoktur. Kod yalnız yerelde denendi.
 
 - **Sağlayıcıdan bağımsız katman (D-9, O-10).** Yapay zekâ katmanı tek bir model sağlayıcısına bağlı değildir. Model ve sağlayıcı ayardan gelir. Eski K9 kararındaki Claude Agent SDK seçimi artık zorunlu değildir.
 - **Çok sağlayıcı (D-11).** Sisteme birden çok sağlayıcı eklenebilir. Her sağlayıcıya birden çok hesap, her hesaba birden çok API eklenebilir.

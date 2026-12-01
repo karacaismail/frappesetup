@@ -14,7 +14,7 @@ Proje kaydı sağlayıcıdan bağımsız ajan servisini seçti. Claude desteklen
 
 Kiracı için ajan, erişim listesinde yer alan araçları kullanır. Sözleşme, aracı belirtecini 300 saniye ve 20 çağrıyla sınırlar. Bu belirteçle öneri onaylanamaz. Onay, öneriyi açan insanın oturumundan gelir. Gerçek istemci oturumu denenmedi (`not_run`).
 
-Kaynaklar `backend/PROJECT-RECORD.md` O-10, sözleşmenin 10. bölümü ve karar notu 0002'dir.
+Kaynaklar `metafrappe/backend:PROJECT-RECORD.md` O-10, sözleşmenin 10. bölümü ve karar notu 0002'dir.
 
 ## Kararlar
 
