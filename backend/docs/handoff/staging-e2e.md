@@ -60,3 +60,7 @@ Bu yüzden 7. adım ayrı bir geliştirme işidir. İş, B Takımı PO'ya açıl
 - Kanıt dosyasında komutlar, tarih ve sonuçlar var.
 - Kanıt dosyasında parola ve token yok.
 - 3. borç proje kaydında kapandı.
+
+## Yazışma kanalı
+
+Ortak işlerde ekip proje Telegram grubunda yazışır. Bu kural 26 Kasım 2026 Perşembe günü konuldu. Grubun adresi ve kişi adları depoya yazılmaz.

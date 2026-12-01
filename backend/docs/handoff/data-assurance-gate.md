@@ -58,3 +58,7 @@ Sözleşme metni ve imzalı belge depoya konmaz. Kayıtta yalnız belgenin nered
 - Onay proje kaydında yazılı.
 - Kurula bildirim 5 iş günü içinde yapıldı.
 - Gerçek kişi verisi bu onaydan önce Hetzner'e girmedi.
+
+## Yazışma kanalı
+
+Ortak işlerde ekip proje Telegram grubunda yazışır. Bu kural 26 Kasım 2026 Perşembe günü konuldu. Grubun adresi ve kişi adları depoya yazılmaz.

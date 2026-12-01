@@ -63,3 +63,7 @@ Bu not zamanlanmış iş kurmaz. Aylık kaydı bir kişi elle yazar.
 - Aylık destek kaydı var.
 - Her yükseltmenin rc ortamında uçtan uca kanıtı var.
 - K-26 yama süreleri proje sahibinin onayıyla kayıtta.
+
+## Yazışma kanalı
+
+Ortak işlerde ekip proje Telegram grubunda yazışır. Bu kural 26 Kasım 2026 Perşembe günü konuldu. Grubun adresi ve kişi adları depoya yazılmaz.

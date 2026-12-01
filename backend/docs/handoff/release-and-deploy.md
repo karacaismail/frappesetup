@@ -91,3 +91,7 @@ backend/deploy/bin/rollback prod backend --restore-backup
 - prod için sunucu dışı yedek alındı.
 - Geri alma adımı rc ortamında denendi ve sonucu kayıtta.
 - Notlarda ve kayıtlarda sır değeri yok.
+
+## Yazışma kanalı
+
+Ortak işlerde ekip proje Telegram grubunda yazışır. Bu kural 26 Kasım 2026 Perşembe günü konuldu. Grubun adresi ve kişi adları depoya yazılmaz.
