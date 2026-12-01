@@ -59,13 +59,16 @@ __PRESS_HOST__ {
 # The admin paths /app and /desk answer only on Tailscale (AJA-5426). Customers get 404 there.
 # The same Tailscale ranges as the Press block count as private, nothing else.
 # The "path" matcher decodes the path, ignores case and merges slashes. The application decodes
-# the path too, but it does not resolve dot segments. So outside Tailscale a raw path with dot
-# segments, encoded slashes, backslashes or double slashes gets 404 as well. A customer path
-# never needs one of them. The two open handles serve the same routes.
+# the path too, but it does not resolve dot segments. So outside Tailscale a path with dot
+# segments, encoded slashes, backslashes or double slashes gets 404 as well. The application also
+# strips spaces and slashes at both ends of the path, so "/app%20" would reach the admin path.
+# The placeholder below holds the decoded path. Outside Tailscale a path with ";", "#", a control
+# character or a space next to a slash or at an end gets 404 too. A customer path never needs one
+# of them. The two open handles serve the same routes.
 __TENANT_SITES__ {
 	import security_headers
 	@tenant_private remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
-	@tenant_refused_path vars_regexp {http.request.orig_uri.path} (?i)(\.\.|%2e|%2f|%5c|\\|//)
+	@tenant_refused_path vars_regexp {http.request.orig_uri.path} (?i)(\.\.|%2e|%2f|%5c|\\|//|;|\x23|[\x00-\x1f\x7f]|(^|/)\x20|\x20($|/))
 	@tenant_admin path /app /app/* /desk /desk/*
 	handle @tenant_private {
 		handle_path /panel/assets/* {
