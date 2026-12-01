@@ -61,7 +61,7 @@ Bu dosyanın iki kopyası var. Biri `rules ai` klasöründe, öteki frappesetup 
 14. Düzenli silme için şimdilik cron kurulmaz.
 15. KVKK ve GDPR uyum çalışması şimdilik durdu.
 16. Backend geliştirmesi MVP seviyesinde başladı. Kod frappesetup deposundadır.
-17. Giriş Keycloak ile olur. Giriş ürününün adı AtonotA Login'dir. Giriş adresi `api.login.atonota.net` olur (Karar 42).
+17. Giriş Keycloak ile olur. Giriş ürününün adı AtonotA Login'dir. Giriş adresi `login.idpass.dev` olur (Karar 42, AJA-4396).
 18. İlk turda Press de geliştirilir.
 19. Bütün uygulamalar Frappe 16 ile yazılır. Press de Frappe 16 üzerinde çalışır.
 20. Her şey yapay zekâyla yönetilebilir olur. Katman model sağlayıcısından bağımsızdır.
@@ -701,7 +701,7 @@ Sonuç şudur:
 - Kimlik markası Atonota'dır. Düğme metni “Atonota ile oturum aç” olur. Karar 42 bu adı “AtonotA Login” yaptı.
 - Claude adı alan adından türetti. Proje sahibi adın yazımını ayrıca onaylamadı.
 - Keycloak atonota.net alan adında, platformdan ayrı durur.
-- Tam sunucu adı Karar 42 ile kapandı. Ad `api.login.atonota.net` oldu.
+- Tam sunucu adı Karar 42 ile kapandı. Ad bugün `login.idpass.dev` olur. Adres 30 Kasım 2026 Pazartesi günü değişti. Kaynak AJA-4396 mimari kararıdır.
 - Marka adı ve alan adı koda sabit yazılmaz. İkisi de ayardan gelir.
 
 ### Karar 34. Backend'in seviyesi, yeri ve kapsamı belirlendi
@@ -782,7 +782,7 @@ Sonuç şudur. Claude açık kararları kapattı. Kararların tam listesi `backe
 
 | Konu | Karar |
 |---|---|
-| Keycloak'ın sunucu adı | `api.login.atonota.net`. Bu ad Karar 42'den gelir. |
+| Keycloak'ın sunucu adı | `login.idpass.dev`. Bu ad Karar 42 ve AJA-4396 kararından gelir. |
 | Giriş teması | Keycloakify ile yazılır. Proje sahibi bu kararı 30 Kasım 2026 Pazartesi günü verdi (proje kaydı D-17). Eski karar Keycloak'ın kendi tema yapısıydı. |
 | Sihirli bağlantı ve Apple ile giriş | MVP'ye girer. Eklentinin lisansı Apache-2.0 ya da MIT olur. |
 | `press_tr` lisansı | AGPL-3.0. Press AGPL-3.0'dır. Hukuk görüşü alınmadı. |
@@ -887,12 +887,12 @@ Proje sahibi giriş ürününün kararlarını verdi. Kararlar kesindir. Sonuç 
 - Ürünün bir tanıtım sayfası olur. Sayfa ürünün değer önerilerini anlatır.
 - Ürünün kodu MIT lisanslıdır. Keycloak Apache-2.0 lisanslıdır. İki lisans karıştırılmaz.
 - Kullanıcı birçok platformla oturum açabilir. Örnekler Google, Facebook, LinkedIn ve X'tir. Platform listesi veriyle gelir.
-- Giriş adresi `api.login.atonota.net` olur.
-- Kullanıcı “Google ile oturum aç” düğmesine basarsa tarayıcı `accounts.google.com` adresine gider. Sonra tarayıcı `api.login.atonota.net` adresine döner.
+- Giriş adresi `login.idpass.dev` olur. Ürünün geçit adresi `api.idpass.dev` olur. Adres 30 Kasım 2026 Pazartesi günü değişti. Kaynak AJA-4396 mimari kararıdır. İlk kararda adres platform alan adı altındaydı.
+- Kullanıcı “Google ile oturum aç” düğmesine basarsa tarayıcı `accounts.google.com` adresine gider. Sonra tarayıcı `login.idpass.dev` adresine döner.
 
 Proje sahibi backend kararlarını orkestratöre bıraktı. Orkestratör şunlara karar verdi:
 
-- alpha, beta ve rc ortamlarında adres `api.login.<ortam>.atonota.net` olur.
+- alpha, beta ve rc ortamlarında adresler `login.<ortam>.idpass.dev` ve `api.<ortam>.idpass.dev` olur. Örneğin beta'da giriş adresi `login.beta.idpass.dev` olur.
 - Eski `id.atonota.net` adı kalkar. Ürün canlıda olmadığı için yönlendirme gerekmez.
 - MVP'de realm adı, istemci kimlikleri ve tema klasörü değişmez. Yalnız görünen ad “AtonotA Login” olur.
 - Ürünün geliştirilmesi MVP sonrasıdır. MVP'de yalnız bu kararla çelişen yerler düzeltilir.

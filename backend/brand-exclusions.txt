@@ -14,3 +14,4 @@ src/content/docs/karar-katalogu.md  # Karar kataloğu.
 src/content/docs/izlenebilirlik.md  # İzlenebilirlik kaydı.
 src/data/task-board.json::/audit/note  # İlk denetimin notu o günkü adı korur.
 src/data/task-board.json::/update/note  # Geçmiş güncelleme notu o günkü adı korur.
+public/brand/idp-pass-logo.svg  # Logo dosyası. Logo ürün adını kendi harfleriyle çizer.
