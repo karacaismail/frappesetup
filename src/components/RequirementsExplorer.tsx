@@ -32,7 +32,7 @@ export interface TaskBoard {
   epics: { id: string; title: string }[];
   statuses: { id: string; label: string }[];
   levels: { id: string; label: string }[];
-  items: Record<string, { epic: string; status: string; level: string; evidence?: { commit: string; tests: string[]; release: { pr: number; commit: string } | null } }>;
+  items: Record<string, { epic: string; status: string; level: string; evidence?: { repo?: string; commit: string; tests: string[]; release: { pr: number; commit: string } | null } }>;
 }
 
 // Kanıt satırının biçimi ve sayfa metni src/lib/task-evidence.ts dosyasındadır.
@@ -82,7 +82,13 @@ export function toRequirementRow(
     board.statuses.findIndex((s) => s.id === it.status),
     board.levels.findIndex((l) => l.id === it.level),
   ];
-  if (it.evidence) row.push([it.evidence.commit, it.evidence.release?.pr ?? 0, it.evidence.tests.map(fileName).join(', ')]);
+  if (it.evidence) {
+    const { repo, commit, release, tests } = it.evidence;
+    const ev: Evidence = [commit, release?.pr ?? 0, tests.map(fileName).join(', ')];
+    // Bu deponun kanıtı dört alan taşımaz; ada verisi küçük kalır.
+    if (repo) ev.push(repo);
+    row.push(ev);
+  }
   return row;
 }
 

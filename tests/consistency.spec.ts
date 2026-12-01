@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
-import { evidenceView } from '../src/lib/task-evidence';
+import { EVIDENCE_REPOS, evidenceView } from '../src/lib/task-evidence';
 
 // İçerik tutarlılığı (rapor E-15): gereksinim JSON'u, fazlar, açık kararlar ve markdown sayfaları aynı karar setine
 // bağlı kalmalı. Tarayıcı gerektirmez; tek projede koşar.
@@ -163,20 +163,39 @@ const releaseShape = (label: string, rel: unknown): string[] => {
 };
 
 // Kanıt kaydının biçimi (AJA-5522 kararı, AJA-5528). Ağa çıkmaz; her kopyada aynı sonucu verir.
+const HOME_REPO = 'karacaismail/frappesetup';
 const evidenceShapeProblems = (id: string, raw: unknown): string[] => {
   if (typeof raw !== 'object' || raw === null) return [`${id}: kanıt yok`];
   const ev = raw as Record<string, unknown>;
   const out: string[] = [];
-  if (Object.keys(ev).sort().join(',') !== 'commit,release,tests') out.push(`${id}: kanıt alanları`);
+  // repo alanı yoksa kanıt bu depodadır ve bugünkü denetim aynen sürer.
+  const other = 'repo' in ev;
+  const keys = other ? 'commit,release,repo,tests' : 'commit,release,tests';
+  if (Object.keys(ev).sort().join(',') !== keys) out.push(`${id}: kanıt alanları`);
   if (typeof ev.commit !== 'string' || !/^[0-9a-f]{7,40}$/.test(ev.commit)) out.push(`${id}: commit biçimi`);
   out.push(...releaseShape(id, ev.release));
+  if (other) {
+    // Bu deponun adı yazılmaz: tek yazım biçimi alanın olmamasıdır.
+    if (ev.repo === HOME_REPO) out.push(`${id}: ${HOME_REPO} kanıtında repo alanı yazılmaz`);
+    else if (typeof ev.repo !== 'string' || !EVIDENCE_REPOS.includes(ev.repo)) out.push(`${id}: repo ${String(ev.repo)} izin listesinde yok`);
+    // Kanıt commit'i o deponun main dalına girmiş olmalıdır; birleşmemiş iş "Sürüyor" kalır.
+    if (ev.release === null) out.push(`${id}: başka depo kanıtında release null olamaz`);
+  }
   const tests = Array.isArray(ev.tests) ? (ev.tests as unknown[]) : [];
   if (tests.length === 0) out.push(`${id}: test listesi boş`);
-  for (const t of tests) out.push(...(typeof t === 'string' ? evidencePathProblems(id, t) : [`${id}: test yolu metin değil`]));
+  for (const t of tests) {
+    if (typeof t !== 'string') out.push(`${id}: test yolu metin değil`);
+    // Başka depodaki yol o deponun köküne göredir; bu kopyada aranmaz. Yol depodan dışarı çıkamaz.
+    else if (other) {
+      if (t === '' || t.startsWith('/') || t.split('/').some((p) => p === '..' || p === '.' || p === ''))
+        out.push(`${id}: test yolu ${t} depo köküne göre değil`);
+    } else out.push(...evidencePathProblems(id, t));
+  }
   return out;
 };
 // Kanıt commit'inin bu depodaki geçmişi. Başka depodaki kanıt ağdan ayrı bir betikle doğrulanır.
-const evidenceHistoryProblems = (id: string, ev: Evidence, head = 'HEAD'): string[] => evidenceProblems(id, ev.commit, ev.release, head);
+const evidenceHistoryProblems = (id: string, ev: Evidence, head = 'HEAD'): string[] =>
+  ev.repo ? [] : evidenceProblems(id, ev.commit, ev.release, head);
 
 test.describe('content consistency', () => {
   test.beforeEach(({ browserName }) => {
@@ -473,7 +492,8 @@ test.describe('content consistency', () => {
     test.skip(main === null, 'origin/main yok.');
     test.skip(!hasBackendHistory(), 'Yerel backend geçmişi yok.');
     const board: TaskBoard = JSON.parse(git('show', `${main}:src/data/task-board.json`));
-    const done = Object.entries(board.items).filter(([, it]) => it.status === 'done');
+    // Başka depo kanıtı bu deponun geçmişinde aranmaz (AJA-5528).
+    const done = Object.entries(board.items).filter(([, it]) => it.status === 'done' && !it.evidence?.repo);
     const evidence = done.map(([id, it]) => [id, it.evidence!.commit, it.evidence!.release] as const);
     evidence.push(['update', board.update.commit, board.update.release], ['audit', board.audit.commit, board.audit.release]);
     // Senaryo gerçek olmalı: en az bir kanıt commit'i yerelde var ama ana dal geçmişinde yok.
