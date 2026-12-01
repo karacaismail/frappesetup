@@ -2210,6 +2210,16 @@
   "owner": "Platform ekibi"
  },
  {
+  "id": "G-178",
+  "title": "Beyaz etiket: herkese açık yüzeyde altyapı adı geçmez",
+  "detail": "Herkese açık hiçbir yerde altyapı yazılımı, sağlayıcı ve barındırma firması adları geçmez. Bu bileşenlerin sürüm numaraları ve bu adları taşıyan depo ya da klasör adları da geçmez. Bu adların yerine kategori adı yazılır. Örneğin \"ERP\", \"HRMS\" ya da \"kimlik ve erişim yönetimi\" yazılır. Kapsam şunlardır: web sitesi, giriş ve panel ekranları, e-postalar, hata sayfaları, GitHub açıklamaları, sürüm notları, PR başlıkları ve commit mesajları. Açık standartların adı kalır. Örneğin OIDC, OAuth 2.0 ve SAML kalır. Depo herkese açıktır. Bu yüzden yasak adlar depoda düz metin yazılmaz. Depoda yalnız küçük harfli adların SHA-256 özetleri tutulur. Eski Git geçmişi yeniden yazılmaz. Kural proje sahibinin 1 Aralık 2026 Salı gecesi verdiği karardır. Kabul: bir denetim derleme çıktısını tarar. Denetim metni, öznitelikleri, adresleri, dosya adlarını, JS ve CSS dosyalarını okur. Denetim src altındaki içerik dosyalarını da okur. Denetim yasak bir ad bulursa derleme durur.",
+  "rail": "Çapraz",
+  "priority": "MUST",
+  "phase": "P1",
+  "source": "develop",
+  "owner": "Platform ekibi"
+ },
+ {
   "id": "G-179",
   "title": "corecore.dev ürün ve teknik sitesinin ön sayfaları",
   "detail": "corecore.dev ürünün ve teknik sitenin adresidir. Bu adresin ön sayfaları MVP'de çıkar. Müşteriye dönük tanıtım sayfaları bu gereksinimde yoktur. Onlar G-180 kaydındadır. Ön sayfalar yedi tanedir. 1. Ana sayfa: ürünü kısaca anlatır ve \"Giriş yap\" bağlantısını taşır. 2. Giriş: kullanıcıyı kendi çalışma alanının adresine gönderir. Kiracı adresleri `<kiracı>.app.` biçimindedir (G-75). 3. Belgeler: kullanım belgelerini taşır. Paneldeki yardım bağlantıları buraya gider (G-137). 4. Destek: destek kanalını yazar. Hesap silme ve hesap kurtarma bağlantılarını taşır (G-137). 5. Yasal metinler: aydınlatma metni, gizlilik, çerez ve kullanım koşulları sayfalarıdır (G-116). Çerez sayfası çerez yazılmadığını söyler. 6. Güvenlik: güvenlik açığı bildirme yolunu yazar ve `security.txt` dosyasını taşır (G-115). 7. Hata sayfası: bulunamayan adreste kullanıcıya yol gösterir. Sitede `robots.txt` ve `sitemap.xml` dosyaları da bulunur. MVP'de fiyat sayfası ve deneme başlatma sayfası yoktur. Bu sayfalar ödeme katmanıyla gelir. Durum, API başvuru ve sürüm notları sayfaları MVP sonrasıdır. Sayfalar oturum çerezi yazmaz. Hiçbir servis `Domain=<BRAND_DOMAIN>` çerezi yazmaz. Sayfalarda üçüncü taraf izleme kodu çalışmaz. Pazarlama ölçümü MVP sonrasıdır (G-134). Sayfalar Türkçedir. Metinler çeviri altyapısına uygundur. Sayfalar 320 pikselden başlar. Metin en az 14 CSS pikseldir. Site WCAG 2.2 AA kurallarına uyar. Görünen uygulama adı `APP_NAME` ayarından gelir. Sayfaya sabit ad yazılmaz. Yasal metinleri hukukçu onaylar. Ajan onaylı metin yerine uydurma metin yazmaz. Onay gelene kadar her yasal sayfa \"taslak\" notu taşır. Ön sayfalar çalışınca temel ad `<BRAND_DOMAIN>` ilk kiracının paneline yönlenmeyi bırakır. Kabul: yedi sayfanın hepsi açılır. Sayfalar çerez yazmaz. Sayfalarda üçüncü taraf isteği yoktur. Yasal sayfalar \"taslak\" notu taşır. Fiyat ve deneme sayfası yoktur. Sayfa 320 pikselde yatay taşmaz.",

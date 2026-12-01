@@ -2,6 +2,7 @@ import { readBrand } from '../src/lib/brand-file.mjs';
 import { fillBrand, fillBrandData } from '../src/lib/brand.mjs';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
@@ -260,6 +261,64 @@ test.describe('content consistency', () => {
     expect(claimed, 'denetim dışı kalemde durum iddiası').toEqual([]);
   });
 
+  test('no MVP task stays unverified after the AJA-2202 audit', () => {
+    // AJA-2202 denetimi 15 MVP kalemini okudu. Her kalem bir durum aldı ve güncelleme listesine girdi.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const audited = ['G-36', 'G-51', 'G-54', 'G-72', 'G-91', 'G-92', 'G-99', 'G-100', 'G-118', 'G-140', 'G-153', 'SA-39', 'G-168', 'G-169', 'G-170'];
+    const mvpUnverified = Object.entries(board.items)
+      .filter(([, it]) => it.level === 'mvp' && it.status === 'unverified')
+      .map(([id]) => id);
+    expect(mvpUnverified, 'MVP düzeyinde Doğrulanmadı kalan kalem').toEqual([]);
+    expect(audited.filter((id) => !board.update.reviewed.includes(id)), 'reviewed listesinde olmayan kalem').toEqual([]);
+    // Panel rolleri PR 57 ile yayımlandı. Kanıt kurulum adımının testini de adlandırır.
+    for (const id of ['G-168', 'G-169', 'G-170']) {
+      expect.soft(board.items[id].status, id).toBe('done');
+      expect.soft(board.items[id].evidence?.release, id).toEqual({ pr: 57, commit: 'd5ec6fe5' });
+      expect.soft(board.items[id].evidence?.tests, id).toContain('metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py');
+    }
+    expect.soft(board.update.note).toContain('AJA-2202');
+  });
+
+  test('G-178 white label rule follows G-177, is a P1 MVP item and names no vendor (AJA-5398)', () => {
+    // Proje sahibi 1 Aralık 2026 Salı gecesi beyaz etiket kararını verdi. Kalem G-177'den hemen sonra gelir.
+    // AJA-5475: corecore.dev ön sayfaları G-179, corecore.app tanıtım sitesi G-180 kimliğini G-178'den sonra aldı.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const at = reqs.findIndex((x) => x.id === 'G-178');
+    expect(at, 'G-178 listede').toBeGreaterThan(0);
+    const r = reqs[at];
+    expect(reqs[at - 1].id).toBe('G-177');
+    expect(reqs.slice(at + 1).map((x) => x.id)).toEqual(['G-179', 'G-180']);
+    expect.soft(r.priority).toBe('MUST');
+    expect.soft(r.phase).toBe('P1');
+    expect.soft(r.rail).toBe('Çapraz');
+    expect.soft(board.items['G-178']).toEqual({ epic: 'security', status: 'not-started', level: 'mvp' });
+    expect.soft(board.audit.addedAfter).toContain('G-178');
+    expect.soft(board.update.reviewed).toContain('G-178');
+    // Kabul ölçütü: denetim derleme çıktısını tarar ve yasak adda derlemeyi durdurur.
+    for (const part of ['derleme çıktısını tarar', 'derleme durur', 'SHA-256', 'OIDC', 'commit mesajları', 'PR başlıkları']) {
+      expect.soft(r.detail, part).toContain(part);
+    }
+    // Depo herkese açıktır. Yasak adlar düz metin yazılmaz; test yalnız küçük harfli adların SHA-256 özetini tutar.
+    const banned = new Set([
+      '88ccab686a7b6a5c5615cf91f96036853635b6a7c3bc29521dd1622f882af9e0',
+      '9ad0884adda0b06bda82ab0f9519489d989ea43c02ae442f955fe0df8ff1924e',
+      '842fcb5e60989a03d08ee07f9bea0a0a4a824d991fe8cc055f3a89e05c5c392e',
+      '294aa8d75483b8331e3ba6a7f24aea15202747f36de65197e7bc6194880b2558',
+      'd63f4a0cdaab52726d1ce895e4ac8c3507049e617b0a97d0a0af508bdad34a8d',
+      '4b57195e8504cbd5cefa658a8ec2740c9723723e91fd0bf0805b35e4e38b1d26',
+      'e08f4c9c36148019458d78d4baa84cbfa4beeb6e36be36c96f74c8655723b1ba',
+      'a478b4566be5cb007a5d8ae532c7eeac2cd3be26ad639a65c1dd11b3bf95c51b',
+      '34fb46c847bb9df96e5205a39d382f648a6e8dce1e014cd85b4ca6a88d88ed03',
+      '424e9661130eeeb05edccfd89125d903eafd4e9f9cdf6d0b88fff6b51df92a69',
+      'f24fd3749c1368328e2b149bec149cb6795619f244c5b584e844961215dadd16',
+      '670d47ccb9a6cdef180e87d03ef6a3b783c771ecac19fb76c3ba5551ab369da8',
+      '4abdd086cac36e8f0519f5fc5ff8d7e9bbe861bbc747ead311a6331bf2271b3f',
+    ]);
+    const words = `${r.title} ${r.detail}`.toLocaleLowerCase('en-US').match(/[a-z0-9]+/g) ?? [];
+    const hits = words.filter((w) => banned.has(createHash('sha256').update(w).digest('hex')));
+    expect(hits.length, 'G-178 metninde yasak ad').toBe(0);
+  });
+
   test('task board update names a commit that is an ancestor of HEAD', () => {
     // Pano güncel kalır: gereksinimi bitiren ya da ilerleten dal, aynı dalda task-board.json kaydını ve update
     // bloğunu da günceller. update.commit depoda olmalı ve HEAD'in atası olmalı; tarih denetim tarihinden önce olamaz.
@@ -324,7 +383,8 @@ test.describe('content consistency', () => {
       expect.soft(board.items[id].status, id).toBe('in-progress');
       expect.soft(board.update.note, id).toContain(`${id} için kanıt 30494610`);
     }
-    expect.soft(board.items['G-17'].status).toBe('not-started');
+    // G-17 started later in the backend repository (corecore PR 60, AJA-5398); real delivery is still untested.
+    expect.soft(board.items['G-17'].status).not.toBe('done');
     expect.soft(board.items['G-2'].status).toBe('not-started');
   });
 
@@ -463,14 +523,8 @@ test.describe('content consistency', () => {
 
   test('requirement ids are unique, contiguous and well formed', () => {
     expect(ids.size).toBe(reqs.length);
-    // Ayrılmış kimlik başka bir PR'da eklenir. Kalem gelene kadar seride boşluk sayılmaz.
-    // G-178: AJA-5398 (PR 139) beyaz etiket kalemi. AJA-5475 G-179 ve G-180 kimliklerini ondan sonra verdi.
-    const RESERVED = ['G-178'];
     for (const prefix of ['G', 'SA']) {
-      const present = reqs.filter((r) => r.id.startsWith(`${prefix}-`)).map((r) => Number(r.id.split('-')[1]));
-      const reserved = RESERVED.filter((id) => id.startsWith(`${prefix}-`)).map((id) => Number(id.split('-')[1]));
-      for (const n of reserved) expect(n, `${prefix}-${n} ayrılmış kimliği serinin içinde kalır`).toBeLessThan(Math.max(...present));
-      const nums = [...new Set([...present, ...reserved])].sort((a, b) => a - b);
+      const nums = reqs.filter((r) => r.id.startsWith(`${prefix}-`)).map((r) => Number(r.id.split('-')[1])).sort((a, b) => a - b);
       expect(nums, `${prefix} serisi boşluksuz`).toEqual(nums.map((_, i) => i + 1));
     }
     const phaseIds = new Set(phases.map((p) => p.id));
@@ -817,7 +871,7 @@ test.describe('content consistency', () => {
 
   test('README counts match the requirement data', () => {
     const readme = read('README.md');
-    const g = Math.max(...reqs.filter((r) => r.id.startsWith('G-')).map((r) => Number(r.id.split('-')[1])));
+    const g = reqs.filter((r) => r.id.startsWith('G-')).length;
     const sa = reqs.filter((r) => r.id.startsWith('SA-')).length;
     expect(readme).toContain(`${reqs.length} numaralı gereksinim (G-1..G-${g}, SA-1..SA-${sa})`);
     expect(readme).toContain(`${docs.length} bölüm`);
