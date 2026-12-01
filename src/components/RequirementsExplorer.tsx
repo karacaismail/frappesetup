@@ -14,6 +14,7 @@ import {
 import { IconFilterOff, IconSearch } from '@tabler/icons-react';
 import { theme } from '../theme';
 import { REPO_URL } from '../data/site';
+import { evidenceView, type EvidenceRow } from '../lib/task-evidence';
 
 export interface Requirement {
   id: string;
@@ -34,8 +35,8 @@ export interface TaskBoard {
   items: Record<string, { epic: string; status: string; level: string; evidence?: { commit: string; tests: string[]; release: { pr: number; commit: string } | null } }>;
 }
 
-// Kanıt: commit, yayın PR numarası (0: henüz yayımlanmadı) ve test dosyası adları.
-type Evidence = [commit: string, pr: number, tests: string];
+// Kanıt satırının biçimi ve sayfa metni src/lib/task-evidence.ts dosyasındadır.
+type Evidence = EvidenceRow;
 
 interface Task extends Requirement {
   epic: string;
@@ -355,14 +356,15 @@ function Explorer({ items, meta: board }: Props) {
     </>
   );
 
-  // Kanıt commit'i backend dalındadır; okur onu main yayınının PR'ından bulur.
+  // Kanıt metni src/lib/task-evidence.ts içinde kurulur; okur commit'i PR bağlantısından bulur.
   const evidence = (r: Task, className: string) => {
     if (!r.evidence) return null;
-    const [commit, pr, tests] = r.evidence;
+    const v = evidenceView(r.evidence, REPO_URL);
     return (
       <p className={className}>
-        Kanıt: Denetim commit'i {commit} backend dalındadır.{' '}
-        {pr > 0 ? <a href={`${REPO_URL}/pull/${pr}`}>PR #{pr} ile yayımlandı</a> : 'Henüz yayımlanmadı'}. Test: {tests}.
+        {v.lead}
+        {v.link && <a href={v.link.href}>{v.link.text}</a>}
+        {v.tail}
       </p>
     );
   };

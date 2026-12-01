@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
+import { evidenceView } from '../src/lib/task-evidence';
 
 // İçerik tutarlılığı (rapor E-15): gereksinim JSON'u, fazlar, açık kararlar ve markdown sayfaları aynı karar setine
 // bağlı kalmalı. Tarayıcı gerektirmez; tek projede koşar.
@@ -24,7 +25,9 @@ const docs = readdirSync(docsDir)
 const ids = new Set(reqs.map((r) => r.id));
 // release: commit'i içeren main yayını (PR numarası ve yayın commit'i); null ise commit henüz yayımlanmadı.
 type Release = { pr: number; commit: string } | null;
-type TaskItem = { epic: string; status: string; level: string; evidence?: { commit: string; tests: string[]; release: Release } };
+// repo: kanıt başka depodaysa o deponun adı (AJA-5522 kararı). Alan yoksa kanıt bu depodadır.
+type Evidence = { repo?: string; commit: string; tests: string[]; release: Release };
+type TaskItem = { epic: string; status: string; level: string; evidence?: Evidence };
 type TaskBoard = {
   audit: { date: string; commit: string; release: Release; note: string; addedAfter: string[] };
   update: { date: string; commit: string; release: Release; note: string; reviewed: string[] };
@@ -159,6 +162,22 @@ const releaseShape = (label: string, rel: unknown): string[] => {
   return out;
 };
 
+// Kanıt kaydının biçimi (AJA-5522 kararı, AJA-5528). Ağa çıkmaz; her kopyada aynı sonucu verir.
+const evidenceShapeProblems = (id: string, raw: unknown): string[] => {
+  if (typeof raw !== 'object' || raw === null) return [`${id}: kanıt yok`];
+  const ev = raw as Record<string, unknown>;
+  const out: string[] = [];
+  if (Object.keys(ev).sort().join(',') !== 'commit,release,tests') out.push(`${id}: kanıt alanları`);
+  if (typeof ev.commit !== 'string' || !/^[0-9a-f]{7,40}$/.test(ev.commit)) out.push(`${id}: commit biçimi`);
+  out.push(...releaseShape(id, ev.release));
+  const tests = Array.isArray(ev.tests) ? (ev.tests as unknown[]) : [];
+  if (tests.length === 0) out.push(`${id}: test listesi boş`);
+  for (const t of tests) out.push(...(typeof t === 'string' ? evidencePathProblems(id, t) : [`${id}: test yolu metin değil`]));
+  return out;
+};
+// Kanıt commit'inin bu depodaki geçmişi. Başka depodaki kanıt ağdan ayrı bir betikle doğrulanır.
+const evidenceHistoryProblems = (id: string, ev: Evidence, head = 'HEAD'): string[] => evidenceProblems(id, ev.commit, ev.release, head);
+
 test.describe('content consistency', () => {
   test.beforeEach(({ browserName }) => {
     test.skip(browserName !== 'chromium', 'Dosya düzeyi denetim; tek motorda koşar.');
@@ -223,21 +242,13 @@ test.describe('content consistency', () => {
     const done = Object.entries(board.items).filter(([, it]) => it.status === 'done');
     expect(done.length, 'en az bir bitti kaydı').toBeGreaterThan(0);
     const shape: string[] = [];
-    for (const [id, it] of done) {
-      expect(it.evidence, `${id} kanıt`).toBeTruthy();
-      const ev = it.evidence!;
-      expect(Object.keys(ev).sort(), `${id} kanıt alanları`).toEqual(['commit', 'release', 'tests']);
-      expect(ev.commit, `${id} commit`).toMatch(/^[0-9a-f]{7,40}$/);
-      shape.push(...releaseShape(id, ev.release));
-      expect(ev.tests.length, `${id} test listesi boş`).toBeGreaterThan(0);
-      for (const t of ev.tests) shape.push(...evidencePathProblems(id, t));
-    }
-    expect(shape, 'release ve test yolu biçimi').toEqual([]);
+    for (const [id, it] of done) shape.push(...evidenceShapeProblems(id, it.evidence));
+    expect(shape, 'kanıt, release ve test yolu biçimi').toEqual([]);
     // Kural metinleri iki sınırı açık söyler: "Bitti" yalnız yerel yığında geçti, canlı kabul "Sürüyor" kalır.
     expect(board.statuses.find((s) => s.id === 'done')!.rule).toContain('yalnız yerel yığında');
     expect(board.statuses.find((s) => s.id === 'in-progress')!.rule).toContain('canlı');
     // Sığ kopyada da koşar: commit yerelde yoksa release eşlemesi ve yayın commit'i denetlenir (evidenceProblems).
-    const problems = done.flatMap(([id, it]) => evidenceProblems(id, it.evidence!.commit, it.evidence!.release));
+    const problems = done.flatMap(([id, it]) => evidenceHistoryProblems(id, it.evidence!));
     expect(problems, 'kanıt commit geçmişi').toEqual([]);
     // Denetlenmemiş kalem bitti ya da sürüyor sayılmaz: denetim yalnız P0..P4 MUST kalemlerini okudu.
     // Denetimden sonra eklenen kalemler (audit.addedAfter) ayrıca adlandırılır; bunlar da denetim dışıdır.
@@ -357,6 +368,52 @@ test.describe('content consistency', () => {
     expect(evidencePathProblems('X', 'backend/apps/a/test_x.py')).toHaveLength(1);
     expect(evidencePathProblems('X', `${BACKEND_PREFIX}apps/yok/test_x.py`)).toHaveLength(1);
     expect(evidencePathProblems('X', 'tests/consistency.spec.ts')).toEqual([]);
+  });
+
+  test('evidence from another repository is checked by shape only (AJA-5528)', () => {
+    // Örnek değerler uydurmadır. Biçim denetimi ağa çıkmaz; gerçek commit ayrı betikle ağdan doğrulanır.
+    const other = {
+      repo: 'atonota/corecore',
+      commit: '1a2b3c4d',
+      release: { pr: 12, commit: '5e6f7a8b' },
+      tests: ['apps/platform_core/tests/test_ornek.py'],
+    };
+    // Geçerli kayıt: test dosyası bu kopyada aranmaz, bu deponun yayın commit'i denetimi çalışmaz.
+    expect(evidenceShapeProblems('iyi', other), 'başka depo kanıtı').toEqual([]);
+    expect(evidenceHistoryProblems('iyi', other), 'yayın commit denetimi çalışmaz').toEqual([]);
+    // Her kural bir bozuk örnekle düşer.
+    const broken: [string, unknown][] = [
+      ['izin listesinde olmayan depo', { ...other, repo: 'atonota/baska' }],
+      ['bu deponun adı yazılmaz', { ...other, repo: 'karacaismail/frappesetup' }],
+      ['depo adı biçimi', { ...other, repo: 'corecore' }],
+      ['release null olamaz', { ...other, release: null }],
+      ['release.pr sayı olur', { ...other, release: { pr: '12', commit: '5e6f7a8b' } }],
+      ['release.commit biçimi', { ...other, release: { pr: 12, commit: 'main' } }],
+      ['commit biçimi', { ...other, commit: 'HEAD' }],
+      ['test listesi boş', { ...other, tests: [] }],
+      ['mutlak test yolu', { ...other, tests: ['/etc/passwd'] }],
+      ['depodan çıkan test yolu', { ...other, tests: ['../frappesetup/tests/x.py'] }],
+      ['bilinmeyen alan', { ...other, branch: 'main' }],
+    ];
+    for (const [name, ev] of broken) expect(evidenceShapeProblems('bozuk', ev), name).not.toEqual([]);
+    // Alan yoksa kanıt bu depodadır. Bugünkü denetim aynen sürer: dosya yoksa ve commit uydurmaysa düşer.
+    const home = { commit: '1a2b3c4d', release: null, tests: ['apps/platform_core/tests/test_ornek.py'] };
+    expect(evidenceShapeProblems('yerel', home), 'yerel kanıtta dosya aranır').not.toEqual([]);
+    if (!isShallow()) expect(evidenceHistoryProblems('yerel', home), 'yerel kanıtta geçmiş denetlenir').not.toEqual([]);
+  });
+
+  test('evidence text names the repository and links its pull request (AJA-5528)', () => {
+    const home = 'https://github.com/karacaismail/frappesetup';
+    const other = evidenceView(['1a2b3c4d', 12, 'test_ornek.py', 'atonota/corecore'], home);
+    const otherText = other.lead + (other.link?.text ?? '') + other.tail;
+    expect(otherText).toContain('atonota/corecore');
+    expect(otherText).not.toContain('backend dalındadır');
+    expect(other.link?.href).toBe('https://github.com/atonota/corecore/pull/12');
+    // Bugünkü kanıt metni değişmez.
+    const own = evidenceView(['1a2b3c4d', 59, 'x.spec.ts'], home);
+    expect(own.lead).toBe("Kanıt: Denetim commit'i 1a2b3c4d backend dalındadır. ");
+    expect(own.link).toEqual({ text: 'PR #59 ile yayımlandı', href: `${home}/pull/59` });
+    expect(evidenceView(['1a2b3c4d', 0, 'x.spec.ts'], home).tail).toBe('Henüz yayımlanmadı. Test: x.spec.ts.');
   });
 
   test('brand merge review preserves released product evidence and incomplete delivery', () => {
