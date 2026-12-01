@@ -2,7 +2,8 @@
 
 The admin interface of a tenant site lives under /app and /desk. A customer outside Tailscale gets
 404 there, also with upper case, encoded slashes, dot segments and double slashes. The panel and
-every other customer path keep working.
+every other customer path keep working. The application strips spaces and slashes at both ends of
+the path, so spaces next to a slash or at an end, control characters, ";" and "#" are refused too.
 
 Two kinds of tests:
 - StaticTenantBlock reads site.caddy.template and needs only Python.
@@ -122,6 +123,22 @@ PUBLIC_CASES = [
     ("//app", REFUSED),
     ("//desk/user", REFUSED),
     ("/panel//x", REFUSED),
+    # The application strips spaces and slashes at both ends of the path, so "/app " is "/app".
+    ("/app%20", REFUSED),
+    ("/%20app", REFUSED),
+    ("/APP%20", REFUSED),
+    ("/app/%20", REFUSED),
+    ("/app%20/todo", REFUSED),
+    ("/%61pp%20", REFUSED),
+    ("/app%09", REFUSED),
+    ("/%09desk", REFUSED),
+    ("/app%00", REFUSED),
+    ("/desk%0a", REFUSED),
+    ("/app%7f", REFUSED),
+    ("/app;x=1", REFUSED),
+    ("/desk%3Bx", REFUSED),
+    ("/app#x", REFUSED),
+    ("/desk%23x", REFUSED),
     ("/panel/assets/app.js", ASSET),
     ("/panel", APPLICATION),
     ("/panel/", APPLICATION),
@@ -131,6 +148,7 @@ PUBLIC_CASES = [
     ("/application/x", APPLICATION),
     ("/api/method/login", APPLICATION),
     ("/files/report%20one.pdf", APPLICATION),
+    ("/api/method/login?a=b;c%20d", APPLICATION),
     ("/", APPLICATION),
 ]
 PRIVATE_CASES = [
@@ -139,6 +157,11 @@ PRIVATE_CASES = [
     ("/app/todo", APPLICATION),
     ("/desk/user/new", APPLICATION),
     ("/APP", APPLICATION),
+    ("/app%20", APPLICATION),
+    ("/%20app", APPLICATION),
+    ("/app;x=1", APPLICATION),
+    ("/desk%3Bx", APPLICATION),
+    ("/app%00", APPLICATION),
     ("/panel/assets/app.js", ASSET),
     ("/panel", APPLICATION),
     ("/api/method/login", APPLICATION),
