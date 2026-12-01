@@ -752,7 +752,7 @@
  {
   "id": "G-76",
   "title": "Keycloak kurulumu: HA, PostgreSQL, yedek ve olay günlüğü",
-  "detail": "Keycloak 26.x (sürüm: olası, kurulumda doğrulanır) Hetzner'de en az iki düğüm + PostgreSQL (streaming replika), Press proxy veya ayrı nginx arkasında HTTPS ile `api.login.{{BRAND_DOMAIN}}` ({{PRODUCT_NAME}}; alpha, beta ve rc için ortam adı `api.login.` ile `{{BRAND_DOMAIN}}` arasına girer, G-158), Infinispan küme, günlük şifreli DB yedeği ikinci lokasyona, admin konsolu ve Admin REST API yalnızca Tailscale/özel ağdan, public host'ta reverse proxy düzeyinde kapalı (ayrı `hostname-admin` tek başına yetmez; G-144); kullanıcı ve admin olayları (login, logout, login_error, update_email, admin events) etkin ve Log Server'a aktarılır, saklama KVKK/5651 ile hizalı.",
+  "detail": "Keycloak 26.x (sürüm: olası, kurulumda doğrulanır) Hetzner'de en az iki düğüm + PostgreSQL (streaming replika), Press proxy veya ayrı nginx arkasında HTTPS ile `login.{{IDENTITY_DOMAIN}}` ({{PRODUCT_NAME}}; alpha, beta ve rc için ortam adı `login.` ile `{{IDENTITY_DOMAIN}}` arasına girer, G-158), Infinispan küme, günlük şifreli DB yedeği ikinci lokasyona, admin konsolu ve Admin REST API yalnızca Tailscale/özel ağdan, public host'ta reverse proxy düzeyinde kapalı (ayrı `hostname-admin` tek başına yetmez; G-144); kullanıcı ve admin olayları (login, logout, login_error, update_email, admin events) etkin ve Log Server'a aktarılır, saklama KVKK/5651 ile hizalı.",
   "rail": "R4 Keycloak",
   "priority": "MUST",
   "phase": "P0",
@@ -1332,7 +1332,7 @@
  {
   "id": "G-134",
   "title": "Ölçüm adapter çerçevesi ve rıza kapısı",
-  "detail": "Panel ve public yüzeyler tek olay veri yolu kullanır: normalleştirilmiş olay şeması (`page_view`, `sign_up`, `trial_started`, `purchase`, `app_activated`, yardım ve tur olayları `help_opened`, `tour_completed` ...), modül içi olay yolu (kanonik `event_id` ve takma kimlik küresel `window.dataLayer`'a yazılmaz; adapter yalnız kendi satıcı kapsamlı kimliğini gönderimde ekler), rota değişiminde tek `page_view` (yönlendirici düzeyinde, render başına değil), birinci taraf `event_id` ile tekilleştirme ve rota şablonu (`/ik/izin-talebi/:kimlik`) ile adres. Kullanıcı/oturum sürekliliği yalnız rastgele takma kimlikle sağlanır: (kiracı, amaç, satıcı) başına ayrı, e-posta/TCKN/kullanıcı kimliğinden türetilmez, eşleme yalnız birinci tarafta, rıza geri alma ve kiracı değişiminde yenilenir, eşlemesi rıza geri alma, silme talebi ve kiracı çıkışında silinir, kiracılar arasında bağlanmaz; takma kimlikli veri anonim sayılmaz. Satıcıya kanonik `event_id` değil, satıcı kapsamlı rastgele olay kimliği gider; GA4'e gitmez. Adapterlar platformda varsayılan kurulu ve etkindir; satıcıya veri aktarımı ancak (1) kiracı veya platform hesabı yapılandırılmışsa, (2) amaç (gerekirse satıcı) için rıza veya kayıtlı hukuki dayanak varsa ve (3) origin sınıfı, rotanın yüzey sınıfı ve hesap türü izin veriyorsa başlar; bu koşullar sağlanmadan satıcı betiği indirilmez. Origin sınıfı yalnız teslim biçimini seçer: oturum çerezi ya da belirteç basan uç barındıran origin'lerde (`panel.`, kiracının kayıtlı origin'leri, `operator.`, `ops.`, `press.`, `api.login.{{BRAND_DOMAIN}}`) satıcı JS'i, oturum kaydı ve kiracı GTM'i yoktur, aktarım yalnız birinci taraf toplayıcıdan rızalı sunucu olayıyladır; tarayıcı SDK'sı yalnız oturumsuz public origin'de (pazarlama sitesi; Webshop vitrini yalnız ayrı oturumsuz origin'den sunulursa, K-11). Rıza geri alınınca gönderim durur, satıcı rıza API'si çağrılır, birinci taraf çerezleri silinir. Kiracılar arası olay ve kimlik karışmaz. Her rota bir yüzey sınıfı bildirir (sınıflanmamış rota hassas sayılır). Frappe'nin kendi telemetrisi (Pulse) yalnız `pulse_api_key` tanımlıysa açılır (doğrulandı: `frappe/utils/telemetry/pulse/client.py` v16.51.0); kiracı ve operasyon sitelerinde `pulse_api_key` ve `pulse_force_enabled` tanımlanmaz. Satıcı yükünde belge adı ve değeri yoktur: adres, referrer ve başlık şablondur, bunları geçersiz kılamayan SDK belge kimlikli rotada yüklenmez; işlem/sipariş kimliği (ör. GA4 `transaction_id`) dönüşüm başına (kiracı, amaç, satıcı) kapsamında rastgeledir, yeniden gönderimde aynıdır, eşlemesi P2'den takma kimlikle aynı tetiklerle silinir (süreler SA-36, dayanak K-28), belge eşlemesi yalnız birinci taraf sunucudadır. Kart, ödeme ve fatura verisinin işlendiği belgede satıcı SDK'sı yoktur; dönüşüm rızalı sunucu olayıyla bildirilir. Kabul: rıza yok → satıcıya istek yok (ağ kanıtı); geri alma sonrası istek yok; hassas ekranda yalnız birinci taraf RUM; satıcı yükünde belge adı, gerçek adres ve kanonik `event_id` yok; belgelerde `Referrer-Policy: strict-origin`, belirteçli paylaşım sayfasında `no-referrer` (G-131); ödeme ve fatura belgesinde satıcı betiği yok; oturumlu origin'de satıcı origin'ine tarayıcı isteği yok; `window.dataLayer`'da kanonik kimlik yok.",
+  "detail": "Panel ve public yüzeyler tek olay veri yolu kullanır: normalleştirilmiş olay şeması (`page_view`, `sign_up`, `trial_started`, `purchase`, `app_activated`, yardım ve tur olayları `help_opened`, `tour_completed` ...), modül içi olay yolu (kanonik `event_id` ve takma kimlik küresel `window.dataLayer`'a yazılmaz; adapter yalnız kendi satıcı kapsamlı kimliğini gönderimde ekler), rota değişiminde tek `page_view` (yönlendirici düzeyinde, render başına değil), birinci taraf `event_id` ile tekilleştirme ve rota şablonu (`/ik/izin-talebi/:kimlik`) ile adres. Kullanıcı/oturum sürekliliği yalnız rastgele takma kimlikle sağlanır: (kiracı, amaç, satıcı) başına ayrı, e-posta/TCKN/kullanıcı kimliğinden türetilmez, eşleme yalnız birinci tarafta, rıza geri alma ve kiracı değişiminde yenilenir, eşlemesi rıza geri alma, silme talebi ve kiracı çıkışında silinir, kiracılar arasında bağlanmaz; takma kimlikli veri anonim sayılmaz. Satıcıya kanonik `event_id` değil, satıcı kapsamlı rastgele olay kimliği gider; GA4'e gitmez. Adapterlar platformda varsayılan kurulu ve etkindir; satıcıya veri aktarımı ancak (1) kiracı veya platform hesabı yapılandırılmışsa, (2) amaç (gerekirse satıcı) için rıza veya kayıtlı hukuki dayanak varsa ve (3) origin sınıfı, rotanın yüzey sınıfı ve hesap türü izin veriyorsa başlar; bu koşullar sağlanmadan satıcı betiği indirilmez. Origin sınıfı yalnız teslim biçimini seçer: oturum çerezi ya da belirteç basan uç barındıran origin'lerde (`panel.`, kiracının kayıtlı origin'leri, `operator.`, `ops.`, `press.`, `login.{{IDENTITY_DOMAIN}}`, `api.{{IDENTITY_DOMAIN}}`) satıcı JS'i, oturum kaydı ve kiracı GTM'i yoktur, aktarım yalnız birinci taraf toplayıcıdan rızalı sunucu olayıyladır; tarayıcı SDK'sı yalnız oturumsuz public origin'de (pazarlama sitesi; Webshop vitrini yalnız ayrı oturumsuz origin'den sunulursa, K-11). Rıza geri alınınca gönderim durur, satıcı rıza API'si çağrılır, birinci taraf çerezleri silinir. Kiracılar arası olay ve kimlik karışmaz. Her rota bir yüzey sınıfı bildirir (sınıflanmamış rota hassas sayılır). Frappe'nin kendi telemetrisi (Pulse) yalnız `pulse_api_key` tanımlıysa açılır (doğrulandı: `frappe/utils/telemetry/pulse/client.py` v16.51.0); kiracı ve operasyon sitelerinde `pulse_api_key` ve `pulse_force_enabled` tanımlanmaz. Satıcı yükünde belge adı ve değeri yoktur: adres, referrer ve başlık şablondur, bunları geçersiz kılamayan SDK belge kimlikli rotada yüklenmez; işlem/sipariş kimliği (ör. GA4 `transaction_id`) dönüşüm başına (kiracı, amaç, satıcı) kapsamında rastgeledir, yeniden gönderimde aynıdır, eşlemesi P2'den takma kimlikle aynı tetiklerle silinir (süreler SA-36, dayanak K-28), belge eşlemesi yalnız birinci taraf sunucudadır. Kart, ödeme ve fatura verisinin işlendiği belgede satıcı SDK'sı yoktur; dönüşüm rızalı sunucu olayıyla bildirilir. Kabul: rıza yok → satıcıya istek yok (ağ kanıtı); geri alma sonrası istek yok; hassas ekranda yalnız birinci taraf RUM; satıcı yükünde belge adı, gerçek adres ve kanonik `event_id` yok; belgelerde `Referrer-Policy: strict-origin`, belirteçli paylaşım sayfasında `no-referrer` (G-131); ödeme ve fatura belgesinde satıcı betiği yok; oturumlu origin'de satıcı origin'ine tarayıcı isteği yok; `window.dataLayer`'da kanonik kimlik yok.",
   "rail": "Çapraz",
   "priority": "MUST",
   "phase": "P2",
@@ -2011,8 +2011,8 @@
  },
  {
   "id": "G-158",
-  "title": "Giriş adresi: `api.login.{{BRAND_DOMAIN}}`",
-  "detail": "Canlı ortamın giriş adresi `api.login.{{BRAND_DOMAIN}}` olur. alpha, beta ve rc ortamlarında adres `api.login.<ortam>.{{BRAND_DOMAIN}}` olur. Eski `id.` adı kalkar. Ürün canlıda olmadığı için yönlendirme ve takma ad yoktur. Adres koda sabit yazılmaz, ortam ayarından gelir. Keycloak `hostname` ayarı bu adı kullanır. Yönetim konsolu bu adda kapalı kalır (G-144). DevOps sorumlusu kayıt değerlerini hazırlar. Alan adı sorumlusu kaydı `{{BRAND_DOMAIN}}` bölgesinde yazar. Kabul: her ortamda keşif belgesindeki `issuer` değeri ortamın adresiyle aynıdır. Eski `id.` adı yanıt vermez.",
+  "title": "Giriş adresi: `login.{{IDENTITY_DOMAIN}}`, geçit adresi: `api.{{IDENTITY_DOMAIN}}`",
+  "detail": "Kimlik ürününün kendi alan adı vardır. Bu ad `IDENTITY_DOMAIN` ayarından gelir. Canlı ortamın giriş adresi `login.{{IDENTITY_DOMAIN}}` olur. Ürünün geçit adresi `api.{{IDENTITY_DOMAIN}}` olur. alpha, beta ve rc ortamlarında adresler `login.<ortam>.{{IDENTITY_DOMAIN}}` ve `api.<ortam>.{{IDENTITY_DOMAIN}}` olur. Örneğin beta'da giriş adresi `login.beta.{{IDENTITY_DOMAIN}}` olur. Platform adresleri `{{BRAND_DOMAIN}}` altında kalır. Örneğin Press adresi `press.{{BRAND_DOMAIN}}` olur. Eski `id.` adı kalkar. `login` adının önüne `api.` ekleyen eski biçim de kalkar. Geçit, listelenmeyen her yola 404 yanıtı verir. Ürün canlıda olmadığı için yönlendirme ve takma ad yoktur. Adres koda sabit yazılmaz, ortam ayarından gelir. Keycloak `hostname` ayarı giriş adresini kullanır. Yönetim konsolu iki adreste de kapalı kalır (G-144). DevOps sorumlusu kayıt değerlerini hazırlar. Alan adı sorumlusu kayıtları `{{IDENTITY_DOMAIN}}` bölgesinde yazar. Kabul: her ortamda keşif belgesindeki `issuer` değeri ortamın giriş adresiyle aynıdır. Eski `id.` adı ve eski biçim yanıt vermez.",
   "rail": "R4 Keycloak",
   "priority": "MUST",
   "phase": "P7",
@@ -2022,7 +2022,7 @@
  {
   "id": "G-159",
   "title": "Platformla giriş: liste veriden gelir",
-  "detail": "Kullanıcı birçok platformla oturum açabilir. Örnekler Google, Facebook, LinkedIn ve X'tir. Platform sayısı sınırlı değildir. Her platform Keycloak'ta bir kimlik sağlayıcı kaydıdır. Kayıtlar sürümlü veri dosyasından yüklenir. Giriş ekranındaki düğmeler bu kayıtlardan çizilir. Kodda platform listesi yoktur. Tarayıcı önce platformun kendi adresine gider. Örneğin Google için adres `accounts.google.com` olur. Platform işini bitirince tarayıcı `https://api.login.{{BRAND_DOMAIN}}/realms/<realm>/broker/<platform>/endpoint` yoluna döner. Bu dönüş adresi platformun panelinde tam adres olarak kayıtlıdır. Platformun gizli anahtarı veri dosyasına yazılmaz, sır deposundan gelir. Kabul: yeni bir platform yalnız veri kaydıyla açılır, kod değişmez. Kapatılan platformun düğmesi kaybolur. Bilinmeyen dönüş adresi reddedilir.",
+  "detail": "Kullanıcı birçok platformla oturum açabilir. Örnekler Google, Facebook, LinkedIn ve X'tir. Platform sayısı sınırlı değildir. Her platform Keycloak'ta bir kimlik sağlayıcı kaydıdır. Kayıtlar sürümlü veri dosyasından yüklenir. Giriş ekranındaki düğmeler bu kayıtlardan çizilir. Kodda platform listesi yoktur. Tarayıcı önce platformun kendi adresine gider. Örneğin Google için adres `accounts.google.com` olur. Platform işini bitirince tarayıcı `https://login.{{IDENTITY_DOMAIN}}/realms/<realm>/broker/<platform>/endpoint` yoluna döner. Bu dönüş adresi platformun panelinde tam adres olarak kayıtlıdır. Platformun gizli anahtarı veri dosyasına yazılmaz, sır deposundan gelir. Kabul: yeni bir platform yalnız veri kaydıyla açılır, kod değişmez. Kapatılan platformun düğmesi kaybolur. Bilinmeyen dönüş adresi reddedilir.",
   "rail": "R4 Keycloak",
   "priority": "MUST",
   "phase": "P7",
@@ -2148,5 +2148,65 @@
   "phase": "P2",
   "source": "develop",
   "owner": "Platform ekibi + Frontend ekibi; Hukuk (şablon onayı)"
+ },
+ {
+  "id": "G-172",
+  "title": "corecore herkese açık paketler ve sürüm kuralı",
+  "detail": "corecore'un dış geliştiricinin kullanacağı paketleri herkese açık paket kayıt defterinde yayımlanır. İç paket `@platform/frappe-sdk` (G-68) bu iş için ayrı bir dış yüze ayrılır. Her paket anlamsal sürüm kuralına uyar. Büyük sürüm yalnız uyumsuz değişiklikte artar. Her sürümün değişiklik notu vardır. corecore'un kendi kodu MIT lisanslıdır (D-19). Paketler kayıt defterine yayımlanmadan önce dağıtım modeli kararı (K-65) kapanmış olur. Bağlı bileşenlerin lisansı değişmez. Kabul: yayımlanan her pakette sürüm numarası, değişiklik notu ve lisans dosyası bulunur. Lisans dosyası eksikse yayın adımı başarısız olur.",
+  "rail": "App çerçevesi",
+  "priority": "SHOULD",
+  "phase": "P5",
+  "source": "develop",
+  "owner": "Platform ekibi"
+ },
+ {
+  "id": "G-173",
+  "title": "corecore kararlı API sözleşmesi ve kullanımdan kaldırma kuralı",
+  "detail": "corecore dış geliştiriciye açtığı API'leri `kararlı` ve `deneysel` diye işaretler. Kararlı API bir büyük sürüm boyunca uyumsuz değişmez. Bir API kaldırılacaksa önce `kullanımdan kalkacak` olarak işaretlenir. Uyarı değişiklik notunda ve çalışma anında görünür. Kaldırma, bir sonraki büyük sürümde olur. Kabul: sözleşme testi kararlı API'lerin imzasını önceki sürümle karşılaştırır. Uyumsuz değişiklik büyük sürüm artmadan birleşemez.",
+  "rail": "App çerçevesi",
+  "priority": "SHOULD",
+  "phase": "P5",
+  "source": "develop",
+  "owner": "Platform ekibi"
+ },
+ {
+  "id": "G-174",
+  "title": "corecore genişletme noktaları",
+  "detail": "Dış geliştirici corecore'un çekirdek kodunu değiştirmeden uygulamasını ekler. Bunun için adı yazılı genişletme noktaları vardır. Örnekler menü kaydı, belge türü, yetki kuralı, olay dinleyici ve ayar sayfasıdır. Her genişletme noktasının girdisi, çıktısı ve hata davranışı belgelenir. Dış uygulama, yetki ve kiracı sınırını aşamaz. Kabul: örnek bir dış uygulama yalnız genişletme noktalarıyla kurulur. Çekirdek dosyaya dokunulmaz ve kiracı sınırı testi geçer.",
+  "rail": "App çerçevesi",
+  "priority": "SHOULD",
+  "phase": "P5",
+  "source": "develop",
+  "owner": "Platform ekibi"
+ },
+ {
+  "id": "G-175",
+  "title": "corecore.dev geliştirici belgeleri",
+  "detail": "`corecore.dev` adresinde dış geliştirici belgeleri yayımlanır. Belgeler hızlı başlangıç, API başvurusu, genişletme noktaları, sürüm ve uyumluluk tablosu ile güvenlik kurallarını içerir. API başvurusu koddan üretilir. Böylece belge ile kod ayrışmaz. Sayfalar 320 CSS px genişlikte okunur. Kabul: yeni bir geliştirici yalnız belgeye bakarak örnek uygulamayı (G-176) kurar. API başvurusunda kod ile belge arasındaki fark CI'da hata verir.",
+  "rail": "App çerçevesi",
+  "priority": "SHOULD",
+  "phase": "P5",
+  "source": "develop",
+  "owner": "Platform ekibi"
+ },
+ {
+  "id": "G-176",
+  "title": "corecore örnek uygulama",
+  "detail": "Depoda dış geliştiricinin kopyalayıp başlayacağı küçük bir örnek uygulama bulunur. Örnek, kimlik doğrulamayı, bir belge türünü, bir yetki kuralını ve bir arayüz ekranını gösterir. Örnek her corecore sürümüyle CI'da derlenir ve test edilir. Kabul: örnek uygulama temiz bir ortamda belgedeki adımlarla kurulur ve testleri geçer. Bir corecore değişikliği örneği bozarsa CI başarısız olur.",
+  "rail": "App çerçevesi",
+  "priority": "SHOULD",
+  "phase": "P5",
+  "source": "develop",
+  "owner": "Platform ekibi"
+ },
+ {
+  "id": "G-177",
+  "title": "Dış geliştirici uygulamasını yayınlama yolu",
+  "detail": "Dış geliştirici uygulamasını corecore üzerinde yayınlamanın yazılı bir yolu vardır. Yol sırayla şunları içerir: uygulamanın bildirimi, otomatik güvenlik ve uyumluluk denetimi, insan incelemesi, sürüm kaydı ve geri çekme. Bildirim uygulamanın istediği izinleri açıkça yazar. Onaylanmamış uygulama kiracıya kurulamaz. Satış, gelir paylaşımı ve ticari koşullar bu gereksinimin dışındadır. Bu konular proje sahibi kararıdır. Kabul: örnek uygulama (G-176) bu yoldan geçer. İzin bildirimi eksik olan uygulama reddedilir.",
+  "rail": "App çerçevesi",
+  "priority": "SHOULD",
+  "phase": "P5",
+  "source": "develop",
+  "owner": "Platform ekibi"
  }
 ]

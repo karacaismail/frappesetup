@@ -1,4 +1,5 @@
-import { parseBrand, fillBrand, fillBrandData } from '../src/lib/brand.mjs';
+import { readBrand } from '../src/lib/brand-file.mjs';
+import { fillBrand, fillBrandData } from '../src/lib/brand.mjs';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -8,7 +9,7 @@ import { test, expect } from '@playwright/test';
 // İçerik tutarlılığı (rapor E-15): gereksinim JSON'u, fazlar, açık kararlar ve markdown sayfaları aynı karar setine
 // bağlı kalmalı. Tarayıcı gerektirmez; tek projede koşar.
 const root = new URL('../', import.meta.url);
-const brand = parseBrand(readFileSync(new URL('backend/brand.env', root), 'utf8'));
+const brand = readBrand(root);
 const domainPattern = brand.BRAND_DOMAIN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const read = (p: string) => readFileSync(new URL(p, root), 'utf8');
 type Req = { id: string; title: string; detail: string; rail: string; priority: string; phase: string; source: string; owner?: string };
@@ -824,7 +825,9 @@ test.describe('content consistency', () => {
     expect(g116.detail).not.toMatch(/Anthropic/i);
 
     const g171 = reqs.find((r) => r.id === 'G-171')!;
-    expect(reqs.at(-1)?.id, 'G-171 listenin sonunda olmalı').toBe('G-171');
+    // Yeni kalem listenin sonuna eklenir (AJA-4532: G-172..G-177 G-171'den sonra gelir).
+    expect(reqs.at(-1)?.id, 'G-171 sonrası yalnız yeni G kalemleri gelir').toMatch(/^G-\d+$/);
+    expect(reqs.findIndex((r) => r.id === 'G-171'), 'G-171 G-170 kalemini izler').toBe(reqs.findIndex((r) => r.id === 'G-170') + 1);
     expect(g171.priority).toBe('SHOULD');
     expect(g171.phase).toBe('P2');
     expect(g171.rail).toBe('Çapraz');

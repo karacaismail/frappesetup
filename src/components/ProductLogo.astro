@@ -1,0 +1,123 @@
+---
+// Product logo embed (AJA-4308). The SVG plays through its own script inside <object>. The <img> fallback shows
+// the resting brand view where the object does not load; pictures never run scripts. The file is never pasted
+// into the page: copies would share element ids and break its script. The letters are pastel, so the surface
+// stays dark in both themes (--fs-logo-surface). The file is regenerated from the logo work outside the
+// repository and is never edited by hand.
+//
+// The motion starts by itself and runs for longer than five seconds, so a button pauses and restarts it
+// (WCAG 2.2.2). The button stays disabled and invisible until the logo script is ready, so it never shows for
+// the <img> fallback or without JavaScript. With reduced motion the logo rests and the button offers to play.
+// Chromium and WebKit make an <object> with a document a tab stop; the picture is not a control, so it is skipped.
+import { PRODUCT_NAME } from '../data/site';
+
+// Canvas of public/brand/idp-pass-logo.svg (viewBox -210 -80 420 160): keeps the box ratio before the file loads.
+const LOGO = { path: 'brand/idp-pass-logo.svg', width: 420, height: 160 };
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const src = `${base}/${LOGO.path}`;
+const name = `${PRODUCT_NAME} logosu`;
+const ratio = `${LOGO.width} / ${LOGO.height}`;
+---
+
+<div class="product-logo">
+  <object
+    type="image/svg+xml"
+    data={src}
+    role="img"
+    aria-label={name}
+    tabindex="-1"
+    width={LOGO.width}
+    height={LOGO.height}
+    style={{ aspectRatio: ratio }}
+  >
+    <!-- Lazy: the fallback is not rendered while the object shows the file, so the file is fetched once. -->
+    <img src={src} alt={name} width={LOGO.width} height={LOGO.height} loading="lazy" decoding="async" />
+  </object>
+  <button type="button" class="logo-toggle" data-ready="false" disabled>Logoyu durdur</button>
+</div>
+
+<script>
+  type LogoDemo = { play(): void; pause(): void; state(): { playing: boolean } };
+  const LABELS = { playing: 'Logoyu durdur', paused: 'Logoyu oynat' };
+
+  for (const surface of document.querySelectorAll<HTMLElement>('.product-logo')) {
+    const object = surface.querySelector('object');
+    const button = surface.querySelector<HTMLButtonElement>('.logo-toggle');
+    if (!object || !button) continue;
+    // The SVG document shares the page origin; its script defines window.logoDemo when it has run.
+    const demo = () => (object.contentDocument?.defaultView as (Window & { logoDemo?: LogoDemo }) | null)?.logoDemo;
+    const paint = () => {
+      const logo = demo();
+      button.disabled = !logo;
+      button.dataset.ready = String(!!logo);
+      if (logo) button.textContent = logo.state().playing ? LABELS.playing : LABELS.paused;
+    };
+    button.addEventListener('click', () => {
+      const logo = demo();
+      if (!logo) return;
+      if (logo.state().playing) logo.pause();
+      else logo.play();
+      paint();
+    });
+    // The object may have loaded before this module ran: paint now and again on load.
+    object.addEventListener('load', paint);
+    // The logo follows the motion setting by itself; the label follows it after that change.
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => requestAnimationFrame(paint));
+    paint();
+  }
+</script>
+
+<style>
+  .product-logo {
+    display: grid;
+    justify-items: center;
+    gap: var(--mantine-spacing-sm);
+    margin: var(--mantine-spacing-md) 0 var(--mantine-spacing-lg);
+    padding: var(--mantine-spacing-lg);
+    border-radius: var(--mantine-radius-md);
+    background: var(--fs-logo-surface);
+  }
+  .product-logo object,
+  .product-logo img {
+    display: block;
+    width: 100%;
+    max-width: var(--fs-logo-max);
+    height: auto;
+  }
+  .logo-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--fs-hit);
+    padding: var(--fs-control-pad-block) var(--fs-control-pad-inline);
+    border: 0;
+    border-radius: var(--mantine-radius-md);
+    background: var(--fs-logo-control);
+    box-shadow: var(--fs-logo-control-edge);
+    color: var(--fs-logo-ink);
+    font: inherit;
+    font-weight: var(--fs-weight-strong);
+    font-size: var(--mantine-font-size-sm);
+    cursor: pointer;
+    transition: background-color var(--fs-dur) var(--fs-ease);
+  }
+  /* Space stays reserved while the logo loads, so the page does not jump when the button appears. */
+  .logo-toggle[data-ready='false'] {
+    visibility: hidden;
+  }
+  .logo-toggle:hover:not(:disabled) {
+    background: var(--fs-logo-control-hover);
+  }
+  /* One focus mark that does not enclose the button: a straight underline under its label. */
+  .logo-toggle:focus-visible {
+    outline: none;
+    text-decoration: underline;
+    text-decoration-color: var(--fs-logo-focus);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+  @media (forced-colors: active) {
+    .logo-toggle:focus-visible {
+      outline: 2px solid CanvasText;
+    }
+  }
+</style>

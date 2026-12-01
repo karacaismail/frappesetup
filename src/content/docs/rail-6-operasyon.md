@@ -166,7 +166,8 @@ Colima yalnız geliştirme içindir. Colima, geliştiricinin yerel bilgisayarın
 
 | Ad | alpha | prod |
 | --- | --- | --- |
-| {{PRODUCT_NAME}} (Keycloak) | `api.login.alpha.{{BRAND_DOMAIN}}` | `api.login.{{BRAND_DOMAIN}}` |
+| {{PRODUCT_NAME}} (Keycloak) | `login.alpha.{{IDENTITY_DOMAIN}}` | `login.{{IDENTITY_DOMAIN}}` |
+| {{PRODUCT_NAME}} geçidi | `api.alpha.{{IDENTITY_DOMAIN}}` | `api.{{IDENTITY_DOMAIN}}` |
 | Press | `press.alpha.{{BRAND_DOMAIN}}` | `press.{{BRAND_DOMAIN}}` |
 | Kiracı | `<kiracı>.app.alpha.{{BRAND_DOMAIN}}` | `<kiracı>.app.{{BRAND_DOMAIN}}` |
 | Panel | `https://<kiracı>/panel` | `https://<kiracı>/panel` |

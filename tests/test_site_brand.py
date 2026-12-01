@@ -46,12 +46,35 @@ class SiteBrandTests(unittest.TestCase):
                     hits.append(f"{path}:{number}")
         self.assertEqual(hits, [], "Use a name-independent phrase such as 'ürününü': " + ", ".join(hits))
 
+    def test_logo_file_is_excluded_and_site_never_writes_the_drawn_name(self):
+        """The logo draws its own name, so the file is excluded. Site text names it only through the setting."""
+        root, files = scanner.tracked_files()
+        rel = "public/brand/idp-pass-logo.svg"
+        self.assertIn(rel, files)
+        title = re.search(r"<title[^>]*>([^<]+)</title>", (root / rel).read_text(encoding="utf-8"))
+        self.assertIsNotNone(title)
+        # Scan as if the setting held the name the logo draws.
+        values = dict(scanner.read_brand(scanner.BRAND_ENV), PRODUCT_NAME=title.group(1))
+        entries = scanner.read_exclusions(scanner.EXCLUSIONS)
+        self.assertEqual(scanner.find_hits(root, [rel], values, entries), [])
+        site = [path for path in files if path.startswith(("src/", "scripts/", "tests/", "public/"))]
+        self.assertEqual(scanner.find_hits(root, site, values, entries), [])
+
     def test_site_has_no_hardcoded_brand(self):
         root, files = scanner.tracked_files()
         files = [path for path in files if path.startswith(("src/", "scripts/", "tests/"))]
         hits = scanner.find_hits(root, files, scanner.read_brand(scanner.BRAND_ENV),
                                  scanner.read_exclusions(scanner.EXCLUSIONS))
         self.assertEqual(hits, [])
+
+    def test_previous_name_is_gone_outside_history(self):
+        # History files keep the old name. The setting file itself must not keep it.
+        previous = " ".join(["AtonotA", "Login"])
+        root, files = scanner.tracked_files()
+        setting = scanner.BRAND_ENV.relative_to(root).as_posix()
+        entries = [entry for entry in scanner.read_exclusions(scanner.EXCLUSIONS) if entry[0] != setting]
+        hits = scanner.find_hits(root, files, {key: previous for key in scanner.KEYS}, entries)
+        self.assertEqual(hits, [], "Eski ad hâlâ geçiyor: " + ", ".join(hits))
 
 
 if __name__ == "__main__":

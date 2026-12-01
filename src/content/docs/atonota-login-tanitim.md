@@ -63,7 +63,7 @@ Bu özellikler yapılmadı. Ürün bunları bugün sunmaz.
 
 | Özellik | Kimlik | Neden henüz yok? |
 | --- | --- | --- |
-| `api.login.{{BRAND_DOMAIN}}` adresinden giriş | G-158 | DNS kaydı ve canlı adres denemesi yapılmadı. |
+| `login.{{IDENTITY_DOMAIN}}` adresinden giriş | G-158 | DNS kaydı ve canlı adres denemesi yapılmadı. |
 | Facebook ve X ile giriş | G-159 | Bu iki platform e-postanın doğrulandığını bildirmez. Ek denetim yazılmadı. |
 | Gerçek platform hesapları | G-159 | DevOps sorumlusu platform panellerinde istemci açmadı. |
 | Şirket alan adının DNS ile denetlenmesi | G-160 | Bu kod yazılmadı. |
