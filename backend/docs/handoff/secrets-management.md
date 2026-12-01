@@ -51,3 +51,7 @@ Kanıt, korunan alanları ve 90 günlük yenileme planını gösterir.
 Kanıtta sır değeri yer almaz.
 
 Bu not doğrulama adımlarını kaydeder. Hazırlık ortamındaki deneme bekliyor.
+
+## Yazışma kanalı
+
+Ortak işlerde ekip proje Telegram grubunda yazışır. Bu kural 26 Kasım 2026 Perşembe günü konuldu. Grubun adresi ve kişi adları depoya yazılmaz.

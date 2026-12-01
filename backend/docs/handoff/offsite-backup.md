@@ -86,3 +86,7 @@ G-49 kanıtı anahtar biçimini ve geri yükleme sonucunu içerir.
 Press veritabanı yedeği iki konumda ve kiracı yedeklerinden ayrı görünür.
 
 Bu not doğrulama adımlarını kaydeder. Deneme ortamındaki deneme bekliyor.
+
+## Yazışma kanalı
+
+Ortak işlerde ekip proje Telegram grubunda yazışır. Bu kural 26 Kasım 2026 Perşembe günü konuldu. Grubun adresi ve kişi adları depoya yazılmaz.

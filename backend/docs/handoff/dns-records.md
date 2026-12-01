@@ -75,3 +75,7 @@ Kanıt, `app.atonota.net` için NS sorgusunun Route 53'ü gösterdiğini içerir
 Hüseyin Cengiz o aşamada kiracı alt adreslerini kapsayan sertifikayı da doğrular.
 
 Bu not uygulama adımlarını kaydeder. Canlı uygulama bekliyor.
+
+## Yazışma kanalı
+
+Ortak işlerde ekip proje Telegram grubunda yazışır. Bu kural 26 Kasım 2026 Perşembe günü konuldu. Grubun adresi ve kişi adları depoya yazılmaz.
