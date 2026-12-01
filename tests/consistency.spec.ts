@@ -559,7 +559,7 @@ test.describe('content consistency', () => {
     // Mimari karar (AJA-3554): deneme ilk anahtar kaydını istemez; kapı P7'de gelir, o güne kadar açık risk vardır.
     expect(g163.title).toBe('Güçlü giriş, kurtarma, cihaz ve çıkış');
     expect(g163.phase).toBe('P7');
-    expect(g163.detail).toContain('Açık risk:');
+    expect(g163.detail).toMatch(/açık bir risk vardır/);
     expect(g163.detail).toMatch(/Deneme başlarken ilk anahtar kaydı istenmez/);
     expect(g163.detail).toMatch(/yalnız parolayla çalışır/);
     for (const gate of ['ödeme bilgisi', 'ücretli plan', 'üye daveti', 'rol verme', 'API anahtarı', 'site silme', 'takım devri'])
