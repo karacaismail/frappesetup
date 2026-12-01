@@ -2,7 +2,8 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    # A push to backend runs the gate only. Publishing stays on main: see the ref conditions below.
+    branches: [main, backend]
   workflow_dispatch:
     inputs:
       visual_baseline:
@@ -14,7 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  # Yayın kuyruğu yalnız main'de ortaktır: dal üzerindeki elle koşular bekleyen bir main dağıtımını iptal ettiremez.
+  # Only main shares the publishing queue. A backend push and a manual run on a branch get their own
+  # group per ref, so they cannot cancel a pending main deployment.
   group: ${{ github.ref == 'refs/heads/main' && !inputs.visual_baseline && 'pages' || format('gate-{0}', github.ref) }}
   cancel-in-progress: false
 
@@ -22,6 +24,39 @@ concurrency:
 # Pages artifact'ı yalnız bütün testler geçince ve test edilen aynı dist'ten yüklenir.
 # visual_baseline kipinde yalnız visual-baseline işi koşar.
 jobs:
+  comment-language:
+    if: ${{ !inputs.visual_baseline }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history, so the previous commit and the merge base are available.
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: comment-language tests
+        run: npm run test:comments
+
+      # A push is compared with the previous commit. When that commit is gone
+      # (a force-push), main checks at least its last commit. Other refs are
+      # compared with the merge base of origin/main.
+      - name: New comments are in English (changed lines only)
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            npm run lint:comments -- --base "$BEFORE"
+          elif [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+            echo "::warning::The previous commit is not available. Only the last commit is checked."
+            npm run lint:comments -- --base HEAD^
+          else
+            npm run lint:comments -- --merge-base-with origin/main
+          fi
+
   press-ai:
     if: ${{ !inputs.visual_baseline }}
     runs-on: ubuntu-24.04
@@ -37,6 +72,9 @@ jobs:
       # Jenkins dağıtım hattının sürüm ve sunucu betiği testleri (backend/deploy). Yalnız stdlib ve GNU araçları.
       - name: deploy gate (release manifest + remote scripts)
         run: python3 -I -m unittest discover -s backend/deploy/tests -v
+      # Turkish code comment counter: fails when a folder has more Turkish comments than the baseline.
+      - name: Turkish comment gate (count must not exceed the baseline)
+        run: python3 -I -m unittest discover -s tests -p test_turkish_comments.py -v
 
   dist:
     if: ${{ !inputs.visual_baseline }}
@@ -83,7 +121,10 @@ jobs:
           name: dist
           path: dist/
       - uses: ./.github/actions/playwright-browsers
-      - name: Playwright gate (Chromium, Firefox, WebKit, iPhone 13 × 320–1366), parça ${{ matrix.shard }}/4
+      - name: Marka ayarı ve diyagram kontrolü
+        if: matrix.shard == 1
+        run: npm run test:brand-build
+      - name: Playwright gate (Chromium, WebKit, iPhone 13 × 320–1366), parça ${{ matrix.shard }}/4
         env:
           PW_BLOB: '1'
         run: npx playwright test --shard=${{ matrix.shard }}/4
@@ -96,7 +137,7 @@ jobs:
 
   build:
     name: Build and test
-    needs: [press-ai, dist, e2e]
+    needs: [comment-language, press-ai, dist, e2e]
     if: ${{ always() && !inputs.visual_baseline }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -130,7 +171,7 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "press-ai, dist, e2e: $RESULTS"
+          echo "comment-language, press-ai, dist, e2e: $RESULTS"
           for r in $RESULTS; do
             if [ "$r" != "success" ]; then
               echo "::error::Bir iş başarısız, iptal ya da atlandı: $r"
@@ -181,7 +222,7 @@ jobs:
   deploy:
     name: Deploy
     needs: build
-    # Yalnız main'den ve referans üretim modu dışında yayın yapılır; dal üzerinde elle tetikleme yalnız kapıyı koşar.
+    # Publishing runs only on main and outside the baseline mode. A backend push and a manual run on a branch run the gate only.
     if: ${{ github.ref == 'refs/heads/main' && !inputs.visual_baseline }}
     runs-on: ubuntu-latest
     permissions:

@@ -41,16 +41,16 @@ interface ShellProps {
   children?: ReactNode;
 }
 
-// Yerleşim sabitleri (px): AppShell bunları CSS değişkenlerine çevirir; global.css --fs-header-h ile eşleşir.
-// Kabuk JS bütçesi (AGENTS.md): yalnız kabuğun gerçekten gerektirdiği Mantine bileşenleri kullanılır; gezinme bağlantısı
-// ve simge düğmeleri sade öğelerdir ve aynı tokenlarla global.css'te çizilir (Tooltip/ScrollArea/NavLink/ActionIcon yok).
+// Layout constants (px): AppShell turns them into CSS variables; matches --fs-header-h in global.css.
+// Shell JS budget (AGENTS.md): only the Mantine components the shell really needs are used; navigation links
+// and icon buttons are plain elements drawn in global.css with the same tokens (no Tooltip/ScrollArea/NavLink/ActionIcon).
 const HEADER_HEIGHT = 60;
 const NAVBAR_WIDTH = 280;
 const ASIDE_WIDTH = 248;
 
 function ColorSchemeToggle() {
   const { setColorScheme } = useMantineColorScheme();
-  // 'auto' tercih (kayıt yok) işletim sistemi şemasına çözülür; ilk değer efektte okunur, SSR çıktısıyla aynı başlar.
+  // An 'auto' preference (nothing saved) resolves to the operating system scheme; the first value is read in the effect and starts the same as the SSR output.
   const computed = useComputedColorScheme('light', { getInitialValueInEffect: true });
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -62,6 +62,7 @@ function ColorSchemeToggle() {
       className="icon-btn"
       aria-label={label}
       title={label}
+      disabled={!mounted}
       data-testid="color-scheme-toggle"
       onClick={() => setColorScheme(dark ? 'light' : 'dark')}
     >
@@ -70,8 +71,8 @@ function ColorSchemeToggle() {
   );
 }
 
-// Sayfadaki h2'leri izler; okuma çizgisini (başlık altı) geçen son bölümü "Bu sayfada" listesinde vurgular.
-// Kaydırma tabanlı ve deterministiktir (IntersectionObserver'ın tarayıcılar arası ilk-geri çağrı farkları yok).
+// Watches the h2 elements on the page; highlights in the "Bu sayfada" list the last section that has passed the reading line (below the header).
+// Scroll-based and deterministic (no cross-browser differences in the first IntersectionObserver callback).
 function useScrollSpy(slugs: string[]) {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
@@ -111,18 +112,20 @@ function useScrollSpy(slugs: string[]) {
   return active;
 }
 
-// Kenar çubuğu sarmalayıcı grubu: gerçek <button> (klavyeyle odaklanır/açılır) + aria-expanded; Mantine bileşeni yok.
+// Sidebar collapsible group: a real <button> (focusable and opened with the keyboard) + aria-expanded; no Mantine component.
 function CollapsibleGroup({
   id,
   label,
   icon,
   defaultOpened,
+  ready,
   children,
 }: {
   id: string;
   label: string;
   icon: string;
   defaultOpened: boolean;
+  ready: boolean;
   children: ReactNode;
 }) {
   const [opened, setOpened] = useState(defaultOpened);
@@ -133,6 +136,7 @@ function CollapsibleGroup({
       <button
         type="button"
         className="nav-link nav-wrapper"
+        disabled={!ready}
         aria-expanded={opened}
         aria-controls={panelId}
         data-testid={`nav-wrapper-${id}`}
@@ -142,7 +146,7 @@ function CollapsibleGroup({
         <span className="nav-link-label">{label}</span>
         <IconChevronDown size={18} aria-hidden className="nav-wrapper-chevron" />
       </button>
-      <div id={panelId} hidden={!opened} className="nav-wrapper-panel">
+      <div id={panelId} hidden={!opened} role="group" aria-label={label} className="nav-wrapper-panel">
         <Stack gap={2}>{children}</Stack>
       </div>
     </>
@@ -151,9 +155,11 @@ function CollapsibleGroup({
 
 function ShellInner({ nav, current, homeHref, repoUrl, headings = [], asOf, children }: ShellProps) {
   const [opened, { toggle, close }] = useDisclosure(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const navRef = useRef<HTMLDivElement>(null);
-  // Etkin bölüm bağlantısı gezinme listesinin görünür alanında değilse yalnız liste kaydırılır (odak ve sayfa
-  // kaydırması değişmez); mobil çekmece açılınca da aynı denetim yapılır.
+  // If the active section link is not in the visible area of the navigation list, only the list is scrolled (focus and page
+  // scroll do not change); the same check runs when the mobile drawer opens.
   useEffect(() => {
     const nav = navRef.current;
     const active = nav?.querySelector<HTMLElement>('.nav-link[data-active]');
@@ -216,6 +222,7 @@ function ShellInner({ nav, current, homeHref, repoUrl, headings = [], asOf, chil
               className="burger"
               opened={opened}
               onClick={toggle}
+              disabled={!ready}
               hiddenFrom="md"
               size="sm"
               aria-label={opened ? 'Menüyü kapat' : 'Menüyü aç'}
@@ -254,6 +261,7 @@ function ShellInner({ nav, current, homeHref, repoUrl, headings = [], asOf, chil
                     label={group}
                     icon={wrapperIcon}
                     defaultOpened={items.some((item) => item.href === current)}
+                    ready={ready}
                   >
                     {items.map(renderLink)}
                   </CollapsibleGroup>
