@@ -2,6 +2,24 @@
 
 Frappe üzerinde çok kiracılı SaaS için **mimari karar çerçevesi ve yol haritası** — Press kontrol düzlemi (Frappe 16), ERPNext v16 müşteri siteleri, Keycloak kimlik, Ant Design tabanlı headless React panel, sağlayıcıdan bağımsız MCP ve AI katmanı ve superadmin operasyon düzlemi. On sabit karar, altı ray, ürün sözleşmeleri (kalite kuralları, URL ve paylaşım, ölçüm, yardım ve tur, KVKK ve VERBİS), 221 numaralı gereksinim (G-1..G-177, SA-1..SA-44) ve sekiz fazlı yol haritası. SaaS henüz kurulmadı: sayfalardaki kontroller tasarım sözleşmesidir, uygulanmış güvenlik sayılmaz.
 
+Bu kurallarla kurulan ürünün adı corecore olur. Ad tamamen küçük harfle yazılır. Proje sahibi bu tanımı 30 Kasım 2026 Pazartesi günü verdi.
+
+corecore, SaaS uygulamaları yazmak için bir SDK'dır. SaaS, internetten hizmet olarak satılan ve kullanılan yazılımdır. SDK, geliştiricilerin kendi yazılımını kurduğu araç takımıdır. Bu araç takımını biz kullanırız. Dış geliştiriciler de kullanır.
+
+corecore şöyle çalışır:
+
+- Backend, verileri ve iş kurallarını tutan sunucu tarafıdır. corecore backend için Frappe 16 kullanır. Frappe, uygulama yazmaya yarayan açık kaynak bir yazılımdır.
+- Press, Frappe sitelerini yöneten bir Frappe uygulamasıdır. Press kiracı sitelerini, planları ve faturaları yönetir. Kiracı, ürünü kullanan müşteri şirkettir.
+- Her kiracının kendi Frappe sitesi ve kendi veritabanı olur.
+- Son kullanıcılar yalnız ayrı React panelini görür. React, web ekranı yazmaya yarayan bir araçtır.
+- Panel tamamen headless yazılır. Headless, arayüzün backend'den ayrı yazılması demektir. Panel backend ile yalnız API üzerinden konuşur. API, yazılımların birbiriyle konuştuğu kapıdır.
+- Operatör, platformu işleten ekip üyesidir. Operatörler MVP'de Frappe Desk ekranını kullanır. MVP, ürünün ilk kullanılabilir sürümüdür. Frappe Desk, Frappe'nin hazır yönetim ekranıdır. Operatör paneli MVP'den sonraki hedeftir.
+- corecore varsayılan giriş yöntemini ayrı bir kimlik ürününden alır. Varsayılan yöntem, başka bir seçim yapılmazsa kullanılan yöntemdir. Kimlik ürünü Keycloak üzerine kurulu bir SaaS uygulamasıdır. Ayrıntılar [kimlik ürünü sayfasındadır](https://karacaismail.github.io/frappesetup/atonota-login/).
+
+İki ürün tasarım gereği birbirine bağlıdır. corecore girişi kimlik ürününden alır. Kimlik ürününün Frappe parçası da corecore ile yazılır. Bu parça, Keycloak tarafında olmayan işleri yapar.
+
+corecore ile yazılan ilk uygulama HRMS TR olur. HRMS TR bir insan kaynakları uygulamasıdır. corecore'un kendi kodu MIT lisanslıdır. MIT, kodu kullanmaya ve değiştirmeye izin veren açık kaynak lisansıdır. Bağlı bileşenler kendi lisansını korur. Dağıtım modeli henüz açık karardır. Dağıtım modeli, aracın geliştiriciye hangi yolla verileceğidir.
+
 Yayın: **https://karacaismail.github.io/frappesetup/**
 
 ## Yığın
