@@ -4,13 +4,15 @@
 # JSON dosyasında "::/alan/alt-alan" yalnız belirtilen metin alanını dışarıda bırakır.
 # Listedeki bir yol artık yoksa test düşer.
 # Test: backend/deploy/tests/test_brand_hardcode.py
+# Bu yollarda eski ürün adı yazılmaz. Test: backend/deploy/tests/test_old_brand_name.py
 backend/brand.env  # Tek kaynak. Değerler burada yazılıdır.
-backend/PROJECT-RECORD.md  # Proje kaydı. Eski kararlar o günkü adla kalır.
-docs/standartlar/KARARLAR.md  # Karar kaydı. Eski kararlar o günkü adla kalır.
-backend/docs/decisions/  # Mimari karar kayıtları.
-backend/docs/handoff/  # Devir belgeleri.
-src/content/docs/acik-kararlar.md  # Açık kararlar kaydı.
-src/content/docs/karar-katalogu.md  # Karar kataloğu.
-src/content/docs/izlenebilirlik.md  # İzlenebilirlik kaydı.
+backend/PROJECT-RECORD.md  # Proje kaydı. Kayıt ürün adını ve o günkü adresleri yazar.
+docs/standartlar/KARARLAR.md  # Karar kaydı. Kayıt ürün adını ve o günkü adresleri yazar.
+backend/docs/decisions/  # Mimari karar kayıtları. Kayıtlar ürün adını yazar.
+backend/docs/handoff/  # Devir belgeleri. Belgeler ürün adını ve sunucu adreslerini yazar.
+src/content/docs/acik-kararlar.md  # Açık kararlar kaydı. Kayıt ürün adını ve o günkü adresleri yazar.
+src/content/docs/karar-katalogu.md  # Karar kataloğu. Katalog ürün adını yazar.
+src/content/docs/izlenebilirlik.md  # İzlenebilirlik kaydı. Kayıt o günkü kiracı adresini yazar.
 src/data/task-board.json::/audit/note  # İlk denetimin notu o günkü adı korur.
-src/data/task-board.json::/update/note  # Geçmiş güncelleme notu o günkü adı korur.
+src/data/task-board.json::/update/note  # Geçmiş güncelleme notu ürün adını yazar.
+public/brand/idp-pass-logo.svg  # Logo dosyası. Logo ürün adını kendi harfleriyle çizer.

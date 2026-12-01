@@ -1,4 +1,5 @@
-import { parseBrand, fillBrand, fillBrandData } from '../src/lib/brand.mjs';
+import { readBrand } from '../src/lib/brand-file.mjs';
+import { fillBrand, fillBrandData } from '../src/lib/brand.mjs';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -8,7 +9,7 @@ import { test, expect } from '@playwright/test';
 // İçerik tutarlılığı (rapor E-15): gereksinim JSON'u, fazlar, açık kararlar ve markdown sayfaları aynı karar setine
 // bağlı kalmalı. Tarayıcı gerektirmez; tek projede koşar.
 const root = new URL('../', import.meta.url);
-const brand = parseBrand(readFileSync(new URL('backend/brand.env', root), 'utf8'));
+const brand = readBrand(root);
 const domainPattern = brand.BRAND_DOMAIN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const read = (p: string) => readFileSync(new URL(p, root), 'utf8');
 type Req = { id: string; title: string; detail: string; rail: string; priority: string; phase: string; source: string; owner?: string };
@@ -33,6 +34,20 @@ type TaskBoard = {
 };
 const decisionRows = docs.flatMap(({ text }) => [...text.matchAll(/^\| (K-\d+) \|.*$/gm)]);
 const RAILS = ['R1 Press', 'R2 Frappe yapılandırma', 'R2 Frappe geliştirme', 'R3 Frontend', 'R4 Keycloak', 'R5 AI', 'Shell', 'App çerçevesi', 'Çapraz', 'R6 Operasyon düzlemi'];
+
+// Backend kanıtı metafrappe/backend deposundadır (AJA-5308). Yol "metafrappe/backend:<depo içi yol>" biçimindedir.
+// Site dosyaların listesini src/data/backend-sources.json içinde tutar. Test bu listeye bakar ve ağa çıkmaz.
+// Yerel yol yalnız sitenin kendi dosyası olabilir. Eski backend ve press-ai klasörlerindeki yollar kabul edilmez.
+type BackendSources = { repository: string; ref: string; commit: string; files: string[] };
+const backendSources: BackendSources = JSON.parse(read('src/data/backend-sources.json'));
+const BACKEND_PREFIX = `${backendSources.repository}:`;
+const evidencePathProblems = (id: string, t: string): string[] => {
+  if (t.startsWith(BACKEND_PREFIX)) {
+    return backendSources.files.includes(t.slice(BACKEND_PREFIX.length)) ? [] : [`${id}: ${t} kaynak listesinde yok`];
+  }
+  if (/^(backend\/|packages\/press-ai\/)/.test(t)) return [`${id}: ${t} eski yol; ${BACKEND_PREFIX}<yol> yazın`];
+  return existsSync(new URL(t, root)) ? [] : [`${id}: test dosyası ${t} yok`];
+};
 
 // Git yardımcıları: kanıt commit'leri backend dalındadır; main dalına her yayın tek commit olarak girer.
 const cwd = fileURLToPath(root);
@@ -214,9 +229,9 @@ test.describe('content consistency', () => {
       expect(ev.commit, `${id} commit`).toMatch(/^[0-9a-f]{7,40}$/);
       shape.push(...releaseShape(id, ev.release));
       expect(ev.tests.length, `${id} test listesi boş`).toBeGreaterThan(0);
-      for (const t of ev.tests) expect(existsSync(new URL(t, root)), `${id} test dosyası ${t}`).toBe(true);
+      for (const t of ev.tests) shape.push(...evidencePathProblems(id, t));
     }
-    expect(shape, 'release biçimi').toEqual([]);
+    expect(shape, 'release ve test yolu biçimi').toEqual([]);
     // Kural metinleri iki sınırı açık söyler: "Bitti" yalnız yerel yığında geçti, canlı kabul "Sürüyor" kalır.
     expect(board.statuses.find((s) => s.id === 'done')!.rule).toContain('yalnız yerel yığında');
     expect(board.statuses.find((s) => s.id === 'in-progress')!.rule).toContain('canlı');
@@ -269,6 +284,26 @@ test.describe('content consistency', () => {
     }
   });
 
+  test('backend evidence names the new repository and a pinned source list (AJA-5308)', () => {
+    // Liste metafrappe/backend deposunun sabit bir commit'ini ve o commit'te var olan dosyaları taşır.
+    expect(backendSources.repository).toBe('metafrappe/backend');
+    expect(backendSources.ref).toBe('main');
+    expect(backendSources.commit).toMatch(/^[0-9a-f]{40}$/);
+    expect(backendSources.files, 'liste sıralı ve tekrarsız').toEqual([...new Set(backendSources.files)].sort());
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const used = new Set(
+      Object.values(board.items)
+        .flatMap((it) => it.evidence?.tests ?? [])
+        .filter((t) => t.startsWith(BACKEND_PREFIX))
+        .map((t) => t.slice(BACKEND_PREFIX.length)),
+    );
+    expect(used.size, 'en az bir backend kanıtı').toBeGreaterThan(0);
+    expect(backendSources.files.filter((f) => !used.has(f)), 'kullanılmayan liste kaydı').toEqual([]);
+    expect(evidencePathProblems('X', 'backend/apps/a/test_x.py')).toHaveLength(1);
+    expect(evidencePathProblems('X', `${BACKEND_PREFIX}apps/yok/test_x.py`)).toHaveLength(1);
+    expect(evidencePathProblems('X', 'tests/consistency.spec.ts')).toEqual([]);
+  });
+
   test('brand merge review preserves released product evidence and incomplete delivery', () => {
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     const product = board.items['G-157'];
@@ -277,8 +312,8 @@ test.describe('content consistency', () => {
       commit: '18a9fff8',
       release: { pr: 23, commit: '22e70ad7' },
       tests: [
-        'backend/identity/atonota_login/tests/test_product_boundary.py',
-        'backend/identity/keycloak/themes/atonota/test/tests/brand.spec.ts',
+        'metafrappe/backend:identity/atonota_login/tests/test_product_boundary.py',
+        'metafrappe/backend:identity/keycloak/themes/atonota/test/tests/brand.spec.ts',
       ],
     });
     expect.soft(board.update.note).toContain('Marka ayarı 30494610 birleşmesiyle geldi.');
@@ -428,8 +463,14 @@ test.describe('content consistency', () => {
 
   test('requirement ids are unique, contiguous and well formed', () => {
     expect(ids.size).toBe(reqs.length);
+    // Ayrılmış kimlik başka bir PR'da eklenir. Kalem gelene kadar seride boşluk sayılmaz.
+    // G-178: AJA-5398 (PR 139) beyaz etiket kalemi. AJA-5475 G-179 ve G-180 kimliklerini ondan sonra verdi.
+    const RESERVED = ['G-178'];
     for (const prefix of ['G', 'SA']) {
-      const nums = reqs.filter((r) => r.id.startsWith(`${prefix}-`)).map((r) => Number(r.id.split('-')[1])).sort((a, b) => a - b);
+      const present = reqs.filter((r) => r.id.startsWith(`${prefix}-`)).map((r) => Number(r.id.split('-')[1]));
+      const reserved = RESERVED.filter((id) => id.startsWith(`${prefix}-`)).map((id) => Number(id.split('-')[1]));
+      for (const n of reserved) expect(n, `${prefix}-${n} ayrılmış kimliği serinin içinde kalır`).toBeLessThan(Math.max(...present));
+      const nums = [...new Set([...present, ...reserved])].sort((a, b) => a - b);
       expect(nums, `${prefix} serisi boşluksuz`).toEqual(nums.map((_, i) => i + 1));
     }
     const phaseIds = new Set(phases.map((p) => p.id));
@@ -553,6 +594,20 @@ test.describe('content consistency', () => {
       expect(g79.detail, kept).toContain(kept);
   });
 
+  test('G-163 records the open risk of the trial path until the P7 gate (AJA-5055)', () => {
+    const g163 = reqs.find((r) => r.id === 'G-163')!;
+    // Mimari karar (AJA-3554): deneme ilk anahtar kaydını istemez; kapı P7'de gelir, o güne kadar açık risk vardır.
+    expect(g163.title).toBe('Güçlü giriş, kurtarma, cihaz ve çıkış');
+    expect(g163.phase).toBe('P7');
+    expect(g163.detail).toMatch(/açık bir risk vardır/);
+    expect(g163.detail).toMatch(/Deneme başlarken ilk anahtar kaydı istenmez/);
+    expect(g163.detail).toMatch(/yalnız parolayla çalışır/);
+    for (const gate of ['ödeme bilgisi', 'ücretli plan', 'üye daveti', 'rol verme', 'API anahtarı', 'site silme', 'takım devri'])
+      expect(g163.detail, gate).toContain(gate);
+    for (const kept of ['geçiş anahtarı', 'donanım anahtarı', 'Hesap kurtarma', 'Cihazı unutmak', 'Erişim belirteci', 'Frappe oturumlarını'])
+      expect(g163.detail, kept).toContain(kept);
+  });
+
   test('phase decisions from the evaluation report hold (Y-01, Y-02)', () => {
     const phaseOf = (id: string) => reqs.find((r) => r.id === id)!.phase;
     // P2 kabulü operasyon sitesi finans çekirdeğine dayanır: çekirdek P2'de, P6'da değil.
@@ -588,23 +643,10 @@ test.describe('content consistency', () => {
     expect(g169).toContain('Platform operatörü isteği onaylar.');
   });
 
-  test('26 November 2026 decisions are written in requirements and handoff notes (AJA-1070)', () => {
-    // Karar 5: her devir notu ortak kanalı "proje Telegram grubu" diye anar.
-    const handoffs = [
-      ...readdirSync(new URL('backend/docs/handoff/', root))
-        .filter((f) => f.endsWith('.md'))
-        .map((f) => `backend/docs/handoff/${f}`),
-      'backend/dev/press/provisioning-handoff.md',
-    ];
-    expect(handoffs.length).toBeGreaterThan(5);
-    for (const file of handoffs) expect(read(file), file).toContain('proje Telegram grubu');
+  test('26 November 2026 decisions are written in requirements and site pages (AJA-1070)', () => {
+    // Backend belgelerinin denetimi metafrappe/backend deposuna taşındı (AJA-5308).
+    // Orada deploy/tests/test_karar_2026_11_26.py dosyası devir notlarını ve dağıtım belgelerini denetler.
     // Karar 1: Google, Apple ve LinkedIn geliştirici hesaplarını hesap sorumlusu açar.
-    const social = read('backend/docs/handoff/atonota-login-platforms.md');
-    for (const platform of ['Google', 'Apple', 'LinkedIn']) {
-      const section = social.split(/^### /m).find((part) => part.startsWith(platform));
-      expect(section, platform).toBeTruthy();
-      expect(section!, platform).toContain('hesap sorumlusu');
-    }
     expect(read('src/content/docs/atonota-login.md')).toContain('hesap sorumlusu');
     // Karar 2: zamanlayıcı ve düzenli yedek yalnız sunucularda açılır.
     for (const id of ['G-5', 'G-114']) {
@@ -612,19 +654,9 @@ test.describe('content consistency', () => {
       expect(d, id).toContain('Frappe zamanlayıcısı ve düzenli yedek sunucularda açıktır');
       expect(d, id).toContain("Geliştirme Mac'inde zamanlanmış iş kurulmaz.");
     }
-    for (const file of ['backend/docs/dagitim/ortamlar.md', 'src/content/docs/rail-6-operasyon.md', 'backend/PROJECT-RECORD.md']) {
-      const text = read(file);
-      expect(text, file).toContain("Geliştirme Mac'inde zamanlanmış iş kurulmaz.");
-      expect(text, file).not.toContain('Düzenli yedek yoktur');
-    }
-    // Karar 3: prod ortamına yalnız deneme verisi girer.
-    const envs = read('backend/docs/dagitim/ortamlar.md');
-    expect(envs).toContain('prod ortamına yalnız deneme verisi girer.');
-    expect(envs).not.toMatch(/^\| prod \| Gerçek müşteri \|/m);
-    // Karar 4: IPv6 önce deneme sunucusunda, sonra prod'da (AJA-507).
-    for (const file of ['backend/docs/dagitim/ortamlar.md', 'backend/docs/handoff/canli-deneme-listesi.md']) {
-      expect(read(file), file).toContain('IPv6 ağ ayarı önce deneme sunucusunda yapılır. Sonuç doğrulanınca prod ortamına uygulanır (AJA-507).');
-    }
+    const ops = read('src/content/docs/rail-6-operasyon.md');
+    expect(ops).toContain("Geliştirme Mac'inde zamanlanmış iş kurulmaz.");
+    expect(ops).not.toContain('Düzenli yedek yoktur');
   });
 
   test('built pages have no table rows rendered as paragraphs', () => {
@@ -785,7 +817,7 @@ test.describe('content consistency', () => {
 
   test('README counts match the requirement data', () => {
     const readme = read('README.md');
-    const g = reqs.filter((r) => r.id.startsWith('G-')).length;
+    const g = Math.max(...reqs.filter((r) => r.id.startsWith('G-')).map((r) => Number(r.id.split('-')[1])));
     const sa = reqs.filter((r) => r.id.startsWith('SA-')).length;
     expect(readme).toContain(`${reqs.length} numaralı gereksinim (G-1..G-${g}, SA-1..SA-${sa})`);
     expect(readme).toContain(`${docs.length} bölüm`);
@@ -824,7 +856,9 @@ test.describe('content consistency', () => {
     expect(g116.detail).not.toMatch(/Anthropic/i);
 
     const g171 = reqs.find((r) => r.id === 'G-171')!;
-    expect(reqs.map((r) => r.id).slice(-3), 'G-171 yeni kalemlerden önce gelir; yeni kalemler sona eklenir').toEqual(['G-171', 'G-172', 'G-173']);
+    // Yeni kalem listenin sonuna eklenir (AJA-4532: G-172..G-177 G-171'den sonra gelir).
+    expect(reqs.at(-1)?.id, 'G-171 sonrası yalnız yeni G kalemleri gelir').toMatch(/^G-\d+$/);
+    expect(reqs.findIndex((r) => r.id === 'G-171'), 'G-171 G-170 kalemini izler').toBe(reqs.findIndex((r) => r.id === 'G-170') + 1);
     expect(g171.priority).toBe('SHOULD');
     expect(g171.phase).toBe('P2');
     expect(g171.rail).toBe('Çapraz');

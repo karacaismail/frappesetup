@@ -53,6 +53,16 @@
   --fs-control-lift: -1px;
   --fs-weight-strong: 600;
   --fs-weight-regular: 400;
+  /* Product logo: its pastel letters are drawn for a dark ground, so the surface and its pause button keep the
+     same dark look in both themes and the dark scheme below does not redefine them. The logo stays fluid up to its
+     own width cap. The focus mark on the dark surface is a light underline, never a ring. */
+  --fs-logo-surface: var(--mantine-color-dark-9);
+  --fs-logo-max: 26rem;
+  --fs-logo-ink: var(--mantine-color-dark-0);
+  --fs-logo-control: var(--mantine-color-dark-7);
+  --fs-logo-control-hover: var(--mantine-color-dark-6);
+  --fs-logo-control-edge: inset 0 0 0 1px var(--mantine-color-dark-4);
+  --fs-logo-focus: var(--mantine-color-sea-3);
 }
 
 @media (any-pointer: coarse) {

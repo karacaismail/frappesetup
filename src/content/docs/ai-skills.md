@@ -24,7 +24,7 @@ Kaynaklar `backend/PROJECT-RECORD.md` O-28, sözleşmenin 10. bölümü ve karar
 
 ## Paketteki skill'ler
 
-Yol: `packages/press-ai/skills/<ad>/SKILL.md`; paylaşılan başvurular `packages/press-ai/references/` (Press nesne modeli ve gizli alanlar, sahip devirleri, Frappe uygulama modeli, davranış senaryoları).
+Yol: `tools/press-ai/skills/<ad>/SKILL.md`; paylaşılan başvurular `tools/press-ai/references/` (Press nesne modeli ve gizli alanlar, sahip devirleri, Frappe uygulama modeli, davranış senaryoları).
 
 | Skill | Tetikleyici | Ön koşul | Yapmadığı |
 | --- | --- | --- | --- |
@@ -33,9 +33,9 @@ Yol: `packages/press-ai/skills/<ad>/SKILL.md`; paylaşılan başvurular `package
 | `frappe-custom-app` | Yeni app, DocType, child table, patch, fixture, iş mantığı, test | Hedef Frappe sürümü; lisansı kullanıcı seçer | Dosyayı doğrudan yazmaz (yalnız onaylı öneri); bench çalıştırmaz; test çıktısı olmadan "geçti" demez |
 | `frappe-app-extension` | ERPNext, HRMS gibi resmi uygulamanın davranışını değiştirme | Resmi uygulamanın sabit commit'i; hedef sürüm | Çekirdek dosyaya yalnız core akışıyla (uyarı, açık tekrar, CORE onayı) yazar; fork yok; v15'te `extend_doctype_class` yok |
 
-## İndir
+## Kaynak
 
-Tekil `SKILL.md` tek dosya içindir; başvurularıyla kurmak için skill ZIP'i ya da tüm paket. ZIP'ler `packages/press-ai/` yerleşimindedir; aşağıdaki komutlar açılan dizinde çalışır.
+Skill'ler metafrappe/backend deposundaki `tools/press-ai/skills` klasöründedir. Site ZIP dosyası üretmez. Her skill kendi klasöründedir. Klasörde `SKILL.md` dosyası ve başvurular vardır. Aşağıdaki komutlar depo kökünde çalışır.
 
 <div data-embed="dl-skills"></div>
 
@@ -46,21 +46,21 @@ MCP sunucusu eklentiye gömülü değildir, ayrıca kaydedilir (komut [geliştir
 Eklenti denetimi ve oturumluk deneme (paketin `.claude-plugin/plugin.json` manifestiyle; `plugin details` 4 skill, 4 ajan ve 0 MCP sunucusu listeler; skill `/press-ai:press-operations`, ajan `press-ai:press-operator` olarak çağrılır):
 
 ```sh
-claude plugin validate packages/press-ai --strict
-claude --plugin-dir packages/press-ai plugin details press-ai
-claude --plugin-dir packages/press-ai
+claude plugin validate tools/press-ai --strict
+claude --plugin-dir tools/press-ai plugin details press-ai
+claude --plugin-dir tools/press-ai
 ```
 
 Kalıcı proje kurulumu; `skills` ve `references` aynı üst dizinde kalır (`references` kopyalanmazsa `contract_get` esastır):
 
 ```sh
 mkdir -p .claude/skills .claude/agents
-cp -R packages/press-ai/skills/. .claude/skills/
-cp -R packages/press-ai/references .claude/references
-cp packages/press-ai/agents/*.md .claude/agents/
+cp -R tools/press-ai/skills/. .claude/skills/
+cp -R tools/press-ai/references .claude/references
+cp tools/press-ai/agents/*.md .claude/agents/
 ```
 
-Doğrulama durumu: frontmatter, bağlantı ve kimlik denetimleri paket testlerindedir (sonuç son koşudan). Davranış senaryoları `packages/press-ai/references/scenarios.md` içindedir; koşu `not_run`.
+Doğrulama durumu: frontmatter, bağlantı ve kimlik denetimleri paket testlerindedir (sonuç son koşudan). Davranış senaryoları `tools/press-ai/references/scenarios.md` içindedir; koşu `not_run`.
 
 ## Hazır skill depoları: kanıt
 

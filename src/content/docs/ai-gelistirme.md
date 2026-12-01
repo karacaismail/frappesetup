@@ -4,7 +4,7 @@ nav: "Geliştirme planı"
 order: 25
 ---
 
-Bu sayfa [Press yetkinliğindeki](/frappesetup/ai-press-yetkinlik/) boşlukları kapatan `packages/press-ai` paketinin kararlarını, kurulumunu, kabul ölçütlerini ve kalan sınırlarını verir. Kural: hazır olanı kullan, eksik olanı küçük ve denetlenebilir parçalarla yaz. Mimari [Rail 5](/frappesetup/rail-5-ai/) ile uyumludur; bütün SaaS mimarisi bu pakette koda çevrilmez. Durum: kod taslakları var; bağımsız statik inceleme yapıldı, bulguların düzeltmeleri test sonuçlarıyla son koşuda doğrulanır; canlı Press doğrulaması `not_run`.
+Bu sayfa [Press yetkinliğindeki](/frappesetup/ai-press-yetkinlik/) boşlukları kapatan `tools/press-ai` paketinin kararlarını, kurulumunu, kabul ölçütlerini ve kalan sınırlarını verir. Kural: hazır olanı kullan, eksik olanı küçük ve denetlenebilir parçalarla yaz. Mimari [Rail 5](/frappesetup/rail-5-ai/) ile uyumludur; bütün SaaS mimarisi bu pakette koda çevrilmez. Durum: kod taslakları var; bağımsız statik inceleme yapıldı, bulguların düzeltmeleri test sonuçlarıyla son koşuda doğrulanır; canlı Press doğrulaması `not_run`.
 
 ## Backend geliştirme durumu
 
@@ -39,42 +39,42 @@ AGPL bileşenleri (Flow, huf, Jarvis, Ask ALYF, Raven) kendi kodumuzla aynı sü
 
 | Parça | Yol | Durum |
 | --- | --- | --- |
-| Arayüz sözleşmesi | `packages/press-ai/INTERFACE.md` | İşlem kimlikleri, araç adları, statü sözlüğü buradan değişir |
-| Operasyon kontratı | `packages/press-ai/contracts/` | Statik kaynak doğrulaması; kapsamı Press yetkinliği sayfasında |
-| MCP runtime ve onay CLI | `packages/press-ai/server.py`, `packages/press-ai/press_ai/` | Taslak; fixture testleri ve CI'da paket testleri |
-| Skill'ler | `packages/press-ai/skills/` | Dört skill; davranış senaryoları yazıldı, koşu `not_run` |
-| Ajanlar | `packages/press-ai/agents/` | Dört tanım; araç listeleri rol ayrımına göre |
-| Paylaşılan başvurular | `packages/press-ai/references/` | Press modeli ve gizli alanlar, devirler, Frappe modeli, senaryolar |
-| Testler | `packages/press-ai/tests/` | Sonuç sayısı son koşudan; bu sayfada sayı yazılmaz |
+| Arayüz sözleşmesi | `tools/press-ai/INTERFACE.md` | İşlem kimlikleri, araç adları, statü sözlüğü buradan değişir |
+| Operasyon kontratı | `tools/press-ai/contracts/` | Statik kaynak doğrulaması; kapsamı Press yetkinliği sayfasında |
+| MCP runtime ve onay CLI | `tools/press-ai/server.py`, `tools/press-ai/press_ai/` | Taslak; fixture testleri ve CI'da paket testleri |
+| Skill'ler | `tools/press-ai/skills/` | Dört skill; davranış senaryoları yazıldı, koşu `not_run` |
+| Ajanlar | `tools/press-ai/agents/` | Dört tanım; araç listeleri rol ayrımına göre |
+| Paylaşılan başvurular | `tools/press-ai/references/` | Press modeli ve gizli alanlar, devirler, Frappe modeli, senaryolar |
+| Testler | `tools/press-ai/tests/` | Sonuç sayısı son koşudan; bu sayfada sayı yazılmaz |
 
-## İndir
+## Kaynak
 
-Tüm paket ZIP'i depo yerleşimini izler: kökte lisans dosyaları ve `packages/press-ai/`. Aşağıdaki komutlar ZIP'in açıldığı dizinde de aynen çalışır.
+Paket metafrappe/backend deposundaki `tools/press-ai` klasöründedir. Site ZIP dosyası üretmez. Aşağıdaki komutlar o deponun kökünde çalışır.
 
 <div data-embed="dl-package"></div>
 
 ## Kurulum ve çalıştırma
 
-1. Depo public ve açık kaynaktır (kod MIT, içerik CC BY 4.0): `git clone https://github.com/karacaismail/frappesetup.git` ya da yukarıdaki tüm paket ZIP'i. Python 3.9+ yeterlidir; ek paket yoktur.
+1. Depo public ve açık kaynaktır (MIT lisansı): `git clone https://github.com/metafrappe/backend.git`. Python 3.9+ yeterlidir; ek paket yoktur.
 2. Yapılandırma: base host, rol (`team` ya da `operator`), takım ve izinli workspace kökü. API anahtarı keychain'de ya da yalnız sahibinin okuyabildiği dosyadadır; depoya, sohbete ve belgelere yazılmaz.
 3. Denetim ve testler:
 
    ```sh
-   python3 -I packages/press-ai/server.py check-contract --guide <pressguide>/src/data/guide.json --sitemap <pressguide>/src/data/press-sitemap.json
-   python3 -I -m unittest discover -s packages/press-ai/tests
+   python3 -I tools/press-ai/server.py check-contract --guide <pressguide>/src/data/guide.json --sitemap <pressguide>/src/data/press-sitemap.json
+   python3 -I -m unittest discover -s tools/press-ai/tests
    ```
 
 4. MCP kaydı (yerel kapsam; ajan araç listeleri `mcp__press-ai__` önekini bekler):
 
    ```sh
-   claude mcp add press-ai -- python3 -I /mutlak/yol/packages/press-ai/server.py serve --config /mutlak/yol/yapılandırma
+   claude mcp add press-ai -- python3 -I /mutlak/yol/tools/press-ai/server.py serve --config /mutlak/yol/yapılandırma
    ```
 
-5. Skill ve ajanlar: oturumluk `claude --plugin-dir packages/press-ai` (önce `claude plugin validate packages/press-ai --strict`) ya da `.claude/` altına kopya (adımlar [Skills](/frappesetup/ai-skills/) sayfasında). MCP sunucusu eklentiye gömülü değildir, 4. adımla ayrıca kaydedilir.
+5. Skill ve ajanlar: oturumluk `claude --plugin-dir tools/press-ai` (önce `claude plugin validate tools/press-ai --strict`) ya da `.claude/` altına kopya (adımlar [Skills](/frappesetup/ai-skills/) sayfasında). MCP sunucusu eklentiye gömülü değildir, 4. adımla ayrıca kaydedilir.
 6. İnsan onayı her öneri için ayrı terminalde, TTY ile:
 
    ```sh
-   python3 -I packages/press-ai/server.py approve <öneri-kimliği> --config /mutlak/yol/yapılandırma
+   python3 -I tools/press-ai/server.py approve <öneri-kimliği> --config /mutlak/yol/yapılandırma
    ```
 
 ## Kabul ölçütleri

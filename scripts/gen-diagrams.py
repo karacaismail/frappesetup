@@ -196,7 +196,7 @@ def rails() -> str:
     # Satır 2: AI (120..460), Keycloak (600..940), y 300..470
     o += box(120, 300, 340, 170, "Rail 5 — AI", "Ajan servisi · model geçidi",
              ["Önizle+onayla · PostgreSQL/Redis", "Yerel maskeleme · kota · AI Action Log", "Site aracı belirteci (K-25)"])
-    o += box(600, 300, 340, 170, "Rail 4 — Keycloak", "api.login.&lt;marka&gt; · realm platform · HA",
+    o += box(600, 300, 340, 170, "Rail 4 — Keycloak", "login.&lt;kimlik&gt; · realm platform · HA",
              ["Client'lar: press · site-&lt;kiracı&gt;", "agent-service · identity-sync", "Organizations · MFA · passkey"])
     # Satır 3: Press (40..320), Kiracı (360..680), Ops (720..1000), y 570..740
     o += box(40, 570, 280, 170, "Rail 1 — Press", "Frappe 16 · press.&lt;marka&gt;",

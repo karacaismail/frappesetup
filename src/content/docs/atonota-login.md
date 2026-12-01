@@ -14,7 +14,17 @@ Bugünkü durum sayfanın sonundaki [Bugünkü durum](#bugünkü-durum) bölüm�
 
 ## Ürün nedir?
 
-{{PRODUCT_NAME}}, uygulamalar için ortak bir giriş kapısıdır. Kullanıcı bir uygulamada "{{PRODUCT_NAME}}" düğmesine basar. Giriş ekranı açılır. Kullanıcı kimliğini doğrular ve uygulamaya döner.
+{{PRODUCT_NAME}}, Keycloak üzerine kurulu bir SaaS uygulamasıdır. Keycloak açık kaynak bir giriş sunucusudur. SaaS, internetten hizmet olarak satılan ve kullanılan yazılımdır. Ürünü biz işletiriz. Proje sahibi bu tanımı 30 Kasım 2026 Pazartesi günü verdi.
+
+Ürün, uygulamalar için ortak bir giriş kapısıdır. Örneğin [corecore](/frappesetup/app-cercevesi/#corecore-nedir) girişi bu üründen alır. Başka şirketler de ürünü kendi uygulamaları için kullanabilir. Bu kullanım ücretlidir. Plan ve fiyat henüz açık bir karardır (G-166).
+
+Ürünün iki parçası vardır. Birinci parça Keycloak olur. Keycloak, girişi, giriş yöntemlerini ve oturumu yönetir. İkinci parça Frappe parçasıdır. Bu parça Frappe ile yazılır.
+
+Keycloak bazı işleri yapmaz. Frappe parçası bu boşlukları doldurur. Frappe parçası üyeliği ve işlem kararlarını yönetir. Örneğin bu parça, kişinin sipariş verip veremeyeceğine karar verir.
+
+Frappe parçası corecore SDK ile yazılır. SDK, geliştiricilerin kendi yazılımını kurduğu araç takımıdır. Frappe parçası, corecore SDK hazır olduktan sonra tamamlanır.
+
+Kullanıcı bir uygulamada "{{PRODUCT_NAME}}" düğmesine basar. Giriş ekranı açılır. Kullanıcı kimliğini doğrular ve uygulamaya döner.
 
 Ürün üç gruba hizmet eder:
 
@@ -66,12 +76,12 @@ Bilinmeyen zorunlu koşul işlemi açmaz. Bu kuralın gereksinimi G-161'dir.
 Kullanıcının tarayıcısı şu adreslerden geçer:
 
 1. Kullanıcı bir uygulamada "{{PRODUCT_NAME}}" düğmesine basar.
-2. Tarayıcı giriş ekranını açar. Adres çubuğunda `api.login.{{BRAND_DOMAIN}}` görünür.
+2. Tarayıcı giriş ekranını açar. Adres çubuğunda `login.{{IDENTITY_DOMAIN}}` görünür.
 3. Kullanıcı "Google ile oturum aç" düğmesine basabilir. O zaman tarayıcı `accounts.google.com` adresine gider. Bu adres Google'ındır ve değiştirilemez.
-4. Google işini bitirir. Tarayıcı `api.login.{{BRAND_DOMAIN}}` adresine geri döner.
+4. Google işini bitirir. Tarayıcı `login.{{IDENTITY_DOMAIN}}` adresine geri döner.
 5. Giriş sunucusu tarayıcıyı uygulamaya geri gönderir.
 
-Dönüş yolunun örneği şudur: `https://api.login.{{BRAND_DOMAIN}}/realms/platform/broker/google/endpoint`. Yoldaki `platform` realm adıdır. Realm, Keycloak'taki kullanıcı ve ayar kümesidir. MVP'de realm adı değişmez. Öteki platformlar da aynı yolu izler. Tarayıcı önce platformun kendi adresine, sonra `api.login.{{BRAND_DOMAIN}}` adresine gider.
+Dönüş yolunun örneği şudur: `https://login.{{IDENTITY_DOMAIN}}/realms/platform/broker/google/endpoint`. Yoldaki `platform` realm adıdır. Realm, Keycloak'taki kullanıcı ve ayar kümesidir. MVP'de realm adı değişmez. Öteki platformlar da aynı yolu izler. Tarayıcı önce platformun kendi adresine, sonra `login.{{IDENTITY_DOMAIN}}` adresine gider.
 
 **Google ile giriş yolu**
 
@@ -85,7 +95,7 @@ sequenceDiagram
   participant F as Frappe
   U->>A: {{PRODUCT_NAME}} düğmesine basar
   A-->>U: Tarayıcıyı giriş ekranına gönderir
-  U->>L: api.login.{{BRAND_DOMAIN}} giriş ekranı açılır
+  U->>L: login.{{IDENTITY_DOMAIN}} giriş ekranı açılır
   U->>L: Google ile oturum aç düğmesine basar
   L-->>U: Tarayıcıyı Google'a gönderir
   U->>G: accounts.google.com adresinde Google girişi
@@ -100,16 +110,20 @@ sequenceDiagram
 
 Ortamların adresleri şöyledir:
 
-| Ortam | Giriş adresi |
-| --- | --- |
-| Canlı ortam | `api.login.{{BRAND_DOMAIN}}` |
-| alpha | `api.login.alpha.{{BRAND_DOMAIN}}` |
-| beta | `api.login.beta.{{BRAND_DOMAIN}}` |
-| rc | `api.login.rc.{{BRAND_DOMAIN}}` |
+| Ortam | Giriş adresi | Geçit adresi |
+| --- | --- | --- |
+| Canlı ortam | `login.{{IDENTITY_DOMAIN}}` | `api.{{IDENTITY_DOMAIN}}` |
+| alpha | `login.alpha.{{IDENTITY_DOMAIN}}` | `api.alpha.{{IDENTITY_DOMAIN}}` |
+| beta | `login.beta.{{IDENTITY_DOMAIN}}` | `api.beta.{{IDENTITY_DOMAIN}}` |
+| rc | `login.rc.{{IDENTITY_DOMAIN}}` | `api.rc.{{IDENTITY_DOMAIN}}` |
+
+Kimlik ürününün kendi alan adı vardır. Bu alan adı `IDENTITY_DOMAIN` ayarından gelir. Platform adresleri ise `BRAND_DOMAIN` ayarından gelir. Örneğin Press adresi `press.{{BRAND_DOMAIN}}` olarak kalır.
+
+Giriş adresi Keycloak giriş ekranıdır. Belirteç ve imza anahtarı uçları da bu adrestedir. Geçit adresi ürünün program arayüzüdür. Geçit, açıkça listelenmeyen her yola 404 yanıtı verir. Bugün listede hiç yol yoktur. Keycloak yönetim konsolu iki adreste de kapalıdır (G-144).
 
 Ortam adresi `<servis>.<ortam tabanı>` kuralına uyar. Adres koda yazılmaz, ortam ayarından gelir. Eski `id.` adı kalktı. Ürün canlıda olmadığı için yönlendirme gerekmez. Bu kuralların gereksinimi G-158'dir.
 
-DNS kaydını iki kişi hazırlar. DevOps sorumlusu kaydın değerlerini yazar. Alan adı sorumlusu kaydı `{{BRAND_DOMAIN}}` bölgesine girer. Sonra DevOps sorumlusu adresin çalıştığını doğrular.
+DNS kaydını iki kişi hazırlar. DevOps sorumlusu kaydın değerlerini yazar. Alan adı sorumlusu kaydı `{{IDENTITY_DOMAIN}}` bölgesine girer. Sonra DevOps sorumlusu adresin çalıştığını doğrular.
 
 ## Birden çok platformla giriş
 
@@ -288,7 +302,7 @@ Kararın gerekçesi şudur:
 - Ürün ücretlidir. Tahsilat P2'de kurulur.
 - Ürün ayrı satılır. Bu yüzden kendi çıkış ölçütü olmalıdır.
 
-Önce MVP'de yalnız çelişen yerler düzeltildi. Örneğin eski `id.` adresi `api.login.{{BRAND_DOMAIN}}` oldu. Proje sahibi sonra ürünün geliştirilmesini başlattı (O-56). Ürün P7 fazında kalır.
+Önce MVP'de yalnız çelişen yerler düzeltildi. Örneğin eski `id.` adresi kalktı. Giriş adresi bugün `login.{{IDENTITY_DOMAIN}}` olur. Proje sahibi sonra ürünün geliştirilmesini başlattı (O-56). Ürün P7 fazında kalır.
 
 ## Gereksinimler
 
@@ -307,6 +321,66 @@ Kararın gerekçesi şudur:
 | G-165 | Tanıtım sayfası |
 | G-166 | Ücretli kullanım |
 | G-167 | Değer bekleyen kurallar |
+
+## Logo
+
+Bu bölüm {{PRODUCT_NAME}} ürününün logosunu anlatır. Proje sahibi logonun depoya eklenmesini 30 Kasım 2026 Pazartesi günü istedi.
+
+<div data-embed="product-logo"></div>
+
+### Logo dosyası
+
+Logo dosyası depoda `public/brand/idp-pass-logo.svg` yolundadır. Site bu dosyayı `/frappesetup/brand/idp-pass-logo.svg` adresinden sunar. Dosya bir SVG dosyasıdır. SVG, çizimi metinle tarif eden bir resim türüdür. Dosya başka bir dosya yüklemez.
+
+### Hareket
+
+Logo kendi kendine hareket eder. Yeni harfler kenardan kayarak gelir. Fazla harfler yerinde silinir. Logo bu görünümleri sırayla gösterir:
+
+1. "idpass"
+2. "{{PRODUCT_NAME}}"
+3. "idp"
+4. "pass"
+5. "id pass"
+6. "id"
+
+Altıncı görünümden sonra logo yine "{{PRODUCT_NAME}}" görünümüne geçer. Sonra sıra baştan başlar.
+
+Logonun ana görünümü "{{PRODUCT_NAME}}" yazısıdır. Logo durunca bu görünümde kalır.
+
+Bu sayfada logonun altında bir düğme vardır. "Logoyu durdur" düğmesi hareketi durdurur. "Logoyu oynat" düğmesi hareketi yeniden başlatır.
+
+### Logoyu kullanma
+
+Logoyu bir sayfaya iki yolla ekleyebilirsiniz:
+
+- `<img>` ile ekleyin. Logo bu yolda resim gibi durur.
+- `<object>` ile ekleyin. Logo bu yolda hareket eder. Logonun yanına bir durdurma düğmesi koyun.
+
+Hareket kendiliğinden başlar ve uzun sürer. Bu yüzden okur hareketi durdurabilmelidir.
+
+Logonun kodunu sayfanın HTML koduna yapıştırmayın. Yapıştırılan logonun programı bozulur.
+
+### Hareketsiz logo
+
+Logo üç durumda hareket etmez:
+
+- `<img>` ile eklenen logo hareket etmez.
+- Cihaz az hareket isterse logo hareket etmez. Bu ayar çoğu cihazda erişilebilirlik ayarlarındadır. Bu durumda düğmenin adı "Logoyu oynat" olur. Düğmeye basarsanız logo yine görünüm değiştirir.
+- Tarayıcıda JavaScript kapalıysa logo hareket etmez. Düğme de görünmez.
+
+Logo bu üç durumda "{{PRODUCT_NAME}}" görünümüyle açılır.
+
+### Koyu zemin
+
+Logonun harfleri pastel renklerdedir. Pastel, açık ve yumuşak renk demektir. Bu renkler koyu zemin için seçildi. Logoyu her zaman koyu bir zeminin üstüne koyun. Bu sayfa logoyu iki temada da koyu zeminde gösterir. Logo dosyasının kendi zemini yoktur. Bu yüzden logonun arkasındaki zemin görünür.
+
+### Harfler ve lisans
+
+Harflerin biçimi Outfit yazı tipinden alındı. Outfit, SIL Open Font License 1.1 lisansıyla dağıtılır. Bu lisansın kısa adı OFL'dir. Lisans notu logo dosyasının başında yazılıdır.
+
+### Dosyanın kaynağı
+
+Logonun asıl dosyası depo dışındaki logo çalışmasındadır. Depodaki dosya o dosyadan bir programla üretildi. Program koyu zemini sildi. Program çizim alanını da harflere göre kırptı. Depodaki dosyayı elle değiştirmeyin. Logo değişirse dosyayı programla yeniden üretin. Sonra yeni dosyayı depoya kopyalayın.
 
 ## Bugünkü durum
 

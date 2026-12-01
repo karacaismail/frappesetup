@@ -1,0 +1,1296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  idp pass: the moving logo as one SVG file. Nothing else is needed, and nothing is loaded.
+
+  Where it plays: opened in a browser, or placed in a page with <object> or <iframe>. Where it stands still: used as a picture (<img>, CSS background),
+  because pictures may not run scripts, and with the "reduce motion" setting of the device.
+  Standing still, it shows the brand view "idp pass".
+
+  This copy has no ground: it is see-through and the canvas is cropped to the letters.
+  The pastel letters are drawn for a dark surface. Place the logo on a dark surface.
+  Use it with <img> or <object> only. Do not paste it into the HTML of a page:
+  two pasted copies share element ids, and the script then breaks.
+
+  Every setting (speed, colours, order of views, cut lines) is in LOGO_CONFIG, in the script below.
+  Generated from the idp pass logo source, which is kept outside this repository.
+
+  Letter outlines come from Outfit.
+  Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts).
+  Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-210 -80 420 160" width="420" height="160" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">idp pass</title>
+  <defs>
+    <path id="lg-i" d="M5.4 0L5.4 -48.6L20.8 -48.6L20.8 0ZM13.1 -55.2Q9.6 -55.2 7.2 -57.7Q4.8 -60.2 4.8 -63.7Q4.8 -67.3 7.2 -69.7Q9.6 -72.1 13.1 -72.1Q16.8 -72.1 19.05 -69.7Q21.3 -67.3 21.3 -63.7Q21.3 -60.2 19.05 -57.7Q16.8 -55.2 13.1 -55.2Z"/>
+    <path id="lg-d" d="M26.1 1Q19.2 1 13.85 -2.3Q8.5 -5.6 5.45 -11.3Q2.4 -17 2.4 -24.3Q2.4 -31.6 5.45 -37.3Q8.5 -43 13.85 -46.3Q19.2 -49.6 26.1 -49.6Q31.1 -49.6 35.15 -47.75Q39.2 -45.9 41.85 -42.55Q44.5 -39.2 44.8 -34.8L44.8 -14.3Q44.4 -10 41.8 -6.55Q39.2 -3.1 35.15 -1.05Q31.1 1 26.1 1ZM28.8 -12.9Q32.1 -12.9 34.5 -14.3Q36.9 -15.7 38.3 -18.35Q39.7 -21 39.7 -24.4Q39.7 -27.7 38.3 -30.25Q36.9 -32.8 34.5 -34.3Q32.1 -35.8 28.9 -35.8Q25.7 -35.8 23.25 -34.3Q20.8 -32.8 19.4 -30.2Q18 -27.6 18 -24.3Q18 -21 19.35 -18.4Q20.7 -15.8 23.2 -14.35Q25.7 -12.9 28.8 -12.9ZM54.1 0L39.1 0L39.1 -13.1L41.3 -25L38.8 -36.7L38.8 -72.6L54.1 -72.6Z"/>
+    <path id="lg-p" d="M33.4 -49.7Q40.3 -49.7 45.65 -46.4Q51 -43.1 54.05 -37.4Q57.1 -31.7 57.1 -24.4Q57.1 -17.1 54.05 -11.4Q51 -5.7 45.65 -2.4Q40.3 0.9 33.4 0.9Q28.4 0.9 24.35 -0.95Q20.3 -2.8 17.65 -6.15Q15 -9.5 14.7 -13.9L14.7 -34.4Q15.1 -38.7 17.7 -42.15Q20.3 -45.6 24.35 -47.65Q28.4 -49.7 33.4 -49.7ZM30.7 -35.8Q27.4 -35.8 25 -34.4Q22.6 -33 21.2 -30.35Q19.8 -27.7 19.8 -24.3Q19.8 -21 21.2 -18.45Q22.6 -15.9 25 -14.4Q27.4 -12.9 30.6 -12.9Q33.8 -12.9 36.25 -14.4Q38.7 -15.9 40.1 -18.5Q41.5 -21.1 41.5 -24.4Q41.5 -27.7 40.15 -30.3Q38.8 -32.9 36.3 -34.35Q33.8 -35.8 30.7 -35.8ZM5.4 -48.7L20.4 -48.7L20.4 -35.6L18.2 -23.7L20.7 -12L20.7 23.9L5.4 23.9Z"/>
+    <path id="lg-a" d="M25.6 1Q19 1 13.7 -2.35Q8.4 -5.7 5.35 -11.35Q2.3 -17 2.3 -24.3Q2.3 -31.6 5.35 -37.35Q8.4 -43.1 13.65 -46.35Q18.9 -49.6 25.6 -49.6Q30.5 -49.6 34.45 -47.7Q38.4 -45.8 40.9 -42.45Q43.4 -39.1 43.7 -34.8L43.7 -13.8Q43.4 -9.5 40.95 -6.15Q38.5 -2.8 34.55 -0.9Q30.6 1 25.6 1ZM28.8 -12.9Q33.7 -12.9 36.65 -16.1Q39.6 -19.3 39.6 -24.4Q39.6 -27.7 38.3 -30.25Q37 -32.8 34.5 -34.25Q32 -35.7 28.8 -35.7Q25.7 -35.7 23.25 -34.25Q20.8 -32.8 19.35 -30.2Q17.9 -27.6 17.9 -24.3Q17.9 -21 19.35 -18.4Q20.8 -15.8 23.25 -14.35Q25.7 -12.9 28.8 -12.9ZM39 0L39 -13.1L41.3 -25L39 -36.7L39 -48.6L54.1 -48.6L54.1 0Z"/>
+    <path id="lg-s" d="M23.1 1.3Q18.8 1.3 14.6 0.15Q10.4 -1 6.9 -3.05Q3.4 -5.1 0.8 -7.8L9.6 -16.6Q12.1 -14 15.35 -12.55Q18.6 -11.1 22.6 -11.1Q25.1 -11.1 26.55 -11.9Q28 -12.7 28 -14.2Q28 -16 26.3 -16.85Q24.6 -17.7 21.85 -18.45Q19.1 -19.2 16.1 -20.15Q13.1 -21.1 10.4 -22.7Q7.7 -24.3 6 -27.1Q4.3 -29.9 4.3 -34.4Q4.3 -39.1 6.7 -42.55Q9.1 -46 13.5 -48Q17.9 -50 24 -50Q30.1 -50 35.4 -47.85Q40.7 -45.7 43.9 -41.5L35.2 -32.6Q32.9 -35.3 30.05 -36.45Q27.2 -37.6 24.5 -37.6Q21.9 -37.6 20.6 -36.8Q19.3 -36 19.3 -34.7Q19.3 -33.2 21.05 -32.3Q22.8 -31.4 25.45 -30.7Q28.1 -30 31.1 -29.05Q34.1 -28.1 36.8 -26.35Q39.5 -24.6 41.2 -21.75Q42.9 -18.9 42.9 -14.3Q42.9 -7.2 37.55 -2.95Q32.2 1.3 23.1 1.3Z"/>
+  </defs>
+  <defs id="logo-clips"></defs>
+  <g id="logo-layer"></g>
+  <!-- The resting picture: the brand view. It is shown wherever the script below does not run. -->
+  <defs id="logo-fallback-defs">
+    <clipPath id="fb0H0"><rect x="-35.2" width="96.5" y="-112.6" height="61"/></clipPath>
+    <clipPath id="fb0H1"><rect x="-35.2" width="96.5" y="-48.4" height="13.9"/></clipPath>
+    <clipPath id="fb0H2"><rect x="-35.2" width="96.5" y="-31.3" height="13.9"/></clipPath>
+    <clipPath id="fb0H3"><rect x="-35.2" width="96.5" y="-14.2" height="55.5"/></clipPath>
+    <clipPath id="fb1H0"><rect x="-37.6" width="131.7" y="-112.6" height="61"/></clipPath>
+    <clipPath id="fb1H1"><rect x="-37.6" width="131.7" y="-48.4" height="13.9"/></clipPath>
+    <clipPath id="fb1H2"><rect x="-37.6" width="131.7" y="-31.3" height="13.9"/></clipPath>
+    <clipPath id="fb1H3"><rect x="-37.6" width="131.7" y="-14.2" height="55.5"/></clipPath>
+    <clipPath id="fb2H0"><rect x="-34.6" width="131.7" y="-90" height="55.5"/></clipPath>
+    <clipPath id="fb2H1"><rect x="-34.6" width="131.7" y="-31.3" height="13.9"/></clipPath>
+    <clipPath id="fb2H2"><rect x="-34.6" width="131.7" y="-14.2" height="13.9"/></clipPath>
+    <clipPath id="fb2H3"><rect x="-34.6" width="131.7" y="2.9" height="61"/></clipPath>
+    <clipPath id="fb3H0"><rect x="-37.7" width="131.8" y="-90" height="55.5"/></clipPath>
+    <clipPath id="fb3H1"><rect x="-37.7" width="131.8" y="-31.3" height="13.9"/></clipPath>
+    <clipPath id="fb3H2"><rect x="-37.7" width="131.8" y="-14.2" height="55.5"/></clipPath>
+    <clipPath id="fb4H0"><rect x="-39.2" width="123.1" y="-90" height="55.5"/></clipPath>
+    <clipPath id="fb4H1"><rect x="-39.2" width="123.1" y="-31.3" height="13.9"/></clipPath>
+    <clipPath id="fb4H2"><rect x="-39.2" width="123.1" y="-14.2" height="55.5"/></clipPath>
+    <clipPath id="fb5H0"><rect x="-39.2" width="123.1" y="-90" height="55.5"/></clipPath>
+    <clipPath id="fb5H1"><rect x="-39.2" width="123.1" y="-31.3" height="13.9"/></clipPath>
+    <clipPath id="fb5H2"><rect x="-39.2" width="123.1" y="-14.2" height="55.5"/></clipPath>
+    <clipPath id="fb6H0"><rect x="-34.6" width="131.7" y="-90" height="55.5"/></clipPath>
+    <clipPath id="fb6H1"><rect x="-34.6" width="131.7" y="-31.3" height="13.9"/></clipPath>
+    <clipPath id="fb6H2"><rect x="-34.6" width="131.7" y="-14.2" height="13.9"/></clipPath>
+    <clipPath id="fb6H3"><rect x="-34.6" width="131.7" y="2.9" height="61"/></clipPath>
+  </defs>
+  <g id="logo-fallback">
+    <g transform="translate(-195.775 24.35)" fill="rgb(247, 168, 162)" opacity="1"><g><use href="#lg-i" clip-path="url(#fb0H0)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-i" clip-path="url(#fb0H1)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-i" clip-path="url(#fb0H2)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-i" clip-path="url(#fb0H3)" transform="matrix(1 0 0 1 0 0)" opacity="1"/></g></g>
+    <g transform="translate(-168.175 24.35)" fill="rgb(247, 168, 162)" opacity="1"><g><use href="#lg-d" clip-path="url(#fb1H0)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-d" clip-path="url(#fb1H1)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-d" clip-path="url(#fb1H2)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-d" clip-path="url(#fb1H3)" transform="matrix(1 0 0 1 0 0)" opacity="1"/></g></g>
+    <g transform="translate(-22.175 24.35)" fill="rgb(154, 221, 227)" opacity="1"><g><use href="#lg-p" clip-path="url(#fb2H0)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-p" clip-path="url(#fb2H1)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-p" clip-path="url(#fb2H2)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-p" clip-path="url(#fb2H3)" transform="matrix(1 0 0 1 0 0)" opacity="1"/></g></g>
+    <g transform="translate(38.825 24.35)" fill="rgb(154, 221, 227)" opacity="1"><g><use href="#lg-a" clip-path="url(#fb3H0)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-a" clip-path="url(#fb3H1)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-a" clip-path="url(#fb3H2)" transform="matrix(1 0 0 1 0 0)" opacity="1"/></g></g>
+    <g transform="translate(99.825 24.35)" fill="rgb(154, 221, 227)" opacity="1"><g><use href="#lg-s" clip-path="url(#fb4H0)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-s" clip-path="url(#fb4H1)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-s" clip-path="url(#fb4H2)" transform="matrix(1 0 0 1 0 0)" opacity="1"/></g></g>
+    <g transform="translate(147.075 24.35)" fill="rgb(154, 221, 227)" opacity="1"><g><use href="#lg-s" clip-path="url(#fb5H0)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-s" clip-path="url(#fb5H1)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-s" clip-path="url(#fb5H2)" transform="matrix(1 0 0 1 0 0)" opacity="1"/></g></g>
+    <g transform="translate(-107.175 24.35)" fill="rgb(174, 229, 160)" opacity="1"><g><use href="#lg-p" clip-path="url(#fb6H0)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-p" clip-path="url(#fb6H1)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-p" clip-path="url(#fb6H2)" transform="matrix(1 0 0 1 0 0)" opacity="1"/><use href="#lg-p" clip-path="url(#fb6H3)" transform="matrix(1 0 0 1 0 0)" opacity="1"/></g></g>
+  </g>
+  <script type="text/javascript"><![CDATA[
+window.LOGO_CONFIG = {
+  // Motion curve: symmetric easeInOut cubic. The logo and the controls both use it.
+  ease: [0.65, 0, 0.35, 1],
+
+  // Durations in milliseconds at "Normal" speed.
+  durations: {
+    transition: 1300,  // one change between two views
+    hold: 1500,        // rest between two changes
+    firstHold: 800,    // rest before the very first change
+    appear: 1600,      // the added "p" slowly showing in its place
+    leave: 1800,       // letters that leave slowly fading away in their place
+    turn: 1500,        // "d" and "p" turning half a circle together
+    seam: 320,         // opening or closing the rest gap between slices
+    resume: 250,       // wait before the next change after "Oynat" is pressed
+    ui: 180,           // buttons, options and the switch
+  },
+
+  // Delays as a share of the transition (0 to 1). They only put the motion in order.
+  delays: {
+    enter: 0.14,        // new letters start a little after extra letters start to leave
+    sliceStagger: 0.38, // time between the first and the last slice of one entering letter
+    seamShare: 0.42,    // time a staying letter takes to close its seams, and again to open them
+  },
+
+  // Views in play order. The list starts again when it ends.
+  // "ass" must never stand on its own: a view that would show it is dropped,
+  // and a lone "p" before "ass" always travels together with it as "pass".
+  states: ['idpass', 'idp pass', 'idp', 'pass', 'id pass', 'id', 'idp pass'],
+
+  // The brand name. Reduced motion shows this view.
+  heroState: 'idp pass',
+
+  // The side that new letters come from, for each change that brings new letters.
+  // Sides: 'left', 'right', 'top', 'bottom'. The list starts again when it ends.
+  // Letters that leave do not use a side: they fade away in their place.
+  // With the default view order, this order never makes a new letter cross another letter.
+  enterFrom: ['top', 'left', 'right', 'bottom', 'top', 'bottom'],
+
+  // Slice direction of the first view: 'vertical' or 'horizontal'. It alternates on every change.
+  firstSlicing: 'vertical',
+
+  // Slice direction of the brand view when the logo stands still: with reduced motion,
+  // and where scripts do not run (the logo used as a picture).
+  restSlicing: 'horizontal',
+
+  // How many parts a letter is cut into. vertical: across the widest letter.
+  // horizontal: across the height of the small letters (x-height).
+  // The page uses fewer lines when the wanted number would leave a thin part.
+  slices: { vertical: 3, horizontal: 3 },
+
+  // Width of a cut line while a letter rests (0 = solid letters).
+  restGap: 3.2,
+
+  // No visible part of a letter may be thinner than this, on any side of the letter.
+  // Lines are placed evenly and symmetrically, and only where this rule holds.
+  sliceMinPart: 6,
+
+  // How a new letter starts before it slides into its place.
+  spreadGap: 18,   // extra gap between its slices at the start (it shrinks with the letter)
+  sliceThin: 0.92, // how thin its slices are at the start (0 to 1)
+  fadeFrom: 0,     // point of the motion where a slice is fully visible again (0 = at the very end)
+  exitScale: 0.42, // its size at the start (1 = full size)
+  travel: { x: 175, y: 125 }, // how far it slides
+
+  // The added "p" of the brand name. It does not travel: it shows slowly in its place after
+  // the space has opened, and it fades away in its place before the space closes.
+  // hueShift: its own colour, counted in palette steps from the colour of "id".
+  // It keeps this colour in the brand view. In other views it has the colour of its word.
+  far: { letter: 'p', hueShift: 2 },
+
+  // The pair that turns: when these two letters come to stand side by side, they turn half
+  // a circle together, clockwise. The second letter is drawn as the first one turned by
+  // 180 degrees, so the pair looks exactly the same after the turn. Set to null for no turn.
+  turnPair: ['d', 'p'],
+
+  // Soft pastel colours of RGB and CMY, without black, in colour wheel order:
+  // red, yellow, green, cyan, blue, magenta. The left word and the right word
+  // are always half a wheel apart. Every change moves all groups one step on.
+  palette: ['#f7a8a2', '#f7e39a', '#aee5a0', '#9adde3', '#a9b8f5', '#e3aeeb'],
+
+  tracking: 1.5, // space between letters
+  wordGap: 24,   // space between two words
+
+  // Choices shown on the page.
+  speeds: [
+    { label: 'Yavaş', rate: 0.4 },
+    { label: 'Normal', rate: 1 },
+    { label: 'Hızlı', rate: 2 },
+  ],
+};
+
+(function () {
+  'use strict';
+
+  var CFG = window.LOGO_CONFIG;
+  // Outlined letter metrics: advance width and ink box, in logo units. Baseline is y = 0.
+  var GLYPHS = {"i":{"adv":26.1,"x0":4.8,"x1":21.3,"y0":-72.1,"y1":0},"d":{"adv":59.5,"x0":2.4,"x1":54.1,"y0":-72.6,"y1":1},"p":{"adv":59.5,"x0":5.4,"x1":57.1,"y0":-49.7,"y1":23.9},"a":{"adv":59.5,"x0":2.3,"x1":54.1,"y0":-49.6,"y1":1},"s":{"adv":45.75,"x0":0.8,"x1":43.9,"y0":-50,"y1":1.3}};
+  var NS = 'http://www.w3.org/2000/svg';
+  var SIDES = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };
+  var REST = [0, 0, 1, 0]; // slice state: offset x, offset y, scale, "gone" amount
+  var PAD = 40;            // outer slices reach past the ink so nothing is cut off
+  var OVERLAP = 0.05;      // neighbour slices overlap a hair so closed seams leave no line
+  var STEP = 0.25;         // sampling step of the ink maps, in logo units
+
+  var chars = Object.keys(GLYPHS);
+  var lineTop = Math.min.apply(null, chars.map(function (k) { return GLYPHS[k].y0; }));
+  var lineBottom = Math.max.apply(null, chars.map(function (k) { return GLYPHS[k].y1; }));
+  var lineMid = (lineTop + lineBottom) / 2;
+  var widestInk = Math.max.apply(null, chars.map(function (k) { return GLYPHS[k].x1 - GLYPHS[k].x0; }));
+  var BASE_Y = -lineMid; // puts the middle of the line on y = 0
+
+  /* ---------- Easing: the one approved curve, solved for JavaScript ---------- */
+
+  function cubicBezier(x1, y1, x2, y2) {
+    var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    var cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    function fx(t) { return ((ax * t + bx) * t + cx) * t; }
+    function fy(t) { return ((ay * t + by) * t + cy) * t; }
+    function dfx(t) { return (3 * ax * t + 2 * bx) * t + cx; }
+    return function (x) {
+      if (!(x > 0)) return 0;
+      if (x >= 1) return 1;
+      var t = x, i, err, d;
+      for (i = 0; i < 8; i++) {
+        err = fx(t) - x;
+        if (Math.abs(err) < 1e-6) return fy(t);
+        d = dfx(t);
+        if (Math.abs(d) < 1e-6) break;
+        t -= err / d;
+      }
+      var lo = 0, hi = 1;
+      t = x;
+      for (i = 0; i < 30; i++) {
+        err = fx(t) - x;
+        if (Math.abs(err) < 1e-6) break;
+        if (err < 0) lo = t; else hi = t;
+        t = (lo + hi) / 2;
+      }
+      return fy(t);
+    };
+  }
+  var ease = cubicBezier(CFG.ease[0], CFG.ease[1], CFG.ease[2], CFG.ease[3]);
+
+  /* ---------- Small helpers ---------- */
+
+  function make(name, attrs) {
+    var el = document.createElementNS(NS, name);
+    if (attrs) for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function num(v) { return Math.round(v * 1000) / 1000; }
+
+  /* ---------- Colours: a wheel of soft pastels ---------- */
+
+  var WHEEL = CFG.palette.map(function (hex) {
+    var n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  });
+  var HALF = Math.floor(WHEEL.length / 2);
+  function hue(i) { var n = WHEEL.length; return WHEEL[((i % n) + n) % n]; }
+  function paint(rgb) { return 'rgb(' + Math.round(rgb[0]) + ', ' + Math.round(rgb[1]) + ', ' + Math.round(rgb[2]) + ')'; }
+
+  /* ---------- Views ---------- */
+
+  // "ass" may never stand on its own: it must follow a "p" in the same word.
+  function allowed(name) { return !/(^|[^p])ass/.test(name); }
+  var STATES = CFG.states.filter(allowed);
+  var HERO = STATES.indexOf(CFG.heroState) >= 0 ? CFG.heroState : STATES[0];
+  // The added letter of the brand view is its first "p".
+  var FAR_KEY = CFG.far.letter + '1';
+
+  // Letters of one view: glyph, identity, position (centered on x = 0) and colour group.
+  // Identity keeps "pass" together: a lone "p" that has "ass" after it is the "p" of "pass".
+  // In the brand view the added "p" keeps a colour of its own (shift), apart from its word.
+  function layout(name) {
+    var plain = name.replace(/ /g, '');
+    var pCount = plain.split('p').length - 1;
+    var hasA = plain.indexOf('a') >= 0;
+    var words = name.split(' ');
+    var out = [], x = 0, pSeen = 0, sSeen = 0, w, i, ch, key, base;
+    for (w = 0; w < words.length; w++) {
+      if (w > 0) x += CFG.wordGap;
+      // The word with "a" and without "i" is the right word. It takes the opposite colour.
+      base = words[w].indexOf('a') >= 0 && words[w].indexOf('i') < 0 ? HALF : 0;
+      for (i = 0; i < words[w].length; i++) {
+        ch = words[w][i];
+        if (!GLYPHS[ch]) throw new Error('No outline for letter "' + ch + '" in view "' + name + '"');
+        if (ch === 'p') key = pCount > 1 ? (pSeen++ ? 'p2' : 'p1') : (hasA ? 'p2' : 'p1');
+        else if (ch === 's') key = sSeen++ ? 's2' : 's1';
+        else key = ch;
+        out.push({ ch: ch, key: key, x: x, base: base, shift: name === HERO && key === FAR_KEY ? CFG.far.hueShift : 0 });
+        x += GLYPHS[ch].adv + CFG.tracking;
+      }
+    }
+    var first = out[0], last = out[out.length - 1];
+    var shift = -((first.x + GLYPHS[first.ch].x0) + (last.x + GLYPHS[last.ch].x1)) / 2;
+    for (i = 0; i < out.length; i++) out[i].x += shift;
+    return out;
+  }
+
+  // The brand view, centered, is the fixed frame of the logo. Every other view takes its
+  // places from this frame. So the letters that stay keep their place when others leave,
+  // nothing moves back to the centre, and the logo never drifts.
+  // Only the letters before the added letter ("id") can shift: they close or open the space.
+  var HOME = {}, FLOATING = {}, RIGHT_WORD = '';
+  (function () {
+    var words = HERO.split(' ');
+    layout(HERO).forEach(function (o) {
+      HOME[o.key] = o.x;
+      if (o.base === 0 && o.key !== FAR_KEY) FLOATING[o.key] = true;
+    });
+    RIGHT_WORD = words.length > 1 ? words[words.length - 1] : '';
+  })();
+
+  function arrange(name) {
+    var lay = layout(name), i, anchor = null, shift, ghost;
+    for (i = lay.length - 1; i >= 0 && !anchor; i--) {
+      if (HOME[lay[i].key] !== undefined && !FLOATING[lay[i].key]) anchor = lay[i];
+    }
+    if (anchor) {
+      shift = HOME[anchor.key] - anchor.x;
+      lay.forEach(function (o) { o.x += shift; });
+    } else if (RIGHT_WORD && name.indexOf(RIGHT_WORD) < 0) {
+      // Only letters that can shift (for example "id"): they stand where they stand beside the right word.
+      ghost = arrange(name + ' ' + RIGHT_WORD);
+      lay.forEach(function (o) {
+        ghost.forEach(function (q) { if (q.key === o.key) o.x = q.x; });
+      });
+    }
+    return lay;
+  }
+
+  /* ---------- Ink maps: where a cut line would leave a thin part ---------- */
+
+  // Letter outline as closed polygons.
+  function outline(ch) {
+    var d = document.getElementById('lg-' + ch).getAttribute('d');
+    var re = /([MLQCZ])([^MLQCZ]*)/g, out = [], cur = null, x = 0, y = 0, m, a, i, t, u;
+    while ((m = re.exec(d))) {
+      a = m[2].trim() ? m[2].trim().split(/[\s,]+/).map(Number) : [];
+      if (m[1] === 'M') { cur = [[a[0], a[1]]]; out.push(cur); x = a[0]; y = a[1]; }
+      else if (m[1] === 'L') { cur.push([a[0], a[1]]); x = a[0]; y = a[1]; }
+      else if (m[1] === 'Q') {
+        for (i = 1; i <= 12; i++) { t = i / 12; u = 1 - t; cur.push([u * u * x + 2 * u * t * a[0] + t * t * a[2], u * u * y + 2 * u * t * a[1] + t * t * a[3]]); }
+        x = a[2]; y = a[3];
+      } else if (m[1] === 'C') {
+        for (i = 1; i <= 16; i++) {
+          t = i / 16; u = 1 - t;
+          cur.push([u * u * u * x + 3 * u * u * t * a[0] + 3 * u * t * t * a[2] + t * t * t * a[4],
+                    u * u * u * y + 3 * u * u * t * a[1] + 3 * u * t * t * a[3] + t * t * t * a[5]]);
+        }
+        x = a[4]; y = a[5];
+      }
+    }
+    return out;
+  }
+
+  // Ink bitmap of a letter. Rows run along the stacking direction of the slices:
+  // along y for horizontal slices, along x (swap) for vertical slices.
+  function inkMap(polys, swap, a0, a1, b0, b1) {
+    var rows = Math.round((a1 - a0) / STEP), cols = Math.round((b1 - b0) / STEP);
+    var ink = new Uint8Array(rows * cols);
+    var A = swap ? 0 : 1, B = swap ? 1 : 0, r, c, i, k, poly, p, q, at, hits, wind, ca, cb;
+    for (r = 0; r < rows; r++) {
+      at = a0 + (r + 0.5) * STEP;
+      hits = [];
+      for (k = 0; k < polys.length; k++) {
+        poly = polys[k];
+        for (i = 0; i < poly.length; i++) {
+          p = poly[i]; q = poly[(i + 1) % poly.length];
+          if (p[A] === q[A]) continue;
+          if ((at >= p[A] && at < q[A]) || (at >= q[A] && at < p[A])) {
+            hits.push([p[B] + ((at - p[A]) / (q[A] - p[A])) * (q[B] - p[B]), q[A] > p[A] ? 1 : -1]);
+          }
+        }
+      }
+      hits.sort(function (m, n) { return m[0] - n[0]; });
+      wind = 0;
+      for (i = 0; i < hits.length - 1; i++) {
+        wind += hits[i][1];
+        if (wind === 0) continue; // non-zero fill, like the browser
+        ca = Math.max(0, Math.round((hits[i][0] - b0) / STEP));
+        cb = Math.min(cols, Math.round((hits[i + 1][0] - b0) / STEP));
+        for (c = ca; c < cb; c++) ink[r * cols + c] = 1;
+      }
+    }
+    return { ink: ink, rows: rows, cols: cols };
+  }
+
+  // Thinnest visible part that a cut between row r - 1 and row r would leave, or Infinity
+  // when every part next to the cut is at least `need` thick. The line removes `eat` on each
+  // side of the cut. A thin part is:
+  //  - a separate part that is thin everywhere,
+  //  - a thin neck between two thick parts,
+  //  - a thin tail: a part that stays thin for longer than twice `need` (a flat strip, or
+  //    the long pointed end left by a cut through a shallow stroke).
+  // A short pointed end (a cut through a steep or round stroke) is allowed.
+  function thinnest(map, r, eat, need) {
+    var rows = map.rows, cols = map.cols, ink = map.ink, c, k;
+    if (r <= 0 || r >= rows) return Infinity;
+    if (!map.up) {
+      map.up = new Uint16Array(rows * cols);
+      map.down = new Uint16Array(rows * cols);
+      for (k = 0; k < rows; k++) for (c = 0; c < cols; c++) if (ink[k * cols + c]) map.up[k * cols + c] = (k ? map.up[(k - 1) * cols + c] : 0) + 1;
+      for (k = rows - 1; k >= 0; k--) for (c = 0; c < cols; c++) if (ink[k * cols + c]) map.down[k * cols + c] = (k < rows - 1 ? map.down[(k + 1) * cols + c] : 0) + 1;
+    }
+    var eatC = eat / STEP, needC = need / STEP, worst = Infinity;
+    var sides = [[map.up, r - 1], [map.down, r]], arr, row, start, end, max, v, a, b, low, len;
+    for (k = 0; k < 2; k++) {
+      arr = sides[k][0]; row = sides[k][1]; c = 0;
+      while (c < cols) {
+        if (arr[row * cols + c] - eatC <= 0) { c++; continue; }
+        start = c; max = 0;
+        while (c < cols && arr[row * cols + c] - eatC > 0) { v = arr[row * cols + c] - eatC; if (v > max) max = v; c++; }
+        end = c;
+        if (end - start < 2) continue;
+        if (max < needC) { worst = Math.min(worst, max * STEP); continue; } // separate thin part
+        a = start;
+        while (a < end) {
+          if (arr[row * cols + a] - eatC >= needC) { a++; continue; }
+          b = a; low = Infinity;
+          while (b < end && arr[row * cols + b] - eatC < needC) { v = arr[row * cols + b] - eatC; if (v < low) low = v; b++; }
+          len = (b - a) * STEP;
+          if (a > start && b < end ? len >= 3 : len >= 2 * need) worst = Math.min(worst, low * STEP); // neck or tail
+          a = b;
+        }
+      }
+    }
+    return worst;
+  }
+
+  // The same measure for a line at `pos`, also a little to each side of it, so that a line
+  // never sits on the very edge of a clean place.
+  function lineThin(maps, a0, pos, eat, need) {
+    var worst = Infinity, offs = [-0.5, 0, 0.5], i, k, t;
+    for (i = 0; i < offs.length; i++) for (k = 0; k < maps.length; k++) {
+      t = thinnest(maps[k], Math.round((pos + offs[i] - a0) / STEP), eat, need);
+      if (t < worst) worst = t;
+    }
+    return worst;
+  }
+
+  /* ---------- Slice geometry ---------- */
+
+  var GEO = {}, INK = {}, GRID = { lines: [], zone: [0, 0], pitch: 0 };
+  var TURN_Y = 0; // height of the turn centre on the stage: the middle of the small letters
+  var clipDefs = document.getElementById('logo-clips');
+  var letterSeq = 0;
+
+  function inkOf(ch) {
+    if (!INK[ch]) {
+      var g = GLYPHS[ch], polys = outline(ch);
+      INK[ch] = {
+        H: inkMap(polys, false, lineTop, lineBottom, g.x0 - 1, g.x1 + 1),
+        V: inkMap(polys, true, g.x0, g.x1, lineTop - 1, lineBottom + 1),
+      };
+    }
+    return INK[ch];
+  }
+
+  // Pitches at which `count` vertical lines, symmetric about the letter centre, leave only thick parts.
+  function cleanPitches(ch, count, pitch, eat) {
+    var g = GLYPHS[ch], map = inkOf(ch).V, mid = (g.x0 + g.x1) / 2, need = CFG.sliceMinPart;
+    var out = [], from = count === 1 ? pitch : pitch * 0.6, to = count === 1 ? pitch : pitch * 1.2, P, j, x, ok;
+    for (P = from; P <= to + 0.001; P += 0.25) {
+      if (mid - ((count - 1) / 2) * P - g.x0 - eat < need) continue; // outer part
+      if (count > 1 && P - 2 * eat < need) continue;                 // inner parts
+      ok = true;
+      for (j = 0; j < count && ok; j++) {
+        x = mid + (j - (count - 1) / 2) * P;
+        ok = lineThin([map], g.x0, x, eat, need) >= need;
+      }
+      if (ok) out.push(P);
+    }
+    return out;
+  }
+
+  // Vertical lines for every letter: symmetric about the letter centre and evenly spaced.
+  // A letter takes the most lines (up to the wanted number) that leave only thick parts.
+  // Letters with the same number of lines share one spacing when that is possible.
+  function verticalLines(eat) {
+    var pitch = widestInk / Math.max(1, CFG.slices.vertical);
+    var plan = {}, groups = {};
+    chars.forEach(function (ch) {
+      var g = GLYPHS[ch], most = Math.max(0, Math.round((g.x1 - g.x0) / pitch) - 1), n, list;
+      plan[ch] = { count: 0, pitches: [] };
+      for (n = most; n >= 1; n--) {
+        list = cleanPitches(ch, n, pitch, eat);
+        if (list.length) { plan[ch] = { count: n, pitches: list }; (groups[n] = groups[n] || []).push(ch); break; }
+      }
+    });
+    var near = function (list) { return list.slice().sort(function (m, n) { return Math.abs(m - pitch) - Math.abs(n - pitch); })[0]; };
+    Object.keys(groups).forEach(function (n) {
+      var shared = plan[groups[n][0]].pitches.filter(function (P) {
+        return groups[n].every(function (ch) { return plan[ch].pitches.some(function (Q) { return Math.abs(Q - P) < 0.01; }); });
+      });
+      groups[n].forEach(function (ch) { plan[ch].pitch = shared.length ? near(shared) : near(plan[ch].pitches); });
+    });
+    var out = {};
+    chars.forEach(function (ch) {
+      var g = GLYPHS[ch], mid = (g.x0 + g.x1) / 2, xs = [], j;
+      for (j = 0; j < plan[ch].count; j++) xs.push(mid + (j - (plan[ch].count - 1) / 2) * plan[ch].pitch);
+      out[ch] = xs;
+    });
+    return out;
+  }
+
+  // Horizontal lines, shared by all letters so that they line up across the word.
+  // They divide the zone that the small letters fill (x-height top to baseline) into equal
+  // parts, so they are evenly spaced and symmetric in that zone. The same spacing goes on
+  // above and below the zone for as long as it leaves only thick parts.
+  function horizontalLines(eat) {
+    var maps = chars.map(function (ch) { return inkOf(ch).H; });
+    var need = CFG.sliceMinPart, lineH = lineBottom - lineTop;
+    var tops = chars.map(function (ch) { return GLYPHS[ch].y0; }).filter(function (y) { return y > lineTop + 0.15 * lineH; });
+    var bottoms = chars.map(function (ch) { return GLYPHS[ch].y1; }).filter(function (y) { return y < lineBottom - 0.15 * lineH; });
+    var zt = tops.length ? Math.min.apply(null, tops) : lineTop;
+    var zb = bottoms.length ? Math.max.apply(null, bottoms) : lineBottom;
+    var k, P, j, y, ok, lines;
+    function clean(at) {
+      return at > lineTop + 0.5 && at < lineBottom - 0.5 && lineThin(maps, lineTop, at, eat, need) >= need;
+    }
+    for (k = Math.max(1, CFG.slices.horizontal); k >= 1; k--) {
+      P = (zb - zt) / k;
+      ok = P - 2 * eat >= need;
+      lines = [];
+      for (j = 1; j < k && ok; j++) { y = zt + j * P; ok = clean(y); lines.push(y); }
+      if (!ok) continue;
+      for (y = zt; clean(y); y -= P) lines.unshift(y);
+      for (y = zb; clean(y); y += P) lines.push(y);
+      return { lines: lines, zone: [zt, zb], pitch: P };
+    }
+    return { lines: [], zone: [zt, zb], pitch: zb - zt };
+  }
+
+  function buildGeometry() {
+    // Lines are placed for the full line width, also while the switch has closed the gap.
+    var eat = Math.max(0, baseRestGap) / 2;
+    GEO = {};
+    letterSeq = 0;
+    while (clipDefs.firstChild) clipDefs.removeChild(clipDefs.firstChild);
+
+    GRID = horizontalLines(eat);
+    TURN_Y = BASE_Y + (GRID.zone[0] + GRID.zone[1]) / 2;
+    var vLines = verticalLines(eat);
+    var hEdges = [lineTop].concat(GRID.lines, [lineBottom]);
+    var bands = hEdges.length - 1;
+
+    chars.forEach(function (ch) {
+      var g = GLYPHS[ch];
+      var midX = (g.x0 + g.x1) / 2;
+      var vEdges = [g.x0].concat(vLines[ch], [g.x1]);
+      var n = vEdges.length - 1;
+      var V = [], H = [], held = [], i;
+
+      for (i = 0; i < n; i++) {
+        V.push({
+          pos: i - (n - 1) / 2, frac: n > 1 ? i / (n - 1) : 0,
+          px: (vEdges[i] + vEdges[i + 1]) / 2, py: lineMid,
+          lo: vEdges[i], hi: vEdges[i + 1], innerLo: i > 0, innerHi: i < n - 1,
+        });
+      }
+      for (i = 0; i < bands; i++) held.push(!(hEdges[i + 1] <= g.y0 + 0.01 || hEdges[i] >= g.y1 - 0.01)); // ink in this band?
+      for (i = 0; i < bands; i++) {
+        if (!held[i]) continue;
+        H.push({
+          pos: i - (bands - 1) / 2, frac: bands > 1 ? i / (bands - 1) : 0,
+          px: midX, py: (hEdges[i] + hEdges[i + 1]) / 2,
+          // A line is cut out of a letter only where the letter has ink on both sides of it.
+          lo: hEdges[i], hi: hEdges[i + 1], innerLo: i > 0 && held[i - 1], innerHi: i < bands - 1 && held[i + 1],
+        });
+      }
+      GEO[ch] = { V: V, H: H, midX: midX, lines: vLines[ch] };
+    });
+  }
+
+  /* ---------- One letter on the stage ---------- */
+
+  function Letter(ch, layer) {
+    var self = this;
+    this.ch = ch;
+    this.el = make('g');
+    this.solid = make('use', { href: '#lg-' + ch });
+    this.el.appendChild(this.solid);
+    this.sets = {};
+    var g = GLYPHS[ch], seq = letterSeq++;
+    ['V', 'H'].forEach(function (ori) {
+      var grp = make('g');
+      var slices = GEO[ch][ori], rects = [];
+      var uses = slices.map(function (s, i) {
+        // Each letter has its own clip rectangles, because its line width can differ for a moment.
+        var id = 'lc' + seq + ori + i;
+        var clip = make('clipPath', { id: id });
+        var rect = ori === 'V'
+          ? make('rect', { y: num(lineTop - PAD), height: num(lineBottom - lineTop + 2 * PAD) })
+          : make('rect', { x: num(g.x0 - PAD), width: num(g.x1 - g.x0 + 2 * PAD) });
+        clip.appendChild(rect);
+        clipDefs.appendChild(clip);
+        rects.push(rect);
+        var u = make('use', { href: '#lg-' + ch, 'clip-path': 'url(#' + id + ')' });
+        grp.appendChild(u);
+        return u;
+      });
+      self.el.appendChild(grp);
+      self.sets[ori] = { grp: grp, uses: uses, slices: slices, rects: rects };
+    });
+    this.shown = '';
+    this.cutGap = -1;
+    this.cutOri = '';
+    layer.appendChild(this.el);
+  }
+
+  // Put the letter at rest at once.
+  Letter.prototype.place = function (x, ori, rgb) {
+    this.role = 'rest';
+    this.dead = false;
+    this.x = x;
+    this.goalX = x;
+    this.xT = null;
+    this.seam = 1;
+    this.seamT = null;
+    this.morphDur = 1;
+    this.sT = null;
+    this.spread = false;
+    this.col = rgb.slice();
+    this.colT = null;
+    this.alpha = 1;
+    this.alphaT = null;
+    this.setOri(ori);
+    this.el.style.display = '';
+  };
+
+  Letter.prototype.setOri = function (ori) {
+    var n = this.sets[ori].uses.length;
+    this.ori = ori;
+    this.oriGoal = ori;
+    this.n = n;
+    this.cur = new Float64Array(n * 4);
+    this.from = new Float64Array(n * 4);
+    this.to = new Float64Array(n * 4);
+    this.delay = new Float64Array(n);
+    this.fill(REST);
+  };
+
+  Letter.prototype.fill = function (vec) {
+    for (var i = 0; i < this.n; i++) for (var k = 0; k < 4; k++) this.cur[i * 4 + k] = vec[k];
+    this.dirty = true;
+  };
+
+  // Start every slice toward one target, from where it is now. Slices on the leading side go first.
+  Letter.prototype.tweenSlices = function (now, target, o) {
+    var slices = this.sets[this.ori].slices;
+    var each = o.dur * (1 - o.stagger);
+    for (var i = 0; i < this.n; i++) {
+      for (var k = 0; k < 4; k++) {
+        this.from[i * 4 + k] = this.cur[i * 4 + k];
+        this.to[i * 4 + k] = target[k];
+      }
+      var order = o.lead > 0 ? 1 - slices[i].frac : slices[i].frac;
+      this.delay[i] = o.delay + order * o.stagger * o.dur;
+    }
+    this.sT = { start: now, each: each, delay: o.delay, dur: o.dur };
+    this.spread = true;
+    return now + o.delay + o.dur;
+  };
+
+  // Slide to another place. `start` may lie in the future: the letter then waits where it is.
+  Letter.prototype.moveTo = function (x, start, dur) {
+    this.goalX = x;
+    if (Math.abs(x - this.x) < 0.001) { this.xT = null; return; }
+    this.xT = { from: this.x, to: x, start: start, dur: dur };
+  };
+
+  // Fade the whole letter in or out, from its current strength.
+  Letter.prototype.fadeTo = function (target, start, dur) {
+    this.alphaT = { from: this.alpha, to: target, start: start, dur: dur };
+  };
+
+  // Change colour, starting from the current colour.
+  Letter.prototype.tint = function (rgb, now, dur) {
+    this.colT = { from: this.col.slice(), to: rgb, start: now, dur: dur };
+  };
+
+  // Ask for another slice direction. The seams close, the direction swaps, the seams open.
+  Letter.prototype.aimOri = function (ori, dur) {
+    this.oriGoal = ori;
+    this.morphDur = dur;
+    this.seamT = null; // update() restarts the seam motion from its current value
+  };
+
+  // Advance to the given time. Returns true while something still moves.
+  Letter.prototype.update = function (now) {
+    var p, i, k, f, done, whole;
+    if (this.xT) {
+      p = (now - this.xT.start) / this.xT.dur;
+      this.x = this.xT.from + (this.xT.to - this.xT.from) * ease(p);
+      if (p >= 1) { this.x = this.xT.to; this.xT = null; }
+      this.dirty = true;
+    }
+    if (this.sT) {
+      // The size changes once for the whole letter, so every slice keeps the same scale.
+      p = (now - this.sT.start - this.sT.delay) / this.sT.dur;
+      whole = ease(p);
+      done = p >= 1;
+      for (i = 0; i < this.n; i++) {
+        p = (now - this.sT.start - this.delay[i]) / this.sT.each;
+        f = ease(p);
+        for (k = 0; k < 4; k++) {
+          this.cur[i * 4 + k] = this.from[i * 4 + k] + (this.to[i * 4 + k] - this.from[i * 4 + k]) * (k === 2 ? whole : f);
+        }
+        if (p < 1) done = false;
+      }
+      if (done) {
+        this.sT = null;
+        if (this.role === 'leaving') this.dead = !this.alphaT;
+        else this.spread = false;
+      }
+      this.dirty = true;
+    }
+    if (this.alphaT) {
+      p = (now - this.alphaT.start) / this.alphaT.dur;
+      this.alpha = this.alphaT.from + (this.alphaT.to - this.alphaT.from) * ease(p);
+      if (p >= 1) {
+        this.alpha = this.alphaT.to;
+        this.alphaT = null;
+        if (this.role === 'leaving' && !this.sT) this.dead = true;
+      }
+      this.dirty = true;
+    }
+    if (this.colT) {
+      p = (now - this.colT.start) / this.colT.dur;
+      if (p > 0) {
+        f = ease(p);
+        for (k = 0; k < 3; k++) this.col[k] = this.colT.from[k] + (this.colT.to[k] - this.colT.from[k]) * f;
+        this.dirty = true;
+      }
+      if (p >= 1) this.colT = null;
+    }
+    if (this.role === 'rest') {
+      if (this.seamT) {
+        p = (now - this.seamT.start) / this.seamT.dur;
+        this.seam = this.seamT.from + (this.seamT.to - this.seamT.from) * ease(p);
+        if (p >= 1) { this.seam = this.seamT.to; this.seamT = null; }
+        this.dirty = true;
+      }
+      if (this.oriGoal !== this.ori) {
+        if (!this.sT && (stage.gap <= 0 || this.seam <= 0)) {
+          var x = this.x, goalX = this.goalX;
+          this.setOri(this.oriGoal);
+          this.x = x; this.goalX = goalX;
+          this.seam = stage.gap > 0 ? 0 : 1;
+        } else if (!this.seamT && this.seam > 0) {
+          this.seamT = { from: this.seam, to: 0, start: now, dur: this.morphDur * this.seam };
+        }
+      }
+      if (this.oriGoal === this.ori && !this.seamT && this.seam < 1) {
+        this.seamT = { from: this.seam, to: 1, start: now, dur: this.morphDur * (1 - this.seam) };
+      }
+    }
+    if (this.dirty) this.render();
+    return !!(this.xT || this.sT || this.colT || this.alphaT || this.seamT || (this.role === 'rest' && this.oriGoal !== this.ori));
+  };
+
+  Letter.prototype.show = function (mode) {
+    if (this.shown === mode) return;
+    this.shown = mode;
+    this.solid.style.display = mode === 'solid' ? '' : 'none';
+    this.sets.V.grp.style.display = mode === 'V' ? '' : 'none';
+    this.sets.H.grp.style.display = mode === 'H' ? '' : 'none';
+  };
+
+  // Cut the lines out of the letter: every slice is clipped half a line short of its neighbours.
+  // The outer sides of a letter are never cut.
+  Letter.prototype.cut = function (gapNow) {
+    var set = this.sets[this.ori], vertical = this.ori === 'V';
+    var inset = gapNow > 0 ? gapNow / 2 : -OVERLAP, i, s, a, b;
+    for (i = 0; i < this.n; i++) {
+      s = set.slices[i];
+      a = s.innerLo ? s.lo + inset : s.lo - PAD;
+      b = s.innerHi ? s.hi - inset : s.hi + PAD;
+      set.rects[i].setAttribute(vertical ? 'x' : 'y', num(a));
+      set.rects[i].setAttribute(vertical ? 'width' : 'height', num(Math.max(0, b - a)));
+    }
+    this.cutGap = gapNow;
+    this.cutOri = this.ori;
+  };
+
+  Letter.prototype.render = function () {
+    this.dirty = false;
+    var turn = stage.turn, spin = '', col = this.col, f, other;
+    if (turn && (turn.a === this || turn.b === this) && stage.clock > turn.start) {
+      // Half a circle, clockwise, about the middle of the pair. The two colours change places
+      // on the way, so the picture at the end is the picture at the start.
+      f = ease((stage.clock - turn.start) / turn.dur);
+      other = turn.a === this ? turn.b : turn.a;
+      spin = 'rotate(' + num(180 * f) + ' ' + num(turn.cx) + ' ' + num(TURN_Y) + ') ';
+      col = [col[0] + (other.col[0] - col[0]) * f, col[1] + (other.col[1] - col[1]) * f, col[2] + (other.col[2] - col[2]) * f];
+    }
+    this.el.setAttribute('transform', spin + 'translate(' + num(this.x) + ' ' + num(BASE_Y) + ')');
+    this.el.setAttribute('fill', paint(col));
+    this.el.setAttribute('opacity', num(this.alpha));
+    var set = this.sets[this.ori];
+    var vertical = this.ori === 'V';
+    var gapNow = this.seam * Math.max(0, stage.gap);
+    if (!this.spread && gapNow <= 0) { this.show('solid'); return; }
+    this.show(this.ori);
+    if (this.cutGap !== gapNow || this.cutOri !== this.ori) this.cut(gapNow);
+    var midX = GEO[this.ch].midX;
+    for (var i = 0; i < this.n; i++) {
+      var s = set.slices[i], o = i * 4;
+      var scale = this.cur[o + 2], gone = this.cur[o + 3];
+      var thick = 1 - CFG.sliceThin * gone;
+      var gap = s.pos * CFG.spreadGap * gone * scale;
+      var a = scale * (vertical ? thick : 1);
+      var d = scale * (vertical ? 1 : thick);
+      var cx = midX + (s.px - midX) * scale + (vertical ? gap : 0) + this.cur[o];
+      var cy = lineMid + (s.py - lineMid) * scale + (vertical ? 0 : gap) + this.cur[o + 1];
+      var use = set.uses[i];
+      use.setAttribute('transform', 'matrix(' + num(a) + ' 0 0 ' + num(d) + ' ' + num(cx - a * s.px) + ' ' + num(cy - d * s.py) + ')');
+      var alpha = gone <= CFG.fadeFrom ? 1 : (1 - gone) / (1 - CFG.fadeFrom);
+      use.setAttribute('opacity', num(alpha));
+    }
+  };
+
+  /* ---------- The stage: clock, views, autoplay ---------- */
+
+  var layer = document.getElementById('logo-layer');
+  var stage = {
+    letters: [], pool: {}, clock: 0, last: 0, raf: 0,
+    index: 0, ori: CFG.firstSlicing === 'horizontal' ? 'H' : 'V', hue: 0,
+    dirCount: 0, busyUntil: 0, nextAt: Infinity,
+    gap: CFG.restGap, gapT: null, turn: null,
+    playing: false, rate: 1, reduced: false, optIn: false,
+  };
+  var seamsOn = CFG.restGap > 0;
+  var baseRestGap = CFG.restGap;
+  var listeners = [];
+  // The page around the logo can hook in here. The logo also runs with no page at all
+  // (for example inside a plain SVG file), and then these do nothing.
+  var ui = { playing: function () {}, motion: function () {} };
+
+  function acquire(item) {
+    var list = stage.pool[item.ch];
+    var l = list && list.length ? list.pop() : new Letter(item.ch, layer);
+    l.key = item.key;
+    l.el.setAttribute('data-key', item.key); // for checks and for looking in the inspector
+    layer.appendChild(l.el); // newest letter is drawn on top
+    stage.letters.push(l);
+    return l;
+  }
+  function release(l) {
+    l.el.style.display = 'none';
+    (stage.pool[l.ch] = stage.pool[l.ch] || []).push(l);
+  }
+  function sweep() {
+    var keep = [];
+    stage.letters.forEach(function (l) { if (l.dead) release(l); else keep.push(l); });
+    stage.letters = keep;
+  }
+  function motionAllowed() { return !stage.reduced || stage.optIn; }
+
+  // Which slice leads: the one on the side the letter moves toward.
+  function leadFor(ori, moveX, moveY) {
+    var along = ori === 'V' ? moveX : moveY;
+    return along > 0 ? 1 : -1;
+  }
+
+  // Open or close the rest gap between slices, from its current size.
+  function setGap(target) {
+    if (!motionAllowed() || Math.abs(target - stage.gap) < 0.001) {
+      stage.gap = target;
+      stage.gapT = null;
+      stage.letters.forEach(function (l) { l.dirty = true; });
+    } else {
+      stage.gapT = { from: stage.gap, to: target, start: stage.clock, dur: CFG.durations.seam };
+    }
+    wake();
+  }
+
+  function goTo(index, opt) {
+    opt = opt || {};
+    var name = STATES[index];
+    var lay = arrange(name);
+    var animate = !opt.instant && motionAllowed();
+    // A turn that has not started is dropped. A running turn is finished first: the new
+    // change is known at once (names, marks), and its motion starts when the turn ends.
+    if (stage.turn && (!animate || stage.clock < stage.turn.start)) stage.turn = null;
+    var now = stage.turn ? stage.turn.end : stage.clock;
+    var resting = {}, going = {}, wanted = {}, before = {};
+    stage.letters.forEach(function (l) {
+      if (l.dead) return;
+      if (l.role === 'rest') { resting[l.key] = l; before[l.key] = l.goalX; } else going[l.key] = l;
+    });
+    lay.forEach(function (o) { wanted[o.key] = true; });
+    var leaving = stage.letters.filter(function (l) { return !l.dead && l.role === 'rest' && !wanted[l.key]; });
+    var missing = lay.filter(function (o) { return !resting[o.key]; });
+
+    if (!leaving.length && !missing.length && name === STATES[stage.index] && !opt.force) {
+      stage.index = index;
+      if (stage.playing) stage.nextAt = Math.max(stage.busyUntil, stage.clock) + CFG.durations.hold;
+      return;
+    }
+
+    // A letter that is still leaving turns round instead of entering a second time.
+    var fresh = animate ? missing.filter(function (o) { return !going[o.key]; }) : missing;
+    // The added "p" is special while its word-mates ("id") stay on stage: it does not travel.
+    // It appears slowly in its place after the space has opened.
+    var matesStay = Object.keys(FLOATING).some(function (k) { return resting[k] && wanted[k]; });
+    var far = null;
+    if (matesStay && name === HERO) fresh.forEach(function (o) { if (o.key === FAR_KEY) far = o; });
+    var plain = fresh.filter(function (o) { return o !== far; });
+    var dir = null;
+    if (plain.length) {
+      dir = CFG.enterFrom[stage.dirCount % CFG.enterFrom.length];
+      stage.dirCount++;
+    }
+    var ori = opt.keepSlicing ? stage.ori : (stage.ori === 'V' ? 'H' : 'V');
+    if (!opt.keepSlicing) stage.hue++; // every change moves all colour groups one step on
+    function tone(o) { return hue(o.base + o.shift + stage.hue); }
+    var D = CFG.durations.transition;
+    var stagger = CFG.delays.sliceStagger;
+    var bodyDur = D * (1 - CFG.delays.enter);
+    var morphDur = D * CFG.delays.seamShare;
+    var end = now;
+    // Letters that stay move only to open or close the space for the added letter.
+    var opens = lay.some(function (o) { return resting[o.key] && Math.abs(resting[o.key].goalX - o.x) > 0.5; });
+    var moveStart = now + (leaving.length ? CFG.durations.leave : 0); // close a space only after the letters are gone
+
+    if (!animate) {
+      stage.letters.forEach(function (l) { if (l.role !== 'rest' || !wanted[l.key]) l.dead = true; });
+      sweep();
+      lay.forEach(function (o) {
+        var l = resting[o.key] || acquire(o);
+        l.place(o.x, ori, tone(o));
+      });
+      stage.letters.forEach(function (l) { l.render(); });
+    } else {
+      leaving.forEach(function (l) {
+        // Letters that leave fade away slowly in their place. They do not slide or shrink.
+        l.role = 'leaving';
+        l.oriGoal = l.ori;
+        l.seamT = null;
+        l.xT = null;
+        l.fadeTo(0, now, CFG.durations.leave);
+        end = Math.max(end, now + CFG.durations.leave);
+        layer.insertBefore(l.el, layer.firstChild); // drawn behind the letters that stay
+      });
+      lay.forEach(function (o) {
+        var l = resting[o.key], side, start;
+        if (l) {
+          if (Math.abs(l.goalX - o.x) > 0.5) end = Math.max(end, moveStart + bodyDur);
+          l.moveTo(o.x, moveStart, bodyDur);
+          l.aimOri(ori, morphDur);
+          l.tint(tone(o), now, bodyDur);
+          end = Math.max(end, now + D);
+          return;
+        }
+        l = going[o.key];
+        if (l) { // turn round from the current place, size, strength and colour
+          l.role = 'rest';
+          layer.appendChild(l.el);
+          l.moveTo(o.x, now, bodyDur);
+          if (l.spread) end = Math.max(end, l.tweenSlices(now, REST, { delay: 0, dur: bodyDur, stagger: stagger, lead: 1 }));
+          if (l.alpha < 1 || l.alphaT) { l.fadeTo(1, now, bodyDur); end = Math.max(end, now + bodyDur); }
+          l.aimOri(ori, morphDur);
+          l.tint(tone(o), now, bodyDur);
+          return;
+        }
+        l = acquire(o);
+        if (o === far) {
+          // In place, in its own colour: it starts to show once the space is open.
+          l.place(o.x, ori, tone(o));
+          l.alpha = 0;
+          start = now + (opens ? bodyDur : D * CFG.delays.enter);
+          l.fadeTo(1, start, CFG.durations.appear);
+          end = Math.max(end, start + CFG.durations.appear);
+        } else {
+          side = SIDES[dir];
+          l.place(o.x, ori, tone(o));
+          l.fill([side[0] * CFG.travel.x, side[1] * CFG.travel.y, CFG.exitScale, 1]);
+          end = Math.max(end, l.tweenSlices(now, REST, {
+            delay: D * CFG.delays.enter, dur: bodyDur, stagger: stagger, lead: leadFor(ori, -side[0], -side[1]),
+          }));
+        }
+        l.render();
+      });
+    }
+
+    // When the two letters of the pair have just come to stand side by side, they turn together.
+    var turns = false, pair = CFG.turnPair;
+    if (animate && pair) {
+      lay.forEach(function (o, j) {
+        var q = lay[j + 1], step, a, b;
+        if (turns || !q || o.ch !== pair[0] || q.ch !== pair[1]) return;
+        step = GLYPHS[o.ch].adv + CFG.tracking;
+        if (Math.abs(q.x - o.x - step) > 0.5) return; // not side by side
+        if (before[o.key] !== undefined && before[q.key] !== undefined && Math.abs(before[q.key] - before[o.key] - step) < 0.5) return; // they already were
+        stage.letters.forEach(function (l) {
+          if (l.dead || l.role !== 'rest') return;
+          if (l.key === o.key) a = l; else if (l.key === q.key) b = l;
+        });
+        if (!a || !b) return;
+        stage.turn = {
+          a: a, b: b, cx: (o.x + GEO[o.ch].midX + q.x + GEO[q.ch].midX) / 2,
+          start: end, dur: CFG.durations.turn, end: end + CFG.durations.turn, raised: false,
+        };
+        end = stage.turn.end;
+        turns = true;
+      });
+    }
+
+    stage.index = index;
+    stage.ori = ori;
+    stage.busyUntil = end;
+    stage.nextAt = end + CFG.durations.hold;
+    var info = {
+      name: name, index: index, slicing: ori === 'V' ? 'vertical' : 'horizontal',
+      enterFrom: plain.length ? dir : null,
+      leaves: leaving.length > 0,
+      far: !!far, turns: turns, user: !!opt.user, animated: animate,
+    };
+    stage.info = info;
+    listeners.forEach(function (fn) { fn(info); });
+    wake();
+  }
+
+  // Move the logo clock forward. Returns true while something still moves.
+  function step(ms) {
+    stage.clock += ms;
+    var moving = false, dead = false, p;
+    if (stage.gapT) {
+      p = (stage.clock - stage.gapT.start) / stage.gapT.dur;
+      stage.gap = stage.gapT.from + (stage.gapT.to - stage.gapT.from) * ease(p);
+      if (p >= 1) { stage.gap = stage.gapT.to; stage.gapT = null; }
+      stage.letters.forEach(function (l) { l.dirty = true; });
+      moving = true;
+    }
+    var turn = stage.turn;
+    if (turn) {
+      moving = true;
+      if (stage.clock >= turn.start) {
+        if (!turn.raised) { layer.appendChild(turn.a.el); layer.appendChild(turn.b.el); turn.raised = true; } // on top while turning
+        if (stage.clock >= turn.end) stage.turn = null; // same picture as at the start: back to plain letters
+        turn.a.dirty = turn.b.dirty = true;
+      }
+    }
+    stage.letters.forEach(function (l) {
+      if (l.update(stage.clock)) moving = true;
+      if (l.dead) dead = true;
+    });
+    if (dead) sweep();
+    if (stage.playing && stage.clock >= stage.nextAt) {
+      goTo((stage.index + 1) % STATES.length);
+      moving = true;
+    }
+    return moving;
+  }
+  function frame(t) {
+    stage.raf = 0;
+    var dt = stage.last ? Math.min(64, t - stage.last) : 16;
+    stage.last = t;
+    var moving = step(dt * stage.rate);
+    if (moving || stage.playing) wake(); else stage.last = 0;
+  }
+  function wake() {
+    if (!stage.raf) stage.raf = requestAnimationFrame(frame);
+  }
+
+  function setPlaying(on, soon) {
+    stage.playing = on;
+    if (on) stage.nextAt = Math.max(stage.busyUntil, stage.clock) + (soon ? CFG.durations.resume : CFG.durations.hold);
+    else stage.nextAt = Infinity;
+    ui.playing(on);
+    wake();
+  }
+
+  // Build every letter of the current view again, at rest.
+  function rebuild() {
+    stage.letters.forEach(function (l) { l.el.remove(); });
+    Object.keys(stage.pool).forEach(function (ch) { stage.pool[ch].forEach(function (l) { l.el.remove(); }); });
+    stage.letters = [];
+    stage.pool = {};
+    stage.turn = null;
+    buildGeometry();
+    arrange(STATES[stage.index]).forEach(function (o) {
+      var l = acquire(o);
+      l.place(o.x, stage.ori, hue(o.base + o.shift + stage.hue));
+      l.render();
+    });
+    stage.busyUntil = stage.clock;
+    if (stage.playing) stage.nextAt = stage.clock + CFG.durations.hold;
+  }
+
+  // Reduced motion: stop, show the brand name, and follow the setting when it changes.
+  var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function applyMotionSetting() {
+    stage.reduced = motionQuery.matches;
+    stage.optIn = false;
+    if (stage.reduced) {
+      setPlaying(false);
+      if (stage.gapT) { stage.gap = stage.gapT.to; stage.gapT = null; }
+      stage.ori = CFG.restSlicing === 'vertical' ? 'V' : 'H';
+      goTo(STATES.indexOf(HERO), { instant: true, keepSlicing: true, force: true });
+    } else {
+      setPlaying(true);
+      stage.nextAt = Math.max(stage.busyUntil, stage.clock) + CFG.durations.firstHold;
+    }
+    ui.motion();
+  }
+
+  /* ---------- Page wiring: only when the demo page is around the logo ---------- */
+
+  if (document.getElementById('play-btn')) (function () {
+  var playBtn = document.getElementById('play-btn');
+  var playLabel = playBtn.querySelector('.lbl');
+  var nextBtn = document.getElementById('next-btn');
+  var nowValue = document.getElementById('now-value');
+  var nowNotes = document.getElementById('now-notes');
+  var live = document.getElementById('live');
+  var tilesBox = document.getElementById('tiles');
+  var motionNote = document.getElementById('motion-note');
+  var themeBtn = document.getElementById('theme-btn');
+  var root = document.documentElement;
+
+  var FROM = { left: 'soldan', right: 'sağdan', top: 'üstten', bottom: 'alttan' };
+
+  function describe(info) {
+    var lines = [];
+    if (!info.animated) {
+      lines.push('Bu görünüm hareketsiz açıldı.');
+    } else if (!info.far && !info.enterFrom && !info.leaves) {
+      lines.push('Harfler yalnız yer değiştirir.');
+    } else {
+      var arrive = [];
+      if (info.enterFrom) arrive.push('Yeni harfler ' + FROM[info.enterFrom] + ' gelir.');
+      if (info.far) arrive.push('Eklenen “p” harfi yerinde yavaşça belirir.');
+      lines.push(arrive.length ? arrive.join(' ') : 'Bu geçişte yeni harf yok.');
+      lines.push(info.leaves ? 'Fazla harfler yerinde yavaşça silinir.' : 'Bu geçişte fazla harf yok.');
+    }
+    if (info.turns) lines.push('Sonra “d” ile “p” birlikte yarım tur döner.');
+    lines.push(info.slicing === 'vertical' ? 'Bu görünümde dilimler dikeydir.' : 'Bu görünümde dilimler yataydır.');
+    return lines;
+  }
+
+  function show(info) {
+    nowValue.textContent = info.name;
+    while (nowNotes.firstChild) nowNotes.removeChild(nowNotes.firstChild);
+    describe(info).forEach(function (text) {
+      var li = document.createElement('li');
+      li.textContent = text;
+      nowNotes.appendChild(li);
+    });
+    Array.prototype.forEach.call(tilesBox.children, function (tile) {
+      if (tile.dataset.state === info.name) tile.setAttribute('aria-current', 'true');
+      else tile.removeAttribute('aria-current');
+    });
+    if (info.user) live.textContent = 'Logo “' + info.name + '” görünümüne geçti.';
+  }
+  listeners.push(show);
+
+  // The note about reduced motion is shown only while the logo really stands still for that reason.
+  function paintNote() {
+    motionNote.hidden = !(stage.reduced && !stage.optIn);
+  }
+
+  function staticLogo(name, turn) {
+    var svg = make('svg', { viewBox: '-200 -58 400 116', 'aria-hidden': 'true', focusable: 'false' });
+    layout(name).forEach(function (o) {
+      svg.appendChild(make('use', {
+        href: '#lg-' + o.ch, fill: paint(hue(o.base + o.shift + turn)),
+        transform: 'translate(' + num(o.x) + ' ' + num(BASE_Y) + ')',
+      }));
+    });
+    return svg;
+  }
+
+  var TAGS = {};
+  TAGS.idpass = 'Site adresi';
+  TAGS[HERO] = 'Marka adı';
+
+  function span(cls, text) {
+    var el = document.createElement('span');
+    el.className = cls;
+    el.textContent = text;
+    return el;
+  }
+
+  function buildTiles() {
+    var seen = {}, names = [HERO];
+    seen[HERO] = true;
+    STATES.forEach(function (n) { if (!seen[n]) { seen[n] = true; names.push(n); } });
+    names.forEach(function (name, turn) {
+      var tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'tile';
+      tile.dataset.state = name;
+      tile.appendChild(staticLogo(name, turn));
+      var text = span('tile-text', '');
+      text.appendChild(span('lbl', name));
+      text.appendChild(span('vh', ' görünümünü göster.'));
+      if (TAGS[name]) text.appendChild(span('tile-tag', TAGS[name]));
+      var now = span('tile-now', 'Şimdi');
+      now.setAttribute('aria-hidden', 'true'); // aria-current already says it
+      text.appendChild(now);
+      tile.appendChild(text);
+      tile.addEventListener('click', function () {
+        goTo(STATES.indexOf(name), { user: true });
+      });
+      tilesBox.appendChild(tile);
+    });
+  }
+
+  function buildChoices(box, name, items, isChecked, onPick) {
+    items.forEach(function (item, i) {
+      var label = document.createElement('label');
+      label.className = 'seg-opt';
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = name;
+      input.value = String(i);
+      input.checked = isChecked(item);
+      label.appendChild(input);
+      label.appendChild(span('lbl', item.label));
+      input.addEventListener('change', function () { if (input.checked) onPick(item); });
+      box.appendChild(label);
+    });
+  }
+
+  buildChoices(document.getElementById('speed-opts'), 'speed', CFG.speeds,
+    function (s) { return s.rate === 1; },
+    function (s) { stage.rate = s.rate; });
+
+  document.getElementById('seam-switch').checked = seamsOn;
+  document.getElementById('seam-switch').addEventListener('change', function (e) {
+    seamsOn = e.target.checked;
+    setGap(seamsOn ? baseRestGap : 0);
+  });
+
+  playBtn.addEventListener('click', function () {
+    if (stage.playing) { setPlaying(false); return; }
+    if (stage.reduced) stage.optIn = true; // the person asked for motion on purpose
+    setPlaying(true, true);
+  });
+  nextBtn.addEventListener('click', function () {
+    goTo((stage.index + 1) % STATES.length, { user: true });
+  });
+
+  // Theme: follow the device first. The button switches between light and dark.
+  var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  function isDark() {
+    var set = root.getAttribute('data-theme');
+    return set ? set === 'dark' : darkQuery.matches;
+  }
+  function paintTheme() {
+    themeBtn.querySelector('.lbl').textContent = isDark() ? 'Açık temaya geç' : 'Koyu temaya geç';
+  }
+  themeBtn.addEventListener('click', function () {
+    root.setAttribute('data-theme', isDark() ? 'light' : 'dark');
+    paintTheme();
+  });
+  darkQuery.addEventListener('change', paintTheme);
+  paintTheme();
+
+  // Keyboard focus mode: only Tab and Shift+Tab turn the focus mark on. A pointer turns it off.
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey) root.setAttribute('data-kbd', '');
+  }, true);
+  document.addEventListener('pointerdown', function () { root.removeAttribute('data-kbd'); }, true);
+  document.addEventListener('touchstart', function () { root.removeAttribute('data-kbd'); }, { capture: true, passive: true });
+
+  ui.playing = function (on) { playLabel.textContent = on ? 'Duraklat' : 'Oynat'; paintNote(); };
+  ui.motion = paintNote;
+  buildTiles();
+  })();
+
+  /* ---------- Start ---------- */
+
+  ['logo-fallback', 'logo-fallback-defs'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.parentNode.removeChild(el);
+  });
+  rebuild();
+  stage.info = {
+    name: STATES[stage.index], index: stage.index, slicing: stage.ori === 'V' ? 'vertical' : 'horizontal',
+    enterFrom: null, leaves: false, far: false, turns: false, user: false, animated: false,
+  };
+  listeners.forEach(function (fn) { fn(stage.info); });
+  applyMotionSetting();
+  motionQuery.addEventListener('change', applyMotionSetting);
+
+  // Small handle for checks and for trying things from the console.
+  window.logoDemo = {
+    config: CFG,
+    states: STATES,
+    goTo: function (name) {
+      var index = typeof name === 'number' ? name : STATES.indexOf(name);
+      if (index >= 0 && index < STATES.length) goTo(index, { user: true });
+    },
+    next: function () { goTo((stage.index + 1) % STATES.length, { user: true }); },
+    play: function () { setPlaying(true, true); },
+    pause: function () { setPlaying(false); },
+    setRate: function (r) { stage.rate = r; },
+    // Where the cut lines are: shared horizontal lines, and vertical lines per letter.
+    slicing: function () {
+      var letters = {};
+      chars.forEach(function (ch) { letters[ch] = { v: GEO[ch].lines.slice(), h: GEO[ch].H.length }; });
+      return { gap: baseRestGap, lines: GRID.lines.slice(), zone: GRID.zone.slice(), pitch: GRID.pitch, letters: letters };
+    },
+    // Move the logo clock by hand, for frame-by-frame checks (use with setRate(0)).
+    advance: function (ms) {
+      for (var left = ms; left > 0; left -= 16) step(Math.min(16, left));
+    },
+    state: function () {
+      return {
+        view: STATES[stage.index], index: stage.index, playing: stage.playing, rate: stage.rate,
+        slicing: stage.ori, reduced: stage.reduced, clock: Math.round(stage.clock),
+        busy: stage.clock < stage.busyUntil, gap: stage.gap,
+        turn: stage.turn ? { start: stage.turn.start, end: stage.turn.end } : null,
+        letters: stage.letters.map(function (l) { return l.ch + ':' + l.role; }),
+        fills: stage.letters.map(function (l) { return l.key + '=' + paint(l.col); }),
+        info: stage.info,
+      };
+    },
+  };
+})();
+  ]]></script>
+</svg>
