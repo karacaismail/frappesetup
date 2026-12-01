@@ -22,10 +22,21 @@ const PATTERN = new RegExp(`(?<![\\w.-])(?:${BACKEND}|${PRESS_AI})`);
 const ROOT_FILES = ['astro.config.mjs', 'package.json', 'playwright.config.ts', 'tsconfig.json', 'postcss.config.cjs'];
 const DIRS = ['src/', 'scripts/', 'tests/', '.github/'];
 const CODE = new Set(['.mjs', '.js', '.cjs', '.ts', '.tsx', '.astro', '.py', '.yml', '.yaml', '.sh', '']);
+// Yolu yazan ama klasörü okumayan satırlar. Her satırın nedeni yazılıdır. Satır kalkarsa test düşer.
+const ALLOWED = [
+  { file: '.github/workflows/ci.yml', line: 'run: rm -rf backend packages/press-ai', reason: 'CI klasörleri siler ve siteyi onlarsız dener.' },
+  { file: '.github/workflows/deploy.yml', line: 'run: rm -rf backend packages/press-ai', reason: 'CI klasörleri siler ve siteyi onlarsız dener.' },
+  { file: 'tests/consistency.spec.ts', line: "expect(evidencePathProblems('X', 'backend/apps/a/test_x.py')).toHaveLength(1);", reason: 'Test eski yolun reddedildiğini dener.' },
+  { file: 'tests/consistency.spec.ts', line: "expect.soft(board.update.note).toContain('backend/brand.env');", reason: 'Geçmiş not o günkü yolu yazar.' },
+  { file: 'tests/consistency.spec.ts', line: "expect.soft(board.update.note).toContain('backend/brand-exclusions.txt');", reason: 'Geçmiş not o günkü yolu yazar.' },
+];
+const allowed = (file, line) => ALLOWED.some((a) => a.file === file && a.line === line.trim());
 
 function siteFiles() {
   const out = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' });
-  return out.split('\0').filter((f) => f && (ROOT_FILES.includes(f) || (DIRS.some((d) => f.startsWith(d)) && CODE.has(extname(f)))));
+  // Bu dosya izin listesini yazar; kendisi taranmaz.
+  const self = 'tests/site-separation.test.mjs';
+  return out.split('\0').filter((f) => f && f !== self && (ROOT_FILES.includes(f) || (DIRS.some((d) => f.startsWith(d)) && CODE.has(extname(f)))));
 }
 
 /** @param {string} text */
@@ -49,8 +60,18 @@ test('kalıp backend ve press-ai yollarını bulur, depo adını yol saymaz', ()
 test('site kodu backend ve press-ai klasörlerini okumaz', () => {
   const files = siteFiles();
   assert.ok(files.length > 20, `taranan dosya sayısı az: ${files.length}`);
-  const hits = files.flatMap((f) => backendHits(readFileSync(join(ROOT, f), 'utf8')).map((h) => `${f}:${h}`));
+  const hits = [];
+  const used = new Set();
+  for (const f of files) {
+    readFileSync(join(ROOT, f), 'utf8').split('\n').forEach((line, i) => {
+      if (backendHits(line).length === 0) return;
+      if (allowed(f, line)) used.add(`${f}\0${line.trim()}`);
+      else hits.push(`${f}:${i + 1}: ${line.trim().slice(0, 160)}`);
+    });
+  }
   assert.deepEqual(hits, [], `Site kodu bu yolları yazıyor:\n${hits.join('\n')}`);
+  const stale = ALLOWED.filter((a) => !used.has(`${a.file}\0${a.line}`)).map((a) => `${a.file}: ${a.line}`);
+  assert.deepEqual(stale, [], 'İzin listesindeki satır artık yok');
 });
 
 test('marka ayarı sitenin kendi kopyasıdır', () => {

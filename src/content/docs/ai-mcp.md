@@ -50,9 +50,9 @@ Notlar: Assistant Core'un riskli yüzeyi `run_python_code` ve `run_database_quer
 - **Uygulama araçları** yapı okur, statik kural denetler, iskelet üretir ve tek dosyalık kod önerisini (`write_file`) insan onayından sonra yazar. Kod çalıştırılmaz ve içe aktarılmaz. Resmi uygulama (core) dosyaları varsayılan olarak reddedilir; yalnız uyarı, kullanıcının açık tekrarı ve `CORE <uygulama>` onayıyla yazılır. Biçimlenmiş SQL (SEC002) ve misafir uçta `ignore_permissions` (SEC003) reddedilir; özel izin değişikliği önizlemede not olarak görünür. `bench migrate` ve test koşusu insan komutudur; davranış ancak test çıktısıyla doğrulanır.
 - **Durum:** taslak. Bağımsız statik inceleme yapıldı; bulguların düzeltmeleri fixture testleriyle doğrulanır. Gerçek MCP istemci oturumu ve canlı Press `not_run`.
 
-### İndir
+### Kaynak
 
-MCP ZIP'i yalnız çalışma zamanını taşır: `server.py`, `press_ai`, kontratlar, örnek yapılandırma ve lisanslar. Açılan dizinde `python3 -I packages/press-ai/server.py check-contract` ile denetlenir.
+Paket metafrappe/backend deposundaki `tools/press-ai` klasöründedir. Site ZIP dosyası üretmez. Sunucunun kodu `server.py` dosyası ve `press_ai` klasörüdür. Depoyu kopyalayın. Sonra kontratı depo kökünde `python3 -I tools/press-ai/server.py check-contract` komutuyla denetleyin.
 
 <div data-embed="dl-mcp"></div>
 

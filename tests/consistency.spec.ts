@@ -37,7 +37,7 @@ const RAILS = ['R1 Press', 'R2 Frappe yapılandırma', 'R2 Frappe geliştirme', 
 
 // Backend kanıtı metafrappe/backend deposundadır (AJA-5308). Yol "metafrappe/backend:<depo içi yol>" biçimindedir.
 // Site dosyaların listesini src/data/backend-sources.json içinde tutar. Test bu listeye bakar ve ağa çıkmaz.
-// Yerel yol yalnız sitenin kendi dosyası olabilir; backend/ ve packages/press-ai yolları kabul edilmez.
+// Yerel yol yalnız sitenin kendi dosyası olabilir. Eski backend ve press-ai klasörlerindeki yollar kabul edilmez.
 type BackendSources = { repository: string; ref: string; commit: string; files: string[] };
 const backendSources: BackendSources = JSON.parse(read('src/data/backend-sources.json'));
 const BACKEND_PREFIX = `${backendSources.repository}:`;
@@ -637,23 +637,10 @@ test.describe('content consistency', () => {
     expect(g169).toContain('Platform operatörü isteği onaylar.');
   });
 
-  test('26 November 2026 decisions are written in requirements and handoff notes (AJA-1070)', () => {
-    // Karar 5: her devir notu ortak kanalı "proje Telegram grubu" diye anar.
-    const handoffs = [
-      ...readdirSync(new URL('backend/docs/handoff/', root))
-        .filter((f) => f.endsWith('.md'))
-        .map((f) => `backend/docs/handoff/${f}`),
-      'backend/dev/press/provisioning-handoff.md',
-    ];
-    expect(handoffs.length).toBeGreaterThan(5);
-    for (const file of handoffs) expect(read(file), file).toContain('proje Telegram grubu');
+  test('26 November 2026 decisions are written in requirements and site pages (AJA-1070)', () => {
+    // Backend belgelerinin denetimi metafrappe/backend deposuna taşındı (AJA-5308).
+    // Orada deploy/tests/test_karar_2026_11_26.py dosyası devir notlarını ve dağıtım belgelerini denetler.
     // Karar 1: Google, Apple ve LinkedIn geliştirici hesaplarını hesap sorumlusu açar.
-    const social = read('backend/docs/handoff/atonota-login-platforms.md');
-    for (const platform of ['Google', 'Apple', 'LinkedIn']) {
-      const section = social.split(/^### /m).find((part) => part.startsWith(platform));
-      expect(section, platform).toBeTruthy();
-      expect(section!, platform).toContain('hesap sorumlusu');
-    }
     expect(read('src/content/docs/atonota-login.md')).toContain('hesap sorumlusu');
     // Karar 2: zamanlayıcı ve düzenli yedek yalnız sunucularda açılır.
     for (const id of ['G-5', 'G-114']) {
@@ -661,19 +648,9 @@ test.describe('content consistency', () => {
       expect(d, id).toContain('Frappe zamanlayıcısı ve düzenli yedek sunucularda açıktır');
       expect(d, id).toContain("Geliştirme Mac'inde zamanlanmış iş kurulmaz.");
     }
-    for (const file of ['backend/docs/dagitim/ortamlar.md', 'src/content/docs/rail-6-operasyon.md', 'backend/PROJECT-RECORD.md']) {
-      const text = read(file);
-      expect(text, file).toContain("Geliştirme Mac'inde zamanlanmış iş kurulmaz.");
-      expect(text, file).not.toContain('Düzenli yedek yoktur');
-    }
-    // Karar 3: prod ortamına yalnız deneme verisi girer.
-    const envs = read('backend/docs/dagitim/ortamlar.md');
-    expect(envs).toContain('prod ortamına yalnız deneme verisi girer.');
-    expect(envs).not.toMatch(/^\| prod \| Gerçek müşteri \|/m);
-    // Karar 4: IPv6 önce deneme sunucusunda, sonra prod'da (AJA-507).
-    for (const file of ['backend/docs/dagitim/ortamlar.md', 'backend/docs/handoff/canli-deneme-listesi.md']) {
-      expect(read(file), file).toContain('IPv6 ağ ayarı önce deneme sunucusunda yapılır. Sonuç doğrulanınca prod ortamına uygulanır (AJA-507).');
-    }
+    const ops = read('src/content/docs/rail-6-operasyon.md');
+    expect(ops).toContain("Geliştirme Mac'inde zamanlanmış iş kurulmaz.");
+    expect(ops).not.toContain('Düzenli yedek yoktur');
   });
 
   test('built pages have no table rows rendered as paragraphs', () => {

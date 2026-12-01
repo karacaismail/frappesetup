@@ -12,7 +12,7 @@ import test from 'node:test';
 // Run separately from preview/browser tests: this check temporarily changes the setting.
 test('one setting change reaches a fresh production build without regenerating source', async () => {
   const root = fileURLToPath(new URL('../', import.meta.url));
-  const setting = join(root, 'backend/brand.env');
+  const setting = join(root, 'brand.env');
   const original = readFileSync(setting);
   const identitySetting = join(root, 'identity.env');
   const originalIdentity = readFileSync(identitySetting);
@@ -71,7 +71,7 @@ test('one setting change reaches a fresh production build without regenerating s
 // The two domain settings are independent: each build changes one and keeps the other.
 test('each domain setting changes only its own addresses in a fresh production build', () => {
   const root = fileURLToPath(new URL('../', import.meta.url));
-  const setting = join(root, 'backend/brand.env');
+  const setting = join(root, 'brand.env');
   const original = readFileSync(setting);
   const identitySetting = join(root, 'identity.env');
   const originalIdentity = readFileSync(identitySetting);
