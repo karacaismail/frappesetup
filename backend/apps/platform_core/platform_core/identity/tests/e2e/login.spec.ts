@@ -38,7 +38,7 @@ async function fontSizes(page: Page) {
 test.describe("tenant /login with the Keycloak-only gate on", () => {
 	test("shows only the brand button, in Outfit, readable from 320 px", async ({ page }) => {
 		await page.goto("/login?redirect-to=/panel");
-		await expect(page.locator('[data-page="platform-core-login"]')).toHaveCount(1);
+		await expect(page.locator('[data-page="tenant-login"]')).toHaveCount(1);
 		const button = page.getByRole("link", { name: LABEL });
 		await expect(button).toHaveCount(1);
 		await expect(button).toHaveAttribute("href", `${START}?redirect_to=%2Fpanel`);

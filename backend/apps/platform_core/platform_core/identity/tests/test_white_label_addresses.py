@@ -1,8 +1,9 @@
 """White label (AJA-5434): the addresses of the sign-in flow name no software and no folder.
 
 The test walks the whole browser flow: the `/login` page, its files, the addresses inside the style
-sheet, the start of the sign-in, the return address, the return itself and the switch-account
-address. Every address is checked against the hash list in `white_label.py`.
+sheet, the start of the sign-in, the return address, the return itself, the switch-account
+address and the fresh sign-in address of a sensitive operation. Every address is checked against the hash list in `white_label.py`. The page and its files
+reach the browser in full, so their whole text is checked as well.
 """
 
 import re
@@ -13,7 +14,7 @@ from urllib.parse import parse_qs, urlparse
 import frappe
 from frappe.tests.test_api import FrappeAPITestCase
 
-from platform_core.identity import provider_setup, sign_in
+from platform_core.identity import provider_setup, sign_in, step_up
 from platform_core.identity.tests import helpers as h
 from platform_core.identity.tests import white_label as wl
 
@@ -67,6 +68,8 @@ class TestWhiteLabelAddresses(FrappeAPITestCase):
 		html = page.data.decode()
 		page_addresses = addresses_in(html)
 		seen += page_addresses
+		# The page and its files are sent to the browser in full, so their whole text counts as well.
+		texts = {"/login": html}
 
 		# Every file of the page loads from the neutral path. Addresses inside the style sheet count too.
 		files = [address for address in page_addresses if urlparse(address).path.endswith((".css", ".js"))]
@@ -74,6 +77,7 @@ class TestWhiteLabelAddresses(FrappeAPITestCase):
 		for address in files:
 			loaded = h.request(self.client.get, urlparse(address).path)
 			self.assertEqual(loaded.status_code, 200, address)
+			texts[address] = loaded.data.decode()
 			if address.endswith(".css"):
 				for inner in CSS_URL.findall(loaded.data.decode()):
 					seen.append(inner)
@@ -106,12 +110,16 @@ class TestWhiteLabelAddresses(FrappeAPITestCase):
 		seen.append(finished.headers["Location"])
 		self.assertEqual(h.logged_user(self.client), h.AYSE)
 		seen.append(sign_in.switch_account_url())
+		# A sensitive operation sends the browser to a fresh sign-in (G-163).
+		seen.append(step_up.reauthentication_url(step_up.Rule("admin")))
 
 		# The refusal page of a missing tenant account loads the same files.
 		seen += addresses_in((WWW / "tenant_account_missing.html").read_text(encoding="utf-8"))
 
 		self.assertGreaterEqual(len(seen), 10, seen)
 		found = {address: words for address in seen if (words := wl.banned_words(address))}
+		self.assertEqual(found, {})
+		found = {name: words for name, text in texts.items() if (words := wl.banned_words(text))}
 		self.assertEqual(found, {})
 
 	def test_neutral_start_keeps_the_website_user_check(self):

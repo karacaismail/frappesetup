@@ -115,10 +115,10 @@ class RealmFileTest(unittest.TestCase):
             self.assertIn("backchannel.logout.url", client["attributes"], name)
 
     def test_tenant_client_callback_and_pkce(self):
-        # Contract section 2 (66d9ad8): the tenant client returns to platform_core.api.auth.keycloak_callback
+        # Contract section 2 (66d9ad8): the tenant client returns to /auth/callback (white label, AJA-5434)
         # and requires PKCE with S256.
         client = self.clients["site-tenant1"]
-        self.assertEqual(client["redirectUris"], ["${ATONOTA_SITE_TENANT1_URL}/api/method/platform_core.api.auth.keycloak_callback"])
+        self.assertEqual(client["redirectUris"], ["${ATONOTA_SITE_TENANT1_URL}/auth/callback"])
         self.assertEqual(client["attributes"]["pkce.code.challenge.method"], "S256")
 
     def test_client_secrets_are_placeholders(self):

@@ -58,6 +58,15 @@ __PRESS_HOST__ {
 # Its static files come from the web release that is current in this environment.
 __TENANT_SITES__ {
 	import security_headers
+	# White label (AJA-5434): the sign-in flow uses /auth/start, /auth/callback and /auth/assets/.
+	# Frappe serves them itself. The old internal paths name the app and the vendor, so customers get
+	# 404 there. "path_regexp" reads the cleaned and decoded path, the second matcher the raw one.
+	@old_sign_in path_regexp (?i)^/+api/+(v[12]/+)?method/+platform_core\.api\.auth\.(start_login|keycloak_callback)(/|$)|^/+assets/+platform_core/+identity(/|$)
+	@old_sign_in_raw vars_regexp {http.request.orig_uri.path} (?i)^/+api/+(v[12]/+)?method/+platform_core\.api\.auth\.(start_login|keycloak_callback)(/|$)|^/+assets/+platform_core/+identity(/|$)
+	@old_sign_in_cmd query cmd=platform_core.api.auth.start_login cmd=platform_core.api.auth.keycloak_callback
+	respond @old_sign_in 404
+	respond @old_sign_in_raw 404
+	respond @old_sign_in_cmd 404
 	handle_path /panel/assets/* {
 		root * /srv/web/__ENV__/current/assets
 		header Cache-Control "public, max-age=31536000, immutable"

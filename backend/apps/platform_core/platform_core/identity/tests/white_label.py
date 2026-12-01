@@ -8,6 +8,7 @@ file from the clear list, which stays outside the repository.
 import hashlib
 import re
 from functools import lru_cache
+from itertools import pairwise
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -31,8 +32,9 @@ def candidates(address: str) -> set[str]:
 	text = unquote(unquote(address)).lower()
 	words = _WORD.findall(text)
 	found = set(words)
-	for first, second in zip(words, words[1:]):
-		found.update(first + separator + second for separator in ("-", "_", " ", ""))
+	# Two words are joined only with a separator. Joined without one, "code" and "x" would form a name.
+	for first, second in pairwise(words):
+		found.update(first + separator + second for separator in ("-", "_", " "))
 	for chunk in _CHUNK.findall(text):
 		found.add(chunk)
 		found.update(part for part in re.split(r"[.]", chunk) if part)

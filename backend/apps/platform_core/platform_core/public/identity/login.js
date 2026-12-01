@@ -1,4 +1,4 @@
-// Tenant sign-in page of platform_core. Served as an asset, so the page needs no inline script (W-8).
+// Tenant sign-in page. Served as an asset, so the page needs no inline script (W-8).
 // Messages come from escaped data attributes that the server translates.
 (function () {
 	"use strict";
