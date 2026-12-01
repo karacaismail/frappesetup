@@ -303,7 +303,7 @@
      "commit": "34dbdaeb"
     },
     "tests": [
-     "backend/apps/press_tr/tests/test_press_access.py"
+     "metafrappe/backend:apps/press_tr/tests/test_press_access.py"
     ]
    }
   },
@@ -318,8 +318,8 @@
      "commit": "1d3e6344"
     },
     "tests": [
-     "backend/apps/press_tr/tests/test_auth_http.py",
-     "backend/apps/press_tr/tests/test_authorization_code.py"
+     "metafrappe/backend:apps/press_tr/tests/test_auth_http.py",
+     "metafrappe/backend:apps/press_tr/tests/test_authorization_code.py"
     ]
    }
   },
@@ -489,9 +489,9 @@
      "commit": "1d3e6344"
     },
     "tests": [
-     "backend/apps/platform_core/platform_core/identity/tests/test_login_policy.py",
-     "backend/apps/platform_core/platform_core/identity/tests/test_provider_setup.py",
-     "backend/apps/platform_core/platform_core/identity/tests/test_sign_in.py"
+     "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_login_policy.py",
+     "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_provider_setup.py",
+     "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_sign_in.py"
     ]
    }
   },
@@ -506,8 +506,8 @@
      "commit": "1d3e6344"
     },
     "tests": [
-     "backend/apps/platform_core/platform_core/shell/test_panel_template.py",
-     "backend/apps/platform_core/platform_core/access/tests/test_http_contract.py"
+     "metafrappe/backend:apps/platform_core/platform_core/shell/test_panel_template.py",
+     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_http_contract.py"
     ]
    }
   },
@@ -577,8 +577,8 @@
      "commit": "1d3e6344"
     },
     "tests": [
-     "backend/apps/platform_core/platform_core/identity/tests/test_provisioning.py",
-     "backend/identity/identity_sync/tests/test_mapping.py"
+     "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_provisioning.py",
+     "metafrappe/backend:identity/identity_sync/tests/test_mapping.py"
     ]
    }
   },
@@ -593,7 +593,7 @@
      "commit": "1d3e6344"
     },
     "tests": [
-     "backend/apps/platform_core/platform_core/identity/tests/test_sign_out.py"
+     "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_sign_out.py"
     ]
    }
   },
@@ -613,8 +613,8 @@
      "commit": "1d3e6344"
     },
     "tests": [
-     "backend/apps/platform_core/platform_core/access/tests/test_record_rule.py",
-     "backend/apps/platform_core/platform_core/access/tests/test_hierarchy.py"
+     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_record_rule.py",
+     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_hierarchy.py"
     ]
    }
   },
@@ -629,7 +629,7 @@
      "commit": "1d3e6344"
     },
     "tests": [
-     "backend/apps/platform_core/platform_core/access/tests/test_field_level.py"
+     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_field_level.py"
     ]
    }
   },
@@ -644,10 +644,10 @@
      "commit": "d5ec6fe5"
     },
     "tests": [
-     "backend/apps/platform_core/platform_core/access/tests/test_tenant_admin.py",
-     "backend/apps/platform_core/platform_core/access/tests/test_permission_log.py",
-     "backend/apps/platform_core/platform_core/access/tests/test_endpoints.py",
-     "backend/apps/platform_core/platform_core/setup/tests/test_panel_roles.py"
+     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_tenant_admin.py",
+     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_permission_log.py",
+     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_endpoints.py",
+     "metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py"
     ]
    }
   },
@@ -737,8 +737,8 @@
      "commit": "1d3e6344"
     },
     "tests": [
-     "backend/identity/keycloak/tests/test_second_factor.py",
-     "backend/identity/keycloak/tests/test_session_lifetimes.py"
+     "metafrappe/backend:identity/keycloak/tests/test_second_factor.py",
+     "metafrappe/backend:identity/keycloak/tests/test_session_lifetimes.py"
     ]
    }
   },
@@ -763,7 +763,7 @@
      "commit": "1c326c33"
     },
     "tests": [
-     "backend/identity/identity_sync/tests/test_g81_closure.py"
+     "metafrappe/backend:identity/identity_sync/tests/test_g81_closure.py"
     ]
    }
   },
@@ -798,7 +798,7 @@
      "commit": "1d3e6344"
     },
     "tests": [
-     "backend/apps/platform_core/platform_core/ai/tests/test_approval.py"
+     "metafrappe/backend:apps/platform_core/platform_core/ai/tests/test_approval.py"
     ]
    }
   },
@@ -898,7 +898,7 @@
      "commit": "e4bce744"
     },
     "tests": [
-     "backend/apps/hrms_tr/hrms_tr/tests/test_permission_matrix.py"
+     "metafrappe/backend:apps/hrms_tr/hrms_tr/tests/test_permission_matrix.py"
     ]
    }
   },
@@ -988,7 +988,7 @@
      "commit": "1d3e6344"
     },
     "tests": [
-     "backend/apps/platform_core/platform_core/identity/tests/test_sign_in.py"
+     "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_sign_in.py"
     ]
    }
   },
@@ -1138,7 +1138,7 @@
      "commit": "1d3e6344"
     },
     "tests": [
-     "backend/apps/platform_core/platform_core/ai/tests/test_identity.py"
+     "metafrappe/backend:apps/platform_core/platform_core/ai/tests/test_identity.py"
     ]
    }
   },
@@ -1403,8 +1403,8 @@
      "commit": "d3e8e891"
     },
     "tests": [
-     "backend/apps/platform_core/platform_core/model_gateway/tests/test_connections.py",
-     "backend/apps/platform_core/platform_core/api/test_model.py"
+     "metafrappe/backend:apps/platform_core/platform_core/model_gateway/tests/test_connections.py",
+     "metafrappe/backend:apps/platform_core/platform_core/api/test_model.py"
     ]
    }
   },
@@ -1424,8 +1424,8 @@
      "commit": "22e70ad7"
     },
     "tests": [
-     "backend/identity/atonota_login/tests/test_product_boundary.py",
-     "backend/identity/keycloak/themes/atonota/test/tests/brand.spec.ts"
+     "metafrappe/backend:identity/atonota_login/tests/test_product_boundary.py",
+     "metafrappe/backend:identity/keycloak/themes/atonota/test/tests/brand.spec.ts"
     ]
    }
   },

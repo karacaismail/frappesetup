@@ -25,7 +25,7 @@ Kaynaklar `backend/PROJECT-RECORD.md` O-10, sözleşmenin 10. bölümü ve karar
 
 ## Paketteki ajanlar
 
-Yol: `packages/press-ai/agents/<ad>.md` (Claude Code biçimi; ilgili skill önceden yüklenir). Durum: taslak; bağımsız statik inceleme yapıldı, düzeltmeler testlerle son koşuda doğrulanır.
+Yol: `tools/press-ai/agents/<ad>.md` (Claude Code biçimi; ilgili skill önceden yüklenir). Durum: taslak; bağımsız statik inceleme yapıldı, düzeltmeler testlerle son koşuda doğrulanır.
 
 | Ajan | Rol | Araç sınırı | Yapamadığı |
 | --- | --- | --- | --- |
@@ -36,9 +36,9 @@ Yol: `packages/press-ai/agents/<ad>.md` (Claude Code biçimi; ilgili skill önce
 
 Onay akışı: ajan öneriyi hazırlar ve durur; insan ayrı terminalde onay komutunu çalıştırır; ajan sonraki çağrıda öneri durumunu okur, `approved` ise bir kez yürütür ve sonucu izler. Komut ve kurulum [geliştirme planındadır](/frappesetup/ai-gelistirme/).
 
-## İndir
+## Kaynak
 
-Ajan dosyası tek başına `.claude/agents/` altına konur; ajanlar ilgili skill'leri önceden yükler. Skill'ler ve başvurularla birlikte kurmak için tüm paket kullanılır.
+Ajan dosyaları metafrappe/backend deposundaki `tools/press-ai/agents` klasöründedir. Site ZIP dosyası üretmez. Ajan dosyası tek başına `.claude/agents/` altına konur. Ajanlar ilgili skill'leri önceden yükler. Skill'ler ve başvurularla birlikte kurmak için paketin tamamını kullanın.
 
 <div data-embed="dl-agents"></div>
 

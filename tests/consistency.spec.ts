@@ -35,6 +35,20 @@ type TaskBoard = {
 const decisionRows = docs.flatMap(({ text }) => [...text.matchAll(/^\| (K-\d+) \|.*$/gm)]);
 const RAILS = ['R1 Press', 'R2 Frappe yapılandırma', 'R2 Frappe geliştirme', 'R3 Frontend', 'R4 Keycloak', 'R5 AI', 'Shell', 'App çerçevesi', 'Çapraz', 'R6 Operasyon düzlemi'];
 
+// Backend kanıtı metafrappe/backend deposundadır (AJA-5308). Yol "metafrappe/backend:<depo içi yol>" biçimindedir.
+// Site dosyaların listesini src/data/backend-sources.json içinde tutar. Test bu listeye bakar ve ağa çıkmaz.
+// Yerel yol yalnız sitenin kendi dosyası olabilir. Eski backend ve press-ai klasörlerindeki yollar kabul edilmez.
+type BackendSources = { repository: string; ref: string; commit: string; files: string[] };
+const backendSources: BackendSources = JSON.parse(read('src/data/backend-sources.json'));
+const BACKEND_PREFIX = `${backendSources.repository}:`;
+const evidencePathProblems = (id: string, t: string): string[] => {
+  if (t.startsWith(BACKEND_PREFIX)) {
+    return backendSources.files.includes(t.slice(BACKEND_PREFIX.length)) ? [] : [`${id}: ${t} kaynak listesinde yok`];
+  }
+  if (/^(backend\/|packages\/press-ai\/)/.test(t)) return [`${id}: ${t} eski yol; ${BACKEND_PREFIX}<yol> yazın`];
+  return existsSync(new URL(t, root)) ? [] : [`${id}: test dosyası ${t} yok`];
+};
+
 // Git yardımcıları: kanıt commit'leri backend dalındadır; main dalına her yayın tek commit olarak girer.
 const cwd = fileURLToPath(root);
 const git = (...args: string[]) => execFileSync('git', args, { cwd, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
@@ -215,9 +229,9 @@ test.describe('content consistency', () => {
       expect(ev.commit, `${id} commit`).toMatch(/^[0-9a-f]{7,40}$/);
       shape.push(...releaseShape(id, ev.release));
       expect(ev.tests.length, `${id} test listesi boş`).toBeGreaterThan(0);
-      for (const t of ev.tests) expect(existsSync(new URL(t, root)), `${id} test dosyası ${t}`).toBe(true);
+      for (const t of ev.tests) shape.push(...evidencePathProblems(id, t));
     }
-    expect(shape, 'release biçimi').toEqual([]);
+    expect(shape, 'release ve test yolu biçimi').toEqual([]);
     // Kural metinleri iki sınırı açık söyler: "Bitti" yalnız yerel yığında geçti, canlı kabul "Sürüyor" kalır.
     expect(board.statuses.find((s) => s.id === 'done')!.rule).toContain('yalnız yerel yığında');
     expect(board.statuses.find((s) => s.id === 'in-progress')!.rule).toContain('canlı');
@@ -270,6 +284,26 @@ test.describe('content consistency', () => {
     }
   });
 
+  test('backend evidence names the new repository and a pinned source list (AJA-5308)', () => {
+    // Liste metafrappe/backend deposunun sabit bir commit'ini ve o commit'te var olan dosyaları taşır.
+    expect(backendSources.repository).toBe('metafrappe/backend');
+    expect(backendSources.ref).toBe('main');
+    expect(backendSources.commit).toMatch(/^[0-9a-f]{40}$/);
+    expect(backendSources.files, 'liste sıralı ve tekrarsız').toEqual([...new Set(backendSources.files)].sort());
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const used = new Set(
+      Object.values(board.items)
+        .flatMap((it) => it.evidence?.tests ?? [])
+        .filter((t) => t.startsWith(BACKEND_PREFIX))
+        .map((t) => t.slice(BACKEND_PREFIX.length)),
+    );
+    expect(used.size, 'en az bir backend kanıtı').toBeGreaterThan(0);
+    expect(backendSources.files.filter((f) => !used.has(f)), 'kullanılmayan liste kaydı').toEqual([]);
+    expect(evidencePathProblems('X', 'backend/apps/a/test_x.py')).toHaveLength(1);
+    expect(evidencePathProblems('X', `${BACKEND_PREFIX}apps/yok/test_x.py`)).toHaveLength(1);
+    expect(evidencePathProblems('X', 'tests/consistency.spec.ts')).toEqual([]);
+  });
+
   test('brand merge review preserves released product evidence and incomplete delivery', () => {
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     const product = board.items['G-157'];
@@ -278,8 +312,8 @@ test.describe('content consistency', () => {
       commit: '18a9fff8',
       release: { pr: 23, commit: '22e70ad7' },
       tests: [
-        'backend/identity/atonota_login/tests/test_product_boundary.py',
-        'backend/identity/keycloak/themes/atonota/test/tests/brand.spec.ts',
+        'metafrappe/backend:identity/atonota_login/tests/test_product_boundary.py',
+        'metafrappe/backend:identity/keycloak/themes/atonota/test/tests/brand.spec.ts',
       ],
     });
     expect.soft(board.update.note).toContain('Marka ayarı 30494610 birleşmesiyle geldi.');
@@ -603,23 +637,10 @@ test.describe('content consistency', () => {
     expect(g169).toContain('Platform operatörü isteği onaylar.');
   });
 
-  test('26 November 2026 decisions are written in requirements and handoff notes (AJA-1070)', () => {
-    // Karar 5: her devir notu ortak kanalı "proje Telegram grubu" diye anar.
-    const handoffs = [
-      ...readdirSync(new URL('backend/docs/handoff/', root))
-        .filter((f) => f.endsWith('.md'))
-        .map((f) => `backend/docs/handoff/${f}`),
-      'backend/dev/press/provisioning-handoff.md',
-    ];
-    expect(handoffs.length).toBeGreaterThan(5);
-    for (const file of handoffs) expect(read(file), file).toContain('proje Telegram grubu');
+  test('26 November 2026 decisions are written in requirements and site pages (AJA-1070)', () => {
+    // Backend belgelerinin denetimi metafrappe/backend deposuna taşındı (AJA-5308).
+    // Orada deploy/tests/test_karar_2026_11_26.py dosyası devir notlarını ve dağıtım belgelerini denetler.
     // Karar 1: Google, Apple ve LinkedIn geliştirici hesaplarını hesap sorumlusu açar.
-    const social = read('backend/docs/handoff/atonota-login-platforms.md');
-    for (const platform of ['Google', 'Apple', 'LinkedIn']) {
-      const section = social.split(/^### /m).find((part) => part.startsWith(platform));
-      expect(section, platform).toBeTruthy();
-      expect(section!, platform).toContain('hesap sorumlusu');
-    }
     expect(read('src/content/docs/atonota-login.md')).toContain('hesap sorumlusu');
     // Karar 2: zamanlayıcı ve düzenli yedek yalnız sunucularda açılır.
     for (const id of ['G-5', 'G-114']) {
@@ -627,19 +648,9 @@ test.describe('content consistency', () => {
       expect(d, id).toContain('Frappe zamanlayıcısı ve düzenli yedek sunucularda açıktır');
       expect(d, id).toContain("Geliştirme Mac'inde zamanlanmış iş kurulmaz.");
     }
-    for (const file of ['backend/docs/dagitim/ortamlar.md', 'src/content/docs/rail-6-operasyon.md', 'backend/PROJECT-RECORD.md']) {
-      const text = read(file);
-      expect(text, file).toContain("Geliştirme Mac'inde zamanlanmış iş kurulmaz.");
-      expect(text, file).not.toContain('Düzenli yedek yoktur');
-    }
-    // Karar 3: prod ortamına yalnız deneme verisi girer.
-    const envs = read('backend/docs/dagitim/ortamlar.md');
-    expect(envs).toContain('prod ortamına yalnız deneme verisi girer.');
-    expect(envs).not.toMatch(/^\| prod \| Gerçek müşteri \|/m);
-    // Karar 4: IPv6 önce deneme sunucusunda, sonra prod'da (AJA-507).
-    for (const file of ['backend/docs/dagitim/ortamlar.md', 'backend/docs/handoff/canli-deneme-listesi.md']) {
-      expect(read(file), file).toContain('IPv6 ağ ayarı önce deneme sunucusunda yapılır. Sonuç doğrulanınca prod ortamına uygulanır (AJA-507).');
-    }
+    const ops = read('src/content/docs/rail-6-operasyon.md');
+    expect(ops).toContain("Geliştirme Mac'inde zamanlanmış iş kurulmaz.");
+    expect(ops).not.toContain('Düzenli yedek yoktur');
   });
 
   test('built pages have no table rows rendered as paragraphs', () => {

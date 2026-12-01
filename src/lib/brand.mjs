@@ -37,7 +37,7 @@ function checkDomain(values, key) {
 /**
  * Read the public, unquoted KEY=value format shared with deployment.
  * `identitySource` is the site's transition file (identity.env). It holds
- * IDENTITY_DOMAIN until backend/brand.env carries that key. When both carry
+ * IDENTITY_DOMAIN until brand.env carries that key. When both carry
  * it, the values must match. There is no fallback to BRAND_DOMAIN.
  * @param {string} source
  * @param {string} [identitySource]

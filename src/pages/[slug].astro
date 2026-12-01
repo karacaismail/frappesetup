@@ -6,7 +6,7 @@ import Site from '../layouts/Site.astro';
 import Mermaid from '../components/Mermaid.tsx';
 import DocumentContent from '../components/DocumentContent.astro';
 import PhaseTable from '../components/PhaseTable.astro';
-import PressAiDownloads from '../components/PressAiDownloads.astro';
+import PressAiSource from '../components/PressAiSource.astro';
 import ProductLogo from '../components/ProductLogo.astro';
 import RequirementsExplorer, { toBoardMeta, toRequirementRow } from '../components/RequirementsExplorer.tsx';
 import TaskBoardRules from '../components/TaskBoardRules.astro';
@@ -153,10 +153,10 @@ const hasMermaid = (entry.body ?? '').includes('```mermaid');
       <div slot="phase-table" data-embed-source="phase-table"><PhaseTable /></div>
       <div slot="timeline" data-embed-source="timeline"><Timeline /></div>
       <div slot="task-rules" data-embed-source="task-rules" class="prose"><TaskBoardRules /></div>
-      <div slot="dl-mcp" data-embed-source="dl-mcp"><PressAiDownloads group="mcp" /></div>
-      <div slot="dl-skills" data-embed-source="dl-skills"><PressAiDownloads group="skills" /></div>
-      <div slot="dl-agents" data-embed-source="dl-agents"><PressAiDownloads group="agents" /></div>
-      <div slot="dl-package" data-embed-source="dl-package"><PressAiDownloads group="package" /></div>
+      <div slot="dl-mcp" data-embed-source="dl-mcp"><PressAiSource group="mcp" /></div>
+      <div slot="dl-skills" data-embed-source="dl-skills"><PressAiSource group="skills" /></div>
+      <div slot="dl-agents" data-embed-source="dl-agents"><PressAiSource group="agents" /></div>
+      <div slot="dl-package" data-embed-source="dl-package"><PressAiSource group="package" /></div>
       <div slot="product-logo" data-embed-source="product-logo"><ProductLogo /></div>
     </DocumentContent>
 

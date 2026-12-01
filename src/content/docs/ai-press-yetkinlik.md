@@ -4,7 +4,7 @@ nav: "Press yetkinliği"
 order: 24
 ---
 
-Soru: [Press kılavuzundaki](https://karacaismail.github.io/pressguide/) işlemlerden hangisi hangi araçla yapılabilir ve hangi kural nerede zorlanır? Kapsam tablosu paketin operasyon kontratından (`packages/press-ai/contracts/`) üretilir; elle yazılmaz. Kaynaklar: frappe/press develop `ebf3e22` (statik), pressguide `2b83441` (67 adım: 54 canlı, 13 tarihsel). Kurulu Press'in commit'i bilinmiyor; canlı uyum `unknown`, canlı Press doğrulaması `not_run`.
+Soru: [Press kılavuzundaki](https://karacaismail.github.io/pressguide/) işlemlerden hangisi hangi araçla yapılabilir ve hangi kural nerede zorlanır? Kapsam tablosu paketin operasyon kontratından (`tools/press-ai/contracts/`) üretilir; elle yazılmaz. Kaynaklar: frappe/press develop `ebf3e22` (statik), pressguide `2b83441` (67 adım: 54 canlı, 13 tarihsel). Kurulu Press'in commit'i bilinmiyor; canlı uyum `unknown`, canlı Press doğrulaması `not_run`.
 
 ## Backend dalındaki Press kanıtı
 
