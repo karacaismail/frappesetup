@@ -379,7 +379,8 @@ test.describe('content consistency', () => {
       expect.soft(board.items[id].status, id).toBe('in-progress');
       expect.soft(board.update.note, id).toContain(`${id} için kanıt 30494610`);
     }
-    expect.soft(board.items['G-17'].status).toBe('not-started');
+    // G-17 started later in the backend repository (corecore PR 60, AJA-5398); real delivery is still untested.
+    expect.soft(board.items['G-17'].status).not.toBe('done');
     expect.soft(board.items['G-2'].status).toBe('not-started');
   });
 
