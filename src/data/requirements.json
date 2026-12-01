@@ -2208,5 +2208,15 @@
   "phase": "P5",
   "source": "develop",
   "owner": "Platform ekibi"
+ },
+ {
+  "id": "G-178",
+  "title": "Beyaz etiket: herkese açık yüzeyde altyapı adı geçmez",
+  "detail": "Herkese açık hiçbir yerde altyapı yazılımı, sağlayıcı ve barındırma firması adları geçmez. Bu bileşenlerin sürüm numaraları ve bu adları taşıyan depo ya da klasör adları da geçmez. Bu adların yerine kategori adı yazılır. Örneğin \"ERP\", \"HRMS\" ya da \"kimlik ve erişim yönetimi\" yazılır. Kapsam şunlardır: web sitesi, giriş ve panel ekranları, e-postalar, hata sayfaları, GitHub açıklamaları, sürüm notları, PR başlıkları ve commit mesajları. Açık standartların adı kalır. Örneğin OIDC, OAuth 2.0 ve SAML kalır. Depo herkese açıktır. Bu yüzden yasak adlar depoda düz metin yazılmaz. Depoda yalnız küçük harfli adların SHA-256 özetleri tutulur. Eski Git geçmişi yeniden yazılmaz. Kural proje sahibinin 1 Aralık 2026 Salı gecesi verdiği karardır. Kabul: bir denetim derleme çıktısını tarar. Denetim metni, öznitelikleri, adresleri, dosya adlarını, JS ve CSS dosyalarını okur. Denetim src altındaki içerik dosyalarını da okur. Denetim yasak bir ad bulursa derleme durur.",
+  "rail": "Çapraz",
+  "priority": "MUST",
+  "phase": "P1",
+  "source": "develop",
+  "owner": "Platform ekibi"
  }
 ]
