@@ -1,0 +1,8 @@
+{% extends "platform_core/templates/product/page.html" %}
+{#- The product's own "not found" page. The framework picks the www page of the last installed app. -#}
+{% block page_title %}{{ _("Page not found", context="platform_core.pages") | e }}{% endblock %}
+{% block page_body %}
+		<h1 class="page__title" id="page-title">{{ _("Page not found", context="platform_core.pages") | e }}</h1>
+		<p class="page__text">{{ _("The page you asked for does not exist.", context="platform_core.pages") | e }}</p>
+		<a class="page__action" href="/">{{ _("Go to the home page", context="platform_core.pages") | e }}</a>
+{% endblock %}

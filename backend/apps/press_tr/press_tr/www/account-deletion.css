@@ -1,9 +1,90 @@
-.account-deletion-content {
+/* Account deletion page. The page has no framework base template since AJA-5424, so it sets its own frame.
+   Tokens are central on :root. Rules: Outfit first, text >= 16 CSS px, mobile first from 320 px,
+   no surrounding focus ring, forced-colors exception, no coloured accent edge on rounded boxes. */
+
+:root {
+	color-scheme: light dark;
+	--deletion-font: "Outfit Variable", Outfit, system-ui, sans-serif;
+	--deletion-size-body: 1rem;
+	--deletion-size-title: 1.5rem;
+	--deletion-space-1: 0.5rem;
+	--deletion-space-2: 1rem;
+	--deletion-space-3: 1.5rem;
+	--deletion-radius: 0.5rem;
 	--deletion-control-size: 2.75rem;
+	--deletion-surface: #ffffff;
+	--deletion-surface-2: #f3f5f7;
+	--deletion-ink: #17202a;
+	--deletion-accent: #0b5d6b;
+	--deletion-accent-ink: #ffffff;
+	--deletion-danger: #a4262c;
+	--deletion-danger-ink: #ffffff;
+	--deletion-motion: 160ms cubic-bezier(.65, 0, .35, 1);
+}
+
+@media (any-pointer: coarse) {
+	:root { --deletion-control-size: 3rem; }
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--deletion-surface: #0f1419;
+		--deletion-surface-2: #1a2129;
+		--deletion-ink: #e8edf2;
+		--deletion-accent: #6fd3e0;
+		--deletion-accent-ink: #0b1a1e;
+		--deletion-danger: #ff9a9e;
+		--deletion-danger-ink: #2a0a0b;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root { --deletion-motion: 0ms linear; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+	margin: 0;
+	min-height: 100dvh;
+	display: grid;
+	place-items: center;
+	padding: var(--deletion-space-2);
+	background: var(--deletion-surface-2);
+	color: var(--deletion-ink);
+	font-family: var(--deletion-font);
+	font-size: var(--deletion-size-body);
+	line-height: 1.5;
+	-webkit-text-size-adjust: 100%;
+}
+
+.account-deletion-content {
+	width: 100%;
+	max-width: 32rem;
+	display: grid;
+	gap: var(--deletion-space-2);
+	padding: var(--deletion-space-3) var(--deletion-space-2);
+	background: var(--deletion-surface);
+	border-radius: var(--deletion-radius);
+	overflow-wrap: break-word;
+}
+
+.account-deletion-content h1 {
+	margin: 0;
+	font-size: var(--deletion-size-title);
+	font-weight: 600;
+	line-height: 1.25;
 }
 
 .account-deletion-content :is(p, button, a) {
-	font-size: 1rem;
+	margin: 0;
+	font-size: var(--deletion-size-body);
+}
+
+#account-deletion {
+	display: grid;
+	gap: var(--deletion-space-2);
+	justify-items: start;
 }
 
 #account-deletion :is(button, a:not([hidden])) {
@@ -12,7 +93,41 @@
 	min-block-size: var(--deletion-control-size);
 }
 
-#account-deletion :is(button, a):focus-visible {
+#account-deletion button {
+	padding: 0 var(--deletion-space-2);
+	border: 0;
+	border-radius: var(--deletion-radius);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	transition: opacity var(--deletion-motion);
+}
+
+#account-deletion .btn-primary {
+	background: var(--deletion-accent);
+	color: var(--deletion-accent-ink);
+}
+
+#account-deletion .btn-danger {
+	background: var(--deletion-danger);
+	color: var(--deletion-danger-ink);
+}
+
+#account-deletion button:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.account-deletion-content a {
+	color: inherit;
+}
+
+:focus,
+:focus-visible {
+	outline: none;
+}
+
+.account-deletion-content :is(button, a):focus-visible {
 	outline: none;
 	box-shadow: none;
 	text-decoration: underline;
@@ -20,8 +135,12 @@
 }
 
 @media (forced-colors: active) {
-	#account-deletion :is(button, a):focus-visible {
+	.account-deletion-content :is(button, a):focus-visible {
 		outline: 2px solid CanvasText;
 		text-decoration: none;
+	}
+
+	#account-deletion button {
+		border: 1px solid ButtonText;
 	}
 }

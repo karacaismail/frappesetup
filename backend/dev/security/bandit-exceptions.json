@@ -2119,7 +2119,7 @@
     "rule": "B701",
     "file": "backend/apps/press_tr/tests/test_account_deletion_template.py",
     "code": "environment = Environment(",
-    "statementSha256": "674f518bc529a43a32e440292d1f75ceba2abceccfdf57b72e3c8f05186ed063",
+    "statementSha256": "3d53d3738525f7e8c5a0092fd89004b5b5ee755d8ae07fefea2e2bfbce120a72",
     "reason": "The isolated template test deliberately disables default escaping to verify the application template escapes its values explicitly.",
     "owner": "press-tr",
     "ignoreUntil": "2027-02-22"
