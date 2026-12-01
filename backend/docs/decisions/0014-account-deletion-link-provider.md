@@ -2,6 +2,8 @@
 
 Not 22 Kasım 2026 Pazar günü yazıldı. Sahibi kimlik-tema işidir. Bu bir T-2 notudur: yeni bir araç ve yeni bir kod türü ekler.
 
+2 Aralık 2026 Çarşamba günü bir ek yazıldı. Hesap konsolu dış adreste kapandı. Ayrıntı karar notu 0021'dedir. Silme bağlantısı artık panelde durur.
+
 ## İhtiyaç
 
 Hesap ekranı Press'teki silme sayfasına bir bağlantı gösterir (proje kaydı O-27, sözleşme 7. bölüm). Bağlantıyı yalnız müşteri görür, çalışan görmez. Kararı sunucu verir. Çalışana giden sayfada bağlantı hiç bulunmaz.
