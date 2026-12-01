@@ -1012,3 +1012,10 @@ Support URL,Destek bağlantısı,PLT Help Topic
 Optional HTTPS URL or same-site relative path. Leave blank when unavailable.,HTTPS adresini veya site içindeki yolu yazın. Bağlantı yoksa alanı boş bırakın.,PLT Help Topic
 Help links must use HTTPS or a same-site relative path.,Yardım bağlantılarında HTTPS adresi veya site içindeki yol kullanılmalıdır.,
 A valid component identifier is required.,Geçerli bir bileşen kimliği yazın.,
+Page not found,Sayfa bulunamadı,platform_core.pages
+The page you asked for does not exist.,Aradığınız sayfa yok.,platform_core.pages
+Go to the home page,Ana sayfaya gidin,platform_core.pages
+Server error,Sunucu hatası,platform_core.pages
+Something went wrong. Try again later.,Bir sorun oldu. Biraz sonra yeniden deneyin.,platform_core.pages
+Status code: {0},Durum kodu: {0},platform_core.pages
+Message,İleti,platform_core.pages

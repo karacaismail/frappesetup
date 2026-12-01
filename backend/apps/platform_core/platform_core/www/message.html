@@ -1,0 +1,14 @@
+{% extends "platform_core/templates/product/page.html" %}
+{#- The product's own message page. The framework uses it for permission errors and for
+    `respond_as_web_page`. The message body may hold HTML from the caller, as on the framework page. -#}
+{% block page_title %}{{ (title or _("Message", context="platform_core.pages")) | e }}{% endblock %}
+{% block page_body %}
+		<h1 class="page__title" id="page-title">{{ (title or _("Message", context="platform_core.pages")) | e }}</h1>
+		{% if message %}
+		<div class="page__text">{{ message }}</div>
+		{% endif %}
+		{% if error_code %}
+		<p class="page__quiet">{{ _("Status code: {0}", context="platform_core.pages").format(error_code) | e }}</p>
+		{% endif %}
+		<a class="page__action" href="{{ (primary_action or '/') | e }}">{{ (primary_label or _("Go to the home page", context="platform_core.pages")) | e }}</a>
+{% endblock %}

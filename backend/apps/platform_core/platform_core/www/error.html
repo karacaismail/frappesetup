@@ -1,0 +1,10 @@
+{% extends "platform_core/templates/product/page.html" %}
+{#- The product's own server error page. It never shows a traceback or a fix command:
+    the error log keeps them for the team (AJA-5424, white label). -#}
+{% block page_title %}{{ (title or _("Server error", context="platform_core.pages")) | e }}{% endblock %}
+{% block page_body %}
+		<h1 class="page__title" id="page-title">{{ (title or _("Server error", context="platform_core.pages")) | e }}</h1>
+		<p class="page__text">{{ (message or _("Something went wrong. Try again later.", context="platform_core.pages")) | e }}</p>
+		<p class="page__quiet">{{ _("Status code: {0}", context="platform_core.pages").format(http_status_code or 500) | e }}</p>
+		<a class="page__action" href="/">{{ _("Go to the home page", context="platform_core.pages") | e }}</a>
+{% endblock %}

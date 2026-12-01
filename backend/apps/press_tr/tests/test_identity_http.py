@@ -263,7 +263,7 @@ class IdentityHttpTest(
 
 		status, _headers, page = self.exchange("GET", "/account-deletion", session)
 		self.assertEqual(status, 200)
-		self.assertIn(b"Last status known to Press.", page)
+		self.assertIn(b"Last known status.", page)
 		self.assertIn(b'id="account-deletion-status">Account deletion is in progress.', page)
 		self.assertEqual(sum(request["subject"] == subject for request in self.deletion_requests), 2)
 
