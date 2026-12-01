@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""AtonotA Login command line.
+"""`atonota_login` command line.
 
   atonota-login render --check          exit 1 when the realm file differs from the registry
   atonota-login render --write          rewrite only the realm file's identityProviders array
@@ -8,6 +8,12 @@
   atonota-login apply --from-env --enterprise-exceptions <file>
                                         also accept corporate providers that have an approved
                                         exception record (G-160); the sync step writes the file
+  atonota-login apply --from-env --realm-roles <file> --organization <id>
+                                        also give the enterprise-sso-required role from the
+                                        membership roles file and take it back only inside the
+                                        file's source organisations (G-160, AJA-391); each
+                                        --organization is a Keycloak organisation id of the
+                                        tenant's Press team, and the file may name no other
   atonota-login --allow-local-http apply --from-env
                                         development only: records may use http to a local name
   atonota-login redirects --env alpha   print each platform's return address for an environment
@@ -16,6 +22,7 @@
 The apply step reads KC_PUBLIC_URL, KC_BOOTSTRAP_ADMIN_USERNAME, KC_BOOTSTRAP_ADMIN_PASSWORD and the
 platform secret variables from the environment. It prints aliases and states, never a secret.
 A corporate provider without the email_verified rule and without a valid exception stops apply.
+The help text takes the product name from PRODUCT_NAME (backend/brand.env, AJA-1061).
 """
 
 import argparse
@@ -27,10 +34,14 @@ from pathlib import Path
 
 PRODUCT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PRODUCT))
+TECHNICAL_NAME = "atonota_login"
 
 from atonota_login import keycloak_apply, platforms  # noqa: E402
 
 BACKEND = PRODUCT.parents[1]
+sys.path.insert(0, str(BACKEND / "deploy"))
+from release import load_environments  # noqa: E402
+
 REALM_FILE = BACKEND / "identity" / "keycloak" / "realm" / "platform-realm.json"
 ENVIRONMENTS = BACKEND / "deploy" / "environments"
 ENVIRONMENT_CHOICES = ("alpha", "beta", "rc", "prod", "all")
@@ -66,6 +77,17 @@ def apply(arguments, registry):
     exceptions = []
     if arguments.enterprise_exceptions:
         exceptions = keycloak_apply.read_exceptions(arguments.enterprise_exceptions)
+    # Without the file the realm roles stay as they are. The file is read before Keycloak is reached.
+    roles = None
+    if arguments.organization and not arguments.realm_roles:
+        print("--organization works only with --realm-roles.", file=sys.stderr)
+        return 2
+    if arguments.realm_roles:
+        # The expected organisations come from the operator, not from the tenant's file (AJA-391).
+        if not arguments.organization:
+            print("--realm-roles needs at least one --organization.", file=sys.stderr)
+            return 2
+        roles = keycloak_apply.read_realm_roles(arguments.realm_roles)
     call = keycloak_apply.admin_caller(
         url, environment["KC_BOOTSTRAP_ADMIN_USERNAME"], environment["KC_BOOTSTRAP_ADMIN_PASSWORD"]
     )
@@ -73,6 +95,9 @@ def apply(arguments, registry):
         state = "open" if line["enabled"] else "closed"
         action = f"{line['action']} {line['exception']}" if "exception" in line else line["action"]
         print(f"{line['alias']}: {action}, {state}")
+    if roles is not None:
+        for line in keycloak_apply.apply_realm_roles(call, roles, arguments.organization):
+            print(f"role {line['role']}: {line['added']} added, {line['removed']} removed, {line['kept']} kept")
     return 0
 
 
@@ -87,21 +112,26 @@ def redirects(arguments, registry):
             for p in registry
         }
     else:
-        names = sorted(f.stem for f in ENVIRONMENTS.glob("*.env")) if arguments.env == "all" else [arguments.env]
+        try:
+            environments = load_environments(ENVIRONMENTS)
+        except (OSError, ValueError) as error:
+            raise platforms.RegistryError(str(error)) from error
+        names = sorted(environments) if arguments.env == "all" else [arguments.env]
         table = {}
         for name in names:
-            path = ENVIRONMENTS / f"{name}.env"
-            if not path.is_file():
-                print(f"There is no environment file for {name}.", file=sys.stderr)
-                return 2
-            for alias, uri in platforms.environment_redirects(platforms.read_env_file(path), registry).items():
+            for alias, uri in platforms.environment_redirects(environments[name], registry).items():
                 table[f"{name} {alias}"] = uri
     print(json.dumps(table, indent=2) if arguments.json else "\n".join(f"{k}: {v}" for k, v in table.items()))
     return 0
 
 
+def product_name():
+    """The visible product name. Without PRODUCT_NAME the technical name is used."""
+    return os.environ.get("PRODUCT_NAME", "").strip() or TECHNICAL_NAME
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="atonota-login", description="AtonotA Login platform tools.")
+    parser = argparse.ArgumentParser(prog="atonota-login", description=f"{product_name()} platform tools.")
     parser.add_argument("--platforms-dir", type=Path, default=platforms.REGISTRY_DIR,
                         help="Folder of platform records. Default: the product's platforms folder.")
     parser.add_argument("--allow-local-http", action="store_true",
@@ -116,6 +146,12 @@ def main(argv=None):
     apply_parser.add_argument("--remote-host", help="Exact host of an approved remote Keycloak.")
     apply_parser.add_argument("--enterprise-exceptions", type=Path,
                               help="JSON file of approved corporate provider exceptions (G-160).")
+    apply_parser.add_argument("--realm-roles", type=Path,
+                              help="JSON file of membership realm roles by Keycloak user id, with its source "
+                                   "Keycloak organisation ids (G-160, AJA-391).")
+    apply_parser.add_argument("--organization", action="append", default=[],
+                              help="Expected Keycloak organisation id of the tenant's Press team "
+                                   "(Team.keycloak_org_id). Repeat for each. Needed with --realm-roles.")
     redirect_parser = commands.add_parser("redirects", help="Print the return address of each platform.")
     target = redirect_parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--env", choices=ENVIRONMENT_CHOICES, help="alpha, beta, rc, prod or all")

@@ -1,11 +1,12 @@
 <#--
-  Atonota giriş şablonu. Kaynak: Keycloak 26.8.2, keycloak.v2/login/template.ftl.
-  Temel şablondan farklar "ATONOTA" notuyla işaretlidir:
-  1. Sayfa simgesi temanın kendi SVG dosyasıdır.
-  2. Başlıkta marka işareti ve realm'in görünen adı durur. Marka adı şablona yazılmaz.
-  3. Dil seçimi işletim sisteminin açılır listesi değildir. Kartın altında bağlantı listesidir.
-  4. Girişi başlatan e-posta adresi düz metindir. Baştan başlama bağlantısı yazıyla görünür.
-  Keycloak sürümü değişince bu dosyayı yeni temel şablonla karşılaştırın.
+  Atonota sign-in template. Source: Keycloak 26.8.2, keycloak.v2/login/template.ftl.
+  Differences from the base template are marked with an "ATONOTA" note:
+  1. The page icon is the theme's own SVG file.
+  2. The brand mark and the realm's display name sit at the top of the card. The brand name is not written into the template.
+     There is no separate header region. All content is in a single main region.
+  3. The language choice is not the operating system's drop-down list. It is a list of links below the card.
+  4. The e-mail address that started the login is plain text. The start-over link is visible as text.
+  When the Keycloak version changes, compare this file with the new base template.
 -->
 <#import "field.ftl" as field>
 <#import "footer.ftl" as loginFooter>
@@ -14,7 +15,7 @@
   <#assign label>
     <#if !realm.loginWithEmailAllowed>${msg("username")}<#elseif !realm.registrationEmailAsUsername>${msg("usernameOrEmail")}<#else>${msg("email")}</#if>
   </#assign>
-  <#-- ATONOTA 4: adres düz metindir ve alt satıra iner. Baştan başlama bağlantısı yazıyla görünür. -->
+  <#-- ATONOTA 4: the address is plain text and wraps to the next line. The start-over link is visible as text. -->
   <div class="at-attempted">
     <div class="at-attempted__text">
       <span class="at-attempted__label">${label}</span>
@@ -153,17 +154,15 @@
 <body id="keycloak-bg" class="${properties.kcBodyClass!}" data-page-id="login-${pageId}">
 <div class="${properties.kcLogin!}">
   <div class="${properties.kcLoginContainer!}">
-    <header id="kc-header" class="pf-v5-c-login__header">
-      <#-- ATONOTA 2 -->
-      <div id="kc-header-wrapper" class="at-brand">
-        <svg class="at-brand__mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
-          <circle class="at-brand__ring" cx="16" cy="16" r="11.5" fill="none" stroke-width="4"/>
-          <circle class="at-brand__dot" cx="16" cy="16" r="4"/>
-        </svg>
-        <span class="at-brand__name"><#if realm.displayName?has_content>${realm.displayName}<#else>${realm.name}</#if></span>
-      </div>
-    </header>
     <main class="${properties.kcLoginMain!}">
+      <#-- ATONOTA 2: the brand is at the top of the card. All content is in a single main region (AJA-1125).
+           The mark is the first letter of the brand name. The name and the letter come from the realm's display name and are not written into the template. -->
+      <#assign atBrandName = (realm.displayName!"")?trim>
+      <#if !atBrandName?has_content><#assign atBrandName = realm.name></#if>
+      <div id="kc-header-wrapper" class="at-brand">
+        <span class="at-brand__mark" aria-hidden="true">${atBrandName?substring(0, 1)?upper_case}</span>
+        <span class="at-brand__name">${atBrandName}</span>
+      </div>
       <div class="${properties.kcLoginMainHeader!}">
         <h1 class="${properties.kcLoginMainTitle!}" id="kc-page-title"><#nested "header"></h1>
       </div>
@@ -256,7 +255,7 @@
         <#if realm.internationalizationEnabled && locale.supported?size gt 1>
         <nav class="at-locale" aria-label="${msg("atLocaleLabel")}">
           <ul class="at-locale__list" role="list">
-            <#-- Önce seçili dil, sonra öteki diller ada göre sıralı yazılır. -->
+            <#-- The selected language comes first, then the other languages sorted by name. -->
             <#list locale.supported?sort_by("label") as l>
               <#if l.languageTag == locale.currentLanguageTag>
               <li>
