@@ -554,6 +554,20 @@ test.describe('content consistency', () => {
       expect(g79.detail, kept).toContain(kept);
   });
 
+  test('G-163 records the open risk of the trial path until the P7 gate (AJA-5055)', () => {
+    const g163 = reqs.find((r) => r.id === 'G-163')!;
+    // Mimari karar (AJA-3554): deneme ilk anahtar kaydını istemez; kapı P7'de gelir, o güne kadar açık risk vardır.
+    expect(g163.title).toBe('Güçlü giriş, kurtarma, cihaz ve çıkış');
+    expect(g163.phase).toBe('P7');
+    expect(g163.detail).toContain('Açık risk:');
+    expect(g163.detail).toMatch(/Deneme başlarken ilk anahtar kaydı istenmez/);
+    expect(g163.detail).toMatch(/yalnız parolayla çalışır/);
+    for (const gate of ['ödeme bilgisi', 'ücretli plan', 'üye daveti', 'rol verme', 'API anahtarı', 'site silme', 'takım devri'])
+      expect(g163.detail, gate).toContain(gate);
+    for (const kept of ['geçiş anahtarı', 'donanım anahtarı', 'Hesap kurtarma', 'Cihazı unutmak', 'Erişim belirteci', 'Frappe oturumlarını'])
+      expect(g163.detail, kept).toContain(kept);
+  });
+
   test('phase decisions from the evaluation report hold (Y-01, Y-02)', () => {
     const phaseOf = (id: string) => reqs.find((r) => r.id === id)!.phase;
     // P2 kabulü operasyon sitesi finans çekirdeğine dayanır: çekirdek P2'de, P6'da değil.
