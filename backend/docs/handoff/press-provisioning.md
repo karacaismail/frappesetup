@@ -66,3 +66,7 @@ Press'in canlıya çıkış engeli, hazırlıkta sunucu kurma akışı geçince 
 
 - [Proje kaydı](../../PROJECT-RECORD.md)
 - [Press uygulama notu](../tasks/press-tr.md)
+
+## Yazışma kanalı
+
+Ortak işlerde ekip proje Telegram grubunda yazışır. Bu kural 26 Kasım 2026 Perşembe günü konuldu. Grubun adresi ve kişi adları depoya yazılmaz.

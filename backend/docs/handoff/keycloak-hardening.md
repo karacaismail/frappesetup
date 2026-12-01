@@ -47,3 +47,7 @@ Giriş testleri izinli adresleri kabul eder. Kapalı yöntemleri ve kayıt dış
 
 - [Proje kaydı](../../PROJECT-RECORD.md)
 - [Keycloak karar belgesi](../decisions/0003-keycloak-extensions.md)
+
+## Yazışma kanalı
+
+Ortak işlerde ekip proje Telegram grubunda yazışır. Bu kural 26 Kasım 2026 Perşembe günü konuldu. Grubun adresi ve kişi adları depoya yazılmaz.

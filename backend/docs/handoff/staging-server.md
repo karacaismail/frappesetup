@@ -66,3 +66,7 @@ G-110, ortam ayrımı ve ayrı çalışma kanıtları tamamlanınca kapanır.
 
 - [Proje kaydı](../../PROJECT-RECORD.md)
 - [G-110](https://karacaismail.github.io/frappesetup/gereksinimler/#req-G-110)
+
+## Yazışma kanalı
+
+Ortak işlerde ekip proje Telegram grubunda yazışır. Bu kural 26 Kasım 2026 Perşembe günü konuldu. Grubun adresi ve kişi adları depoya yazılmaz.
