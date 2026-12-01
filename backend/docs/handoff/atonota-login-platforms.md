@@ -1,4 +1,4 @@
-# AtonotA Login giriş platformlarının dış işi
+# idp pass giriş platformlarının dış işi
 
 Bu not DevOps sorumlusu içindir. Not 23 Kasım 2026 Pazartesi günü yazıldı. Not her platformun kendi panelinde yapılacak işi anlatır.
 
@@ -14,7 +14,7 @@ Proje sahibi bu kararı 26 Kasım 2026 Perşembe günü verdi.
 
 ## Her platformda aynı olan adımlar
 
-1. DevOps sorumlusu platformun panelinde bir istemci açar. İstemci, AtonotA Login'in o platformdaki kaydıdır.
+1. DevOps sorumlusu platformun panelinde bir istemci açar. İstemci, idp pass ürününün o platformdaki kaydıdır.
 2. DevOps sorumlusu dönüş adresini panele tam adres olarak yazar. Yıldız ya da yol parçası yazılmaz.
 3. Platform bir istemci kimliği ve bir istemci sırrı verir.
 4. DevOps sorumlusu iki değeri sunucudaki `keycloak.env` dosyasına yazar. Dosya `/etc/atonota/<ortam>/keycloak.env` yolundadır. Değerler Git'e girmez.

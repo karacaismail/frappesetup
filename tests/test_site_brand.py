@@ -68,7 +68,8 @@ class SiteBrandTests(unittest.TestCase):
         self.assertEqual(hits, [])
 
     def test_previous_name_is_gone_outside_history(self):
-        # History files keep the old name. The setting file itself must not keep it.
+        # The history files are listed paths. backend/deploy/tests/test_old_brand_name.py
+        # checks them. The setting file itself must not keep the old name.
         previous = " ".join(["AtonotA", "Login"])
         root, files = scanner.tracked_files()
         setting = scanner.BRAND_ENV.relative_to(root).as_posix()
