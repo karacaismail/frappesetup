@@ -12,8 +12,9 @@ import frappe
 from frappe.rate_limiter import rate_limit
 from werkzeug.wrappers import Response
 
-from platform_core.ai import access, agent_token, oauth, proposals, retention
+from platform_core.ai import access, agent_token, oauth, proposals, retention, revert
 from platform_core.ai import mcp as mcp_endpoint
+from platform_core.identity import step_up
 
 
 # Checked in `mcp._check_principal` (identity type) and, per tool, by the tool's own permission check.
@@ -46,6 +47,13 @@ def list_proposals(status: str | None = None, limit: int = 20, start: int = 0) -
 	return proposals.list_for_human(status, limit, start)
 
 
+# Checked in `access.human_call` and per row in `proposals.second_approver_problem`: write permission on the target.
+@frappe.whitelist(methods=["GET"])  # nosemgrep: frappe-missing-permission
+def list_second_approvals(limit: int = 20, start: int = 0) -> dict:
+	"""List other users' R3 proposals that the session user may approve as the second person."""
+	return proposals.list_second_approvals_for_human(limit, start)
+
+
 # Checked in `proposals._own`: the proposal must belong to the session user.
 @frappe.whitelist(methods=["GET"])  # nosemgrep: frappe-missing-permission
 def get_proposal(proposal_id: str) -> dict:
@@ -53,10 +61,12 @@ def get_proposal(proposal_id: str) -> dict:
 	return proposals.read_for_human(proposal_id)
 
 
-# Checked in `proposals.approve`: human session, owner, digest, then the tool's permission again.
+# Checked in `proposals.approve`: human session, owner or a permitted second person for R3, digest,
+# then the tool's permission again.
 @frappe.whitelist(methods=["POST"])  # nosemgrep: frappe-missing-permission
 def approve_proposal(proposal_id: str, digest: str) -> dict:
 	"""Approve the proposal and execute the action in this request. May be destructive."""
+	step_up.require("platform_core.api.ai.approve_proposal")
 	return proposals.approve(proposal_id, digest)
 
 
@@ -74,12 +84,21 @@ def resolve_proposal(proposal_id: str, outcome: str) -> dict:
 	return proposals.resolve(proposal_id, outcome)
 
 
+# Checked in `proposals._own`: the source proposal must belong to the session user. The new
+# proposal's preview checks the write permission on the record again.
+@frappe.whitelist(methods=["POST"])  # nosemgrep: frappe-missing-permission
+def propose_revert(proposal_id: str) -> dict:
+	"""Open a pending proposal that writes the old values of an applied proposal back."""
+	return revert.propose(proposal_id)
+
+
 # Checked in `retention.purge`: `frappe.only_for("System Manager")`.
 @frappe.whitelist(methods=["POST"])  # nosemgrep: frappe-missing-permission
 def purge_logs(
 	older_than_days: int = retention.MIN_DAYS, dry_run: bool = True, confirmation_token: str | None = None
 ) -> dict:
 	"""Count records past retention, or delete them with the confirmation token of that count. Destructive."""
+	step_up.require("platform_core.api.ai.purge_logs")
 	return access.human_call(
 		"call",
 		"purge_logs",
