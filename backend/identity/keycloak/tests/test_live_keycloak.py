@@ -189,7 +189,10 @@ class RealmSettingsTest(unittest.TestCase):
         tenant = admin("/clients?clientId=site-tenant1", self.admin_token).json()[0]
         self.assertEqual(
             tenant["redirectUris"],
-            [f"{get_environment_value('ATONOTA_SITE_TENANT1_URL')}/api/method/platform_core.api.auth.keycloak_callback"],
+            [
+                f"{get_environment_value('ATONOTA_SITE_TENANT1_URL')}/api/method/platform_core.api.auth.keycloak_callback",
+                f"{get_environment_value('ATONOTA_SITE_TENANT1_URL')}/panel",
+            ],
         )
         self.assertEqual(tenant["attributes"]["pkce.code.challenge.method"], "S256")
         self.assertEqual(
