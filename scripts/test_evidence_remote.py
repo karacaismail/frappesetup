@@ -9,6 +9,8 @@ import os
 import sys
 import tempfile
 import unittest
+import urllib.error
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -25,7 +27,10 @@ def good_routes():
     """API answers for one correct corecore evidence record."""
     return {
         f"repos/{REPO}/commits/{WORK}": (200, {"sha": WORK + "1" * 32}),
-        f"repos/{REPO}/pulls/12": (200, {"merged": True, "merge_commit_sha": MERGE_FULL}),
+        f"repos/{REPO}/pulls/12": (
+            200,
+            {"merged": True, "merge_commit_sha": MERGE_FULL, "base": {"ref": "main"}},
+        ),
         f"repos/{REPO}/compare/{MERGE}...{WORK}": (200, {"status": "behind"}),
         f"repos/{REPO}/contents/{TEST_PATH}?ref={MERGE}": (200, {"type": "file"}),
     }
@@ -109,9 +114,27 @@ class CheckBoardTests(unittest.TestCase):
         errors, _ = self.run_check(board(corecore_evidence()), routes)
         self.assertTrue(any("birleşmemiş" in e for e in errors), errors)
 
+    def test_pr_merged_into_side_branch_fails(self):
+        routes = good_routes()
+        routes[f"repos/{REPO}/pulls/12"] = (
+            200,
+            {"merged": True, "merge_commit_sha": MERGE_FULL, "base": {"ref": "develop"}},
+        )
+        errors, _ = self.run_check(board(corecore_evidence()), routes)
+        self.assertTrue(any("main dalına değil" in e and "develop" in e for e in errors), errors)
+
+    def test_pr_without_base_fails(self):
+        routes = good_routes()
+        routes[f"repos/{REPO}/pulls/12"] = (200, {"merged": True, "merge_commit_sha": MERGE_FULL})
+        errors, _ = self.run_check(board(corecore_evidence()), routes)
+        self.assertTrue(any("main dalına değil" in e for e in errors), errors)
+
     def test_merge_commit_mismatch_fails(self):
         routes = good_routes()
-        routes[f"repos/{REPO}/pulls/12"] = (200, {"merged": True, "merge_commit_sha": "f" * 40})
+        routes[f"repos/{REPO}/pulls/12"] = (
+            200,
+            {"merged": True, "merge_commit_sha": "f" * 40, "base": {"ref": "main"}},
+        )
         errors, _ = self.run_check(board(corecore_evidence()), routes)
         self.assertTrue(any("birleşme commit" in e for e in errors), errors)
 
@@ -193,6 +216,21 @@ class RetryTests(unittest.TestCase):
                 json.dump(data, fh)
             code = er.main([path], fetch=FakeFetch(routes), sleep=lambda s: None)
         self.assertNotEqual(code, 0)
+
+
+class UrllibFetchTests(unittest.TestCase):
+    def test_broken_error_body_is_a_network_error(self):
+        class BrokenBody:
+            def read(self, *args):
+                raise ConnectionResetError("bağlantı koptu")
+
+            def close(self):
+                pass
+
+        err = urllib.error.HTTPError(er.API + "x", 502, "Bad Gateway", {}, BrokenBody())
+        with mock.patch.object(er.urllib.request, "urlopen", side_effect=err):
+            with self.assertRaises(er.NetworkError):
+                er.urllib_fetch("x")
 
 
 class MainTests(unittest.TestCase):

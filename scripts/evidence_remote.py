@@ -5,7 +5,7 @@ This script checks the records that carry `evidence.repo` against GitHub. It onl
 
 For each record with `evidence.repo` it checks four things:
 1. `evidence.commit` exists in that repository.
-2. PR `release.pr` is merged and its merge commit equals `release.commit`.
+2. PR `release.pr` is merged into `main` (`base.ref`) and its merge commit equals `release.commit`.
 3. `evidence.commit` is in main history: compare/<release.commit>...<evidence.commit>
    returns `identical` or `behind`.
 4. Every test file exists at `release.commit`: contents/<path>?ref=<release.commit> is a file.
@@ -64,6 +64,9 @@ def urllib_fetch(path):
             body = json.loads(err.read().decode("utf-8") or "null")
         except ValueError:
             body = None
+        except OSError as read_err:
+            # The connection broke while reading the error body: retry like any network error.
+            raise NetworkError(str(read_err)) from read_err
         return err.code, body
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as err:
         raise NetworkError(str(err)) from err
@@ -137,6 +140,11 @@ def same_sha(short, full):
     return isinstance(full, str) and full.lower().startswith(short.lower())
 
 
+def base_ref(pull):
+    base = pull.get("base")
+    return base.get("ref") if isinstance(base, dict) else None
+
+
 def check_record(key, ev, client):
     errors = shape_errors(key, ev)
     if errors:
@@ -154,6 +162,8 @@ def check_record(key, ev, client):
         errors.append(f"{key}: {repo} deposunda PR #{pr} bulunamadı (HTTP {status})")
     elif body.get("merged") is not True:
         errors.append(f"{key}: {repo} PR #{pr} birleşmemiş")
+    elif base_ref(body) != "main":
+        errors.append(f"{key}: {repo} PR #{pr} main dalına değil, {base_ref(body)!r} dalına birleşmiş")
     elif not same_sha(merge, body.get("merge_commit_sha")):
         errors.append(
             f"{key}: {repo} PR #{pr} birleşme commit'i {body.get('merge_commit_sha')}, "
