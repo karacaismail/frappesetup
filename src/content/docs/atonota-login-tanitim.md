@@ -6,7 +6,7 @@ order: 29
 
 Bu sayfa {{PRODUCT_NAME}} ürününü tanıtır. Sayfa bir taslaktır. Ürün sahibi metni henüz onaylamadı. Ürün canlıda değildir. Ürünün ayrıntıları [{{PRODUCT_NAME}}](/frappesetup/atonota-login/) sayfasındadır.
 
-Sayfada fiyat yazmaz. Fiyat kararı açıktır. Bu kararın gereksinimi G-166'dır.
+Sayfada fiyat yazmaz. Fiyat kararı G-166 kaleminde yazılıdır.
 
 ## Kısa tanıtım
 
@@ -34,8 +34,8 @@ Bu satırların kodu ve testi vardır. Testler yalnız yerel yığında geçti.
 
 | Özellik | Kimlik | Commit | Kanıt dosyası |
 | --- | --- | --- | --- |
-| Ürün sınırı ve iki ayrı lisans | G-157 | `18a9fff8` | `backend/identity/atonota_login/tests/test_product_boundary.py` |
-| Giriş ekranı ve e-postalar ürünün adını gösterir | G-157 | `18a9fff8` | `backend/identity/keycloak/themes/atonota/test/tests/brand.spec.ts` |
+| Ürün sınırı ve iki ayrı lisans | G-157 | `18a9fff8` | `metafrappe/backend:identity/atonota_login/tests/test_product_boundary.py` |
+| Giriş ekranı ve e-postalar ürünün adını gösterir | G-157 | `18a9fff8` | `metafrappe/backend:identity/keycloak/themes/atonota/test/tests/brand.spec.ts` |
 
 ### Kodu yazıldı, iş sürüyor
 
@@ -43,17 +43,17 @@ Bu satırların kodu yazıldı ve yerel testten geçti. Ama her kalemde kalan bi
 
 | Özellik | Kimlik | Commit | Kanıt dosyası |
 | --- | --- | --- | --- |
-| Platform listesi veri dosyasından gelir | G-159 | `cbf87c05` | `backend/identity/atonota_login/tests/test_platforms.py` |
-| Platform kayıtları Keycloak'a aynı biçimde yazılır | G-159 | `b2819fdd` | `backend/identity/atonota_login/tests/test_keycloak_apply.py` |
-| E-posta eşleşmesi tek başına bağ kurmaz | G-160 | `cbf87c05` | `backend/identity/atonota_login/tests/test_linking_rule.py` |
-| Şirket giriş sağlayıcısı ve istisna kaydı | G-160 | `7ada5369` | `backend/identity/atonota_login/tests/test_enterprise_apply.py` |
-| Her işlem ayrı karar alır | G-161 | `cbf87c05` | `backend/identity/atonota_login/tests/test_decision.py` |
-| İşlem kararı Frappe ucunda verilir | G-161 | `b0442397` | `backend/apps/platform_core/platform_core/api/test_atonota_login.py` |
-| E-posta bağlantısı tek kullanımlıktır | G-162 | `837963eb` | `backend/identity/keycloak/tests/test_magic_link.py` |
-| Giriş akışında ikinci adım vardır | G-163 | `1e15299e` | `backend/identity/keycloak/themes/atonota/test/tests/flow.spec.ts` |
-| İmzası geçersiz doğrulama bildirimi reddedilir | G-164 | `cbf87c05` | `backend/identity/atonota_login/tests/test_verification_inbox.py` |
-| Fiyat kuralı boşsa ücretli plan açılmaz | G-166 | `fb39c6e2` | `backend/identity/atonota_login/tests/test_paid_plan_gate.py` |
-| Kural boşsa sonuç "yapılandırma gerekiyor" olur | G-167 | `fb39c6e2` | `backend/identity/atonota_login/tests/test_paid_plan_gate.py` |
+| Platform listesi veri dosyasından gelir | G-159 | `cbf87c05` | `metafrappe/backend:identity/atonota_login/tests/test_platforms.py` |
+| Platform kayıtları Keycloak'a aynı biçimde yazılır | G-159 | `b2819fdd` | `metafrappe/backend:identity/atonota_login/tests/test_keycloak_apply.py` |
+| E-posta eşleşmesi tek başına bağ kurmaz | G-160 | `cbf87c05` | `metafrappe/backend:identity/atonota_login/tests/test_linking_rule.py` |
+| Şirket giriş sağlayıcısı ve istisna kaydı | G-160 | `7ada5369` | `metafrappe/backend:identity/atonota_login/tests/test_enterprise_apply.py` |
+| Her işlem ayrı karar alır | G-161 | `cbf87c05` | `metafrappe/backend:identity/atonota_login/tests/test_decision.py` |
+| İşlem kararı Frappe ucunda verilir | G-161 | `b0442397` | `metafrappe/backend:apps/platform_core/platform_core/api/test_atonota_login.py` |
+| E-posta bağlantısı tek kullanımlıktır | G-162 | `837963eb` | `metafrappe/backend:identity/keycloak/tests/test_magic_link.py` |
+| Giriş akışında ikinci adım vardır | G-163 | `1e15299e` | `metafrappe/backend:identity/keycloak/themes/atonota/test/tests/flow.spec.ts` |
+| İmzası geçersiz doğrulama bildirimi reddedilir | G-164 | `cbf87c05` | `metafrappe/backend:identity/atonota_login/tests/test_verification_inbox.py` |
+| Fiyat kuralı boşsa ücretli plan açılmaz | G-166 | `fb39c6e2` | `metafrappe/backend:identity/atonota_login/tests/test_paid_plan_gate.py` |
+| Kural boşsa sonuç "yapılandırma gerekiyor" olur | G-167 | `fb39c6e2` | `metafrappe/backend:identity/atonota_login/tests/test_paid_plan_gate.py` |
 
 Commit, test dosyasını depoya ekleyen commit'tir. Sonraki commit'ler testi değiştirmiş olabilir.
 
@@ -70,7 +70,7 @@ Bu özellikler yapılmadı. Ürün bunları bugün sunmaz.
 | Herkese aynı yanıt ve ekranda ayrı onay | G-162 | Bu iki davranış denenmedi. |
 | Hesap kurtarma, cihazı unutma ve çıkış kapsamı | G-163 | Bu akışlar yapılmadı. |
 | Belge ve yüz ile kimlik doğrulama | G-164 | Sağlayıcı seçilmedi. Doğrulamayı başlatan kod yoktur. |
-| Ücretli plan | G-166 | Fiyat kararı açıktır. |
+| Ücretli plan | G-166 | Fiyat kararı kayda girdi. Kod bu kararla henüz eşitlenmedi. |
 | Bu sayfanın yayımlanması | G-165 | Ürün sahibi metni onaylamadı. |
 
 ## Sayfa ölçüm yapmaz

@@ -144,7 +144,7 @@ sequenceDiagram
 
 ## Canlı ortamlar ve dağıtım hattı
 
-Bu bölüm backend'in 23 Kasım 2026 Pazartesi günkü dağıtım tasarımını özetler. Kaynak `backend/docs/dagitim/ortamlar.md` dosyasıdır. Dağıtım kodu `backend/deploy/` klasöründedir. Kod yazıldı ve sahte sunucularla sınandı. Henüz hiçbir sunucu kurulmadı ve hiçbir dağıtım yapılmadı (E-10).
+Bu bölüm backend'in 23 Kasım 2026 Pazartesi günkü dağıtım tasarımını özetler. Kaynak `metafrappe/backend:docs/dagitim/ortamlar.md` dosyasıdır. Dağıtım kodu `metafrappe/backend:deploy/` klasöründedir. Kod yazıldı ve sahte sunucularla sınandı. Henüz hiçbir sunucu kurulmadı ve hiçbir dağıtım yapılmadı (E-10).
 
 Proje sahibi şu sırayı seçti:
 
@@ -189,7 +189,7 @@ beta ve rc ortamları aynı kalıbı izler. Örneğin beta'da Press `press.beta.
 
 ### Canlıya çıkışın önündeki engeller
 
-Backend belgesi 16 engel sayar. Tam tablo `backend/docs/dagitim/ortamlar.md` dosyasındadır. Başlıca engeller şunlardır:
+Backend belgesi 16 engel sayar. Tam tablo `metafrappe/backend:docs/dagitim/ortamlar.md` dosyasındadır. Başlıca engeller şunlardır:
 
 | No | Engel | Sahibi |
 | --- | --- | --- |
