@@ -380,12 +380,13 @@ class StackServesPress(unittest.TestCase):
         "/account-deletion/",
         "/assets/*",
         "/website_script.js",
-        "/api/method/press_tr.api.auth.get_login_url",
-        "/api/method/press_tr.api.auth.keycloak_callback",
-        "/api/method/press_tr.api.keycloak_backchannel_logout",
-        "/api/method/press_tr.api.account.request_deletion",
+        # White label (AJA-5545): customers call neutral paths. The app sends them to its methods.
+        "/auth/start",
+        "/auth/callback",
+        "/auth/backchannel-logout",
+        "/account/deletion-request",
         # G-163 (O-55, item 7): a person who lost their key is not on Tailscale and cannot sign in.
-        "/api/method/press_tr.api.account.request_recovery",
+        "/account/recovery-request",
     }
 
     def press_block(self):
@@ -440,7 +441,8 @@ class StackServesPress(unittest.TestCase):
         # Every proxy sits behind one of the two matchers; anything else gets 404.
         handles = re.findall(r"(?ms)^\thandle( @\w+)? \{\n(.*?)^\t\}", block)
         self.assertEqual([name.strip() for name, _ in handles],
-                         ["@press_private", "@press_refused", "@press_refused_path", "@press_customer", ""])
+                         ["@press_old", "@press_old_raw", "@press_old_cmd",
+                          "@press_private", "@press_refused", "@press_refused_path", "@press_customer", ""])
         self.assertEqual(block.count("reverse_proxy"), 2)
         for name, body in handles:
             with self.subTest(handle=name):

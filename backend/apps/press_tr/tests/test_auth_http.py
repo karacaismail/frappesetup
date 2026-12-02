@@ -52,7 +52,7 @@ class PressHttpClient:
 
 class AuthHttpTest(PressHttpClient, unittest.TestCase):
 	def test_login_url_uses_server_generated_values(self):
-		status, headers, payload = self.exchange("POST", "/api/method/press_tr.api.auth.get_login_url")
+		status, headers, payload = self.exchange("POST", "/auth/start")
 		self.assertEqual(status, 200)
 		url = urlsplit(json.loads(payload)["message"]["url"])
 		self.assertTrue(url.path.endswith("/protocol/openid-connect/auth"))
@@ -72,7 +72,7 @@ class AuthHttpTest(PressHttpClient, unittest.TestCase):
 		self.assertEqual(browser["samesite"], "Lax")
 		self.assertEqual(browser["max-age"], "600")
 		status, _payload = self.request(
-			"GET", f"/api/method/press_tr.api.auth.keycloak_callback?state={query['state'][0]}&code=unused"
+			"GET", f"/auth/callback?state={query['state'][0]}&code=unused"
 		)
 		self.assertEqual(status, 403)
 
@@ -107,10 +107,11 @@ class AuthHttpTest(PressHttpClient, unittest.TestCase):
 					self.assertEqual(status, 403)
 
 	def test_login_url_rate_limit(self):
-		path = "/api/method/press_tr.api.auth.get_login_url"
+		# The neutral path and the internal method path share one limit.
 		for _iteration in range(10):
-			self.assertEqual(self.request("POST", path)[0], 200)
-		self.assertEqual(self.request("POST", path.replace("/api/method/", "/api/v2/method/"))[0], 429)
+			self.assertEqual(self.request("POST", "/auth/start")[0], 200)
+		self.assertEqual(self.request("POST", "/api/v2/method/press_tr.api.auth.get_login_url")[0], 429)
+		self.assertEqual(self.request("POST", "/auth/start")[0], 429)
 
 	def test_legacy_pages_redirect_to_panel(self):
 		for path in ("/login", "/signup", "/dashboard/login"):

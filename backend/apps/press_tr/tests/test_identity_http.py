@@ -28,9 +28,9 @@ from press_tr.api.test_maintenance import MaintenanceAccessTests
 ISSUER = "http://keycloak.example.test/realms/platform"
 KID = uuid4().hex
 ACCOUNT_ROUTE = "/api/method/press.api.account.get"
-DELETION_ROUTE = "/api/method/press_tr.api.account.request_deletion"
+DELETION_ROUTE = "/account/deletion-request"
 IDENTITY_INVENTORY_ROUTE = "/api/method/press_tr.api.identity.list_identities"
-RECOVERY_ROUTE = "/api/method/press_tr.api.account.request_recovery"
+RECOVERY_ROUTE = "/account/recovery-request"
 RECOVERY_RESOURCE = "/api/resource/PTR%20Recovery%20Review"
 
 
@@ -149,7 +149,7 @@ class IdentityHttpTest(
 		return status, json.loads(response) if response.startswith(b"{") else response.decode()
 
 	def test_press_guest_post_respects_frappe_request_body_limit(self):
-		path = "/api/method/press_tr.api.auth.get_login_url"
+		path = "/auth/start"
 		headers = {"Content-Type": "application/json"}
 		body = b"{}".ljust(32768)
 		self.assertEqual(self.exchange("POST", path, headers, body)[0], 200)
@@ -208,7 +208,7 @@ class IdentityHttpTest(
 				auth_time=auth_time,
 			),
 		)
-		callback = "/api/method/press_tr.api.auth.keycloak_callback?" + urlencode(
+		callback = "/auth/callback?" + urlencode(
 			{"state": query["state"][0], "code": code}
 		)
 		status, result_headers, payload = self.exchange("GET", callback, callback_session)
@@ -307,7 +307,7 @@ class IdentityHttpTest(
 				auth_time=int(time.time()),
 			),
 		)
-		callback = "/api/method/press_tr.api.auth.keycloak_callback?" + urlencode(
+		callback = "/auth/callback?" + urlencode(
 			{"state": query["state"][0], "code": code}
 		)
 		self.assertEqual(self.exchange("GET", callback, callback_session)[0], 302)
@@ -1102,7 +1102,7 @@ class IdentityHttpTest(
 		self.assertIn(team, {row["name"] for row in json.loads(payload)["message"]["teams"]})
 
 	def start_login(self):
-		status, headers, payload = self.exchange("POST", "/api/method/press_tr.api.auth.get_login_url")
+		status, headers, payload = self.exchange("POST", "/auth/start")
 		self.assertEqual(status, 200)
 		query = parse_qs(urlsplit(json.loads(payload)["message"]["url"]).query)
 		cookies = SimpleCookie()
@@ -1129,7 +1129,7 @@ class IdentityHttpTest(
 				},
 			),
 		)
-		callback = "/api/method/press_tr.api.auth.keycloak_callback?" + urlencode(
+		callback = "/auth/callback?" + urlencode(
 			{"state": state, "code": code}
 		)
 		if other_browser is not None:
@@ -1157,10 +1157,12 @@ class IdentityHttpTest(
 			subject = uuid4().hex
 			self.sign_in(subject, f"{subject}@example.test", uuid4().hex, 403, **claims)
 
-	def post_logout(self, token, prefix="/api/method/"):
+	def post_logout(self, token, prefix=None):
+		# Customers and the identity server use the neutral path. A prefix names the internal path.
+		internal = "press_tr.api.keycloak_backchannel_logout"
 		return self.exchange(
 			"POST",
-			prefix + "press_tr.api.keycloak_backchannel_logout",
+			prefix + internal if prefix else "/auth/backchannel-logout",
 			{"Content-Type": "application/x-www-form-urlencoded"},
 			urlencode({"logout_token": token}),
 		)[0]
@@ -1228,7 +1230,7 @@ class IdentityHttpTest(
 		for _iteration in range(2):
 			status, _headers, _body = self.exchange(
 				"POST",
-				"/api/method/press_tr.api.keycloak_backchannel_logout",
+				"/auth/backchannel-logout",
 				{"Content-Type": "application/x-www-form-urlencoded"},
 				urlencode({"logout_token": token}),
 			)

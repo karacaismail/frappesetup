@@ -1,8 +1,8 @@
 import re
 from uuid import uuid4
 
-ROUTE = "/api/method/press_tr.api.account.request_deletion"
-RECOVERY_ROUTE = "/api/method/press_tr.api.account.request_recovery"
+ROUTE = "/account/deletion-request"
+RECOVERY_ROUTE = "/account/recovery-request"
 
 
 class AccountAccessTests:
