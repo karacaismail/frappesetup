@@ -1454,7 +1454,7 @@ test.describe('task board', () => {
       `Durumlar ${day.day} ${day.month} ${day.year} ${day.weekday} günü backend dalındaki ${board.update.commit} commit'ine göre güncellendi.`,
     );
     await expect(stamp).toBeVisible();
-    const audit = page.locator('.task-rules > p').nth(1);
+    const audit = page.getByTestId('task-board-audit');
     await expect(audit).toContainText(`Denetim backend dalındaki ${board.audit.commit} commit'inde yapıldı.`);
     // İki commit aynı biçimde görünür (inceleme 1, K-3).
     await expect(stamp.locator('code')).toHaveText(board.update.commit);
