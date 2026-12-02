@@ -27,8 +27,8 @@ const ALLOWED = [
   { file: '.github/workflows/ci.yml', line: 'run: rm -rf backend packages/press-ai', reason: 'CI klasörleri siler ve siteyi onlarsız dener.' },
   { file: '.github/workflows/deploy.yml', line: 'run: rm -rf backend packages/press-ai', reason: 'CI klasörleri siler ve siteyi onlarsız dener.' },
   { file: 'tests/consistency.spec.ts', line: "expect(evidencePathProblems('X', 'backend/apps/a/test_x.py')).toHaveLength(1);", reason: 'Test eski yolun reddedildiğini dener.' },
-  { file: 'tests/consistency.spec.ts', line: "expect.soft(board.update.note).toContain('backend/brand.env');", reason: 'Geçmiş not o günkü yolu yazar.' },
-  { file: 'tests/consistency.spec.ts', line: "expect.soft(board.update.note).toContain('backend/brand-exclusions.txt');", reason: 'Geçmiş not o günkü yolu yazar.' },
+  { file: 'tests/consistency.spec.ts', line: "expect.soft(boardHistory()).toContain('backend/brand.env');", reason: 'Geçmiş not o günkü yolu yazar.' },
+  { file: 'tests/consistency.spec.ts', line: "expect.soft(boardHistory()).toContain('backend/brand-exclusions.txt');", reason: 'Geçmiş not o günkü yolu yazar.' },
 ];
 const allowed = (file, line) => ALLOWED.some((a) => a.file === file && a.line === line.trim());
 
