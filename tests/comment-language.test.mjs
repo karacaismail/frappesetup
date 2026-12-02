@@ -296,3 +296,14 @@ test('review fixes: the message explains backticks and lang-ok', () => {
   const [error] = check('a.ts', '// uses yeni_deger icin\n').errors;
   assert.match(formatError(error), /backticks/);
 });
+
+test('review fixes: comment-like text in markup strings and attributes is not a comment', () => {
+  assert.deepEqual(check('a.astro', '<p>{"<!-- Türkçe -->"}</p>\n').errors, []);
+  assert.deepEqual(check('a.astro', "<p>{'{/* Türkçe */}'}</p>\n").errors, []);
+  assert.deepEqual(check('a.astro', '<p title="{/* Türkçe */}">x</p>\n').errors, []);
+  assert.deepEqual(check('a.astro', "<p data-x='<!-- Türkçe -->'>x</p>\n").errors, []);
+  assert.deepEqual(check('a.html', '<a title="<!-- Türkçe -->">x</a>\n').errors, []);
+  // Real comments around the masked text are still found, on the right line.
+  const text = '<p title="<!-- a -->">Ayşe\'nin {"x"}</p>\n<!-- Değer -->\n<p>{/* Başlık */}</p>\n';
+  assert.deepEqual(check('a.astro', text).errors.map(e => e.line), [2, 3]);
+});

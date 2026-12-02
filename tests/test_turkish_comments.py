@@ -140,6 +140,27 @@ class Gate(unittest.TestCase):
             self.assertEqual(after["scripts"], before.get("scripts", 0) + 1)
             self.assertNotEqual(tc.compare(after, baseline), [])
 
+    def test_comments_the_language_check_accepts_do_not_count(self):
+        """Backtick spans and a lang-ok note with a reason pass the language check, so they do not count."""
+        self.assertFalse(tc.counts_as_turkish("// Uses the `Değer` field."))
+        self.assertFalse(tc.counts_as_turkish("# Uses ``Değer`` from the API"))
+        self.assertFalse(tc.counts_as_turkish("// Author: Müller. lang-ok: German surname"))
+        self.assertFalse(tc.counts_as_turkish("/* Author: Müller. lang-ok: German surname */"))
+        self.assertTrue(tc.counts_as_turkish("// Author: Müller lang-ok:"))
+        self.assertTrue(tc.counts_as_turkish("/* Author: Müller lang-ok: */"))
+        self.assertTrue(tc.counts_as_turkish('// Shows the "Değer" label'))
+
+        real = ROOT / "scripts" / "find-overflow.mjs"
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "scripts" / "find-overflow.mjs"
+            target.parent.mkdir()
+            shutil.copyfile(real, target)
+            before = tc.count_by_folder(tc.scan(Path(tmp), ["scripts/find-overflow.mjs"]))
+            with target.open("a", encoding="utf-8") as handle:
+                handle.write("// Uses the `Değer` field.\n// Author: Müller. lang-ok: German surname\n")
+            after = tc.count_by_folder(tc.scan(Path(tmp), ["scripts/find-overflow.mjs"]))
+            self.assertEqual(after.get("scripts", 0), before.get("scripts", 0))
+
     def test_comment_language_fixtures_are_excluded_but_other_tests_still_count(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
