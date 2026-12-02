@@ -131,9 +131,71 @@ Yeniden kimlik doğrulamayı idp pass ister. Denetim hesap API'sindedir. Panel b
 2. Panelin "kullanıcı doğrulandı" demesi kanıt değildir. Kanıt yalnız idp pass'in imzaladığı yeni belirteçtir.
 3. "Hesabım" sayfaları ve panel aynı hesap API'sini çağırır. Kural iki yolda da aynıdır.
 
+### Hassas işlerin listesi
+
+Hassas iş, hesaba giriş yolunu ya da hesabın varlığını değiştiren iştir. Kullanıcı her hassas işten önce yeniden giriş yapar.
+
+Proje sahibi 2 Aralık 2026 Çarşamba günü üç işi hassas saydı (AJA-5788). Liste bu üç işle başlar. Öteki işleri bu not ekler.
+
+Bu liste tam listedir. Listede olmayan hesap işi hassas sayılmaz.
+
+| No | Hassas iş | İşi hassas sayan | Kural |
+| --- | --- | --- | --- |
+| 1 | Parolayı değiştirmek | Proje sahibi | Yeniden giriş ister. |
+| 2 | İki adımlı doğrulamayı kapatmak | Proje sahibi | Yeniden giriş ister. Mevcut ikinci adım da gerekir. |
+| 3 | E-postayı değiştirmek | Proje sahibi | Bu iş bugün kullanıcıya kapalıdır (G-57). İş açılırsa yeniden giriş ister. |
+| 4 | İki adımlı doğrulamayı açmak | Bu not | Yeniden giriş ister. |
+| 5 | Anahtar eklemek | Bu not | Yeniden giriş ister. |
+| 6 | Anahtar silmek | Bu not | Yeniden giriş ister. |
+| 7 | Kurtarma kodlarını görmek | Bu not | Yeniden giriş ister. |
+| 8 | Kurtarma kodlarını yenilemek | Bu not | Yeniden giriş ister. |
+| 9 | Başka bir oturumu kapatmak | Bu not | Yeniden giriş ister. |
+| 10 | Bütün cihazlardan çıkmak | Bu not | Yeniden giriş ister. |
+| 11 | Hesabı silmek | Bu not | Yeniden giriş ister. Kuralı bugünkü hesap silme akışı uygular. |
+
+Kural iki yerde aynıdır. Birinci yer "Hesabım" sayfalarıdır. İkinci yer panel yoludur.
+
+#### Listedeki işlerin gerekçesi
+
+1. Parola, iki adımlı doğrulama ve anahtar birer giriş yöntemidir. Bu yöntemi değiştiren kişi hesabı ele geçirebilir.
+2. Kurtarma kodu ikinci adımın yerine geçer. Kodu gören kişi ikinci adımı atlar.
+3. Oturum kapatan kişi gerçek kullanıcıyı hesabından çıkarır. Saldırgan bu işle kullanıcının oturumunu düşürür.
+4. Hesap silme geri alınmaz.
+5. E-posta, parola sıfırlama bağlantısının gittiği adrestir. E-postayı değiştiren kişi hesabı ele geçirebilir.
+
+#### E-posta değiştirme kuralı
+
+1. Kullanıcı e-postasını bugün kendisi değiştiremez (G-57).
+2. Hesap API'si e-posta değiştirme işi sunmaz. "Hesabım" sayfaları ve panel bu işi göstermez.
+3. Proje sahibi bu işi açarsa iş hassas iş olur. Kullanıcı işten önce yeniden giriş yapar.
+4. Bu not işi açmaz. İşi açmak için proje sahibinin yeni kararı gerekir.
+
+#### Hesap silme kuralı
+
+1. Hesap silme bugün `press_tr` içindeki akışla yapılır. Akış yeniden girişi kendisi denetler.
+2. Bu akışın taze süresi de 5 dakikadır. Ayrıntı `backend/docs/contracts.md` dosyasındadır.
+3. Hesap API'si hesap silme işi sunmaz. Panel kullanıcıyı bugünkü silme sayfasına gönderir.
+
+#### Hassas sayılmayan işler
+
+Bu üç iş yeniden giriş istemez. Bu işler hesaba yeni bir giriş yolu açmaz.
+
+1. Açık oturumları görmek.
+2. Kendi oturumunu kapatmak.
+3. Panele verilen izni geri almak.
+
+#### Listenin güncellenmesi
+
+1. Yeni bir hesap işi yazan takım işi bu listeyle karşılaştırır.
+2. İş giriş yolunu ya da hesabın varlığını değiştiriyorsa iş hassastır.
+3. Takımın mimarı hassas işi bu listeye ekletir. İş listeye girmeden yayına çıkmaz.
+4. Hesap API'sinin testi listedeki her iş için eski girişi dener. Eski girişle iş reddedilmezse test düşer.
+
 ### İşlerin yapılış biçimi
 
-Bazı işlerde kullanıcı gizli bir değer yazar. Bu işlerde panel yalnız işi başlatır. Kullanıcı değeri idp pass ekranına yazar.
+Bu tablo her işte panelin ne yaptığını gösterir. Hassas işlerin tam listesi yukarıdaki "Hassas işlerin listesi" bölümündedir.
+
+Bazı işlerde kullanıcı gizli bir değer yazar ya da görür. Bu işlerde panel yalnız işi başlatır. Kullanıcı işi idp pass ekranında bitirir.
 
 | İş | Taze doğrulama | Panelin yaptığı |
 | --- | --- | --- |
@@ -145,6 +207,11 @@ Bazı işlerde kullanıcı gizli bir değer yazar. Bu işlerde panel yalnız iş
 | İki adımlı doğrulamayı açmak | İster. | İşi başlatır. Kullanıcı kurulumu idp pass ekranında yapar. |
 | İki adımlı doğrulamayı kapatmak | İster. Mevcut ikinci adım da gerekir. | Hesap API'sine talimat verir. |
 | Anahtar eklemek | İster. | İşi başlatır. Kullanıcı anahtarı idp pass ekranında kaydeder. |
+| Anahtar silmek | İster. | Hesap API'sine talimat verir. |
+| Kurtarma kodlarını görmek | İster. | İşi başlatır. Kullanıcı kodları idp pass ekranında görür. |
+| Kurtarma kodlarını yenilemek | İster. | İşi başlatır. Kullanıcı yeni kodları idp pass ekranında görür. |
+| E-postayı değiştirmek | İş bugün kapalıdır. İş açılırsa ister. | Yapamaz. Hesap API'si bu işi sunmaz. |
+| Hesabı silmek | İster. Kuralı bugünkü silme akışı uygular. | Kullanıcıyı bugünkü silme sayfasına gönderir. |
 | Panele verilen izni geri almak | İstemez. | Yapamaz. Bu iş yalnız "Hesabım" sayfasındadır. |
 
 ### Öteki zorunlu kurallar
@@ -154,9 +221,10 @@ Bazı işlerde kullanıcı gizli bir değer yazar. Bu işlerde panel yalnız iş
 3. idp pass her hassas işten sonra kullanıcıya e-posta gönderir. Örneğin "Parolanız değişti" bildirimi gider.
 4. E-posta bağlantısı yeni güçlü anahtar eklemeye yetmez (G-163).
 5. Kayıtlı cihaz kimlik kanıtı sayılmaz (G-163).
-6. E-posta değişikliği kullanıcıya kapalı kalır (G-57).
+6. E-posta değişikliği kullanıcıya kapalı kalır (G-57). İş açılırsa yeniden giriş ister.
 7. Hesap kurtarma ayrı inceleme kaydıyla yürür (G-163). Hesap API'si kurtarma kısayolu sunmaz.
 8. Başarısız yeniden doğrulama denemeleri sayılır. Sınır aşılınca hesap geçici olarak kilitlenir.
+9. Kullanıcı son giriş yöntemini silemez. Örneğin parolası olmayan kullanıcı tek anahtarını silemez.
 
 ## Soru 4: "Hesabım" sayfaları karar notu 0021 ile nasıl uyuşur?
 
@@ -299,9 +367,9 @@ Sıra yalnız bağımlılıkla anlatılır. Her küçük işte önce test yazıl
 
 ### Depolar
 
-- **idp pass deposu.** Depo `atonota/idpass` deposudur. Depo bugün boştur. idp pass kodu bugün bu depodaki `backend/identity/` klasöründedir.
-- **corecore panel deposu.** Panelin kodu bu depodadır. Örneğin hesap sayfası `src/modules/account/Page.tsx` dosyasıdır.
-- **frappesetup deposu.** Ürün kaydı `src/data/requirements.json` dosyasıdır.
+- **idp pass deposu.** Depo `atonota/idpass` deposudur. Depo bugün boştur. idp pass kodu bugün `karacaismail/frappesetup` deposundadır. Kod o deponun `backend` dalındaki `backend/identity/` klasöründedir.
+- **corecore panel deposu.** Depo `metafrappe/frontend` deposudur. Örneğin hesap sayfası o depodaki `src/modules/account/Page.tsx` dosyasıdır.
+- **frappesetup deposu.** Depo `karacaismail/frappesetup` deposudur. Ürün kaydı o depodaki `src/data/requirements.json` dosyasıdır.
 
 Proje sahibi 30 Kasım 2026 Pazartesi günü idp pass kodunun taşınmasına karar verdi (AJA-4543). Taşıma bitince idp pass özellikleri `atonota/idpass` deposunda yazılır.
 
@@ -323,7 +391,7 @@ Proje sahibi 30 Kasım 2026 Pazartesi günü idp pass kodunun taşınmasına kar
 
 **1. Hesap API'sinin temeli.** Hesap API'si oturum işlerini sunar. API belirteci, hedefi, kapsamı ve iptali denetler. API her çağrıyı denetim kaydına yazar. Sözleşme testi yasak alanları denetler. API sürüm yolu taşır.
 
-**2. Yeniden kimlik doğrulama kuralı.** Hesap API'si giriş zamanını denetler. API eski girişi RFC 9470 yanıtıyla reddeder. Parola, iki adımlı doğrulama ve anahtar işleri bu özelliktedir. Hassas işten sonra giden e-posta da bu özelliktedir.
+**2. Yeniden kimlik doğrulama kuralı.** Hesap API'si giriş zamanını denetler. API eski girişi RFC 9470 yanıtıyla reddeder. Parola, iki adımlı doğrulama, anahtar ve kurtarma kodu işleri bu özelliktedir. Test "Hassas işlerin listesi" bölümündeki her işi dener. Hassas işten sonra giden e-posta da bu özelliktedir.
 
 **3. Bağlantı kaydı ve "Panel yolu" anahtarı.** idp pass bağlantı kaydını ve panel listesini saklar. Anahtar kapalı başlar. Hesap API'si kapalı anahtarda panel çağrısını reddeder. Panel anahtarın değerini okur.
 
