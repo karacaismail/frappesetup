@@ -71,9 +71,7 @@ class AuthHttpTest(PressHttpClient, unittest.TestCase):
 		self.assertTrue(browser["httponly"])
 		self.assertEqual(browser["samesite"], "Lax")
 		self.assertEqual(browser["max-age"], "600")
-		status, _payload = self.request(
-			"GET", f"/auth/callback?state={query['state'][0]}&code=unused"
-		)
+		status, _payload = self.request("GET", f"/auth/callback?state={query['state'][0]}&code=unused")
 		self.assertEqual(status, 403)
 
 	def test_guest_contract_allows_ping_and_rejects_other_rpc(self):

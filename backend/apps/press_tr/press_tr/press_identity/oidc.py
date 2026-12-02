@@ -5,6 +5,8 @@ import frappe
 from frappe import _
 from werkzeug.exceptions import ServiceUnavailable
 
+from press_tr.press_identity.public_routes import CALLBACK_PATH
+
 
 def reject():
 	frappe.throw(_("Keycloak identity was rejected.", context="press_tr"), frappe.PermissionError)
@@ -38,7 +40,7 @@ def callback_url():
 		raise ServiceUnavailable(
 			_("Set the Press site address before enabling Keycloak.", context="press_tr")
 		)
-	return origin.rstrip("/") + "/api/method/press_tr.api.auth.keycloak_callback"
+	return origin.rstrip("/") + CALLBACK_PATH
 
 
 @lru_cache(maxsize=32)

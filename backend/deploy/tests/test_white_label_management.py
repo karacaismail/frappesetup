@@ -258,7 +258,7 @@ class OldMethodPaths(unittest.TestCase):
             with self.subTest(matcher=name):
                 self.assertLess(self.block.index(f"\thandle {name} {{"), private)
 
-    def test_other_paths_are_not_refused_as_old(self):
+    def test_neutral_and_admin_paths_are_not_refused_as_old(self):
         app = app_folder().name
         for path in (
             *NEUTRAL_PATHS,

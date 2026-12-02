@@ -42,10 +42,14 @@ def internal(method: str) -> str:
 
 
 def banned_words(address: str) -> list[str]:
-	extra = {hashlib.sha256(APP.replace("_", separator).encode()).hexdigest() for separator in ("_", "-", " ", "")}
+	extra = {
+		hashlib.sha256(APP.replace("_", separator).encode()).hexdigest() for separator in ("_", "-", " ", "")
+	}
 	banned = white_label.banned_hashes() | extra
 	return sorted(
-		word for word in white_label.candidates(address) if hashlib.sha256(word.encode()).hexdigest() in banned
+		word
+		for word in white_label.candidates(address)
+		if hashlib.sha256(word.encode()).hexdigest() in banned
 	)
 
 
@@ -126,7 +130,7 @@ class NeutralPathHttpTest(PressHttpClient, unittest.TestCase):
 
 	def test_cmd_field_cannot_call_another_method(self):
 		# O-55: a "cmd" must name the method of its own path. The rule reads the internal path.
-		for path, (verb, method) in NEUTRAL.items():
+		for path, (verb, _method) in NEUTRAL.items():
 			with self.subTest(path=path):
 				self.assertEqual(self.exchange(verb, f"{path}?cmd=frappe.client.get_list")[0], 403)
 				self.assertEqual(self.exchange(verb, f"{path}?cmd=press.api.account.signup")[0], 403)
@@ -142,7 +146,12 @@ class NeutralPathHttpTest(PressHttpClient, unittest.TestCase):
 			("/account/deletion-request", JSON, '{"confirm":false}', 403),
 			("/account/recovery-request", JSON, '{"email":"customer@example.test","x":1}', 403),
 			("/auth/callback?state=unknown&code=unused", None, None, 403),
-			("/auth/backchannel-logout", {"Content-Type": "application/x-www-form-urlencoded"}, "logout_token=x", 403),
+			(
+				"/auth/backchannel-logout",
+				{"Content-Type": "application/x-www-form-urlencoded"},
+				"logout_token=x",
+				403,
+			),
 		)
 		for target, headers, body, expected in cases:
 			path, _mark, query = target.partition("?")

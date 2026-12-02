@@ -208,9 +208,7 @@ class IdentityHttpTest(
 				auth_time=auth_time,
 			),
 		)
-		callback = "/auth/callback?" + urlencode(
-			{"state": query["state"][0], "code": code}
-		)
+		callback = "/auth/callback?" + urlencode({"state": query["state"][0], "code": code})
 		status, result_headers, payload = self.exchange("GET", callback, callback_session)
 		self.assertEqual(status, 302)
 		self.assertEqual(result_headers["Location"], "/account-deletion")
@@ -307,9 +305,7 @@ class IdentityHttpTest(
 				auth_time=int(time.time()),
 			),
 		)
-		callback = "/auth/callback?" + urlencode(
-			{"state": query["state"][0], "code": code}
-		)
+		callback = "/auth/callback?" + urlencode({"state": query["state"][0], "code": code})
 		self.assertEqual(self.exchange("GET", callback, callback_session)[0], 302)
 		logout = self.token(
 			authorized_party="press",
@@ -1129,9 +1125,7 @@ class IdentityHttpTest(
 				},
 			),
 		)
-		callback = "/auth/callback?" + urlencode(
-			{"state": state, "code": code}
-		)
+		callback = "/auth/callback?" + urlencode({"state": state, "code": code})
 		if other_browser is not None:
 			self.assertNotEqual(state_cookie, other_browser)
 			status, _headers, _body = self.exchange("GET", callback, other_browser)
