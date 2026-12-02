@@ -347,7 +347,7 @@ test.describe('content consistency', () => {
   });
 
   test('G-179 account management is the last requirement and a post-MVP item with the re-login rule (AJA-5814)', () => {
-    // Proje sahibi 2 Aralık 2026 Çarşamba günü hesap yönetimi ve yeniden giriş kararını verdi. G-99 metni değişmez.
+    // Proje sahibi 2 Aralık 2026 Çarşamba günü hesap yönetimi ve yeniden giriş kararını verdi.
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     const r = reqs.at(-1)!;
     expect(r.id).toBe('G-179');
@@ -370,8 +370,18 @@ test.describe('content consistency', () => {
     ]) {
       expect.soft(r.detail, part).toContain(part);
     }
-    // G-99 metni aynen kalır: hesap konsoluna yönlendirme cümlesi bu kalemde durur.
-    expect.soft(reqs.find((x) => x.id === 'G-99')!.detail).toContain('Keycloak Account Console v3');
+  });
+
+  test('G-99 and G-179 follow decision notes 0021 and 0024 (AJA-6414)', () => {
+    // Karar notu 0021 hazır hesap konsolunu dış adreste kapattı. Karar notu 0024 yerine "Hesabım" sayfalarını koydu.
+    const g99 = reqs.find((x) => x.id === 'G-99')!.detail;
+    expect.soft(g99).not.toContain('Account Console');
+    for (const part of ['"Hesabım" sayfaları', 'G-179', '0021', '0024', 'Frappe User', 'G-57', "'Hesabımı sil' KVKK"]) {
+      expect.soft(g99, part).toContain(part);
+    }
+    const g179 = reqs.find((x) => x.id === 'G-179')!.detail;
+    expect.soft(g179).toContain('0024');
+    expect.soft(g179).not.toContain('Not henüz birleşmedi.');
   });
 
   test('G-118 records MIT as the default licence with the legal exception list (AJA-5814)', () => {
