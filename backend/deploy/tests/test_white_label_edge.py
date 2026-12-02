@@ -33,7 +33,7 @@ def tenant_block() -> str:
 
 def refusals(block: str) -> dict[str, re.Pattern]:
     """Matcher name to its expression, for every matcher that the tenant block answers with 404."""
-    answered = set(re.findall(r"(?m)^\trespond (@\w+) 404$", block))
+    answered = set(re.findall(r"(?m)^\t+respond (@\w+) 404$", block))
     found = {}
     for name, expression in re.findall(
         r"(?m)^\t(@\w+) (?:path_regexp|vars_regexp \{http\.request\.orig_uri\.path\}) (\S+)$", block
@@ -80,7 +80,7 @@ class OldSignInPaths(unittest.TestCase):
             rf"(?m)^\t@old_sign_in_cmd query cmd={re.escape(self.app)}\.api\.auth\.start_login "
             rf"cmd={re.escape(self.app)}\.api\.auth\.{self.callback}$",
         )
-        self.assertRegex(self.block, r"(?m)^\trespond @old_sign_in_cmd 404$")
+        self.assertRegex(self.block, r"(?m)^\t+respond @old_sign_in_cmd 404$")
 
     def test_neutral_and_other_paths_stay_open(self):
         for path in (

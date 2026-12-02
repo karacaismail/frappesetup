@@ -1,0 +1,91 @@
+{
+  "note": "SHA-256 of lowercase terms per family (F1 framework, F2 ERP product, F3 tenant tool, F4 hosting provider, F5 IAM product, F6 other, F6-ai AI vendors and models). phrases holds two- and three-word phrases, words joined by one space. The clear list is kept outside the repository. The same data guards the product sites. Hash a new term with: python3 -c \"import hashlib,sys; print(hashlib.sha256(sys.argv[1].lower().encode()).hexdigest())\" <term>",
+  "families": {
+    "F1": [
+      "5e041e7a553dbc332b8387934c5d06fb7d61cc3c2575498c681658e8d2e449fe",
+      "88ccab686a7b6a5c5615cf91f96036853635b6a7c3bc29521dd1622f882af9e0",
+      "8d32f0771d6f99c8fbac26db33d0033d893e1d7c555122406237907c49c30c29",
+      "8d8d62adcb814af2fe1223b9b68274ca9d5cee76522d14588b93f43189741150",
+      "b24e990caf99fe6db919d0a0441d4d20042732c5082d25cca66a1220f14a67fa",
+      "e5a37947f5575d70304e584afb408cb2289857f8d2220deb18a148ad68753292"
+    ],
+    "F2": [
+      "9ad0884adda0b06bda82ab0f9519489d989ea43c02ae442f955fe0df8ff1924e"
+    ],
+    "F3": [
+      "716ca887917f17db1cc408b6bb12a25e8ba36bc3dfedd17af1dd92489542aa52",
+      "7cf596eeac264d0e643c6e19434859b9365c87b2b153dcb3f3082b17dbba8dee"
+    ],
+    "F4": [
+      "294aa8d75483b8331e3ba6a7f24aea15202747f36de65197e7bc6194880b2558"
+    ],
+    "F5": [
+      "4b57195e8504cbd5cefa658a8ec2740c9723723e91fd0bf0805b35e4e38b1d26",
+      "d63f4a0cdaab52726d1ce895e4ac8c3507049e617b0a97d0a0af508bdad34a8d"
+    ],
+    "F6": [
+      "34fb46c847bb9df96e5205a39d382f648a6e8dce1e014cd85b4ca6a88d88ed03",
+      "424e9661130eeeb05edccfd89125d903eafd4e9f9cdf6d0b88fff6b51df92a69",
+      "4abdd086cac36e8f0519f5fc5ff8d7e9bbe861bbc747ead311a6331bf2271b3f",
+      "670d47ccb9a6cdef180e87d03ef6a3b783c771ecac19fb76c3ba5551ab369da8",
+      "6c0d5593ca5967f351991a572e306aeb4de55f8b03b752c0bc58ecdb079a408b",
+      "7294effdece7f155114e6cb0ea2acd5243138c46e5f90b67618ae43db4daf0a0",
+      "a478b4566be5cb007a5d8ae532c7eeac2cd3be26ad639a65c1dd11b3bf95c51b",
+      "a942b37ccfaf5a813b1432caa209a43b9d144e47ad0de1549c289c253e556cd5",
+      "e08f4c9c36148019458d78d4baa84cbfa4beeb6e36be36c96f74c8655723b1ba",
+      "eba5e5d27f5165d408b8e25db5d1e798fa0843273ef84f99f9eb5706c52d492d",
+      "f24fd3749c1368328e2b149bec149cb6795619f244c5b584e844961215dadd16"
+    ],
+    "F6-ai": [
+      "053ea4804ef1bb33d4a3d6fb024a614b6d257cebc2bc7cd915da9c9522f37ffc",
+      "57de4cf40144bdf7d00010f2f5557a7d642c2b9705309bfade167dd313e2ca93",
+      "5d72436256ada53828b51895a94bb8489e9f1ac4fe937a8024ef1594e7045ff6",
+      "60965168ce762e949600281ba6d01fee136e5b6e8257b1f216f9025ed324474c",
+      "72e8088a05b38ae3cffbc126c1c2095046c7700edab31ce35867ce8ee3ac8932",
+      "76e3c7bfe641ea125c0c2e1c5f89349e17b352ed128d528de2443794e7acf870",
+      "7d3194f79e645c42e4396dda38be04766810ec6a00d00aced3ffc2a0a1f1a9ef",
+      "920510199770f4d65cb8aaa2cd12bdb2b8c37f5b3907c50a734a0e3409da2823",
+      "c70eca6b0f88f44d81a41311647e50fda1ac454ec04ffd442b0eb4743a993131",
+      "c857d09db23e6822e3600bc06ad8d58f92ed62bc8efd81c753f77048662cb97d",
+      "fc5a1047f5919892fcdf8aa79ea5d6bb6531b5c176939ef0110906cb225941c1"
+    ]
+  },
+  "phrases": {
+    "F3": [
+      "0d704ab84917287d5194d9612926834ad8605a94112085a36ba34252f6afd368",
+      "36d34b681bcd22b09bad42468918fd4ba1e7cf93e680f6ecdfba8c64069a0660",
+      "3a85b02e4e0d2c4833f11f55369d3240a19cf788b43835eb99f3c3565d473396",
+      "3b172d01ecb7aeb73d2ec78fa00b5dd5c7399395d63e46faa1d1bf4a2650ec8e",
+      "5c62593408a6a175f91f88389953b43b4fb9c892301cf46fcd85652b86bb531c",
+      "61b4d6971f748c06277c68f914ca5e6dfa6d4f192dcdd51fe9523cda2c7c6f53",
+      "76aeec4c596a1f20dea26a02ae02eabe03405492322b1019589bac1840e7ed80",
+      "7d8ca698f3c0d8b25f0b22d75c0929639bc07eae583693f6da6ef2a11d7a793e",
+      "8789ff5af81ca94e29f443d22c9d138e00ea4b1f0f0cd628b9e4d588029d19a5",
+      "ab1ef9f111d029c92d5692f7898d57016e51ed964aa878a83e3855a1e6f9193d",
+      "af8a4915682178b16d73cbf9e72b9f10edd36e7d3b11ebbede7149e1fa337290",
+      "bb6a7ad8b2b1b3ac2f9cf26a63765830a1da6f565c911c3cab27fc6414012826",
+      "d1343dce5a09ae20fab00b9dd4d3171a5d3cce3ddea7c1dd4b8cd8b652ec0891",
+      "d3d6033cd8ab6ea468a1e2158fac752abbe10a8bf3ba00e91ad1bca58f630dcd",
+      "dee1d50ac1eeffdba3408811c58ac8f7866d45855df5f08a8a4622209fd5dfd5",
+      "e534685de74cd69d726b0bbb89bb47c4c268770caee8bd621aa71aa399509df8",
+      "ea0758e6b4c6ff4296c8fe3b6c64e142f00ab9d37f20e81354f3c23f21824052",
+      "f4b3256f2c7eb94be6d67f8538f1e9e651b7178cbb9b19c675b29d071b47a563"
+    ],
+    "F6": [
+      "82871edb3618420700c7c1619e2e0cc0ea6441daf1593571bd3f79b55e0fa056"
+    ]
+  },
+  "substringFamilies": [
+    "F1",
+    "F2",
+    "F4",
+    "F5"
+  ],
+  "substringLengths": [
+    6,
+    7,
+    8,
+    11,
+    15
+  ]
+}

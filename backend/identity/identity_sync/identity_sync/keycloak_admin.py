@@ -359,6 +359,8 @@ class KeycloakAdmin:
         expected_previews: Sequence[Preview] | None = None,
         on_step: Callable[[str, str], None] | None = None,
         on_subject: Callable[[str], None] | None = None,
+        client_id: str | None = None,
+        redirect_uri: str | None = None,
     ) -> InviteResult:
         """Invite a user (G-16, G-79).
 
@@ -370,6 +372,10 @@ class KeycloakAdmin:
         `on_step(step, status)` is called with `writing` right before each write and with
         `done`, `failed` or `unknown` right after. The caller records it, so a stopped run
         shows which step may have happened. `on_subject` reports the new user's id.
+
+        `client_id` and `redirect_uri` name the panel the last screen of the e-mail returns to
+        (decision note 0021). They are not part of the preview: a preview client has no panel,
+        and its approved plan must still match the tenant's run.
         """
         existing = self.find_user_by_email(email)
         subject = str(existing["id"]) if existing else None
@@ -407,7 +413,12 @@ class KeycloakAdmin:
             on_subject(subject)
         user_id = subject
         step("keycloak.add_organization_member", lambda: self.add_organization_member(organization_id, user_id))
-        step("keycloak.send_execute_actions_email", lambda: self.send_execute_actions_email(user_id, INVITE_ACTIONS))
+        step(
+            "keycloak.send_execute_actions_email",
+            lambda: self.send_execute_actions_email(
+                user_id, INVITE_ACTIONS, client_id=client_id, redirect_uri=redirect_uri
+            ),
+        )
         return InviteResult(subject=subject, previews=tuple(plan))
 
 def _organization(row: Mapping[str, object]) -> Organization:

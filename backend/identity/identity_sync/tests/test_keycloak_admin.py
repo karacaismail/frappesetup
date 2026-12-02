@@ -282,6 +282,43 @@ class InviteTest(AdminCase):
         # Invitation actions come from the decision site: UPDATE_PASSWORD and CONFIGURE_TOTP.
         self.assertEqual(email.json(), ["UPDATE_PASSWORD", "CONFIGURE_TOTP"])
 
+    def test_invite_email_returns_to_the_panel(self) -> None:
+        # AJA-5447: the account console is closed on the public address (decision note 0021).
+        # The last screen of the invitation must lead to the panel, so the e-mail request
+        # names the panel's browser client and its return address.
+        self.kc.on("GET", f"{self.base}/users", (200, [keycloak_user(email="davetli@example.test")]))
+        self.kc.on("POST", f"{self.base}/organizations/{ORG_ID}/members", (201, None))
+        self.kc.on("PUT", f"{self.base}/users/{SUBJECT}/execute-actions-email", (204, None))
+
+        self.admin.invite_user(
+            "davetli@example.test",
+            "Deniz",
+            "Örnek",
+            ORG_ID,
+            client_id="site-tenant1",
+            redirect_uri="https://tenant1.example.test/panel",
+        )
+
+        (email,) = self.kc.calls("PUT", f"{self.base}/users/{SUBJECT}/execute-actions-email")
+        self.assertEqual(email.query["client_id"], ["site-tenant1"])
+        self.assertEqual(email.query["redirect_uri"], ["https://tenant1.example.test/panel"])
+        self.assertEqual(email.json(), ["UPDATE_PASSWORD", "CONFIGURE_TOTP"])
+
+    def test_invite_preview_does_not_depend_on_the_return_address(self) -> None:
+        # A preview client has no panel. Its approved plan must still match the tenant's run.
+        self.kc.on("GET", f"{self.base}/users", (200, []))
+        plain = self.admin.invite_user("davetli@example.test", "Deniz", "Örnek", ORG_ID, dry_run=True)
+        returning = self.admin.invite_user(
+            "davetli@example.test",
+            "Deniz",
+            "Örnek",
+            ORG_ID,
+            dry_run=True,
+            client_id="site-tenant1",
+            redirect_uri="https://tenant1.example.test/panel",
+        )
+        self.assertEqual(plain.previews, returning.previews)
+
     def test_invite_reuses_existing_user(self) -> None:
         self.kc.on("GET", f"{self.base}/users", (200, [keycloak_user(email="davetli@example.test")]))
         self.kc.on("POST", f"{self.base}/organizations/{ORG_ID}/members", (201, None))
