@@ -491,9 +491,12 @@ test.describe('text scaling', () => {
   for (const { root, viewport } of SCALES) {
     test(`${root}% root font at ${viewport.width}px keeps layout and text >= 1rem`, async ({ page }) => {
       await page.setViewportSize(viewport);
+      // Tarayıcının yazı ayarı sayfa betiklerinden önce geçerlidir. Kök yazı bu yüzden ayrıştırma bitince, ertelenen
+      // betikler koşmadan önce büyür ("interactive"). DOMContentLoaded betiklerden sonra gelir: kod kutusu ölçümü eski
+      // kök yazıyla yapılır, yeniden ölçüm bir sonraki kareye kalır ve test arada geçici taşmayı okur (AJA-5358).
       await page.addInitScript((pct) => {
-        document.addEventListener('DOMContentLoaded', () => {
-          document.documentElement.style.fontSize = `${pct}%`;
+        document.addEventListener('readystatechange', () => {
+          if (document.readyState === 'interactive') document.documentElement.style.fontSize = `${pct}%`;
         });
       }, root);
       for (const path of ['', 'kararlar/', 'gereksinimler/', 'yol-haritasi/', 'rail-4-keycloak/']) {
