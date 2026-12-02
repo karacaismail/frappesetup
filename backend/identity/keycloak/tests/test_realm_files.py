@@ -118,7 +118,9 @@ class RealmFileTest(unittest.TestCase):
         # Contract section 2 (66d9ad8): the tenant client returns to platform_core.api.auth.keycloak_callback
         # and requires PKCE with S256.
         client = self.clients["site-tenant1"]
-        self.assertEqual(client["redirectUris"], ["${ATONOTA_SITE_TENANT1_URL}/api/method/platform_core.api.auth.keycloak_callback"])
+        self.assertEqual(client["redirectUris"][0], "${ATONOTA_SITE_TENANT1_URL}/api/method/platform_core.api.auth.keycloak_callback")
+        # AJA-5447: the invitation e-mail returns to the panel. The address is exact, without a wildcard.
+        self.assertEqual(client["redirectUris"][1:], ["${ATONOTA_SITE_TENANT1_URL}/panel"])
         self.assertEqual(client["attributes"]["pkce.code.challenge.method"], "S256")
 
     def test_client_secrets_are_placeholders(self):
