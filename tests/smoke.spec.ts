@@ -22,6 +22,34 @@ const board: {
 } = fillBrandData(require('../src/data/task-board.json'), brand);
 const phaseList: { id: string; title: string }[] = fillBrandData(require('../src/data/phases.json'), brand);
 
+test('MVP summary matches the board and fits at 320 CSS px', async ({ page }) => {
+  const mvp = Object.values(board.items).filter(({ level }) => level === 'mvp');
+  const count = (status: string) => mvp.filter((item) => item.status === status).length;
+  const unverified = count('unverified');
+  const expected = `MVP: ${mvp.length} kalem, ${count('done')} bitti, ${count('in-progress')} sürüyor, ${count('not-started')} başlamadı`
+    + (unverified ? `, ${unverified} doğrulanmadı.` : '.');
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const route of ['./', 'gereksinimler/']) {
+    const response = await page.goto(route);
+    const summary = page.getByTestId('mvp-summary');
+    await expect(summary).toHaveText(expected);
+    await expect(summary).toBeVisible();
+    expect(await summary.evaluate((element) => {
+      const root = document.documentElement;
+      const bounds = element.getBoundingClientRect();
+      return parseFloat(getComputedStyle(element).fontSize) >= parseFloat(getComputedStyle(root).fontSize)
+        && bounds.left >= 0 && bounds.right <= root.clientWidth
+        && element.scrollWidth <= element.clientWidth;
+    })).toBe(true);
+    if (route === './') {
+      expect(gzipSync(await response!.body()).length).toBeLessThanOrEqual(25 * 1024);
+    } else {
+      await expect(page.locator('header:has(h1)').getByTestId('mvp-summary')).toHaveCount(1);
+    }
+  }
+});
+
 // Kabul: 320→360→375→390→yatay telefon→tablet→masaüstü; yatay taşma yok; metin ≥ 1rem (SVG dahil);
 // tek odak göstergesi yalnız klavye odağında; menü, tema, gezgin, diyagramlar ve erişilebilirlik.
 const VIEWPORTS = [
