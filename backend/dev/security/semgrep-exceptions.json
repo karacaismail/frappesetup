@@ -169,8 +169,8 @@
   "additionalReviews": [
     {
       "scope": "backend/apps/platform_core/platform_core",
-      "sha256": "0f0bcebfb31af4c76b0372fb56231c1ab3db93852ad1963d72e800faeb65b60f",
-      "reviewNote": "Digest refreshed on 1 December 2026 (AJA-5371). Since b8d70d06, PR #94 (AJA-1328) and PR #95 (AJA-1329, AJA-1330) changed nine files in the summary: access/reports.py, access/rules.py, access/tenant_admin.py, api/reseller.py, api/test_reseller.py, identity/user_admin.py, model_gateway/large_file.py, reseller/customers.py and shell/help.py. Most changes add list-limit comments. large_file.py caps one cleanup turn at CLEANUP_BATCH rows. customers.list_customers adds checked paging and keeps the role check and site filter. No permission check was removed and no new ignore_permissions call was added. Eleven findings only moved lines. All 36 findings were re-reviewed and stay approved.",
+      "sha256": "0857e47bebdf8da7790a022ede458553cfe543c4b63e1df7539578e115640472",
+      "reviewNote": "Digest refreshed on 2 December 2026 (AJA-5784). Since 71bc3475, PR #144 (AJA-5426) and PR #149 (AJA-5430) changed three files in the summary: api/access.py, hooks.py and identity/atonota/decision_api.py. api/access.py adds step_up.require as the first statement of set_field_level and set_level_access (G-163); both keep their has_permission check and neither is a finding. hooks.py adds two persistent cache key prefixes and the after_request hook info_cookies.drop_info_cookies, which only removes five info cookies from the response; hooks.py holds no finding. decision_api.py now takes membership evidence from an active PLT Organization Membership record in place of User.user_type (G-160); a desk role no longer gives membership. No permission check was removed and no new ignore_permissions call was added. Seven findings only moved lines. All 36 findings were re-reviewed and stay approved.",
       "findings": [
         {
           "rule": "frappe-missing-permission",
@@ -218,37 +218,37 @@
           "rule": "frappe-missing-permission",
           "path": "backend/apps/platform_core/platform_core/api/access.py",
           "line": 14,
-          "reason": "Lets only a System User or a “Tenant Admin” call it and checks DocType read permission (G-62). explain() refuses another user's explanation unless the caller is a System Manager."
+          "reason": "Lets only a System User or a “Tenant Admin” call it and checks DocType read permission (G-62). explain() refuses another user's explanation unless the caller is a System Manager. Re-reviewed on 2 December 2026 (AJA-5784): PR #144 added a step_up import and two step_up.require calls in other endpoints, which only moved this line; this endpoint and its checks are unchanged."
         },
         {
           "rule": "frappe-missing-permission",
           "path": "backend/apps/platform_core/platform_core/api/access.py",
           "line": 27,
-          "reason": "Checks DocType read permission before returning the session user’s access summary."
+          "reason": "Checks DocType read permission before returning the session user’s access summary. Re-reviewed on 2 December 2026 (AJA-5784): PR #144 added a step_up import and two step_up.require calls in other endpoints, which only moved this line; this endpoint and its checks are unchanged."
         },
         {
           "rule": "frappe-missing-permission",
           "path": "backend/apps/platform_core/platform_core/api/access.py",
           "line": 53,
-          "reason": "Delegates to tenant_admin.list_role_permissions, whose first step require_manager refuses everyone but System Manager, Administrator and “Tenant Admin” (G-62)."
+          "reason": "Delegates to tenant_admin.list_role_permissions, whose first step require_manager refuses everyone but System Manager, Administrator and “Tenant Admin” (G-62). Re-reviewed on 2 December 2026 (AJA-5784): PR #144 added a step_up import and two step_up.require calls in other endpoints, which only moved this line; this endpoint and its checks are unchanged."
         },
         {
           "rule": "frappe-missing-permission",
           "path": "backend/apps/platform_core/platform_core/api/access.py",
           "line": 59,
-          "reason": "Delegates to tenant_admin.set_role_permission, whose first step require_manager refuses everyone but System Manager, Administrator and “Tenant Admin” (G-62)."
+          "reason": "Delegates to tenant_admin.set_role_permission, whose first step require_manager refuses everyone but System Manager, Administrator and “Tenant Admin” (G-62). Re-reviewed on 2 December 2026 (AJA-5784): PR #144 added a step_up import and two step_up.require calls in other endpoints, which only moved this line; this endpoint and its checks are unchanged."
         },
         {
           "rule": "frappe-missing-permission",
           "path": "backend/apps/platform_core/platform_core/api/access.py",
           "line": 72,
-          "reason": "Delegates to tenant_admin.remove_role_permission, whose first step require_manager refuses everyone but System Manager, Administrator and “Tenant Admin” (G-62)."
+          "reason": "Delegates to tenant_admin.remove_role_permission, whose first step require_manager refuses everyone but System Manager, Administrator and “Tenant Admin” (G-62). Re-reviewed on 2 December 2026 (AJA-5784): PR #144 added a step_up import and two step_up.require calls in other endpoints, which only moved this line; this endpoint and its checks are unchanged."
         },
         {
           "rule": "frappe-missing-permission",
           "path": "backend/apps/platform_core/platform_core/api/access.py",
           "line": 78,
-          "reason": "Refuses unknown query fields, then delegates to permission_log.list_permission_logs, whose first step tenant_admin.require_manager refuses everyone but System Manager, Administrator and “Tenant Admin” (G-62, G-98). Page length is capped at 100. The rows are the Permission Log of this tenant site only."
+          "reason": "Refuses unknown query fields, then delegates to permission_log.list_permission_logs, whose first step tenant_admin.require_manager refuses everyone but System Manager, Administrator and “Tenant Admin” (G-62, G-98). Page length is capped at 100. The rows are the Permission Log of this tenant site only. Re-reviewed on 2 December 2026 (AJA-5784): PR #144 added a step_up import and two step_up.require calls in other endpoints, which only moved this line; this endpoint and its checks are unchanged."
         },
         {
           "rule": "frappe-missing-permission",
@@ -326,7 +326,7 @@
           "rule": "frappe-ignore-permissions",
           "path": "backend/apps/platform_core/platform_core/identity/atonota/decision_api.py",
           "line": 105,
-          "reason": "The server opens one owner task per empty rule for the System Manager role (G-167). The text is built from the policy, not from the request. The calling user needs no ToDo write right. Re-reviewed on 27 November 2026 (AJA-1283): since 92f8c277 only the product name in comments, docstrings and the ToDo mark text changed; the check and the line are unchanged."
+          "reason": "The server opens one owner task per empty rule for the System Manager role (G-167). The text is built from the policy, not from the request. The calling user needs no ToDo write right. Re-reviewed on 27 November 2026 (AJA-1283): since 92f8c277 only the product name in comments, docstrings and the ToDo mark text changed; the check and the line are unchanged. Re-reviewed on 2 December 2026 (AJA-5784): PR #144 changed only collect_evidence and the module docstring, which moved this line; open_owner_tasks and the insert call are unchanged."
         },
         {
           "rule": "frappe-ignore-permissions",
