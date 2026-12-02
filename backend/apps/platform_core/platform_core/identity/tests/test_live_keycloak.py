@@ -51,8 +51,8 @@ class TestLiveKeycloak(IntegrationTestCase):
 
 	@classmethod
 	def register_callback_uri(cls):
-		"""The development realm still registers Frappe's old callback (kimlik-realm owns the realm file).
-		Until it is updated, the own callback is added to the client of this disposable Keycloak."""
+		"""A development realm may still register an older callback (kimlik-realm owns the realm file).
+		The current callback is added to the client of this disposable Keycloak when it is missing."""
 		token = requests.post(
 			f"{KC_URL}/realms/master/protocol/openid-connect/token",
 			data={
@@ -71,7 +71,7 @@ class TestLiveKeycloak(IntegrationTestCase):
 			timeout=TIMEOUT,
 		).json()
 		client = clients[0]
-		callback = f"{SITE_URL}/api/method/platform_core.api.auth.keycloak_callback"
+		callback = f"{SITE_URL}/auth/callback"
 		if callback not in client.get("redirectUris", []):
 			client["redirectUris"] = [*client.get("redirectUris", []), callback]
 			requests.put(
@@ -111,7 +111,7 @@ class TestLiveKeycloak(IntegrationTestCase):
 		self.assertEqual(callback.status_code, 302, callback.text[:300])
 		location = callback.headers["Location"]
 		self.assertTrue(
-			location.startswith(f"{SITE_URL}/api/method/platform_core.api.auth.keycloak_callback?")
+			location.startswith(f"{SITE_URL}/auth/callback?")
 		)
 
 		site = browser.get(location, allow_redirects=False, timeout=TIMEOUT)
