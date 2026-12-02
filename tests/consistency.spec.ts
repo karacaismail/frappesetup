@@ -403,8 +403,6 @@ test.describe('content consistency', () => {
       'o ay en az bir kez giriş yapan son kullanıcıdır',
       'aylık 400 dolar', 'sekizde biri', 'pazar araştırmasına dayanmaz', 'ilk gerçek müşteri görüşmesinden sonra',
       'Business Owner', '2 Aralık 2026 Çarşamba', 'K-61',
-      // Açık kalan konu karara bağlanmaz.
-      'Ödeme yapmayan müşteri hesabının durumu açık kalır',
     ]) {
       expect.soft(r.detail, part).toContain(part);
     }
@@ -417,6 +415,62 @@ test.describe('content consistency', () => {
     for (const part of ['49 dolar', '5.000', '199 dolar', '25.000', 'aylık etkin kullanıcı', 'Business Owner']) {
       expect.soft(k61, part).toContain(part);
     }
+  });
+
+  test('G-166 and K-61 record the unpaid account decision; data deletion stays open (AJA-5805)', () => {
+    // Ödeme yapmayan hesabın kararı Business Owner kararıdır. Karar 2 Aralık 2026 Çarşamba günü verildi.
+    const d = reqs.find((x) => x.id === 'G-166')!.detail;
+    // Eski cümle kalemden çıkar. Yerine tarihli karar girer.
+    expect.soft(d).not.toContain('durumu açık kalır');
+    for (const part of [
+      'Ödeme yapmayan müşteri hesabının kararı 2 Aralık 2026 Çarşamba günü kayda girdi (AJA-5805)',
+      // Kararın yedi maddesi.
+      '1. Ödeme alınamazsa hesap 14 gün uyarı döneminde kalır',
+      'Uyarı döneminde hizmet aynen sürer',
+      '2. Sistem uyarı döneminde hesap sahibine e-posta ile haber verir',
+      '3. Ödeme 14 günde gelmezse hesap "askıda" olur',
+      'paneli yalnız okunur',
+      'Yeni son kullanıcı kaydı kapanır',
+      '4. Askıdaki hesabın mevcut son kullanıcıları giriş yapmayı sürdürür',
+      'ödemenin alınamadığı günden sonraki 30. güne kadar sürer',
+      '5. Ödeme 30. güne kadar gelmezse son kullanıcı girişi de durur',
+      '6. Ödeme gelince hesap hemen eski durumuna döner',
+      '7. Sistem ödeme yüzünden veri silmez',
+      // Gerekçe.
+      'bir giriş ürünüdür',
+      'Giriş birden kesilirse müşterinin bütün uygulaması durur',
+      'kesinti iki adımda gelir',
+      'Veri silme geri alınamaz',
+      'Veri saklama süresi yasal bir konudur',
+      '14 gün ve 30 gün ürün kuralıdır',
+      'iş süresi tahmini değildir',
+      // Veri silme ve veri saklama süresi karara bağlanmaz.
+      'Açık karar: veri silme ve veri saklama süresi',
+      'O karar verilene kadar veri durur',
+    ]) {
+      expect.soft(d, part).toContain(part);
+    }
+    // Fiyat bu kararla değişmez.
+    expect.soft(d).toContain('Başlangıç: aylık 49 dolar');
+    expect.soft(d).toContain('Büyüme: aylık 199 dolar');
+
+    const decisions = new Map(decisionRows.map((row) => [row[1], row[0]]));
+    const k61 = decisions.get('K-61') ?? '';
+    // Tarihsel sayfa: eski notlar silinmez, yeni karar satırın sonuna tarihli ek olarak yazılır.
+    const oldNote = k61.indexOf('Ödeme yapmayan müşteri hesabının durumu açık kalır');
+    const addendum = k61.indexOf('2 Aralık 2026 Çarşamba günü ikinci eki (AJA-5805)');
+    expect.soft(oldNote, 'eski not durur').toBeGreaterThan(-1);
+    expect.soft(addendum, 'yeni ek eski nottan sonra gelir').toBeGreaterThan(oldNote);
+    const tail = addendum > -1 ? k61.slice(addendum) : '';
+    for (const part of ['14 gün', '"askıda"', '30. güne kadar', 'veri silmez', 'açık karardır', 'G-166']) {
+      expect.soft(tail, part).toContain(part);
+    }
+
+    // Pano aynı dalda güncellenir. G-166 Sürüyor kalır: kuralı uygulayan kod P7 işidir.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    expect.soft(board.items['G-166'].status).toBe('in-progress');
+    expect.soft(board.update.note).toContain('AJA-5805');
+    expect.soft(board.update.note).toContain('ödeme yapmayan hesap kararı');
   });
 
   test('task board update names a commit that is an ancestor of HEAD', () => {
