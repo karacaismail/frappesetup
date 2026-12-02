@@ -52,7 +52,7 @@ const phasesOf = (list: typeof all) => [...new Set(list.map((r) => r.phase))].so
     Son güncelleme {board.update.mergesRead} birleşme okudu. Bunların {board.update.mergesWithoutRequirement} tanesinin
     gereksinim bağı yoktur.
   </p>
-  <p>
+  <p data-testid="task-board-audit">
     Durumun ilk kaynağı {auditText} günkü MVP durum denetimidir. Denetim backend dalındaki{' '}
     <code>{board.audit.commit}</code> commit'inde yapıldı.{' '}
     {auditRelease ? (
