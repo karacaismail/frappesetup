@@ -274,9 +274,9 @@ Sayfanın kuralları şunlardır:
 
 ## Ücretli kullanım
 
-Müşteri ürünü ücret karşılığında alıp kullanabilir. Plan, fiyat ve ölçü birimi açık karardır. Bu kararlar ürün sahibinindir. Bu sayfa fiyat yazmaz.
+Müşteri ürünü ücret karşılığında alıp kullanabilir. Plan, fiyat ve ölçü birimi kararı 2 Aralık 2026 Çarşamba günü kayda girdi. Karar Business Owner kararıdır. Karar G-166 kaleminde yazılıdır. Bu sayfa fiyat yazmaz.
 
-Tahsilat P2 ticari katmanının akışını kullanır. Ayrı bir ödeme altyapısı kurulmaz. Fiyat kararı kapanmadan ücretli plan açılmaz (G-166). Fiyat kuralının değeri bu yüzden boştur. İşlem kararı ücretli planı açmaz.
+Tahsilat P2 ticari katmanının akışını kullanır. Ayrı bir ödeme altyapısı kurulmaz. Ücretli plan yalnız G-166 kararındaki fiyatla açılır. Koddaki plan dosyası bu kararla henüz eşitlenmedi.
 
 ## Lisans
 
@@ -397,7 +397,7 @@ Bu bölüm 24 Kasım 2026 Salı günkü durumu yazar. Durumlar görev panosundak
 | G-163 | Sürüyor | İkinci adım vardır. Kurtarma, cihaz ve çıkış kapsamı yoktur. |
 | G-164 | Sürüyor | Bildirim ucu Frappe'de vardır. Uç yerel testlerden geçti. Sağlayıcı seçilmediği için uç her bildirimi geri çevirir. Doğrulamayı başlatan kod yoktur. Uç canlı sunucuda denenmedi. |
 | G-165 | Sürüyor | [Tanıtım sayfası](/frappesetup/atonota-login-tanitim/) yazıldı. Ürün sahibi metni onaylamadı. |
-| G-166 | Sürüyor | Fiyat kararı açıktır. Frappe'deki kapı `open_paid_plan` ucudur. Fiyat kuralı boş olduğu için kapı kapalıdır. |
+| G-166 | Sürüyor | Fiyat kararı 2 Aralık 2026 Çarşamba günü kayda girdi. Frappe'deki kapı `open_paid_plan` ucudur. Koddaki plan dosyası bu kararla henüz eşitlenmedi. |
 | G-167 | Sürüyor | Kural boşsa Frappe bir görev açar. Görev "System Manager" rolüne açılır. Kural sahibinin adı görevin metnindedir. Bu kod `decision_api.py` dosyasındadır. Kod canlı sunucuda denenmedi. Kural sahipleri değerleri henüz girmedi. |
 
 ## Kaynak

@@ -14,7 +14,7 @@ MCP, ajanın araç listesini almasını ve araç çağırmasını sağlayan prot
 
 Tasarım, Frappe 16'nın hazır `/api/v2/mcp` ucunu kiracıda kapatır. `frappe/mcp` deposu arşivlendi. İncelenen kayıtta kiracı MCP uç dosyası `platform_core/api/ai.py` yolundadır. Gerçek MCP istemcisi ve canlı Keycloak denenmedi (`not_run`).
 
-Kaynaklar `backend/docs/contracts.md` 10. bölüm, karar notu 0002 ve dalın dosya ağacıdır.
+Kaynaklar `metafrappe/backend:docs/contracts.md` 10. bölüm, karar notu 0002 ve dalın dosya ağacıdır.
 
 ## Kararlar
 
