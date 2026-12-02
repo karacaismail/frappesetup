@@ -85,7 +85,10 @@ class PanelSessionCookieTest(unittest.TestCase):
         template = (DEPLOY / "compose" / "site.caddy.template").read_text(encoding="utf-8")
         self.assertNotRegex(template, r"(?i)socket|:9000")
         tenant = re.search(r"(?ms)^__TENANT_SITES__ \{\n(.*?)^\}", template).group(1)
-        self.assertRegex(tenant, r"(?m)^\treverse_proxy __ENV__-tenant:8080$")
+        # Tailscale and customers have separate handles (AJA-5426); each proxies to the same place.
+        proxies = re.findall(r"(?m)^\s*reverse_proxy .*$", tenant)
+        self.assertTrue(proxies)
+        self.assertEqual({line.strip() for line in proxies}, {"reverse_proxy __ENV__-tenant:8080"})
 
     def test_no_shared_cookie_domain_and_no_cross_origin_access(self):
         # Panel and Press API share one origin, so Press needs no allow_cors (G-13, G-45).
