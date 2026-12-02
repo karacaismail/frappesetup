@@ -522,8 +522,16 @@ test.describe('content consistency', () => {
 
   test('published retention, AI safeguards and decision caveats remain documented', () => {
     const text = (slug: string) => docs.find((doc) => doc.slug === slug)!.text;
-    expect(text('rail-5-ai')).toContain('konuşma içeriği 90 gün');
-    expect(reqs.find((req) => req.id === 'G-87')?.detail).toContain('konuşma içeriği 90 gün');
+    // AJA-5650 kararı (AJA-5665): konuşma içeriği saklanmaz, üst veri 90 gün saklanır.
+    const g87 = reqs.find((req) => req.id === 'G-87')!.detail;
+    const g52 = reqs.find((req) => req.id === 'G-52')!.detail;
+    for (const body of [text('rail-5-ai'), g87, g52]) {
+      expect(body).toContain('Konuşma içeriği saklanmaz.');
+      expect(body).toContain('üst veri');
+      expect(body).not.toMatch(/konuşma içeriği 90 gün/i);
+      expect(body).not.toContain('Ajan veritabanı konuşmayı saklar');
+    }
+    expect(g87).toContain('üst verisini 90 gün saklar');
 
     const k9 = text('kararlar').split('\n').find((line) => line.startsWith('| K9 |'));
     const homeCard = read('src/pages/index.astro').split('\n').find((line) => line.includes("id: 'K9'"));
