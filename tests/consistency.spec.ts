@@ -786,6 +786,18 @@ test.describe('content consistency', () => {
     expect(ops).not.toContain('Düzenli yedek yoktur');
   });
 
+  test('every built HTML page has the robots meta tag in its head', () => {
+    const dist = new URL('dist/', root);
+    const pages = readdirSync(dist, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.html'));
+    expect(pages.length).toBeGreaterThan(0);
+
+    const missing = pages.filter((file) => {
+      const head = readFileSync(new URL(file, dist), 'utf8').match(/<head>[\s\S]*?<\/head>/)?.[0];
+      return !head?.includes('<meta name="robots" content="noindex, nofollow">');
+    });
+    expect(missing, 'Pages missing the robots meta tag').toEqual([]);
+  });
+
   test('built pages have no table rows rendered as paragraphs', () => {
     // Tablo içindeki boş satır markdown tablosunu böler; kalan satırlar `<p>| …` olarak yayımlanır.
     const dist = new URL('dist/', root);
