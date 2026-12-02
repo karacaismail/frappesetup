@@ -50,6 +50,21 @@ def is_turkish(text: str) -> bool:
     return bool(TURKISH_LETTERS.search(text))
 
 
+# The same two exemptions as scripts/check-comment-language.mjs, so a comment
+# that the language check accepts is not counted here either.
+BACKTICK_SPAN = re.compile(r"(`+)[\s\S]*?\1")
+LANG_OK = re.compile(r"\blang-ok:([^\n]*)")
+COMMENT_CLOSER = re.compile(r"(\*/|-->|\}|\"\"\"|\'\'\'|\"|')\s*$")
+
+
+def counts_as_turkish(text: str) -> bool:
+    """True when a comment is Turkish and the language check would reject it."""
+    notes = LANG_OK.findall(text)
+    if notes and COMMENT_CLOSER.sub("", notes[-1]).strip():
+        return False
+    return is_turkish(BACKTICK_SPAN.sub("", text))
+
+
 @dataclass(frozen=True)
 class Comment:
     line: int
@@ -561,7 +576,7 @@ def scan(root: Path, paths: Iterable[str]) -> ScanResult:
             result.errors.append(f"{path}: {exc}")
             continue
         for c in comments:
-            if is_turkish(c.text):
+            if counts_as_turkish(c.text):
                 result.findings.append(Finding(path, c.line, c.kind, c.text))
     return result
 
