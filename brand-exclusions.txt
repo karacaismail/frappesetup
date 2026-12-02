@@ -11,3 +11,4 @@ src/content/docs/izlenebilirlik.md  # İzlenebilirlik kaydı. Kayıt o günkü k
 src/data/task-board.json::/audit/note  # İlk denetimin notu o günkü adı korur.
 src/data/task-board.json::/update/note  # Geçmiş güncelleme notu ürün adını yazar.
 public/brand/idp-pass-logo.svg  # Logo dosyası. Logo ürün adını kendi harfleriyle çizer.
+src/data/task-board-history.json  # Pano güncellemelerinin geçmiş notu. Not o günkü ürün adlarını korur.

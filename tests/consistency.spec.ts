@@ -238,7 +238,8 @@ test.describe('content consistency', () => {
       expect(epicIds, `${id} epic`).toContain(it.epic);
       expect(board.statuses.map((s) => s.id), `${id} durum`).toContain(it.status);
       expect(board.levels.map((l) => l.id), `${id} düzey`).toContain(it.level);
-      const allowed = ['epic', 'status', 'level', ...(it.status === 'done' ? ['evidence'] : [])];
+      // Sürüyor kalemi alt durum taşır (AJA-6330). Alt durumun kendisini ayrı test denetler.
+      const allowed = ['epic', 'status', 'level', ...(it.status === 'done' ? ['evidence'] : []), ...(it.status === 'in-progress' ? ['substatus'] : [])];
       expect(Object.keys(it).filter((k) => !allowed.includes(k)), `${id} fazla alan`).toEqual([]);
     }
   });

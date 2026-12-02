@@ -6,7 +6,7 @@ import { fillBrandData, REPO_URL } from '../data/site';
 
 const board = fillBrandData(boardSource);
 
-type Item = { epic: string; status: string; level: string };
+type Item = { epic: string; status: string; substatus?: string; level: string };
 const items = board.items as Record<string, Item>;
 const all = requirements.map((r) => ({ ...r, ...items[r.id] }));
 const done = (list: typeof all) => list.filter((r) => r.status === 'done').length;
@@ -48,6 +48,10 @@ const phasesOf = (list: typeof all) => [...new Set(list.map((r) => r.phase))].so
     )}{' '}
     {board.update.note}
   </p>
+  <p data-testid="task-board-kaizen">
+    Son güncelleme {board.update.mergesRead} birleşme okudu. Bunların {board.update.mergesWithoutRequirement} tanesinin
+    gereksinim bağı yoktur.
+  </p>
   <p>
     Durumun ilk kaynağı {auditText} günkü MVP durum denetimidir. Denetim backend dalındaki{' '}
     <code>{board.audit.commit}</code> commit'inde yapıldı.{' '}
@@ -78,6 +82,34 @@ const phasesOf = (list: typeof all) => [...new Set(list.map((r) => r.phase))].so
               <th scope="row">{s.label}</th>
               <td>{s.rule}</td>
               <td>{all.filter((r) => r.status === s.id).length}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Sürüyor alt durumları</h3>
+  <p>
+    Her Sürüyor görevi bir alt durum taşır. Alt durum, işte neyin eksik olduğunu söyler. Kanıt yoksa alt durum “Kod
+    yok” olur.
+  </p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Tablo: Sürüyor alt durumları (yatay kaydırılabilir)">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Alt durum</th>
+          <th scope="col">Kural</th>
+          <th scope="col">Görev</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          board.substatuses.map((s) => (
+            <tr>
+              <th scope="row">{s.label}</th>
+              <td>{s.rule}</td>
+              <td>{all.filter((r) => r.substatus === s.id).length}</td>
             </tr>
           ))
         }
