@@ -83,6 +83,14 @@ Kişi parolasını yine belirler. Davet işlemi tamamlanır. Ama son ekrandaki b
 
 Düzeltme küçük bir iştir. Davet e-postası panelin istemci adını ve dönüş adresini taşımalıdır. Öneri aşağıdadır.
 
+Bu yan etki 2 Aralık 2026 Çarşamba günü giderildi. İş kaydı AJA-5447 kaydıdır.
+
+- identity-sync davet e-postasına kiracının giriş istemcisinin adını ekler. Ad `site-<kiracı>` biçimindedir.
+- identity-sync e-postaya panelin adresini de ekler. Adres `<kiracı adresi>/panel` biçimindedir.
+- Kiracı, çağıran servis istemcisinden bulunur. İstek gövdesindeki değer kullanılmaz.
+- Kimlik sunucusu bu adresi yalnız kayıtlıysa kabul eder. Bu yüzden kiracının giriş istemcisi `/panel` adresini tam adres olarak kaydeder. Adreste joker karakter yoktur.
+- Onay önizlemesi değişmez. Önizleme istemcisinin onayı kiracının çalıştırmasıyla yine eşleşir.
+
 ## Genel REST yolları: `/api/resource/` ve `/api/method/`
 
 Bu yollar kiracı sitelerindedir. Karar şudur: yollar açık kalır.

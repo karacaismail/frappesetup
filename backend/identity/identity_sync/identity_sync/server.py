@@ -40,7 +40,7 @@ from identity_sync.events import (
 )
 from identity_sync.httpjson import HttpError, TransportError, deadline
 from identity_sync.keycloak_admin import InviteResult, PlanChanged
-from identity_sync.mapping import Tenant, service_client_id
+from identity_sync.mapping import Tenant, browser_client_id, service_client_id
 from identity_sync import login_reads, pipeline
 from identity_sync.pipeline import PreviewChanged, replay_report
 from identity_sync.store import Busy
@@ -377,6 +377,9 @@ class _Api:
         operation_id = str(payload["approval_id"])
         if preview.subject:
             store.operation_subject(operation_id, preview.subject)
+        # The e-mail returns to the calling tenant's panel (decision note 0021). The tenant comes
+        # from the token. The address is registered on the tenant's browser client.
+        tenant = self._tenant_of(azp)
         try:
             # The service runs only the approved plan. If the plan changed, it writes nothing.
             result = self._app.keycloak.invite_user(
@@ -387,6 +390,8 @@ class _Api:
                 expected_previews=preview.previews,
                 on_step=lambda step, status: store.operation_step(operation_id, step, status),
                 on_subject=lambda subject: store.operation_subject(operation_id, subject),
+                client_id=browser_client_id(tenant.name) if tenant else None,
+                redirect_uri=f"{tenant.base_url}/panel" if tenant else None,
             )
         except PlanChanged:
             store.operation_resolve(operation_id, "plan_changed")  # no step was started

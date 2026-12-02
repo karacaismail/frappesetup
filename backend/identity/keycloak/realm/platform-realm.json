@@ -869,7 +869,8 @@
       "rootUrl": "${ATONOTA_SITE_TENANT1_URL}",
       "baseUrl": "${ATONOTA_SITE_TENANT1_URL}/panel",
       "redirectUris": [
-        "${ATONOTA_SITE_TENANT1_URL}/api/method/platform_core.api.auth.keycloak_callback"
+        "${ATONOTA_SITE_TENANT1_URL}/api/method/platform_core.api.auth.keycloak_callback",
+        "${ATONOTA_SITE_TENANT1_URL}/panel"
       ],
       "webOrigins": [],
       "attributes": {
