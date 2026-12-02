@@ -3603,5 +3603,86 @@
     "reason": "The current Python interpreter runs the copied login CLI with isolated mode and test-owned redirect arguments. It renders JSON from temporary brand fixtures without a shell or service access.",
     "owner": "brand-settings",
     "ignoreUntil": "2027-02-22"
+  },
+  {
+    "rule": "B404",
+    "file": "backend/deploy/tests/test_identity_account_console.py",
+    "code": "import subprocess",
+    "statementSha256": "51fb82e631da1ad4601b6eb0680fdf522b8d498c85382f7601aa0d97124d6193",
+    "reason": "Test imports subprocess to drive the Docker CLI for the edge proxy behaviour check.",
+    "owner": "canli-dagitim",
+    "ignoreUntil": "2027-02-25"
+  },
+  {
+    "rule": "B603",
+    "file": "backend/deploy/tests/test_identity_account_console.py",
+    "code": "return subprocess.run([\"docker\", \"info\"], capture_output=True, timeout=30).returncode == 0",
+    "statementSha256": "99a79151edebfc9556eca69c374056310543dc10d47f4b2401dcb986ddadc9eb",
+    "reason": "Test runs docker info with fixed arguments and no shell to decide whether the Docker backed class can run.",
+    "owner": "canli-dagitim",
+    "ignoreUntil": "2027-02-25"
+  },
+  {
+    "rule": "B607",
+    "file": "backend/deploy/tests/test_identity_account_console.py",
+    "code": "return subprocess.run([\"docker\", \"info\"], capture_output=True, timeout=30).returncode == 0",
+    "statementSha256": "99a79151edebfc9556eca69c374056310543dc10d47f4b2401dcb986ddadc9eb",
+    "reason": "Test probes docker by name after shutil.which found it. The lookup uses the trusted test runner PATH.",
+    "owner": "canli-dagitim",
+    "ignoreUntil": "2027-02-25"
+  },
+  {
+    "rule": "B603",
+    "file": "backend/deploy/tests/test_identity_account_console.py",
+    "code": "run = subprocess.run([\"docker\", *args], capture_output=True, text=True, timeout=300, **kwargs)",
+    "statementSha256": "9ea848711162aa71cdecb3cb7c811ca7546b699f95777042198122501635f394",
+    "reason": "Test runs the Docker CLI with an argument list and no shell. Arguments are fixed subcommands, test-generated container and network names, the edge image read from the repository compose file and a temporary config path.",
+    "owner": "canli-dagitim",
+    "ignoreUntil": "2027-02-25"
+  },
+  {
+    "rule": "B607",
+    "file": "backend/deploy/tests/test_identity_account_console.py",
+    "code": "run = subprocess.run([\"docker\", *args], capture_output=True, text=True, timeout=300, **kwargs)",
+    "statementSha256": "9ea848711162aa71cdecb3cb7c811ca7546b699f95777042198122501635f394",
+    "reason": "Test calls docker by name through the trusted test runner PATH. The class is skipped unless docker info succeeded.",
+    "owner": "canli-dagitim",
+    "ignoreUntil": "2027-02-25"
+  },
+  {
+    "rule": "B603",
+    "file": "backend/deploy/tests/test_identity_account_console.py",
+    "code": "subprocess.run([\"docker\", \"rm\", \"-f\", cls.edge], capture_output=True, timeout=120)",
+    "statementSha256": "5f37389c1c3dec458ddd37929d289902a1428c05767d81b3b7f81fd9eba19f80",
+    "reason": "Teardown removes the test's own container with fixed arguments and no shell. The name carries a random test tag.",
+    "owner": "canli-dagitim",
+    "ignoreUntil": "2027-02-25"
+  },
+  {
+    "rule": "B607",
+    "file": "backend/deploy/tests/test_identity_account_console.py",
+    "code": "subprocess.run([\"docker\", \"rm\", \"-f\", cls.edge], capture_output=True, timeout=120)",
+    "statementSha256": "5f37389c1c3dec458ddd37929d289902a1428c05767d81b3b7f81fd9eba19f80",
+    "reason": "Teardown calls docker by name through the trusted test runner PATH to remove the test's own container.",
+    "owner": "canli-dagitim",
+    "ignoreUntil": "2027-02-25"
+  },
+  {
+    "rule": "B603",
+    "file": "backend/deploy/tests/test_identity_account_console.py",
+    "code": "subprocess.run([\"docker\", \"network\", \"rm\", cls.net], capture_output=True, timeout=120)",
+    "statementSha256": "9a31dc7bb07af3c7f16a3f7e3d96455907f0d6332134ade87c54ade9117a0bfe",
+    "reason": "Teardown removes the test's own Docker network with fixed arguments and no shell. The name carries a random test tag.",
+    "owner": "canli-dagitim",
+    "ignoreUntil": "2027-02-25"
+  },
+  {
+    "rule": "B607",
+    "file": "backend/deploy/tests/test_identity_account_console.py",
+    "code": "subprocess.run([\"docker\", \"network\", \"rm\", cls.net], capture_output=True, timeout=120)",
+    "statementSha256": "9a31dc7bb07af3c7f16a3f7e3d96455907f0d6332134ade87c54ade9117a0bfe",
+    "reason": "Teardown calls docker by name through the trusted test runner PATH to remove the test's own network.",
+    "owner": "canli-dagitim",
+    "ignoreUntil": "2027-02-25"
   }
 ]
