@@ -318,7 +318,7 @@ test.describe('content consistency', () => {
     expect.soft(r.priority).toBe('MUST');
     expect.soft(r.phase).toBe('P1');
     expect.soft(r.rail).toBe('Çapraz');
-    // AJA-5725: PR 149 bilgi çerezlerini kapattı. Kod canlıda denenmedi ve yayımlanmadı; kalem Sürüyor olur, kanıt almaz.
+    // AJA-5725: PR 149 closed the info cookies. The code is neither published nor tried live, so the item is in progress without evidence.
     expect.soft(board.items['G-178']).toEqual({ epic: 'security', status: 'in-progress', level: 'mvp' });
     expect.soft(board.update.note).toContain('G-178 Sürüyor oldu (AJA-5725).');
     expect.soft(board.update.note).toContain("Birleşme 66548261 commit'idir.");
