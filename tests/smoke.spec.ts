@@ -1478,7 +1478,7 @@ test.describe('task board', () => {
   });
 
   test('in-progress substatuses and kaizen counts are shown at 320 (AJA-6330)', async ({ page }) => {
-    // Sürüyor kalemleri üç alt durumdan birini taşır. Kurallar tablosu her alt durumun kuralını ve görev sayısını gösterir.
+    // In-progress items carry one of three sub-statuses. The rules table shows each sub-status rule and its task count.
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('gereksinimler/');
     const region = page.getByRole('region', { name: 'Tablo: Sürüyor alt durumları (yatay kaydırılabilir)' });

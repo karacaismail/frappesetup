@@ -30,7 +30,7 @@ type Evidence = { repo?: string; commit: string; tests: string[]; release: Relea
 type TaskItem = { epic: string; status: string; level: string; substatus?: string; evidence?: Evidence };
 type TaskBoard = {
   audit: { date: string; commit: string; release: Release; note: string; addedAfter: string[] };
-  // mergesRead ve mergesWithoutRequirement kaizen sayılarıdır (AJA-6330).
+  // mergesRead and mergesWithoutRequirement are the kaizen counts (AJA-6330).
   update: {
     date: string;
     commit: string;
@@ -46,7 +46,7 @@ type TaskBoard = {
   levels: { id: string; label: string; rule: string; phases?: string[]; ids?: string[] }[];
   items: Record<string, TaskItem>;
 };
-// Pano güncellemesinin uzun geçmiş notu ayrı dosyadadır (AJA-6330). update.note yalnız son güncellemeyi kısaca anlatır.
+// The long history note of board updates lives in a separate file (AJA-6330). update.note briefly describes only the latest update.
 type BoardHistory = { entries: { until: string; note: string }[] };
 const HISTORY_FILE = 'src/data/task-board-history.json';
 const boardHistory = () => (JSON.parse(read(HISTORY_FILE)) as BoardHistory).entries.map((e) => e.note).join(' ');
@@ -238,7 +238,7 @@ test.describe('content consistency', () => {
       expect(epicIds, `${id} epic`).toContain(it.epic);
       expect(board.statuses.map((s) => s.id), `${id} durum`).toContain(it.status);
       expect(board.levels.map((l) => l.id), `${id} düzey`).toContain(it.level);
-      // Sürüyor kalemi alt durum taşır (AJA-6330). Alt durumun kendisini ayrı test denetler.
+      // An in-progress item carries a sub-status (AJA-6330). A separate test checks the sub-status value.
       const allowed = ['epic', 'status', 'level', ...(it.status === 'done' ? ['evidence'] : []), ...(it.status === 'in-progress' ? ['substatus'] : [])];
       expect(Object.keys(it).filter((k) => !allowed.includes(k)), `${id} fazla alan`).toEqual([]);
     }
@@ -490,7 +490,7 @@ test.describe('content consistency', () => {
   });
 
   test('every in-progress item carries a known substatus (AJA-6330)', () => {
-    // "Sürüyor" üç alt durumdan birini taşır. Alt durum kanıta göre seçilir. Kanıt yoksa alt durum "Kod yok" olur.
+    // An in-progress item carries one of three sub-statuses. Evidence decides the sub-status. Without evidence it is "no code".
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     expect(board.substatuses?.map((s) => s.id)).toEqual(['no-code', 'code-no-test', 'live-only']);
     for (const s of board.substatuses ?? []) {
@@ -505,7 +505,7 @@ test.describe('content consistency', () => {
     expect(unknown, 'bilinmeyen alt durum').toEqual([]);
     const stray = entries.filter(([, it]) => it.status !== 'in-progress' && it.substatus !== undefined).map(([id]) => id);
     expect(stray, 'Sürüyor olmayan kalemde alt durum').toEqual([]);
-    // Örnekler kanıttan seçildi. G-13 kodu ve testi var, yalnız canlı denemesi eksik. G-166 için kod P7 işidir.
+    // Examples come from evidence. G-13 has code and tests and lacks only a live trial. G-166 code is P7 work.
     expect.soft(board.items['G-13'].substatus).toBe('live-only');
     expect.soft(board.items['G-38'].substatus).toBe('code-no-test');
     expect.soft(board.items['G-166'].substatus).toBe('no-code');
@@ -521,7 +521,7 @@ test.describe('content consistency', () => {
       expect.soft(e.until, 'until YYYY-AA-GG').toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect.soft(e.note.trim(), 'geçmiş not boş').not.toBe('');
     }
-    // Taşınan not kaybolmaz: son pano okumasının izi geçmiş dosyasındadır.
+    // The moved note is not lost: the history file keeps the trace of the last board reading.
     expect(boardHistory()).toContain('AJA-5398');
   });
 
