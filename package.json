@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "npm run test:brand && npm run test:ayrim",
+    "prebuild": "npm run test:brand && npm run test:ayrim && npm run test:niyet",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -17,7 +17,8 @@
     "test:brand-build": "node --test tests/brand-build.test.mjs",
     "test:ayrim": "node --test tests/site-separation.test.mjs tests/brand-copy-gate.test.mjs",
     "test:e2e:report": "playwright show-report",
-    "test:rules": "node --test tests/agent-rules.test.mjs"
+    "test:rules": "node --test tests/agent-rules.test.mjs",
+    "test:niyet": "node --test tests/intent-eval-set.test.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.0.1",
