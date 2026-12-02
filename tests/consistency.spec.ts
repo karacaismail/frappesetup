@@ -169,7 +169,7 @@ test.describe('content consistency', () => {
   });
 
   test('standards folder holds the naming report and README lists every file', () => {
-    // docs/standartlar kuralların tek doğruluk kaynağıdır (AJA-1310). README klasördeki her .md dosyasına bağlantı verir.
+    // docs/standartlar is the single source of truth for the rules (AJA-1310). The README links every .md file in the folder.
     const dir = new URL('docs/standartlar/', root);
     expect(existsSync(new URL('naming_rules_report.md', dir)), 'naming_rules_report.md yok').toBe(true);
     const readme = readFileSync(new URL('README.md', dir), 'utf8');
@@ -178,7 +178,7 @@ test.describe('content consistency', () => {
   });
 
   test('standards README links the five rule process documents', () => {
-    // A Takımının beş süreç belgesi (AJA-1309) README'den bağlantı alır; her hedef dosya depoda vardır (AJA-1336).
+    // The README links the five process documents of Team A (AJA-1309); every target file exists in the repository (AJA-1336).
     const dir = new URL('docs/standartlar/', root);
     const readme = readFileSync(new URL('README.md', dir), 'utf8');
     const processFiles = [
@@ -633,6 +633,49 @@ test.describe('content consistency', () => {
     ]) expect.soft(detail, superseded).not.toContain(superseded);
   });
 
+  test('G-41 keeps the site language en-GB and leaves the user language to the user record (AJA-3661)', () => {
+    const g41 = reqs.find((r) => r.id === 'G-41');
+    expect(g41, 'G-41 keeps its identity').toBeDefined();
+    const detail = g41!.detail;
+    expect.soft(detail).not.toContain("language='tr'");
+    for (const required of [
+      "language='en-GB'",
+      'Karar 44',
+      'Kullanıcı dili kullanıcı kaydında seçilir',
+      "country='Türkiye'",
+      "`time_zone='Europe/Istanbul'`",
+      "currency='TRY'",
+    ]) expect.soft(detail, required).toContain(required);
+  });
+
+  test('rail-2 page keeps the site language en-GB like G-41 (AJA-3767)', () => {
+    const page = read('src/content/docs/rail-2-yapilandirma.md');
+    const row = page.split('\n').find((l) => l.startsWith('| Türkiye temel çizgisi |'));
+    expect(row, 'rail-2 keeps the Türkiye baseline row').toBeDefined();
+    expect.soft(page).not.toContain("language='tr'");
+    for (const required of [
+      "language='en-GB'",
+      'Kullanıcı dili kullanıcı kaydında seçilir',
+      "time\\_zone='Europe/Istanbul'",
+      "currency='TRY'",
+    ]) expect.soft(row!, required).toContain(required);
+  });
+
+  test('rail-2 setup wizard row passes en-GB and the baseline sentence is complete (AJA-3931)', () => {
+    const page = read('src/content/docs/rail-2-yapilandirma.md');
+    const rows = page.split('\n');
+    const baseline = rows.find((l) => l.startsWith('| Türkiye temel çizgisi |'));
+    const wizard = rows.find((l) => l.startsWith('| Başsız setup wizard |'));
+    expect(baseline, 'rail-2 keeps the Türkiye baseline row').toBeDefined();
+    expect(wizard, 'rail-2 keeps the headless setup wizard row').toBeDefined();
+    expect.soft(page).not.toContain("language 'tr'");
+    expect.soft(page).not.toContain("language='tr'");
+    expect.soft(wizard!).toContain("language 'en-GB'");
+    expect.soft(baseline!, 'The baseline sentence ends with its verb').toMatch(
+      /`setup_wizard_complete` \+ idempotent `after_migrate` ile yazılır\. \|$/,
+    );
+  });
+
   test('G-171 appends country-based units with an unstarted board item (AJA-1414)', () => {
     const units = reqs.find((r) => r.id === 'G-171');
     const g73 = reqs.find((r) => r.id === 'G-73');
@@ -661,6 +704,70 @@ test.describe('content consistency', () => {
     expect(introduction).toContain('sekiz günün');
     expect(introduction).toContain('İlk gün 20 Kasım 2026 Cuma günüdür.');
     expect(introduction).toContain('Son gün 27 Kasım 2026 Cuma günüdür.');
+  });
+
+  test('ProPR merge and commit identity rule reflects T-4 Committer merge (AJA-1497, AJA-2576)', () => {
+    const identityVariables = [
+      'PROPR_AGENT_COMMIT_AUTHOR_NAME=karacaismail',
+      'PROPR_AGENT_COMMIT_AUTHOR_EMAIL=35493655+karacaismail@users.noreply.github.com',
+    ];
+    // Rule T-4 (29 November 2026): the Committer merges frappesetup PRs with `gh pr merge --merge`.
+    const staleMerge = /orkestratör[^.\n]*birleştirir/i;
+    const expectT4 = (text: string, label: string) => {
+      for (const reference of ['karacaismail/frappesetup', 'Committer', 'gh pr merge --merge', 'T-4'])
+        expect(text, `${label} ${reference}`).toContain(reference);
+      expect(text, `${label} --no-ff`).not.toContain('--no-ff');
+      expect(text, `${label} orkestratör birleştirir`).not.toMatch(staleMerge);
+      expect(text, `${label} istisna`).not.toContain('istisnası bu depoda geçerli değildir');
+      // The GitHub final merge commit exception applies to frappesetup too (AJA-3132).
+      expect(text, `${label} istisna yalnız metafrappe`).not.toMatch(/istisna[^.\n]*yalnız `?metafrappe/i);
+    };
+
+    const setup = read('Propr_setup/propr_setup.md');
+    for (const variable of identityVariables) expect(setup, variable).toContain(variable);
+    expect(setup).not.toContain('ProPR PR birleştirmez');
+    expect(setup).not.toContain('ProPR, `karacaismail/frappesetup` deposunu izler.');
+    expect(setup).not.toContain("1. PR'ları ProPR birleştirir.");
+    for (const reference of ['AJA-2553', 'metafrappe'])
+      expect(setup, `propr_setup ${reference}`).toContain(reference);
+    expectT4(setup, 'propr_setup');
+
+    const page = docs.find((d) => d.slug === 'ai-propr')?.text ?? '';
+    expect(page).not.toContain('ProPR PR birleştirmez');
+    expect(page).not.toContain("1. PR'ları ProPR birleştirir.");
+    for (const reference of ['K-64', 'metafrappe']) expect(page, `ai-propr ${reference}`).toContain(reference);
+    expectT4(page, 'ai-propr');
+    expect(page).toMatch(/metafrappe[\s\S]*ProPR birleştirir/i);
+
+    const k64 = (docs.find((d) => d.slug === 'kararlar')?.text ?? '')
+      .split('\n')
+      .find((line) => line.startsWith('| K-64 |')) ?? '';
+    for (const reference of ['28 Kasım 2026 Cumartesi', '29 Kasım 2026 Pazar', 'metafrappe'])
+      expect(k64, `K-64 ${reference}`).toContain(reference);
+    expectT4(k64, 'K-64');
+
+    const decisions = read('docs/standartlar/KARARLAR.md');
+    const decision = decisions.split(/^### Karar 45\./m)[1]?.split(/^#{1,3} /m)[0] ?? '';
+    for (const reference of [
+      ...identityVariables,
+      '27 Kasım 2026 Cuma günü',
+      '28 Kasım 2026 Cumartesi',
+      '29 Kasım 2026 Pazar',
+      'K-64',
+      'AJA-1489',
+      'AJA-2553',
+      'metafrappe',
+    ])
+      expect(decision, `Karar 45 ${reference}`).toContain(reference);
+    expectT4(decision, 'Karar 45');
+    expect(decision).toMatch(/yazar koruması/i);
+    expect(decisions.indexOf('### Karar 45.')).toBeGreaterThan(decisions.indexOf('### Karar 44.'));
+
+    const review = read('docs/standartlar/review-template.md');
+    for (const reference of ['karacaismail', 'Karar 45', 'metafrappe'])
+      expect(review, `review-template ${reference}`).toContain(reference);
+    expect(review).toMatch(/commit kimliğini denetler/);
+    expectT4(review, 'review-template');
   });
 
   test('built pages have no table rows rendered as paragraphs', () => {

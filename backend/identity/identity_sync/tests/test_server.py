@@ -20,7 +20,7 @@ from identity_sync.events import Event
 from identity_sync.server import TokenRejected, make_server
 
 from . import fakes
-from .fakes import DONE, ORG_ID, REALM_ID, SUBJECT, WEBHOOK_SECRET, Stack, keycloak_user
+from .fakes import DONE, ORG_ID, REALM_ID, SUBJECT, TENANT, WEBHOOK_SECRET, Stack, keycloak_user
 
 NOW = 1_795_000_000
 PREVIEW_TOKEN = "preview-token"  # AI agent token: read and preview only
@@ -713,6 +713,26 @@ class ApprovalLayerTest(ServerCase):
         status, body = self.post_json("/v1/invitations", execute)
         self.assertEqual((status, body["subject"]), (200, "yeni-kullanici"))
         self.assertEqual(len(self.keycloak_writes()), 3)
+
+    def test_invitation_email_returns_to_the_tenant_panel(self) -> None:
+        # AJA-5447: the tenant comes from the calling service client. The e-mail names the
+        # tenant's browser client and the tenant's panel address, never a value from the body.
+        kc = self.stack.keycloak
+        kc.on("GET", f"{kc.admin}/users", (200, []))
+        kc.on("POST", f"{kc.admin}/users", (201, None, {"Location": f"{kc.url}{kc.admin}/users/yeni-kullanici"}))
+        kc.on("POST", f"{kc.admin}/organizations/{ORG_ID}/members", (201, None))
+        email_path = f"{kc.admin}/users/yeni-kullanici/execute-actions-email"
+        kc.on("PUT", email_path, (204, None))
+        invitation = {"email": "davetli@example.test", "organization_id": ORG_ID}
+        _status, preview = self.post_json("/v1/invitations", {**invitation, "dry_run": True}, PREVIEW_TOKEN)
+        execute = {**invitation, "dry_run": False, "preview_digest": preview["preview_digest"], "approval_id": "onay-p1"}
+        execute["redirect_uri"] = "https://kotu.example.test/"
+
+        self.assertEqual(self.post_json("/v1/invitations", execute)[0], 200)
+
+        (email,) = kc.calls("PUT", email_path)
+        self.assertEqual(email.query["client_id"], [f"site-{TENANT}"])
+        self.assertEqual(email.query["redirect_uri"], [f"{self.stack.tenant.url}/panel"])
 
     def test_invitation_digest_is_bound_to_the_request(self) -> None:
         # The approval of one invitation cannot be used for another person.
