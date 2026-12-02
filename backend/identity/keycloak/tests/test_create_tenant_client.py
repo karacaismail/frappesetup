@@ -151,7 +151,8 @@ class CreateTenantClientTest(unittest.TestCase):
         self.assertEqual(
             client["redirectUris"],
             [
-                "https://tenant.example.test/api/method/platform_core.api.auth.keycloak_callback",
+                "https://tenant.example.test/auth/callback",
+                "https://tenant.example.test/panel",
             ],
         )
         self.assertNotIn("secret", client)
@@ -204,7 +205,7 @@ class CreateTenantClientTest(unittest.TestCase):
         self.assertEqual(posts, ["/admin/realms/platform/client-scopes"])
         self.assertEqual(server.optional, {"sync": {"scope"}, "press-service": {"scope"}})
 
-    SWITCH_ADDRESS = "https://tenant.example.test/api/method/platform_core.api.auth.start_login?switch_account=1"
+    SWITCH_ADDRESS = "https://tenant.example.test/auth/start?switch_account=1"
 
     def provision_client_without_switch_address(self, server):
         """A tenant client created before the account-switch return address existed."""
@@ -282,14 +283,18 @@ class CreateTenantClientTest(unittest.TestCase):
     def test_update_redirects_adds_a_missing_login_callback_too(self):
         server = FakeKeycloak()
         self.assertEqual(self.run_command(server=server)[0], 0)
-        (callback,) = server.clients["site-acme"]["redirectUris"]
+        callbacks = list(server.clients["site-acme"]["redirectUris"])
+        self.assertEqual(
+            callbacks,
+            ["https://tenant.example.test/auth/callback", "https://tenant.example.test/panel"],
+        )
         server.clients["site-acme"]["redirectUris"] = []
         server.calls.clear()
 
         self.assertEqual(self.run_command(server=server)[0], 1)
         self.assertEqual(server.clients["site-acme"]["redirectUris"], [])
         self.assertEqual(self.run_command([*ARGS, "--update-redirects"], server=server)[0], 0)
-        self.assertEqual(server.clients["site-acme"]["redirectUris"], [callback])
+        self.assertEqual(server.clients["site-acme"]["redirectUris"], callbacks)
 
     def test_update_redirects_refuses_an_address_outside_the_template(self):
         server = FakeKeycloak()

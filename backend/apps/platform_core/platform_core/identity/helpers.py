@@ -88,7 +88,11 @@ def email_verified(claims: dict) -> bool:
 	return isinstance(value, str) and value.strip().lower() == "true"
 
 
-CALLBACK_PATH = "/api/method/platform_core.api.auth.keycloak_callback"
+# White label (AJA-5434): the browser sees neutral paths only. `identity.public_routes` serves them and
+# calls the methods `api.auth.start_login` and `api.auth.keycloak_callback`. The edge closes the old paths.
+CALLBACK_PATH = "/auth/callback"
+START_PATH = "/auth/start"
+ASSETS_PATH = "/auth/assets"
 _SLASHES = re.compile(r"/+")
 
 
