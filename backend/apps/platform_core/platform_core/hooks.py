@@ -322,7 +322,11 @@ doc_events = {
 	},
 }
 
-after_request = ["platform_core.shell.headers.add_security_headers"]
+# AJA-5430: the framework's info cookies stay inside the server; "sid" is untouched.
+after_request = [
+	"platform_core.shell.headers.add_security_headers",
+	"platform_core.identity.info_cookies.drop_info_cookies",
+]
 
 # Panel client routes (platform-core-kabuk): every /panel/<path> renders the /panel page.
 website_route_rules = [{"from_route": "/panel/<path:app_path>", "to_route": "panel"}]
