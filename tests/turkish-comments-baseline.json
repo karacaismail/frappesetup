@@ -1,0 +1,9 @@
+{
+  "note": "Upper limit of Turkish code comments per folder. Lower it as comments are translated; the target is 0. Update with: python3 scripts/turkish_comments.py --update-baseline",
+  "total": 490,
+  "folders": {
+    "scripts": 77,
+    "src": 149,
+    "tests": 264
+  }
+}
