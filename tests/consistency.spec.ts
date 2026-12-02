@@ -309,11 +309,12 @@ test.describe('content consistency', () => {
     expect.soft(board.update.note).toContain('AJA-2202');
   });
 
-  test('G-178 white label rule is the last requirement, a P1 MVP item and names no vendor (AJA-5398)', () => {
-    // Proje sahibi 1 Aralık 2026 Salı gecesi beyaz etiket kararını verdi. Kalem gereksinim listesinin sonundadır.
+  test('G-178 white label rule follows G-177, is a P1 MVP item and names no vendor (AJA-5398)', () => {
+    // Proje sahibi 1 Aralık 2026 Salı gecesi beyaz etiket kararını verdi. Kalem G-177 kalemini izler.
+    // Yeni kalemler listenin sonuna eklenir (AJA-5814: G-179 bu kalemden sonra gelir).
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
-    const r = reqs.at(-1)!;
-    expect(r.id).toBe('G-178');
+    const r = reqs.find((x) => x.id === 'G-178')!;
+    expect(reqs.findIndex((x) => x.id === 'G-178'), 'G-178 G-177 kalemini izler').toBe(reqs.findIndex((x) => x.id === 'G-177') + 1);
     expect.soft(r.priority).toBe('MUST');
     expect.soft(r.phase).toBe('P1');
     expect.soft(r.rail).toBe('Çapraz');
@@ -343,6 +344,79 @@ test.describe('content consistency', () => {
     const words = `${r.title} ${r.detail}`.toLocaleLowerCase('en-US').match(/[a-z0-9]+/g) ?? [];
     const hits = words.filter((w) => banned.has(createHash('sha256').update(w).digest('hex')));
     expect(hits.length, 'G-178 metninde yasak ad').toBe(0);
+  });
+
+  test('G-179 account management is the last requirement and a post-MVP item with the re-login rule (AJA-5814)', () => {
+    // Proje sahibi 2 Aralık 2026 Çarşamba günü hesap yönetimi ve yeniden giriş kararını verdi. G-99 metni değişmez.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const r = reqs.at(-1)!;
+    expect(r.id).toBe('G-179');
+    expect.soft(r.phase).toBe('P7');
+    expect.soft(r.priority).toBe('MUST');
+    expect.soft(r.rail).toBe('R4 Keycloak');
+    // Düzey elle seçilmez: P7 fazı "MVP sonrası" düzeyine bağlıdır.
+    expect.soft(board.levels.find((l) => l.id === 'post-mvp')!.phases).toContain('P7');
+    expect.soft(board.items['G-179']).toEqual({ epic: 'login-product', status: 'unverified', level: 'post-mvp' });
+    expect.soft(board.audit.addedAfter).toContain('G-179');
+    expect.soft(board.update.reviewed).not.toContain('G-179');
+    // Kararın sekiz maddesi ve yeniden giriş kuralı metindedir.
+    for (const part of [
+      'SaaS sahibi', 'Son kullanıcı', '"Hesabım" sayfaları', 'kendi paneli', 'iki yeri birlikte açabilir',
+      'seçim yapmazsa yalnız "Hesabım" sayfaları', 'API ile talimat verir', 'Panel bu veriyi kendine kopyalamaz',
+      'tam bir kimlik ve hesap yönetimi ürünü', 'karar notunda',
+      'yeniden giriş yapar', 'parola değiştirme', 'iki adımlı doğrulamayı kapatma', 'e-posta değiştirme', 'hesabı silme',
+      'açık oturumları kapatma', 'geri kazanım kodlarını yeniden üretme', 'Panel bu adımı atlayamaz',
+      'Birinci test', 'İkinci test', 'reddedilir', 'atlatamaz', '2 Aralık 2026 Çarşamba',
+    ]) {
+      expect.soft(r.detail, part).toContain(part);
+    }
+    // G-99 metni aynen kalır: hesap konsoluna yönlendirme cümlesi bu kalemde durur.
+    expect.soft(reqs.find((x) => x.id === 'G-99')!.detail).toContain('Keycloak Account Console v3');
+  });
+
+  test('G-118 records MIT as the default licence with the legal exception list (AJA-5814)', () => {
+    // Proje sahibi 2 Aralık 2026 Çarşamba günü varsayılan lisansı MIT yaptı. İstisnalar kaynağın lisansını korur.
+    const d = reqs.find((x) => x.id === 'G-118')!.detail;
+    expect.soft(d).toContain("varsayılan lisans MIT'tir");
+    expect.soft(d).toContain('2 Aralık 2026 Çarşamba');
+    expect.soft(d).not.toContain('lisans seçimi ürün sahibinin açık onayı');
+    for (const part of [
+      '`press_tr`: AGPL-3.0', '`hrms_tr`: GPL-3.0', '`press_tr_finance`', '`press_ops_bridge`', 'doğrulanmadı',
+      '`tr_localization`', 'Apache-2.0', 'magic-link-fork', 'event-listener', "MIT'e çevrilemez",
+    ]) {
+      expect.soft(d, part).toContain(part);
+    }
+    // Git yazarlık politikası ve sır kuralı aynı kalemde kalır.
+    expect.soft(d).toContain('karacaismail');
+    expect.soft(d).toContain('G-112');
+  });
+
+  test('G-166 and K-61 record the price decision; the old K-61 note stays (AJA-5814)', () => {
+    // Fiyat Business Owner kararıdır. Karar 2 Aralık 2026 Çarşamba günü kayda girdi.
+    const r = reqs.find((x) => x.id === 'G-166')!;
+    expect.soft(r.title).not.toContain('açık karar');
+    expect.soft(r.detail).not.toContain('açık karardır (K-61)');
+    for (const part of [
+      'Başlangıç: aylık 49 dolar, 5.000 aylık etkin kullanıcıya kadar',
+      'Büyüme: aylık 199 dolar, 25.000 aylık etkin kullanıcıya kadar',
+      'Kurumsal: fiyat yazılmaz, sınır teklifte belirlenir',
+      'o ay en az bir kez giriş yapan son kullanıcıdır',
+      'aylık 400 dolar', 'sekizde biri', 'pazar araştırmasına dayanmaz', 'ilk gerçek müşteri görüşmesinden sonra',
+      'Business Owner', '2 Aralık 2026 Çarşamba', 'K-61',
+      // Açık kalan konu karara bağlanmaz.
+      'Ödeme yapmayan müşteri hesabının durumu açık kalır',
+    ]) {
+      expect.soft(r.detail, part).toContain(part);
+    }
+    const decisions = new Map(decisionRows.map((row) => [row[1], row[0]]));
+    const k61 = decisions.get('K-61') ?? '';
+    // Tarihsel sayfa: eski not silinmez, yeni karar tarihli ek olarak yazılır.
+    expect.soft(k61).toContain('Belgede fiyat yazılmaz');
+    expect.soft(k61).toContain('Plan, fiyat ve ölçü birimi açık');
+    expect.soft(k61).toContain('2 Aralık 2026 Çarşamba günü eki');
+    for (const part of ['49 dolar', '5.000', '199 dolar', '25.000', 'aylık etkin kullanıcı', 'Business Owner']) {
+      expect.soft(k61, part).toContain(part);
+    }
   });
 
   test('task board update names a commit that is an ancestor of HEAD', () => {

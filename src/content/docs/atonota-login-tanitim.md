@@ -6,7 +6,7 @@ order: 29
 
 Bu sayfa {{PRODUCT_NAME}} ürününü tanıtır. Sayfa bir taslaktır. Ürün sahibi metni henüz onaylamadı. Ürün canlıda değildir. Ürünün ayrıntıları [{{PRODUCT_NAME}}](/frappesetup/atonota-login/) sayfasındadır.
 
-Sayfada fiyat yazmaz. Fiyat kararı açıktır. Bu kararın gereksinimi G-166'dır.
+Sayfada fiyat yazmaz. Fiyat kararı G-166 kaleminde yazılıdır.
 
 ## Kısa tanıtım
 
@@ -70,7 +70,7 @@ Bu özellikler yapılmadı. Ürün bunları bugün sunmaz.
 | Herkese aynı yanıt ve ekranda ayrı onay | G-162 | Bu iki davranış denenmedi. |
 | Hesap kurtarma, cihazı unutma ve çıkış kapsamı | G-163 | Bu akışlar yapılmadı. |
 | Belge ve yüz ile kimlik doğrulama | G-164 | Sağlayıcı seçilmedi. Doğrulamayı başlatan kod yoktur. |
-| Ücretli plan | G-166 | Fiyat kararı açıktır. |
+| Ücretli plan | G-166 | Fiyat kararı kayda girdi. Kod bu kararla henüz eşitlenmedi. |
 | Bu sayfanın yayımlanması | G-165 | Ürün sahibi metni onaylamadı. |
 
 ## Sayfa ölçüm yapmaz
