@@ -4,14 +4,14 @@
 
 Denetim raporunun 5. bölümündeki 18. iş bu notun kapsamındadır.
 Kapsanan gereksinimler G-1, G-3, G-4, G-6 ve G-55'tir.
-Görev sahibi Hüseyin Cengiz'dir. Press uygulama ekibi kurulum akışına destek verir.
+Görev sahibi DevOps sorumlusudur. Press uygulama ekibi kurulum akışına destek verir.
 
 ## Bağımlılıklar
 
 - [Hazırlık sunucusu](staging-server.md) çalışmalıdır.
-- Hüseyin Cengiz, deneme sunucularına ve paket deposuna erişebilmelidir.
+- DevOps sorumlusu, deneme sunucularına ve paket deposuna erişebilmelidir.
 - Yedek deposu ve boş kurtarma veritabanı hazır olmalıdır.
-- Press sürüm farkını Hüseyin Cengiz ve Press uygulama ekibi kayıt altına almalıdır.
+- Press sürüm farkını DevOps sorumlusu ve Press uygulama ekibi kayıt altına almalıdır.
 
 ## Adımlar
 
@@ -60,8 +60,8 @@ Görev sahibi Hüseyin Cengiz'dir. Press uygulama ekibi kurulum akışına deste
 
 ## Kabul ölçütü
 
-Press, Frappe 16 üzerinde bir hazırlık sunucusu kurar. Hüseyin Cengiz test sitesinin paket deposundan açıldığını gösterir.
-Sürüm farkı kayıtla çözülür. Hüseyin Cengiz beş gereksinimin doğrulama sonuçlarını kaydeder.
+Press, Frappe 16 üzerinde bir hazırlık sunucusu kurar. DevOps sorumlusu test sitesinin paket deposundan açıldığını gösterir.
+Sürüm farkı kayıtla çözülür. DevOps sorumlusu beş gereksinimin doğrulama sonuçlarını kaydeder.
 Press'in canlıya çıkış engeli, hazırlıkta sunucu kurma akışı geçince kapanır.
 
 - [Proje kaydı](../../PROJECT-RECORD.md)
