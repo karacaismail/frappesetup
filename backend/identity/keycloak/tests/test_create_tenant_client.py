@@ -152,6 +152,7 @@ class CreateTenantClientTest(unittest.TestCase):
             client["redirectUris"],
             [
                 "https://tenant.example.test/auth/callback",
+                "https://tenant.example.test/panel",
             ],
         )
         self.assertNotIn("secret", client)
@@ -282,14 +283,18 @@ class CreateTenantClientTest(unittest.TestCase):
     def test_update_redirects_adds_a_missing_login_callback_too(self):
         server = FakeKeycloak()
         self.assertEqual(self.run_command(server=server)[0], 0)
-        (callback,) = server.clients["site-acme"]["redirectUris"]
+        callbacks = list(server.clients["site-acme"]["redirectUris"])
+        self.assertEqual(
+            callbacks,
+            ["https://tenant.example.test/auth/callback", "https://tenant.example.test/panel"],
+        )
         server.clients["site-acme"]["redirectUris"] = []
         server.calls.clear()
 
         self.assertEqual(self.run_command(server=server)[0], 1)
         self.assertEqual(server.clients["site-acme"]["redirectUris"], [])
         self.assertEqual(self.run_command([*ARGS, "--update-redirects"], server=server)[0], 0)
-        self.assertEqual(server.clients["site-acme"]["redirectUris"], [callback])
+        self.assertEqual(server.clients["site-acme"]["redirectUris"], callbacks)
 
     def test_update_redirects_refuses_an_address_outside_the_template(self):
         server = FakeKeycloak()
