@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "npm run test:brand && npm run test:ayrim && npm run test:niyet",
+    "prebuild": "npm run test:brand && npm run test:ayrim && npm run test:comments && npm run test:niyet",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -18,7 +18,10 @@
     "test:ayrim": "node --test tests/site-separation.test.mjs tests/brand-copy-gate.test.mjs",
     "test:e2e:report": "playwright show-report",
     "test:rules": "node --test tests/agent-rules.test.mjs",
-    "test:niyet": "node --test tests/intent-eval-set.test.mjs"
+    "test:niyet": "node --test tests/intent-eval-set.test.mjs",
+    "lint:comments": "node scripts/check-comment-language.mjs",
+    "test:comments": "node --test tests/comment-language.test.mjs && python3 -I -m unittest discover -s tests -p test_turkish_comments.py",
+    "hooks:comments": "node scripts/install-comment-hook.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.0.1",
@@ -43,7 +46,8 @@
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.64.0",
     "postcss-preset-mantine": "^1.18.0",
-    "postcss-simple-vars": "^7.0.1"
+    "postcss-simple-vars": "^7.0.1",
+    "typescript": "6.0.3"
   },
   "description": "Frappe Headless SaaS — mimari karar çerçevesi ve yol haritası (Astro + Mantine, GitHub Pages)",
   "license": "MIT",

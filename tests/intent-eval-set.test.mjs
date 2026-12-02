@@ -1,7 +1,7 @@
-// G-88 niyet sınıflandırma deneme setinin denetimi (AJA-6213).
-// Set, sağ AI panelinin sınıflandırma yolunu ölçmek için örnek girdileri taşır.
-// Test setin biçimini, kapsamını ve temizliğini denetler.
-// Çalıştırma: node --test tests/intent-eval-set.test.mjs
+// Checks the G-88 intent classification evaluation set (AJA-6213).
+// The set holds sample inputs for measuring the right AI panel's classification path.
+// This test checks the format, coverage and cleanliness of the set.
+// Run: node --test tests/intent-eval-set.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
