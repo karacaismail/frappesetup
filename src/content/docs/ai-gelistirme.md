@@ -21,7 +21,7 @@ Model geçidinde OpenAI uyumlu, Anthropic, Gemini ve Ollama bağlantı biçimler
 
 Test dosyalarının varlığı bu incelemede test sonucu olarak sayılmadı. Canlı Keycloak ve gerçek MCP istemci oturumu `not_run` durumundadır.
 
-Kaynaklar `backend/PROJECT-RECORD.md`, sözleşmenin 10. ve 11. bölümleri ile karar notları 0002, 0004, 0010 ve 0011'dir.
+Kaynaklar `metafrappe/backend:PROJECT-RECORD.md`, sözleşmenin 10. ve 11. bölümleri ile karar notları 0002, 0004, 0010 ve 0011'dir.
 
 ## Ne hazır alınır, ne yazılır
 

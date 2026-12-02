@@ -128,10 +128,10 @@ Kabul (P0): DNS kayıtları GoDaddy'den çözülür, TLS sertifikaları Active, 
 
 ## 7. Backend durumu: Press üretim imajı (O-52, O-18)
 
-Bu bölüm backend'in 23 Kasım 2026 Pazartesi günkü durumunu anlatır. Kaynak `backend/PROJECT-RECORD.md` ve `backend/docs/dagitim/press-imaji.md` dosyalarıdır. Canlı sunucu henüz yoktur. Bu yüzden Press hiçbir ortamda canlıda çalışmıyor.
+Bu bölüm backend'in 23 Kasım 2026 Pazartesi günkü durumunu anlatır. Kaynak `metafrappe/backend:PROJECT-RECORD.md` ve `metafrappe/backend:docs/dagitim/press-imaji.md` dosyalarıdır. Canlı sunucu henüz yoktur. Bu yüzden Press hiçbir ortamda canlıda çalışmıyor.
 
 - **Sürümler.** İmaj Press v0.154.1, Frappe 16.56.0 ve Python 3.14.10 taşır. Taban imaj `frappe/erpnext:v16.55.0` imajıdır.
-- **Yama dizisi (O-52).** Press v0.154.1 bu sürümlerle yamasız açılmaz. Bu yüzden üretim imajı beş yama uygular. Yamalar `backend/deploy/images/press-patches/` klasöründedir.
+- **Yama dizisi (O-52).** Press v0.154.1 bu sürümlerle yamasız açılmaz. Bu yüzden üretim imajı beş yama uygular. Yamalar `metafrappe/backend:deploy/images/press-patches/` klasöründedir.
 - **Yama kuralı.** Derleme her yamadan önce `git apply --check` çalıştırır. Yama tutmazsa derleme durur. Yamalar yalnız Python 3.14 ve Frappe 16 uyumu içindir. Ürün davranışı `press_tr` uygulamasına yazılır.
 - **Bağımlılık kilidi.** Paketler özetli bir kilit dosyasından kurulur. `uv pip check` yalnız iki bilinen satırı bildirebilir. Başka her uyumsuzluk derlemeyi durdurur.
 - **Geliştirme yaması (O-18).** `patch-py314.sh` betiği yalnız geliştirme imajında çalışır. Bu betik üretim imajına girmez.

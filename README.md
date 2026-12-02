@@ -22,6 +22,14 @@ corecore ile yazılan ilk uygulama HRMS TR olur. HRMS TR bir insan kaynakları u
 
 Yayın: **https://karacaismail.github.io/frappesetup/**
 
+## Depolar
+
+Bu depo yalnız belge sitesini tutar. Kod iki ayrı depodadır.
+
+- Backend kodu [metafrappe/backend](https://github.com/metafrappe/backend) deposundadır. press-ai paketi de orada `tools/press-ai` klasöründedir.
+- Panel kodu [metafrappe/frontend](https://github.com/metafrappe/frontend) deposundadır.
+- Kural belgeleri metafrappe/backend deposundaki `docs/standards` klasöründedir.
+
 ## Yığın
 
 - [Astro 7](https://astro.build) — statik site, içerik koleksiyonları (`src/content/docs/*.md`)
@@ -50,7 +58,6 @@ src/
 tests/smoke.spec.ts        taşma, metin boyutu, sözcük bölünmesi, uzun satır içi kod, odak, dokunma hedefi, tema, gezgin, hidrasyon, diyagram, axe, ağ bütçesi
 tests/visual.spec.ts       Linux görsel regresyon (referanslar tests/__screenshots__)
 tests/consistency.spec.ts  gereksinim/faz/karar/bağlantı tutarlılığı
-packages/press-ai/         eski kopya; paket artık metafrappe/backend deposunda tools/press-ai klasöründe (site okumaz, 2. PR siler)
 ```
 
 ## Komutlar
