@@ -512,7 +512,7 @@
  {
   "id": "G-52",
   "title": "KVKK denetim ve saklama ayarları, kişisel veri talepleri",
-  "detail": "Ayarlar `enable_telemetry=0`, `allow_error_traceback=0` ve `log_api_requests=1` olur. `apply_strict_user_permissions` ürün kararına bağlıdır. Yönetici kalıcı temizliği elle başlatır (D-6, O-32). Activity Log, Access Log, Permission Log ve Deleted Document 365 gün saklanır. API Request Log, View Log, Route History, Integration Request ve Webhook Request Log 90 gün saklanır. Error Log, Email Queue ve OAuth Bearer Token 30 gün saklanır. Scheduled Job Log ve Prepared Report 14 gün saklanır. Permission Log ve Deleted Document LogType dışındadır. Personal Data Download ve Deletion Request açıktır. Uygulamalar `user_data_fields` bildirir. Satılan türlerde `track_changes` açıktır. Konuşma içeriği saklanmaz. Konuşma üst verisi 90 gün saklanır (G-87).",
+  "detail": "Ayarlar `enable_telemetry=0`, `allow_error_traceback=0` ve `log_api_requests=1` olur. `apply_strict_user_permissions` ürün kararına bağlıdır. Yönetici kalıcı temizliği elle başlatır (D-6, O-32). Activity Log, Access Log, Permission Log ve Deleted Document 365 gün saklanır. API Request Log, View Log, Route History, Integration Request ve Webhook Request Log 90 gün saklanır. Error Log, Email Queue ve OAuth Bearer Token 30 gün saklanır. Scheduled Job Log ve Prepared Report 14 gün saklanır. Permission Log ve Deleted Document LogType dışındadır. Personal Data Download ve Deletion Request açıktır. Uygulamalar `user_data_fields` bildirir. Satılan türlerde `track_changes` açıktır. Konuşma içeriği saklanmaz. AI Action Log ve AI Usage Log, konuşmanın kimliğini özet olarak tutar. Bu konuşma bağı 90 gün sonra silinir (G-87).",
   "rail": "R2 Frappe yapılandırma",
   "priority": "MUST",
   "phase": "P1",
@@ -862,7 +862,7 @@
  {
   "id": "G-87",
   "title": "AI denetim izi, ölçüm ve maliyet",
-  "detail": "AI Action Log turdaki araç çağrısı, önizleme ve onayı kaydeder. Varsa Version ile bağ kurar. AI Usage Log model, token ve maliyeti tutar (G-64). Konuşma içeriği saklanmaz. Ajan veritabanı konuşmanın üst verisini 90 gün saklar. Üst veri, konuşmanın tarihi ve kimin yaptığı gibi bilgidir. Panel takım ve kullanıcı kullanımını gösterir. Operatör anonim kaliteyi izler. Günlükler 365 gün saklanır. Öneriler karar veya süre dolumundan sonra 30 gün kalır. Yönetici temizliği elle başlatır (O-32).",
+  "detail": "AI Action Log turdaki araç çağrısı, önizleme ve onayı kaydeder. Varsa Version ile bağ kurar. AI Usage Log model, token ve maliyeti tutar (G-64). Konuşma içeriği saklanmaz. AI Action Log ve AI Usage Log, konuşmanın kimliğini özet olarak tutar. Bu konuşma bağı 90 gün sonra silinir. Günlük satırları 365 gün saklanır. Panel takım ve kullanıcı kullanımını gösterir. Operatör anonim kaliteyi izler. Öneriler karar veya süre dolumundan sonra 30 gün kalır. Yönetici temizliği elle başlatır (O-32).",
   "rail": "R5 AI",
   "priority": "MUST",
   "phase": "P3",
