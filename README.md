@@ -1,6 +1,6 @@
 # frappesetup
 
-Frappe üzerinde çok kiracılı SaaS için **mimari karar çerçevesi ve yol haritası** — Press kontrol düzlemi (Frappe 16), ERPNext v16 müşteri siteleri, Keycloak kimlik, Ant Design tabanlı headless React panel, sağlayıcıdan bağımsız MCP ve AI katmanı ve superadmin operasyon düzlemi. On sabit karar, altı ray, ürün sözleşmeleri (kalite kuralları, URL ve paylaşım, ölçüm, yardım ve tur, KVKK ve VERBİS), 224 numaralı gereksinim (G-1..G-180, SA-1..SA-44) ve sekiz fazlı yol haritası. SaaS henüz kurulmadı: sayfalardaki kontroller tasarım sözleşmesidir, uygulanmış güvenlik sayılmaz.
+Frappe üzerinde çok kiracılı SaaS için **mimari karar çerçevesi ve yol haritası** — Press kontrol düzlemi (Frappe 16), ERPNext v16 müşteri siteleri, Keycloak kimlik, Ant Design tabanlı headless React panel, sağlayıcıdan bağımsız MCP ve AI katmanı ve superadmin operasyon düzlemi. On sabit karar, altı ray, ürün sözleşmeleri (kalite kuralları, URL ve paylaşım, ölçüm, yardım ve tur, KVKK ve VERBİS), 225 numaralı gereksinim (G-1..G-181, SA-1..SA-44) ve sekiz fazlı yol haritası. SaaS henüz kurulmadı: sayfalardaki kontroller tasarım sözleşmesidir, uygulanmış güvenlik sayılmaz.
 
 Bu kurallarla kurulan ürünün adı corecore olur. Ad tamamen küçük harfle yazılır. Proje sahibi bu tanımı 30 Kasım 2026 Pazartesi günü verdi.
 
@@ -21,6 +21,14 @@ corecore şöyle çalışır:
 corecore ile yazılan ilk uygulama HRMS TR olur. HRMS TR bir insan kaynakları uygulamasıdır. corecore'un kendi kodu MIT lisanslıdır. MIT, kodu kullanmaya ve değiştirmeye izin veren açık kaynak lisansıdır. Bağlı bileşenler kendi lisansını korur. Dağıtım modeli henüz açık karardır. Dağıtım modeli, aracın geliştiriciye hangi yolla verileceğidir.
 
 Yayın: **https://karacaismail.github.io/frappesetup/**
+
+## Depolar
+
+Bu depo yalnız belge sitesini tutar. Kod iki ayrı depodadır.
+
+- Backend kodu [metafrappe/backend](https://github.com/metafrappe/backend) deposundadır. press-ai paketi de orada `tools/press-ai` klasöründedir.
+- Panel kodu [metafrappe/frontend](https://github.com/metafrappe/frontend) deposundadır.
+- Kural belgeleri metafrappe/backend deposundaki `docs/standards` klasöründedir.
 
 ## Yığın
 
@@ -50,7 +58,6 @@ src/
 tests/smoke.spec.ts        taşma, metin boyutu, sözcük bölünmesi, uzun satır içi kod, odak, dokunma hedefi, tema, gezgin, hidrasyon, diyagram, axe, ağ bütçesi
 tests/visual.spec.ts       Linux görsel regresyon (referanslar tests/__screenshots__)
 tests/consistency.spec.ts  gereksinim/faz/karar/bağlantı tutarlılığı
-packages/press-ai/         eski kopya; paket artık metafrappe/backend deposunda tools/press-ai klasöründe (site okumaz, 2. PR siler)
 ```
 
 ## Komutlar

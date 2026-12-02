@@ -310,14 +310,11 @@ test.describe('content consistency', () => {
   });
 
   test('G-178 white label rule follows G-177, is a P1 MVP item and names no vendor (AJA-5398)', () => {
-    // Proje sahibi 1 Aralık 2026 Salı gecesi beyaz etiket kararını verdi. Kalem G-177'den hemen sonra gelir.
-    // AJA-5475: corecore.dev ön sayfaları G-179, corecore.app tanıtım sitesi G-180 kimliğini G-178'den sonra aldı.
+    // Proje sahibi 1 Aralık 2026 Salı gecesi beyaz etiket kararını verdi. Kalem G-177 kalemini izler.
+    // Yeni kalemler listenin sonuna eklenir (AJA-5814: G-179 bu kalemden sonra gelir).
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
-    const at = reqs.findIndex((x) => x.id === 'G-178');
-    expect(at, 'G-178 listede').toBeGreaterThan(0);
-    const r = reqs[at];
-    expect(reqs[at - 1].id).toBe('G-177');
-    expect(reqs.slice(at + 1).map((x) => x.id)).toEqual(['G-179', 'G-180']);
+    const r = reqs.find((x) => x.id === 'G-178')!;
+    expect(reqs.findIndex((x) => x.id === 'G-178'), 'G-178 G-177 kalemini izler').toBe(reqs.findIndex((x) => x.id === 'G-177') + 1);
     expect.soft(r.priority).toBe('MUST');
     expect.soft(r.phase).toBe('P1');
     expect.soft(r.rail).toBe('Çapraz');
@@ -347,6 +344,155 @@ test.describe('content consistency', () => {
     const words = `${r.title} ${r.detail}`.toLocaleLowerCase('en-US').match(/[a-z0-9]+/g) ?? [];
     const hits = words.filter((w) => banned.has(createHash('sha256').update(w).digest('hex')));
     expect(hits.length, 'G-178 metninde yasak ad').toBe(0);
+  });
+
+  test('G-179 account management follows G-178 and is a post-MVP item with the re-login rule (AJA-5814)', () => {
+    // Proje sahibi 2 Aralık 2026 Çarşamba günü hesap yönetimi ve yeniden giriş kararını verdi. G-99 metni değişmez.
+    // AJA-6148: corecore.dev ön sayfaları G-180, corecore.app tanıtım sitesi G-181 kimliğini G-179'dan sonra aldı.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const at = reqs.findIndex((x) => x.id === 'G-179');
+    const r = reqs[at];
+    expect(reqs[at - 1].id).toBe('G-178');
+    expect(reqs.slice(at + 1).map((x) => x.id)).toEqual(['G-180', 'G-181']);
+    expect.soft(r.phase).toBe('P7');
+    expect.soft(r.priority).toBe('MUST');
+    expect.soft(r.rail).toBe('R4 Keycloak');
+    // Düzey elle seçilmez: P7 fazı "MVP sonrası" düzeyine bağlıdır.
+    expect.soft(board.levels.find((l) => l.id === 'post-mvp')!.phases).toContain('P7');
+    expect.soft(board.items['G-179']).toEqual({ epic: 'login-product', status: 'unverified', level: 'post-mvp' });
+    expect.soft(board.audit.addedAfter).toContain('G-179');
+    expect.soft(board.update.reviewed).not.toContain('G-179');
+    // Kararın sekiz maddesi ve yeniden giriş kuralı metindedir.
+    for (const part of [
+      'SaaS sahibi', 'Son kullanıcı', '"Hesabım" sayfaları', 'kendi paneli', 'iki yeri birlikte açabilir',
+      'seçim yapmazsa yalnız "Hesabım" sayfaları', 'API ile talimat verir', 'Panel bu veriyi kendine kopyalamaz',
+      'tam bir kimlik ve hesap yönetimi ürünü', 'karar notunda',
+      'yeniden giriş yapar', 'parola değiştirme', 'iki adımlı doğrulamayı kapatma', 'e-posta değiştirme', 'hesabı silme',
+      'açık oturumları kapatma', 'geri kazanım kodlarını yeniden üretme', 'Panel bu adımı atlayamaz',
+      'Birinci test', 'İkinci test', 'reddedilir', 'atlatamaz', '2 Aralık 2026 Çarşamba',
+    ]) {
+      expect.soft(r.detail, part).toContain(part);
+    }
+    // G-99 metni aynen kalır: hesap konsoluna yönlendirme cümlesi bu kalemde durur.
+    expect.soft(reqs.find((x) => x.id === 'G-99')!.detail).toContain('Keycloak Account Console v3');
+  });
+
+  test('G-180 corecore.dev front pages and G-181 corecore.app site close the list (AJA-6148)', () => {
+    // Proje sahibi 30 Kasım 2026 Pazartesi günü alan adlarını belirledi. main G-179 kimliğini başka kaleme verdi.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const dev = reqs.find((x) => x.id === 'G-180')!;
+    const app = reqs.at(-1)!;
+    expect(app.id).toBe('G-181');
+    expect.soft(dev.title).toContain('corecore.dev');
+    expect.soft(app.title).toContain('corecore.app');
+    expect.soft(dev.detail).toContain('G-181 kaydındadır');
+    expect.soft(dev.phase).toBe('P1');
+    expect.soft(app.phase).toBe('P2');
+    expect.soft(board.items['G-180']).toEqual({ epic: 'help', status: 'not-started', level: 'mvp' });
+    expect.soft(board.items['G-181']).toEqual({ epic: 'help', status: 'unverified', level: 'enterprise' });
+    expect.soft(board.levels.find((l) => l.id === 'enterprise')!.ids).toContain('G-181');
+    expect.soft(board.audit.addedAfter).toEqual(expect.arrayContaining(['G-180', 'G-181']));
+    expect.soft(board.update.reviewed).toContain('G-180');
+    expect.soft(board.update.note).toContain('G-180 ve G-181 de yeni gereksinimlerdir');
+  });
+
+  test('G-118 records MIT as the default licence with the legal exception list (AJA-5814)', () => {
+    // Proje sahibi 2 Aralık 2026 Çarşamba günü varsayılan lisansı MIT yaptı. İstisnalar kaynağın lisansını korur.
+    const d = reqs.find((x) => x.id === 'G-118')!.detail;
+    expect.soft(d).toContain("varsayılan lisans MIT'tir");
+    expect.soft(d).toContain('2 Aralık 2026 Çarşamba');
+    expect.soft(d).not.toContain('lisans seçimi ürün sahibinin açık onayı');
+    for (const part of [
+      '`press_tr`: AGPL-3.0', '`hrms_tr`: GPL-3.0', '`press_tr_finance`', '`press_ops_bridge`', 'doğrulanmadı',
+      '`tr_localization`', 'Apache-2.0', 'magic-link-fork', 'event-listener', "MIT'e çevrilemez",
+    ]) {
+      expect.soft(d, part).toContain(part);
+    }
+    // Git yazarlık politikası ve sır kuralı aynı kalemde kalır.
+    expect.soft(d).toContain('karacaismail');
+    expect.soft(d).toContain('G-112');
+  });
+
+  test('G-166 and K-61 record the price decision; the old K-61 note stays (AJA-5814)', () => {
+    // Fiyat Business Owner kararıdır. Karar 2 Aralık 2026 Çarşamba günü kayda girdi.
+    const r = reqs.find((x) => x.id === 'G-166')!;
+    expect.soft(r.title).not.toContain('açık karar');
+    expect.soft(r.detail).not.toContain('açık karardır (K-61)');
+    for (const part of [
+      'Başlangıç: aylık 49 dolar, 5.000 aylık etkin kullanıcıya kadar',
+      'Büyüme: aylık 199 dolar, 25.000 aylık etkin kullanıcıya kadar',
+      'Kurumsal: fiyat yazılmaz, sınır teklifte belirlenir',
+      'o ay en az bir kez giriş yapan son kullanıcıdır',
+      'aylık 400 dolar', 'sekizde biri', 'pazar araştırmasına dayanmaz', 'ilk gerçek müşteri görüşmesinden sonra',
+      'Business Owner', '2 Aralık 2026 Çarşamba', 'K-61',
+    ]) {
+      expect.soft(r.detail, part).toContain(part);
+    }
+    const decisions = new Map(decisionRows.map((row) => [row[1], row[0]]));
+    const k61 = decisions.get('K-61') ?? '';
+    // Tarihsel sayfa: eski not silinmez, yeni karar tarihli ek olarak yazılır.
+    expect.soft(k61).toContain('Belgede fiyat yazılmaz');
+    expect.soft(k61).toContain('Plan, fiyat ve ölçü birimi açık');
+    expect.soft(k61).toContain('2 Aralık 2026 Çarşamba günü eki');
+    for (const part of ['49 dolar', '5.000', '199 dolar', '25.000', 'aylık etkin kullanıcı', 'Business Owner']) {
+      expect.soft(k61, part).toContain(part);
+    }
+  });
+
+  test('G-166 and K-61 record the unpaid account decision; data deletion stays open (AJA-5805)', () => {
+    // Ödeme yapmayan hesabın kararı Business Owner kararıdır. Karar 2 Aralık 2026 Çarşamba günü verildi.
+    const d = reqs.find((x) => x.id === 'G-166')!.detail;
+    // Eski cümle kalemden çıkar. Yerine tarihli karar girer.
+    expect.soft(d).not.toContain('durumu açık kalır');
+    for (const part of [
+      'Ödeme yapmayan müşteri hesabının kararı 2 Aralık 2026 Çarşamba günü kayda girdi (AJA-5805)',
+      // Kararın yedi maddesi.
+      '1. Ödeme alınamazsa hesap 14 gün uyarı döneminde kalır',
+      'Uyarı döneminde hizmet aynen sürer',
+      '2. Sistem uyarı döneminde hesap sahibine e-posta ile haber verir',
+      '3. Ödeme 14 günde gelmezse hesap "askıda" olur',
+      'paneli yalnız okunur',
+      'Yeni son kullanıcı kaydı kapanır',
+      '4. Askıdaki hesabın mevcut son kullanıcıları giriş yapmayı sürdürür',
+      'ödemenin alınamadığı günden sonraki 30. güne kadar sürer',
+      '5. Ödeme 30. güne kadar gelmezse son kullanıcı girişi de durur',
+      '6. Ödeme gelince hesap hemen eski durumuna döner',
+      '7. Sistem ödeme yüzünden veri silmez',
+      // Gerekçe.
+      'bir giriş ürünüdür',
+      'Giriş birden kesilirse müşterinin bütün uygulaması durur',
+      'kesinti iki adımda gelir',
+      'Veri silme geri alınamaz',
+      'Veri saklama süresi yasal bir konudur',
+      '14 gün ve 30 gün ürün kuralıdır',
+      'iş süresi tahmini değildir',
+      // Veri silme ve veri saklama süresi karara bağlanmaz.
+      'Açık karar: veri silme ve veri saklama süresi',
+      'O karar verilene kadar veri durur',
+    ]) {
+      expect.soft(d, part).toContain(part);
+    }
+    // Fiyat bu kararla değişmez.
+    expect.soft(d).toContain('Başlangıç: aylık 49 dolar');
+    expect.soft(d).toContain('Büyüme: aylık 199 dolar');
+
+    const decisions = new Map(decisionRows.map((row) => [row[1], row[0]]));
+    const k61 = decisions.get('K-61') ?? '';
+    // Tarihsel sayfa: eski notlar silinmez, yeni karar satırın sonuna tarihli ek olarak yazılır.
+    const oldNote = k61.indexOf('Ödeme yapmayan müşteri hesabının durumu açık kalır');
+    const addendum = k61.indexOf('2 Aralık 2026 Çarşamba günü ikinci eki (AJA-5805)');
+    expect.soft(oldNote, 'eski not durur').toBeGreaterThan(-1);
+    expect.soft(addendum, 'yeni ek eski nottan sonra gelir').toBeGreaterThan(oldNote);
+    const tail = addendum > -1 ? k61.slice(addendum) : '';
+    for (const part of ['14 gün', '"askıda"', '30. güne kadar', 'veri silmez', 'açık karardır', 'G-166']) {
+      expect.soft(tail, part).toContain(part);
+    }
+
+    // Pano aynı dalda güncellenir. G-166 Sürüyor kalır: kuralı uygulayan kod P7 işidir.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    expect.soft(board.items['G-166'].status).toBe('in-progress');
+    expect.soft(board.update.note).toContain('AJA-5805');
+    expect.soft(board.update.note).toContain('ödeme yapmayan hesap kararı');
   });
 
   test('task board update names a commit that is an ancestor of HEAD', () => {
@@ -788,6 +934,18 @@ test.describe('content consistency', () => {
     const ops = read('src/content/docs/rail-6-operasyon.md');
     expect(ops).toContain("Geliştirme Mac'inde zamanlanmış iş kurulmaz.");
     expect(ops).not.toContain('Düzenli yedek yoktur');
+  });
+
+  test('every built HTML page has the robots meta tag in its head', () => {
+    const dist = new URL('dist/', root);
+    const pages = readdirSync(dist, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.html'));
+    expect(pages.length).toBeGreaterThan(0);
+
+    const missing = pages.filter((file) => {
+      const head = readFileSync(new URL(file, dist), 'utf8').match(/<head>[\s\S]*?<\/head>/)?.[0];
+      return !head?.includes('<meta name="robots" content="noindex, nofollow">');
+    });
+    expect(missing, 'Pages missing the robots meta tag').toEqual([]);
   });
 
   test('built pages have no table rows rendered as paragraphs', () => {

@@ -14,7 +14,7 @@ Paket skill'leri iş adımlarını anlatır. Backend sözleşmesinde uygulamalar
 
 Dalda `ai-readiness` denetimi ve test dosyaları vardır. Denetim araç bildirimini ve izin kurallarını kaynak koddan inceler. Kapı çevirileri, bağımlılık sürümlerini ve modül arayüzlerini de denetler. Skill davranışı ve canlı MCP istemci oturumu denenmedi (`not_run`).
 
-Kaynaklar `backend/PROJECT-RECORD.md` O-28, sözleşmenin 10. bölümü ve karar notu 0010'dur.
+Kaynaklar `metafrappe/backend:PROJECT-RECORD.md` O-28, sözleşmenin 10. bölümü ve karar notu 0010'dur.
 
 ## Kararlar
 
