@@ -285,7 +285,7 @@ paths:
 
         `login_url` contains these: `state`, `nonce`, `code_challenge`,
         `code_challenge_method=S256` and `redirect_uri`.
-        The `redirect_uri` value is `<site>/api/method/platform_core.api.auth.keycloak_callback`.
+        The `redirect_uri` value is `<site>/auth/callback`. Frappe sends that path to `platform_core.api.auth.keycloak_callback`.
         The server generates `state`, `nonce` and the PKCE verifier. The server keeps them for 600 seconds.
 
         The response gives a browser value with the `Set-Cookie` header. In development the cookie name is `kimlik_login`.
@@ -347,7 +347,7 @@ paths:
                 atonota:
                   value:
                     message:
-                      login_url: "http://kimlik.localhost:8660/realms/platform/protocol/openid-connect/auth?client_id=site-kiraci1&response_type=code&scope=openid&redirect_uri=http%3A%2F%2Fkiraci1.localhost%3A8661%2Fapi%2Fmethod%2Fplatform_core.api.auth.keycloak_callback&state=a1b2c3d4e5f6a7b8&nonce=c9d8e7f6a5b4c3d2&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
+                      login_url: "http://kimlik.localhost:8660/realms/platform/protocol/openid-connect/auth?client_id=site-kiraci1&response_type=code&scope=openid&redirect_uri=http%3A%2F%2Fkiraci1.localhost%3A8661%2Fauth%2Fcallback&state=a1b2c3d4e5f6a7b8&nonce=c9d8e7f6a5b4c3d2&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
                       brand_name: <PRODUCT_NAME>
                       label: Sign in with <PRODUCT_NAME>
         "400":
@@ -468,7 +468,7 @@ paths:
               schema: {type: string, format: uri}
               examples:
                 atonota:
-                  value: "http://identity.localhost:8660/realms/platform/protocol/openid-connect/auth?client_id=site-tenant1&response_type=code&scope=openid&redirect_uri=http%3A%2F%2Ftenant1.localhost%3A8661%2Fapi%2Fmethod%2Fplatform_core.api.auth.keycloak_callback&state=a1b2c3d4e5f6a7b8&nonce=c9d8e7f6a5b4c3d2&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
+                  value: "http://identity.localhost:8660/realms/platform/protocol/openid-connect/auth?client_id=site-tenant1&response_type=code&scope=openid&redirect_uri=http%3A%2F%2Ftenant1.localhost%3A8661%2Fauth%2Fcallback&state=a1b2c3d4e5f6a7b8&nonce=c9d8e7f6a5b4c3d2&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
             Set-Cookie:
               description: |
                 Cookie that binds the sign-in flow to the browser. In development its name is `kimlik_login`. On HTTPS it is `__Host-kimlik_login`.

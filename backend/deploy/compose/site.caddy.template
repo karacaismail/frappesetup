@@ -77,6 +77,14 @@ __PRESS_HOST__ {
 # of them. The two open handles serve the same routes.
 __TENANT_SITES__ {
 	import security_headers
+	# White label (AJA-5434): the sign-in flow uses /auth/start, /auth/callback and /auth/assets/.
+	# Frappe serves them itself. The old internal paths name the app and the vendor, so customers get
+	# 404 there, on Tailscale too. "handle" runs before a "respond" next to it, so the refusals sit
+	# inside both open handles. "path_regexp" reads the cleaned and decoded path, the second matcher
+	# the raw one.
+	@old_sign_in path_regexp (?i)^/+api/+(v[12]/+)?method/+platform_core\.api\.auth\.(start_login|keycloak_callback)(/|$)|^/+assets/+platform_core/+identity(/|$)
+	@old_sign_in_raw vars_regexp {http.request.orig_uri.path} (?i)^/+api/+(v[12]/+)?method/+platform_core\.api\.auth\.(start_login|keycloak_callback)(/|$)|^/+assets/+platform_core/+identity(/|$)
+	@old_sign_in_cmd query cmd=platform_core.api.auth.start_login cmd=platform_core.api.auth.keycloak_callback
 	@tenant_private remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
 	@tenant_refused_path vars_regexp {http.request.orig_uri.path} (?i)(\.\.|%2e|%2f|%5c|\\|//|;|\x23|[\x00-\x1f\x7f]|(^|/)\x20|\x20($|/))
 	# The application drops a trailing ".html" once and then also finds the "desk.html" page file.
@@ -88,6 +96,9 @@ __TENANT_SITES__ {
 			header Cache-Control "public, max-age=31536000, immutable"
 			file_server
 		}
+		respond @old_sign_in 404
+		respond @old_sign_in_raw 404
+		respond @old_sign_in_cmd 404
 		reverse_proxy __ENV__-tenant:8080
 	}
 	handle @tenant_refused_path {
@@ -102,6 +113,9 @@ __TENANT_SITES__ {
 			header Cache-Control "public, max-age=31536000, immutable"
 			file_server
 		}
+		respond @old_sign_in 404
+		respond @old_sign_in_raw 404
+		respond @old_sign_in_cmd 404
 		reverse_proxy __ENV__-tenant:8080
 	}
 }

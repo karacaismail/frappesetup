@@ -84,7 +84,7 @@ class ScanError(Exception):
 DATA_EXTENSIONS = {
     ".md", ".json", ".csv", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico",
     ".svg", ".woff", ".woff2", ".ttf", ".otf", ".patch", ".diff", ".gitkeep",
-    ".lock", ".frappe", ".eslintrc", ".pdf", ".zip",
+    ".lock", ".frappe", ".eslintrc", ".pdf", ".zip", ".sha256",
 }
 DATA_NAMES = {"LICENSE", "NOTICE", ".frappe"}
 # Translation catalogues hold screen text. Their own work item translates them.

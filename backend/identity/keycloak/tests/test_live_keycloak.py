@@ -190,7 +190,7 @@ class RealmSettingsTest(unittest.TestCase):
         self.assertEqual(
             tenant["redirectUris"],
             [
-                f"{get_environment_value('ATONOTA_SITE_TENANT1_URL')}/api/method/platform_core.api.auth.keycloak_callback",
+                f"{get_environment_value('ATONOTA_SITE_TENANT1_URL')}/auth/callback",
                 f"{get_environment_value('ATONOTA_SITE_TENANT1_URL')}/panel",
             ],
         )
@@ -230,7 +230,7 @@ class RealmSettingsTest(unittest.TestCase):
         # D-6: the real authorize endpoint must refuse a tenant login request that carries no code_challenge.
         query = urllib.parse.urlencode({
             "client_id": "site-tenant1", "response_type": "code", "scope": "openid", "state": "s",
-            "redirect_uri": f"{get_environment_value('ATONOTA_SITE_TENANT1_URL')}/api/method/platform_core.api.auth.keycloak_callback",
+            "redirect_uri": f"{get_environment_value('ATONOTA_SITE_TENANT1_URL')}/auth/callback",
         })
         response = get_without_redirect(f"{get_environment_value('KC_PUBLIC_URL')}/realms/platform/protocol/openid-connect/auth?{query}")
         assert_refused_without_pkce(self, response)

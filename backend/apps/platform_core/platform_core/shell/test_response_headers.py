@@ -54,7 +54,7 @@ class TestShellResponseHeaders(ShellHTTPFixture):
 			with self.subTest(path=path):
 				status, headers, body = self.request(path, response_header_type=list)
 				self.assertEqual(status, 200)
-				self.assertIn(b'data-page="platform-core-login"', body)
+				self.assertIn(b'data-page="tenant-login"', body)
 				self.assert_security_headers(headers, LOGIN_POLICY, "DENY")
 
 	def test_login_home_page_has_strict_headers(self):
@@ -68,7 +68,7 @@ class TestShellResponseHeaders(ShellHTTPFixture):
 				with self.subTest(path=path):
 					status, headers, body = self.request(path, response_header_type=list)
 					self.assertEqual(status, 200)
-					self.assertIn(b'data-page="platform-core-login"', body)
+					self.assertIn(b'data-page="tenant-login"', body)
 					self.assert_security_headers(headers, LOGIN_POLICY, "DENY")
 		finally:
 			frappe.db.set_single_value(settings, "home_page", home_page)

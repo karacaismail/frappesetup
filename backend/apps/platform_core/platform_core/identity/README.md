@@ -36,7 +36,7 @@ Bu modül kiracı sitesinde Keycloak ile girişi ve çıkışı kurar. Servis be
 ## Giriş akışı
 
 1. Uygulama `get_login_url` ucunu çağırır. Sunucu rastgele bir tarayıcı değeri üretir. Değer `HttpOnly` çerezde durur. Sunucu `state`, PKCE doğrulayıcısı ve `nonce` değerlerini 600 saniye saklar.
-2. Tarayıcı Keycloak'ta oturum açar. Keycloak `platform_core.api.auth.keycloak_callback` ucuna döner.
+2. Tarayıcı Keycloak'ta oturum açar. Keycloak `/auth/callback` adresine döner. Frappe bu adresi `platform_core.api.auth.keycloak_callback` ucuna iletir.
 3. Dönüş ucu `state` kaydını tek işlemle okur ve siler. Çerezdeki değerin özeti kayıtla eşleşmezse giriş reddedilir.
 4. Dönüş ucu kodu PKCE doğrulayıcısıyla değiştirir. Kimlik belirtecini `oidc_verify.verify_id_token` ile doğrular. `nonce` değerini denetler.
 5. Kullanıcı `(iss, sub)` çiftiyle bulunur. İlk bağ yalnız doğrulanmış e-postayla kurulur. Bilinmeyen e-posta ile kayıt açılmaz.
@@ -133,7 +133,23 @@ Aynı iş HTTP ile de yapılır. Uç `platform_core.api.auth.setup_keycloak_logi
 
 Komut iki kez çalışınca zarar vermez. Kayıt adı `keycloak` kalır. Görünen ad `identity_brand_name` ayarından gelir.
 
-Keycloak istemcisinin dönüş adresi `<site>/api/method/platform_core.api.auth.keycloak_callback` olmalıdır. Realm tanımı kimlik-realm işinindir.
+Keycloak istemcisinin dönüş adresi `<site>/auth/callback` olmalıdır. Realm tanımı kimlik-realm işinindir.
+
+### Yansız giriş adresleri (AJA-5434)
+
+Müşteri adreste yazılım ve klasör adı görmez. Giriş akışı şu yolları kullanır:
+
+- `/auth/start` giriş başlatıcısıdır. Frappe bu yolu `platform_core.api.auth.start_login` ucuna iletir.
+- `/auth/callback` dönüş adresidir. Frappe bu yolu `platform_core.api.auth.keycloak_callback` ucuna iletir.
+- `/auth/assets/` giriş sayfasının CSS, JS ve yazı tipi dosyalarını sunar.
+
+`identity/public_routes.py` dosyası bu yolları sunar. İki uç yolu istek başında API yoluna çevrilir. Bu yüzden API yolunun bütün denetimleri aynen geçerlidir.
+
+Kenar sunucusu eski iç yollara 404 döner. Kural `deploy/compose/site.caddy.template` dosyasındadır.
+
+Var olan bir Keycloak istemcisine yeni adresi `create-tenant-client.py --update-redirects` komutu ekler.
+
+`tests/test_white_label_addresses.py` testi giriş akışındaki bütün adresleri tarar. Test yasak adları yalnız SHA-256 özetleriyle arar. Özet listesi `tests/white_label_terms.sha256` dosyasındadır. Açık ad listesi depoda tutulmaz. Listeyi `dev/white_label_hashes.py` betiği üretir.
 
 ## Yalnız Keycloak ile giriş
 
