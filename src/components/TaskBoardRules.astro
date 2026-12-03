@@ -6,7 +6,7 @@ import { fillBrandData, REPO_URL } from '../data/site';
 
 const board = fillBrandData(boardSource);
 
-type Item = { epic: string; status: string; substatus?: string; level: string };
+type Item = { epic: string; status: string; substatus?: string; level: string; evidenceClass?: string; missingEvidence?: string };
 const items = board.items as Record<string, Item>;
 const all = requirements.map((r) => ({ ...r, ...items[r.id] }));
 const done = (list: typeof all) => list.filter((r) => r.status === 'done').length;
@@ -31,6 +31,12 @@ const updateRelease = board.update.release as Release;
 const auditRelease = board.audit.release as Release;
 const auditText = longDate(board.audit.date);
 const updateText = longDate(board.update.date);
+// The alpha trial order comes from the AJA-6558 decision. Items in one step share the same number.
+const alphaOrder = new Map(board.liveCheckOrder.flatMap((step, i) => step.map((id) => [id, i + 1] as const)));
+const classLabel = (id?: string) => board.evidenceClasses.find((c) => c.id === id)?.label ?? '';
+const missing = all
+  .filter((r) => r.status !== 'done' && r.missingEvidence)
+  .sort((a, b) => (alphaOrder.get(a.id) ?? 0) - (alphaOrder.get(b.id) ?? 0));
 const phasesOf = (list: typeof all) => [...new Set(list.map((r) => r.phase))].sort().join(', ');
 ---
 
@@ -110,6 +116,65 @@ const phasesOf = (list: typeof all) => [...new Set(list.map((r) => r.phase))].so
               <th scope="row">{s.label}</th>
               <td>{s.rule}</td>
               <td>{all.filter((r) => r.substatus === s.id).length}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Kanıt sınıfları</h3>
+  <p>
+    Her Bitti görevi bir kanıt sınıfı taşır. Sınıfı görevin kabul ölçütü belirler. Canlıya eş ortam yerelde kurulur. Bu
+    ortam canlıya kurulacak imajın aynısını kullanır. “Ayar” ve “Dağıtım” sınıfındaki Bitti görevi canlı deneme borcu
+    taşır. Borç alpha ortamında denenir. Borçlar kapanmadan beta ortamı açılmaz.
+  </p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Tablo: Kanıt sınıfları (yatay kaydırılabilir)">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Sınıf</th>
+          <th scope="col">Kural</th>
+          <th scope="col">Bitti</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          board.evidenceClasses.map((c) => (
+            <tr>
+              <th scope="row">{c.label}</th>
+              <td>{c.rule}</td>
+              <td>{all.filter((r) => r.status === 'done' && r.evidenceClass === c.id).length}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Eksik kanıtı yazılı görevler</h3>
+  <p data-testid="task-board-missing-evidence">
+    {missing.length} görevin kodu ve testi vardır ama canlıya eş ortam denemesi eksiktir. Bu görevler eksik kanıt gelene
+    kadar Sürüyor kalır. Alpha sırası, canlı denemenin alpha ortamındaki sırasıdır.
+  </p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Tablo: Eksik kanıtı yazılı görevler (yatay kaydırılabilir)">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Görev</th>
+          <th scope="col">Sınıf</th>
+          <th scope="col">Eksik kanıt</th>
+          <th scope="col">Alpha sırası</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          missing.map((r) => (
+            <tr>
+              <th scope="row">{r.id}</th>
+              <td>{classLabel(r.evidenceClass)}</td>
+              <td>{r.missingEvidence}</td>
+              <td>{alphaOrder.get(r.id) ?? 'Yok'}</td>
             </tr>
           ))
         }

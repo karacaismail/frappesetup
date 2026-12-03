@@ -353,9 +353,10 @@ test.describe('content consistency', () => {
     const shape: string[] = [];
     for (const [id, it] of done) shape.push(...evidenceShapeProblems(id, it.evidence));
     expect(shape, 'kanıt, release ve test yolu biçimi').toEqual([]);
-    // Kural metinleri iki sınırı açık söyler: "Bitti" yalnız yerel yığında geçti, canlı kabul "Sürüyor" kalır.
-    expect(board.statuses.find((s) => s.id === 'done')!.rule).toContain('yalnız yerel yığında');
-    expect(board.statuses.find((s) => s.id === 'in-progress')!.rule).toContain('canlı');
+    // The rule texts state both limits (AJA-6558 decision). A local stack test is enough only for class kod.
+    // An item that lacks its parity environment trial stays in progress.
+    expect(board.statuses.find((s) => s.id === 'done')!.rule).toContain('yerel yığında geçen test');
+    expect(board.statuses.find((s) => s.id === 'in-progress')!.rule).toContain('Canlıya eş ortam denemesi eksik');
     // Sığ kopyada da koşar: commit yerelde yoksa release eşlemesi ve yayın commit'i denetlenir (evidenceProblems).
     const problems = done.flatMap(([id, it]) => evidenceHistoryProblems(id, it.evidence!));
     expect(problems, 'kanıt commit geçmişi').toEqual([]);

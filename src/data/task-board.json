@@ -36,13 +36,13 @@
   ]
  },
  "update": {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "commit": "c64d4758",
   "release": {
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "2 Aralık 2026 Çarşamba günü pano düzenlendi (AJA-6330). Her Sürüyor kalemi bir alt durum aldı. Alt durum geçmiş nottaki kanıttan seçildi. Kanıt yoksa alt durum “Kod yok” oldu. Uzun geçmiş not task-board-history.json dosyasına taşındı. main dalında PR 139 birleşmesinden sonraki 8 birleşme okundu. Bunların 5 tanesinin gereksinim bağı yoktur.",
+  "note": "3 Aralık 2026 Perşembe günü pano yeni Bitti tanımını aldı (AJA-6622). Karar AJA-6558 işindedir. Her Bitti kalemi bir kanıt sınıfı taşır. 22 Bitti kaleminin sınıfı “kod” oldu. 10 MVP kalemi “ayar” ya da “dagitim” sınıfını aldı. Bu 10 kalemin eksik kanıtı panoya yazıldı. Bu kalemler canlıya eş ortam denemesi gelene kadar Sürüyor kalır. MVP düzeyinde “Yalnız canlı deneme eksik” kalem sayısı 10 idi ve 0 oldu. main dalında PR 161 birleşmesi okundu. Bu birleşmenin gereksinim bağı yoktur.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -85,19 +85,19 @@
    "SA-3",
    "G-178"
   ],
-  "mergesRead": 8,
-  "mergesWithoutRequirement": 5
+  "mergesRead": 1,
+  "mergesWithoutRequirement": 1
  },
  "statuses": [
   {
    "id": "done",
    "label": "Bitti",
-   "rule": "Kod ve testi var. Test yalnız yerel yığında geçti. Kanıt commit ve test dosyasıdır."
+   "rule": "Her Bitti kalemi bir kanıt sınıfı taşır. Kanıt sınıfı “kod” ise commit, test dosyası ve yerel yığında geçen test yeter. Kanıt sınıfı “ayar” ya da “dagitim” ise canlıya eş ortam denemesi de gerekir. Bu kalem canlı deneme borcunu liveCheck alanında taşır."
   },
   {
    "id": "in-progress",
    "label": "Sürüyor",
-   "rule": "İşin bir kısmının kodu var. Kodu olup testi olmayan iş de burada kalır. Kabulü canlı sunucu isteyen iş, canlıda denenene kadar burada kalır."
+   "rule": "İşin bir kısmının kodu var. Kodu olup testi olmayan iş de burada kalır. Canlıya eş ortam denemesi eksik olan “ayar” ve “dagitim” kalemi de burada kalır. Alpha ortamındaki canlı denemesi düşen kalem buraya döner."
   },
   {
    "id": "not-started",
@@ -119,13 +119,56 @@
   {
    "id": "code-no-test",
    "label": "Kod var, test eksik",
-   "rule": "Kodun bir kısmı vardır. Testi ya da işin bir parçası eksiktir. Örneğin panel ekranı henüz yoktur."
+   "rule": "Kodun bir kısmı vardır. Testi ya da işin bir parçası eksiktir. Örneğin panel ekranı henüz yoktur. Canlıya eş ortam denemesi eksik olan kalem de bu alt durumu alır."
   },
   {
    "id": "live-only",
    "label": "Yalnız canlı deneme eksik",
-   "rule": "Kod ve test vardır. Yalnız canlı sunucuda ya da gerçek ortamda deneme eksiktir."
+   "rule": "Kod ve test vardır. Yalnız canlı sunucuda ya da gerçek ortamda deneme eksiktir. MVP kalemi bu alt durumu alpha ortamı kurulana kadar almaz. Alpha ortamındaki canlı denemesi düşen kalem bu alt durumu alır."
   }
+ ],
+ "evidenceClasses": [
+  {
+   "id": "kod",
+   "label": "Kod",
+   "rule": "Ekran, API ucu ve yetki kuralı bu sınıftadır. Bitti için commit, test dosyası ve yerel yığında geçen test gerekir."
+  },
+  {
+   "id": "ayar",
+   "label": "Ayar",
+   "rule": "Frappe ayarı, parola politikası ve site_config bu sınıftadır. Bitti için commit, test dosyası ve canlıya eş ortamda geçen otomatik deneme gerekir. Kalem canlı deneme borcu taşır."
+  },
+  {
+   "id": "dagitim",
+   "label": "Dağıtım",
+   "rule": "Yedek, sır, e-posta, oturum çerezi ve sunucu aracı bu sınıftadır. Bitti için commit, test dosyası, canlıya eş ortamda geçen otomatik deneme ve hazır canlı deneme betiği gerekir. Kalem canlı deneme borcu taşır."
+  }
+ ],
+ "liveCheckOrder": [
+  [
+   "G-112"
+  ],
+  [
+   "G-49"
+  ],
+  [
+   "G-37"
+  ],
+  [
+   "G-40",
+   "G-41",
+   "G-43",
+   "G-53"
+  ],
+  [
+   "G-13"
+  ],
+  [
+   "G-47"
+  ],
+  [
+   "G-156"
+  ]
  ],
  "levels": [
   {
@@ -362,7 +405,8 @@
     "tests": [
      "metafrappe/backend:apps/press_tr/tests/test_press_access.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-12": {
    "epic": "identity",
@@ -378,13 +422,16 @@
      "metafrappe/backend:apps/press_tr/tests/test_auth_http.py",
      "metafrappe/backend:apps/press_tr/tests/test_authorization_code.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-13": {
    "epic": "identity",
    "status": "in-progress",
-   "substatus": "live-only",
-   "level": "mvp"
+   "substatus": "code-no-test",
+   "level": "mvp",
+   "evidenceClass": "dagitim",
+   "missingEvidence": "Canlıya eş ortamda TLS’li alan adında çerez ve anlık olay testi eksiktir."
   },
   "G-14": {
    "epic": "delivery",
@@ -507,8 +554,10 @@
   "G-37": {
    "epic": "resilience",
    "status": "in-progress",
-   "substatus": "live-only",
-   "level": "mvp"
+   "substatus": "code-no-test",
+   "level": "mvp",
+   "evidenceClass": "dagitim",
+   "missingEvidence": "Canlıya eş ortamda yedek alma ve geri yükleme testi eksiktir."
   },
   "G-38": {
    "epic": "tenant-config",
@@ -530,19 +579,24 @@
      "apps/press_tr/tests/test_site_config_keys.py"
     ],
     "repo": "atonota/corecore"
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-40": {
    "epic": "security",
    "status": "in-progress",
-   "substatus": "live-only",
-   "level": "mvp"
+   "substatus": "code-no-test",
+   "level": "mvp",
+   "evidenceClass": "ayar",
+   "missingEvidence": "Gerçek Frappe sitesi isteyen testler canlıya eş ortamda koşmadı."
   },
   "G-41": {
    "epic": "tenant-config",
    "status": "in-progress",
-   "substatus": "live-only",
-   "level": "mvp"
+   "substatus": "code-no-test",
+   "level": "mvp",
+   "evidenceClass": "ayar",
+   "missingEvidence": "Gerçek Frappe sitesi isteyen testler canlıya eş ortamda koşmadı."
   },
   "G-42": {
    "epic": "tenant-config",
@@ -553,8 +607,10 @@
   "G-43": {
    "epic": "identity",
    "status": "in-progress",
-   "substatus": "live-only",
-   "level": "mvp"
+   "substatus": "code-no-test",
+   "level": "mvp",
+   "evidenceClass": "ayar",
+   "missingEvidence": "Gerçek girişle yapılan otomatik deneme eksiktir."
   },
   "G-44": {
    "epic": "identity",
@@ -571,7 +627,8 @@
      "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_provider_setup.py",
      "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_sign_in.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-45": {
    "epic": "identity",
@@ -587,7 +644,8 @@
      "metafrappe/backend:apps/platform_core/platform_core/shell/test_panel_template.py",
      "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_http_contract.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-46": {
    "epic": "security",
@@ -597,8 +655,10 @@
   "G-47": {
    "epic": "tenant-config",
    "status": "in-progress",
-   "substatus": "live-only",
-   "level": "mvp"
+   "substatus": "code-no-test",
+   "level": "mvp",
+   "evidenceClass": "dagitim",
+   "missingEvidence": "SMTP yakalayıcıyla gönderim testi eksiktir."
   },
   "G-48": {
    "epic": "tenant-config",
@@ -608,8 +668,10 @@
   "G-49": {
    "epic": "resilience",
    "status": "in-progress",
-   "substatus": "live-only",
-   "level": "mvp"
+   "substatus": "code-no-test",
+   "level": "mvp",
+   "evidenceClass": "dagitim",
+   "missingEvidence": "Şifreli yedeğin canlıya eş ortamda açılma testi eksiktir."
   },
   "G-50": {
    "epic": "infra",
@@ -632,8 +694,10 @@
   "G-53": {
    "epic": "tenant-config",
    "status": "in-progress",
-   "substatus": "live-only",
-   "level": "mvp"
+   "substatus": "code-no-test",
+   "level": "mvp",
+   "evidenceClass": "ayar",
+   "missingEvidence": "Gerçek girişle masaüstü erişim testi eksiktir."
   },
   "G-54": {
    "epic": "infra",
@@ -666,7 +730,8 @@
      "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_provisioning.py",
      "metafrappe/backend:identity/identity_sync/tests/test_mapping.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-58": {
    "epic": "identity",
@@ -681,7 +746,8 @@
     "tests": [
      "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_sign_out.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-59": {
    "epic": "ai",
@@ -703,7 +769,8 @@
      "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_record_rule.py",
      "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_hierarchy.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-61": {
    "epic": "access",
@@ -718,7 +785,8 @@
     "tests": [
      "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_field_level.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-62": {
    "epic": "access",
@@ -736,7 +804,8 @@
      "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_endpoints.py",
      "metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-63": {
    "epic": "panel-core",
@@ -840,7 +909,8 @@
      "metafrappe/backend:identity/keycloak/tests/test_second_factor.py",
      "metafrappe/backend:identity/keycloak/tests/test_session_lifetimes.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-79": {
    "epic": "identity",
@@ -867,7 +937,8 @@
     "tests": [
      "metafrappe/backend:identity/identity_sync/tests/test_g81_closure.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-82": {
    "epic": "ai",
@@ -906,7 +977,8 @@
     "tests": [
      "metafrappe/backend:apps/platform_core/platform_core/ai/tests/test_approval.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-87": {
    "epic": "ai",
@@ -1017,7 +1089,8 @@
     "tests": [
      "metafrappe/backend:apps/hrms_tr/hrms_tr/tests/test_permission_matrix.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-105": {
    "epic": "app-framework",
@@ -1062,8 +1135,10 @@
   "G-112": {
    "epic": "security",
    "status": "in-progress",
-   "substatus": "live-only",
-   "level": "mvp"
+   "substatus": "code-no-test",
+   "level": "mvp",
+   "evidenceClass": "dagitim",
+   "missingEvidence": "Sırların canlıya eş ortamda dosyaya düşmediğini gösteren test eksiktir."
   },
   "G-113": {
    "epic": "resilience",
@@ -1118,7 +1193,8 @@
     "tests": [
      "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_sign_in.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-121": {
    "epic": "access",
@@ -1225,7 +1301,8 @@
     "tests": [
      "metafrappe/backend:apps/platform_core/platform_core/shell/test_help_content.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-139": {
    "epic": "help",
@@ -1290,7 +1367,8 @@
     "tests": [
      "metafrappe/backend:apps/platform_core/platform_core/ai/tests/test_identity.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-149": {
    "epic": "resilience",
@@ -1561,13 +1639,16 @@
      "metafrappe/backend:apps/platform_core/platform_core/model_gateway/tests/test_connections.py",
      "metafrappe/backend:apps/platform_core/platform_core/api/test_model.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-156": {
    "epic": "ai",
    "status": "in-progress",
-   "substatus": "live-only",
-   "level": "mvp"
+   "substatus": "code-no-test",
+   "level": "mvp",
+   "evidenceClass": "dagitim",
+   "missingEvidence": "Yazı tanıma aracı kurulu imajla parçalama testi eksiktir."
   },
   "G-157": {
    "epic": "login-product",
@@ -1583,7 +1664,8 @@
      "metafrappe/backend:identity/atonota_login/tests/test_product_boundary.py",
      "metafrappe/backend:identity/keycloak/themes/atonota/test/tests/brand.spec.ts"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-158": {
    "epic": "login-product",
@@ -1659,7 +1741,8 @@
      "metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py",
      "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_role_tenant_admin_assistant.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-169": {
    "epic": "access",
@@ -1677,7 +1760,8 @@
      "metafrappe/backend:apps/platform_core/platform_core/reseller/tests/test_reseller_contract.py",
      "metafrappe/backend:apps/platform_core/platform_core/reseller/tests/test_reseller_operator.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-170": {
    "epic": "access",
@@ -1694,7 +1778,8 @@
      "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_role_reseller_assistant.py",
      "metafrappe/backend:apps/platform_core/platform_core/reseller/tests/test_reseller_contract.py"
     ]
-   }
+   },
+   "evidenceClass": "kod"
   },
   "G-171": {
    "epic": "compliance",
