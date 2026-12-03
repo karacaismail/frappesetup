@@ -27,15 +27,96 @@ const ids = new Set(reqs.map((r) => r.id));
 type Release = { pr: number; commit: string } | null;
 // repo: kanıt başka depodaysa o deponun adı (AJA-5522 kararı). Alan yoksa kanıt bu depodadır.
 type Evidence = { repo?: string; commit: string; tests: string[]; release: Release };
-type TaskItem = { epic: string; status: string; level: string; evidence?: Evidence };
+// liveCheck is the live trial debt of a done item in class ayar or dagitim (AJA-6558 decision). result stays null until alpha is installed.
+type LiveCheck = { environment: string; script: string; parityTest: string; order: number; result: null };
+type TaskItem = {
+  epic: string;
+  status: string;
+  level: string;
+  substatus?: string;
+  evidence?: Evidence;
+  evidenceClass?: string;
+  missingEvidence?: string;
+  liveCheck?: LiveCheck;
+};
 type TaskBoard = {
   audit: { date: string; commit: string; release: Release; note: string; addedAfter: string[] };
-  update: { date: string; commit: string; release: Release; note: string; reviewed: string[] };
+  // mergesRead and mergesWithoutRequirement are the kaizen counts (AJA-6330).
+  update: {
+    date: string;
+    commit: string;
+    release: Release;
+    note: string;
+    reviewed: string[];
+    mergesRead: number;
+    mergesWithoutRequirement: number;
+  };
   epics: { id: string; title: string; goal: string }[];
   statuses: { id: string; label: string; rule: string }[];
+  substatuses: { id: string; label: string; rule: string }[];
+  evidenceClasses: { id: string; label: string; rule: string }[];
+  // liveCheckOrder lists the alpha trial steps in order. Items in one step do not depend on each other.
+  liveCheckOrder: string[][];
   levels: { id: string; label: string; rule: string; phases?: string[]; ids?: string[] }[];
   items: Record<string, TaskItem>;
 };
+// The long history note of board updates lives in a separate file (AJA-6330). update.note briefly describes only the latest update.
+type BoardHistory = { entries: { until: string; note: string }[] };
+const HISTORY_FILE = 'src/data/task-board-history.json';
+const boardHistory = () => (JSON.parse(read(HISTORY_FILE)) as BoardHistory).entries.map((e) => e.note).join(' ');
+const UPDATE_NOTE_MAX = 600;
+// Evidence classes and the ten locked items come from the AJA-6558 decision document.
+const EVIDENCE_CLASSES = ['kod', 'ayar', 'dagitim'];
+const LIVE_CLASSES = ['ayar', 'dagitim'];
+const LIVE_CHECK_KEYS = ['environment', 'script', 'parityTest', 'order', 'result'];
+const LIVE_CHECK_ORDER = [['G-112'], ['G-49'], ['G-37'], ['G-40', 'G-41', 'G-43', 'G-53'], ['G-13'], ['G-47'], ['G-156']];
+const LOCKED_ITEMS: Record<string, string> = {
+  'G-13': 'dagitim',
+  'G-37': 'dagitim',
+  'G-40': 'ayar',
+  'G-41': 'ayar',
+  'G-43': 'ayar',
+  'G-47': 'dagitim',
+  'G-49': 'dagitim',
+  'G-53': 'ayar',
+  'G-112': 'dagitim',
+  'G-156': 'dagitim',
+};
+const filled = (v: unknown) => typeof v === 'string' && v.trim() !== '';
+// Returns one message per broken rule of the evidence class decision. An empty list means the board obeys the decision.
+function evidenceClassProblems(board: TaskBoard): string[] {
+  const out: string[] = [];
+  const order = new Map((board.liveCheckOrder ?? []).flatMap((step, i) => step.map((id) => [id, i + 1] as const)));
+  for (const [id, it] of Object.entries(board.items)) {
+    const cls = it.evidenceClass;
+    if (cls !== undefined && !EVIDENCE_CLASSES.includes(cls)) out.push(`${id}: bilinmeyen kanıt sınıfı ${cls}`);
+    if (it.level === 'mvp' && it.substatus === 'live-only') out.push(`${id}: mvp düzeyinde "Yalnız canlı deneme eksik"`);
+    if (it.missingEvidence !== undefined && (it.status === 'done' || cls === undefined || !filled(it.missingEvidence)))
+      out.push(`${id}: eksik kanıt yalnız sınıfı olan bitmemiş kalemde ve dolu yazılır`);
+    if (it.status !== 'done') {
+      if (it.liveCheck !== undefined) out.push(`${id}: Bitti olmayan kalemde liveCheck`);
+      continue;
+    }
+    if (cls === undefined) out.push(`${id}: Bitti kalemde kanıt sınıfı yok`);
+    const live = it.liveCheck as Record<string, unknown> | undefined;
+    if (!LIVE_CLASSES.includes(cls ?? '')) {
+      if (live !== undefined) out.push(`${id}: ${cls ?? 'sınıfsız'} kalemde liveCheck`);
+      continue;
+    }
+    if (live === undefined || live === null || typeof live !== 'object') {
+      out.push(`${id}: ${cls} sınıfındaki Bitti kalemde liveCheck yok`);
+      continue;
+    }
+    for (const key of LIVE_CHECK_KEYS) if (!(key in live)) out.push(`${id}: liveCheck.${key} yok`);
+    const extra = Object.keys(live).filter((k) => !LIVE_CHECK_KEYS.includes(k));
+    if (extra.length > 0) out.push(`${id}: liveCheck fazla alan ${extra.join(', ')}`);
+    for (const key of ['environment', 'script', 'parityTest'])
+      if (key in live && !filled(live[key])) out.push(`${id}: liveCheck.${key} boş`);
+    if ('order' in live && live.order !== order.get(id)) out.push(`${id}: liveCheck.order alpha sırası ${order.get(id) ?? 'yok'} olmalı`);
+    if ('result' in live && live.result !== null) out.push(`${id}: liveCheck.result alpha kurulana kadar null kalır`);
+  }
+  return out;
+}
 const decisionRows = docs.flatMap(({ text }) => [...text.matchAll(/^\| (K-\d+) \|.*$/gm)]);
 const RAILS = ['R1 Press', 'R2 Frappe yapılandırma', 'R2 Frappe geliştirme', 'R3 Frontend', 'R4 Keycloak', 'R5 AI', 'Shell', 'App çerçevesi', 'Çapraz', 'R6 Operasyon düzlemi'];
 
@@ -223,7 +304,16 @@ test.describe('content consistency', () => {
       expect(epicIds, `${id} epic`).toContain(it.epic);
       expect(board.statuses.map((s) => s.id), `${id} durum`).toContain(it.status);
       expect(board.levels.map((l) => l.id), `${id} düzey`).toContain(it.level);
-      const allowed = ['epic', 'status', 'level', ...(it.status === 'done' ? ['evidence'] : [])];
+      // An in-progress item carries a sub-status (AJA-6330). A separate test checks the sub-status value.
+      // Evidence class fields follow the AJA-6558 decision. A separate test checks their values.
+      const allowed = [
+        'epic',
+        'status',
+        'level',
+        'evidenceClass',
+        ...(it.status === 'done' ? ['evidence', 'liveCheck'] : ['missingEvidence']),
+        ...(it.status === 'in-progress' ? ['substatus'] : []),
+      ];
       expect(Object.keys(it).filter((k) => !allowed.includes(k)), `${id} fazla alan`).toEqual([]);
     }
   });
@@ -263,9 +353,10 @@ test.describe('content consistency', () => {
     const shape: string[] = [];
     for (const [id, it] of done) shape.push(...evidenceShapeProblems(id, it.evidence));
     expect(shape, 'kanıt, release ve test yolu biçimi').toEqual([]);
-    // Kural metinleri iki sınırı açık söyler: "Bitti" yalnız yerel yığında geçti, canlı kabul "Sürüyor" kalır.
-    expect(board.statuses.find((s) => s.id === 'done')!.rule).toContain('yalnız yerel yığında');
-    expect(board.statuses.find((s) => s.id === 'in-progress')!.rule).toContain('canlı');
+    // The rule texts state both limits (AJA-6558 decision). A local stack test is enough only for class kod.
+    // An item that lacks its parity environment trial stays in progress.
+    expect(board.statuses.find((s) => s.id === 'done')!.rule).toContain('yerel yığında geçen test');
+    expect(board.statuses.find((s) => s.id === 'in-progress')!.rule).toContain('Canlıya eş ortam denemesi eksik');
     // Sığ kopyada da koşar: commit yerelde yoksa release eşlemesi ve yayın commit'i denetlenir (evidenceProblems).
     const problems = done.flatMap(([id, it]) => evidenceHistoryProblems(id, it.evidence!));
     expect(problems, 'kanıt commit geçmişi').toEqual([]);
@@ -306,7 +397,7 @@ test.describe('content consistency', () => {
       expect.soft(board.items[id].evidence?.release, id).toEqual({ pr: 57, commit: 'd5ec6fe5' });
       expect.soft(board.items[id].evidence?.tests, id).toContain('metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py');
     }
-    expect.soft(board.update.note).toContain('AJA-2202');
+    expect.soft(boardHistory()).toContain('AJA-2202');
   });
 
   test('G-178 white label rule follows G-177, is a P1 MVP item and names no vendor (AJA-5398)', () => {
@@ -347,7 +438,7 @@ test.describe('content consistency', () => {
   });
 
   test('G-179 account management is the last requirement and a post-MVP item with the re-login rule (AJA-5814)', () => {
-    // Proje sahibi 2 Aralık 2026 Çarşamba günü hesap yönetimi ve yeniden giriş kararını verdi. G-99 metni değişmez.
+    // The project owner decided account management and the re-login rule on 2 December 2026.
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     const r = reqs.at(-1)!;
     expect(r.id).toBe('G-179');
@@ -370,8 +461,18 @@ test.describe('content consistency', () => {
     ]) {
       expect.soft(r.detail, part).toContain(part);
     }
-    // G-99 metni aynen kalır: hesap konsoluna yönlendirme cümlesi bu kalemde durur.
-    expect.soft(reqs.find((x) => x.id === 'G-99')!.detail).toContain('Keycloak Account Console v3');
+  });
+
+  test('G-99 and G-179 follow decision notes 0021 and 0024 (AJA-6414)', () => {
+    // Decision note 0021 closed the stock account console on the public address. Decision note 0024 put the account pages in its place.
+    const g99 = reqs.find((x) => x.id === 'G-99')!.detail;
+    expect.soft(g99).not.toContain('Account Console');
+    for (const part of ['"Hesabım" sayfaları', 'G-179', '0021', '0024', 'Frappe User', 'G-57', "'Hesabımı sil' KVKK"]) {
+      expect.soft(g99, part).toContain(part);
+    }
+    const g179 = reqs.find((x) => x.id === 'G-179')!.detail;
+    expect.soft(g179).toContain('0024');
+    expect.soft(g179).not.toContain('Not henüz birleşmedi.');
   });
 
   test('G-118 records MIT as the default licence with the legal exception list (AJA-5814)', () => {
@@ -469,8 +570,142 @@ test.describe('content consistency', () => {
     // Pano aynı dalda güncellenir. G-166 Sürüyor kalır: kuralı uygulayan kod P7 işidir.
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     expect.soft(board.items['G-166'].status).toBe('in-progress');
-    expect.soft(board.update.note).toContain('AJA-5805');
-    expect.soft(board.update.note).toContain('ödeme yapmayan hesap kararı');
+    expect.soft(boardHistory()).toContain('AJA-5805');
+    expect.soft(boardHistory()).toContain('ödeme yapmayan hesap kararı');
+  });
+
+  test('every in-progress item carries a known substatus (AJA-6330)', () => {
+    // An in-progress item carries one of three sub-statuses. Evidence decides the sub-status. Without evidence it is "no code".
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    expect(board.substatuses?.map((s) => s.id)).toEqual(['no-code', 'code-no-test', 'live-only']);
+    for (const s of board.substatuses ?? []) {
+      expect.soft(s.label.trim(), `${s.id} adı`).not.toBe('');
+      expect.soft(s.rule.trim(), `${s.id} kuralı`).not.toBe('');
+    }
+    const known = new Set((board.substatuses ?? []).map((s) => s.id));
+    const entries = Object.entries(board.items);
+    const missing = entries.filter(([, it]) => it.status === 'in-progress' && it.substatus === undefined).map(([id]) => id);
+    expect(missing, 'alt durumu olmayan Sürüyor kalemi').toEqual([]);
+    const unknown = entries.filter(([, it]) => it.substatus !== undefined && !known.has(it.substatus)).map(([id, it]) => `${id}: ${it.substatus}`);
+    expect(unknown, 'bilinmeyen alt durum').toEqual([]);
+    const stray = entries.filter(([, it]) => it.status !== 'in-progress' && it.substatus !== undefined).map(([id]) => id);
+    expect(stray, 'Sürüyor olmayan kalemde alt durum').toEqual([]);
+    // Examples come from evidence. G-159 is a post-MVP item that lacks only a live trial. G-166 code is P7 work.
+    expect.soft(board.items['G-159'].substatus).toBe('live-only');
+    expect.soft(board.items['G-38'].substatus).toBe('code-no-test');
+    expect.soft(board.items['G-166'].substatus).toBe('no-code');
+  });
+
+  test('every done item carries an evidence class, and ayar or dagitim items carry a live check (AJA-6622)', () => {
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    expect(board.evidenceClasses?.map((c) => c.id)).toEqual(EVIDENCE_CLASSES);
+    for (const c of board.evidenceClasses ?? []) {
+      expect.soft(c.label.trim(), `${c.id} adı`).not.toBe('');
+      expect.soft(c.rule.trim(), `${c.id} kuralı`).not.toBe('');
+    }
+    expect(board.liveCheckOrder, 'alpha sırası karar belgesindeki sıradır').toEqual(LIVE_CHECK_ORDER);
+    expect(evidenceClassProblems(board), 'kanıt sınıfı kuralları').toEqual([]);
+    const mvpLiveOnly = Object.entries(board.items).filter(([, it]) => it.level === 'mvp' && it.substatus === 'live-only');
+    expect(mvpLiveOnly.map(([id]) => id), 'mvp düzeyinde "Yalnız canlı deneme eksik" kalemi').toEqual([]);
+    // The new definition of done is written in the board rules.
+    const doneRule = board.statuses.find((s) => s.id === 'done')!.rule;
+    expect.soft(doneRule).toContain('kanıt sınıfı');
+    expect.soft(doneRule).toContain('canlıya eş ortam');
+    expect.soft(read('CLAUDE.md')).toContain('liveCheck');
+    expect.soft(read('CLAUDE.md')).toContain('canlıya eş ortam');
+    expect.soft(read('src/components/TaskBoardRules.astro')).toContain('board.evidenceClasses');
+  });
+
+  test('the evidence class check rejects each broken board (AJA-6622)', () => {
+    const base: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const withItem = (id: string, patch: (it: TaskItem) => void) => {
+      const copy: TaskBoard = structuredClone(base);
+      patch(copy.items[id]);
+      return evidenceClassProblems(copy);
+    };
+    const evidence = base.items['G-11'].evidence!;
+    const liveCheck = (): LiveCheck => ({
+      environment: 'alpha',
+      script: 'atonota/corecore:deploy/live/g112.sh',
+      parityTest: 'atonota/corecore:deploy/parity/test_g112.py',
+      order: 1,
+      result: null,
+    });
+    const finish = (it: TaskItem, cls: string | undefined, live?: unknown) => {
+      it.status = 'done';
+      delete it.substatus;
+      delete it.missingEvidence;
+      it.evidence = evidence;
+      if (cls === undefined) delete it.evidenceClass;
+      else it.evidenceClass = cls;
+      if (live !== undefined) it.liveCheck = live as LiveCheck;
+    };
+    // An MVP item that lacks only a live trial fails the check.
+    expect(withItem('G-112', (it) => (it.substatus = 'live-only'))).toEqual(['G-112: mvp düzeyinde "Yalnız canlı deneme eksik"']);
+    // A done item without an evidence class fails the check.
+    expect(withItem('G-11', (it) => delete it.evidenceClass)).toEqual(['G-11: Bitti kalemde kanıt sınıfı yok']);
+    expect(withItem('G-11', (it) => (it.evidenceClass = 'belge'))).toEqual(['G-11: bilinmeyen kanıt sınıfı belge']);
+    // A done item in class ayar or dagitim without a live check fails the check.
+    expect(withItem('G-112', (it) => finish(it, 'dagitim'))).toEqual(['G-112: dagitim sınıfındaki Bitti kalemde liveCheck yok']);
+    expect(withItem('G-40', (it) => finish(it, 'ayar'))).toEqual(['G-40: ayar sınıfındaki Bitti kalemde liveCheck yok']);
+    // A complete live check passes. Each of the five fields is required.
+    expect(withItem('G-112', (it) => finish(it, 'dagitim', liveCheck()))).toEqual([]);
+    for (const key of LIVE_CHECK_KEYS) {
+      const live: Record<string, unknown> = liveCheck();
+      delete live[key];
+      expect(withItem('G-112', (it) => finish(it, 'dagitim', live)), `liveCheck.${key} eksik`).toEqual([`G-112: liveCheck.${key} yok`]);
+    }
+    for (const key of ['environment', 'script', 'parityTest']) {
+      expect(withItem('G-112', (it) => finish(it, 'dagitim', { ...liveCheck(), [key]: ' ' })), `liveCheck.${key} boş`).toEqual([
+        `G-112: liveCheck.${key} boş`,
+      ]);
+    }
+    // The order is the alpha order of the decision. G-112 is first and G-156 is seventh.
+    expect(withItem('G-112', (it) => finish(it, 'dagitim', { ...liveCheck(), order: 2 }))).toEqual(['G-112: liveCheck.order alpha sırası 1 olmalı']);
+    expect(withItem('G-156', (it) => finish(it, 'dagitim', { ...liveCheck(), order: 7 }))).toEqual([]);
+    expect(withItem('G-43', (it) => finish(it, 'ayar', { ...liveCheck(), order: 4 }))).toEqual([]);
+    // The result stays null until alpha is installed.
+    expect(withItem('G-112', (it) => finish(it, 'dagitim', { ...liveCheck(), result: 'pass' }))).toEqual([
+      'G-112: liveCheck.result alpha kurulana kadar null kalır',
+    ]);
+    // A live check belongs only to a done item in class ayar or dagitim.
+    expect(withItem('G-11', (it) => (it.liveCheck = liveCheck()))).toEqual(['G-11: kod kalemde liveCheck']);
+    expect(withItem('G-112', (it) => (it.liveCheck = liveCheck()))).toEqual(['G-112: Bitti olmayan kalemde liveCheck']);
+    expect(withItem('G-112', (it) => (it.missingEvidence = ' '))).toEqual(['G-112: eksik kanıt yalnız sınıfı olan bitmemiş kalemde ve dolu yazılır']);
+  });
+
+  test('the ten locked items carry their class and missing evidence (AJA-6622)', () => {
+    // The evidence comes from the Team B work in AJA-6571. Until then the board names the missing evidence.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    expect(board.liveCheckOrder.flat().sort(), 'alpha sırası 10 kalemi kapsar').toEqual(Object.keys(LOCKED_ITEMS).sort());
+    for (const [id, cls] of Object.entries(LOCKED_ITEMS)) {
+      const it = board.items[id];
+      expect.soft(it.evidenceClass, `${id} sınıfı`).toBe(cls);
+      if (it.status !== 'done') expect.soft(filled(it.missingEvidence), `${id} eksik kanıtı`).toBe(true);
+    }
+  });
+
+  test('update note stays short; the long history lives in its own file (AJA-6330)', () => {
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    expect(board.update.note.length, `update.note en çok ${UPDATE_NOTE_MAX} karakter`).toBeLessThanOrEqual(UPDATE_NOTE_MAX);
+    expect(existsSync(new URL(HISTORY_FILE, root)), `${HISTORY_FILE} yok`).toBe(true);
+    const history: BoardHistory = JSON.parse(read(HISTORY_FILE));
+    expect(history.entries.length, 'geçmiş kaydı boş').toBeGreaterThan(0);
+    for (const e of history.entries) {
+      expect.soft(e.until, 'until YYYY-AA-GG').toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect.soft(e.note.trim(), 'geçmiş not boş').not.toBe('');
+    }
+    // The moved note is not lost: the history file keeps the trace of the last board reading.
+    expect(boardHistory()).toContain('AJA-5398');
+  });
+
+  test('update records the kaizen counts of merges read and merges without a requirement (AJA-6330)', () => {
+    const u = (JSON.parse(read('src/data/task-board.json')) as TaskBoard).update;
+    for (const key of ['mergesRead', 'mergesWithoutRequirement'] as const) {
+      expect(typeof u[key], `update.${key} sayı`).toBe('number');
+      expect(Number.isInteger(u[key]) && u[key] >= 0, `update.${key} negatif olmayan tam sayı`).toBe(true);
+    }
+    expect(u.mergesWithoutRequirement, 'bağsız birleşme okunan birleşmeyi aşamaz').toBeLessThanOrEqual(u.mergesRead);
   });
 
   test('task board update names a commit that is an ancestor of HEAD', () => {
@@ -575,13 +810,13 @@ test.describe('content consistency', () => {
         'metafrappe/backend:identity/keycloak/themes/atonota/test/tests/brand.spec.ts',
       ],
     });
-    expect.soft(board.update.note).toContain('Marka ayarı 30494610 birleşmesiyle geldi.');
-    expect.soft(board.update.note).toContain('backend/brand.env');
-    expect.soft(board.update.note).toContain('backend/brand-exclusions.txt');
+    expect.soft(boardHistory()).toContain('Marka ayarı 30494610 birleşmesiyle geldi.');
+    expect.soft(boardHistory()).toContain('backend/brand.env');
+    expect.soft(boardHistory()).toContain('backend/brand-exclusions.txt');
     // A shared brand setting does not finish mail delivery, theme acceptance or live DNS.
     for (const id of ['G-47', 'G-80', 'G-158']) {
       expect.soft(board.items[id].status, id).toBe('in-progress');
-      expect.soft(board.update.note, id).toContain(`${id} için kanıt 30494610`);
+      expect.soft(boardHistory(), id).toContain(`${id} için kanıt 30494610`);
     }
     // G-17 started later in the backend repository (corecore PR 60, AJA-5398); real delivery is still untested.
     expect.soft(board.items['G-17'].status).not.toBe('done');
@@ -590,10 +825,10 @@ test.describe('content consistency', () => {
 
   test('PR 59 release reading is recorded without altering released evidence (AJA-978)', () => {
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
-    expect(board.update.note).toContain('PR 59 yayını okundu (AJA-978).');
-    expect(board.update.note).toContain("Yayın commit'i f2e3a401 commit'idir.");
-    expect(board.update.note).toContain("Kaynak commit 3b818084 commit'idir.");
-    expect(board.update.note).toContain('hiçbir release alanı değişmedi.');
+    expect(boardHistory()).toContain('PR 59 yayını okundu (AJA-978).');
+    expect(boardHistory()).toContain("Yayın commit'i f2e3a401 commit'idir.");
+    expect(boardHistory()).toContain("Kaynak commit 3b818084 commit'idir.");
+    expect(boardHistory()).toContain('hiçbir release alanı değişmedi.');
     const pr59Items = Object.entries(board.items).filter(([, it]) => it.evidence?.release?.pr === 59);
     expect(pr59Items, 'PR 59 release alanı atanmış kayıt olmamalı').toEqual([]);
   });
@@ -650,8 +885,19 @@ test.describe('content consistency', () => {
 
   test('published retention, AI safeguards and decision caveats remain documented', () => {
     const text = (slug: string) => docs.find((doc) => doc.slug === slug)!.text;
-    expect(text('rail-5-ai')).toContain('konuşma içeriği 90 gün');
-    expect(reqs.find((req) => req.id === 'G-87')?.detail).toContain('konuşma içeriği 90 gün');
+    // AJA-5650 decision (AJA-5665, AJA-5678): conversation content is not stored.
+    // Only the session_id summary is deleted after 90 days; the date and user stay in the log line for 365 days.
+    const g87 = reqs.find((req) => req.id === 'G-87')!.detail;
+    const g52 = reqs.find((req) => req.id === 'G-52')!.detail;
+    for (const body of [text('rail-5-ai'), g87, g52]) {
+      expect(body).toContain('Konuşma içeriği saklanmaz.');
+      expect(body).toContain('AI Action Log ve AI Usage Log, konuşmanın kimliğini özet olarak tutar.');
+      expect(body).toContain('Bu konuşma bağı 90 gün sonra silinir');
+      expect(body).not.toMatch(/üst veri/i);
+      expect(body).not.toMatch(/konuşma içeriği 90 gün/i);
+      expect(body).not.toContain('Ajan veritabanı');
+    }
+    expect(g87).toContain('Günlük satırları 365 gün saklanır.');
 
     const k9 = text('kararlar').split('\n').find((line) => line.startsWith('| K9 |'));
     const homeCard = read('src/pages/index.astro').split('\n').find((line) => line.includes("id: 'K9'"));
