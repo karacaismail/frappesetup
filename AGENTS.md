@@ -44,6 +44,7 @@ Astro 7 + React 19 + Mantine 9 statik dokümantasyon sitesi; GitHub Pages'te `ht
   - Canlıya eş ortam yerelde kurulur. Ortam aynı imajı, aynı Frappe ve Press sürümünü, aynı site_config anahtarlarını ve TLS'li yerel alan adını kullanır.
   - `ayar` ve `dagitim` sınıfındaki "Bitti" kalemi `liveCheck` alanı taşır. Bu alan kalemin canlı deneme borcudur.
   - `liveCheck` alanında beş bilgi vardır: `environment`, `script`, `parityTest`, `order` ve `result`. `order` değeri `liveCheckOrder` listesindeki alpha sırasıdır. `result` alpha ortamı kurulana kadar `null` kalır.
+  - Sayfa açık borçları "Canlı deneme borcu" başlığında alpha sırasıyla listeler. Listeyi `src/lib/live-check-debt.ts` dosyasındaki `liveCheckDebt` işlevi üretir. `result` değeri `null` olan kalem açık borçtur.
   - Kanıtı eksik kalem "Sürüyor" kalır. Kalem sınıfını `evidenceClass`, eksik kanıtını `missingEvidence` alanına yazar.
   - `mvp` düzeyindeki kalem alpha ortamı kurulana kadar `live-only` alt durumunu almaz. Alpha ortamındaki canlı denemesi düşen kalem "Sürüyor" olur ve bu alt durumu alır.
   - Borçlar kapanmadan beta ortamı açılmaz. "MVP bitmeden backend sunucuya kurulmaz" kararı aynen geçerlidir.
