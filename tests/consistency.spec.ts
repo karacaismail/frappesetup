@@ -650,8 +650,8 @@ test.describe('content consistency', () => {
 
   test('published retention, AI safeguards and decision caveats remain documented', () => {
     const text = (slug: string) => docs.find((doc) => doc.slug === slug)!.text;
-    // AJA-5650 kararı (AJA-5665, AJA-5678): konuşma içeriği saklanmaz.
-    // Yalnız session_id özeti 90 gün sonra silinir; tarih ve kullanıcı günlük satırında 365 gün kalır.
+    // AJA-5650 decision (AJA-5665, AJA-5678): conversation content is not stored.
+    // Only the session_id summary is deleted after 90 days; the date and user stay in the log line for 365 days.
     const g87 = reqs.find((req) => req.id === 'G-87')!.detail;
     const g52 = reqs.find((req) => req.id === 'G-52')!.detail;
     for (const body of [text('rail-5-ai'), g87, g52]) {
