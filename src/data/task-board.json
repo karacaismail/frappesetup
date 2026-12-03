@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "3 Aralık 2026 Perşembe günü pano yeni Bitti tanımını aldı (AJA-6622). Karar AJA-6558 işindedir. Her Bitti kalemi bir kanıt sınıfı taşır. 22 Bitti kaleminin sınıfı “kod” oldu. 10 MVP kalemi “ayar” ya da “dagitim” sınıfını aldı. Bu 10 kalemin eksik kanıtı panoya yazıldı. Bu kalemler canlıya eş ortam denemesi gelene kadar Sürüyor kalır. MVP düzeyinde “Yalnız canlı deneme eksik” kalem sayısı 10 idi ve 0 oldu. main dalında PR 161 birleşmesi okundu. Bu birleşmenin gereksinim bağı yoktur.",
+  "note": "3 Aralık 2026 Perşembe günü pano yeni Bitti tanımını aldı (AJA-6622). Karar AJA-6558 işindedir. Her Bitti kalemi bir kanıt sınıfı taşır. 22 Bitti kaleminin sınıfı “kod” oldu. 10 MVP kalemi “ayar” ya da “dagitim” sınıfını aldı. Bu 10 kalemin eksik kanıtı panoya yazıldı. Bu kalemler canlıya eş ortam denemesi gelene kadar Sürüyor kalır. MVP düzeyinde “Yalnız canlı deneme eksik” kalem sayısı 10 idi ve 0 oldu. main dalında PR 161 birleşmesi okundu. Bu birleşmenin gereksinim bağı yoktur. G-178 Sürüyor oldu (AJA-5725). Birleşme 66548261 commit'idir. Kod main dalına yayımlanmadı ve canlıda denenmedi.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -1818,7 +1818,8 @@
   },
   "G-178": {
    "epic": "security",
-   "status": "not-started",
+   "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-179": {

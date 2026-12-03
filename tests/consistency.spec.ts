@@ -409,7 +409,15 @@ test.describe('content consistency', () => {
     expect.soft(r.priority).toBe('MUST');
     expect.soft(r.phase).toBe('P1');
     expect.soft(r.rail).toBe('Çapraz');
-    expect.soft(board.items['G-178']).toEqual({ epic: 'security', status: 'not-started', level: 'mvp' });
+    // AJA-5725: PR 149 closed the info cookies. The code is neither published nor tried live, so the item is in progress without evidence.
+    // AJA-6330: part of the white label work is still open, so the sub-status is "code-no-test".
+    expect.soft(board.items['G-178']).toEqual({ epic: 'security', status: 'in-progress', substatus: 'code-no-test', level: 'mvp' });
+    // A later board update moves the short note into the history file. The trace must survive in one of the two places.
+    const history: BoardHistory = JSON.parse(read(HISTORY_FILE));
+    const notes = [board.update.note, ...history.entries.map((e) => e.note)].join(' ');
+    expect.soft(notes).toContain('G-178 Sürüyor oldu (AJA-5725).');
+    expect.soft(notes).toContain("Birleşme 66548261 commit'idir.");
+    expect.soft(notes).toContain('Kod main dalına yayımlanmadı ve canlıda denenmedi.');
     expect.soft(board.audit.addedAfter).toContain('G-178');
     expect.soft(board.update.reviewed).toContain('G-178');
     // Kabul ölçütü: denetim derleme çıktısını tarar ve yasak adda derlemeyi durdurur.
