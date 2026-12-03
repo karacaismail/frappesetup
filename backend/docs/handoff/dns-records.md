@@ -9,8 +9,8 @@ TLS sertifikası, tarayıcının sunucuya güvenli bağlanmasını sağlar.
 
 ## Görev sahipleri
 
-Hüseyin Cengiz kayıtları hazırlar ve sonucu doğrular.
-Asistan Hüseyin kayıtları GoDaddy'de uygular.
+DevOps sorumlusu kayıtları hazırlar ve sonucu doğrular.
+Alan adı sorumlusu kayıtları GoDaddy'de uygular.
 
 ## Bağımlılıklar
 
@@ -22,49 +22,49 @@ Kiracı kök adresi `app.atonota.net` olur.
 
 ## 15. iş: Kayıtları hazırlama
 
-1. Hüseyin Cengiz hedef ortamı belirler.
-2. Hüseyin Cengiz her kaydın türünü, adını ve değerini yazar.
-3. Hüseyin Cengiz listeyi Asistan Hüseyin'e verir.
+1. DevOps sorumlusu hedef ortamı belirler.
+2. DevOps sorumlusu her kaydın türünü, adını ve değerini yazar.
+3. DevOps sorumlusu listeyi alan adı sorumlusuna verir.
 
 MVP'de kayıtlar GoDaddy'de kalır. Ç-2 kararı bunu belirler.
 Route 53, Amazon'un DNS hizmetidir.
 Sonraki aşamada yalnız kiracı alt alanı için DNS yönetimi devredilir.
-Bu aşama açılırsa Hüseyin Cengiz Route 53 bölgesini hazırlar.
+Bu aşama açılırsa DevOps sorumlusu Route 53 bölgesini hazırlar.
 NS kayıtları, alanı hangi DNS sunucularının yönettiğini gösterir.
-Hüseyin Cengiz bu kayıtları o aşamanın listesine ekler.
+DevOps sorumlusu bu kayıtları o aşamanın listesine ekler.
 
 ## 16. iş: GoDaddy'de uygulama
 
-1. Asistan Hüseyin GoDaddy hesabını açar.
-2. Asistan Hüseyin alan adının kayıt yerini doğrular (O-1).
-3. Asistan Hüseyin doğru alan adının DNS yönetim ekranını açar.
-4. Asistan Hüseyin listedeki kayıt türünü seçer.
-5. Asistan Hüseyin listedeki kayıt adını girer.
-6. Asistan Hüseyin listedeki hedef değeri girer.
-7. Asistan Hüseyin kaydı kaydeder.
-8. Asistan Hüseyin kalan kayıtlar için 4. adımdan devam eder.
-9. Asistan Hüseyin kayıtların tamamlandığını Hüseyin Cengiz'e bildirir.
+1. Alan adı sorumlusu GoDaddy hesabını açar.
+2. Alan adı sorumlusu alan adının kayıt yerini doğrular (O-1).
+3. Alan adı sorumlusu doğru alan adının DNS yönetim ekranını açar.
+4. Alan adı sorumlusu listedeki kayıt türünü seçer.
+5. Alan adı sorumlusu listedeki kayıt adını girer.
+6. Alan adı sorumlusu listedeki hedef değeri girer.
+7. Alan adı sorumlusu kaydı kaydeder.
+8. Alan adı sorumlusu kalan kayıtlar için 4. adımdan devam eder.
+9. Alan adı sorumlusu kayıtların tamamlandığını DevOps sorumlusuna bildirir.
 
 Kayıt yeri veya DNS yönetim yeri farklıysa işlem durur.
-Asistan Hüseyin farkı Hüseyin Cengiz'e bildirir.
+Alan adı sorumlusu farkı DevOps sorumlusuna bildirir.
 Listedeki bir kayıt ekrandaki kayıtla çelişirse işlem durur.
-Asistan Hüseyin çelişen kaydı Hüseyin Cengiz'e bildirir.
+Alan adı sorumlusu çelişen kaydı DevOps sorumlusuna bildirir.
 
 GoDaddy çok katlı joker kaydı kabul etmeyebilir. Örneğin `*.app.alpha` böyle bir kayıttır.
 Bu risk `ortamlar.md` E-11 maddesinde yazılıdır.
-GoDaddy bu kaydı reddederse Asistan Hüseyin joker kaydı girmez.
-Asistan Hüseyin ret mesajını Hüseyin Cengiz'e bildirir.
-Hüseyin Cengiz her kiracı için ayrı bir A kaydı listesi hazırlar.
-Asistan Hüseyin bu listeyi 4. adımdan başlayarak girer.
+GoDaddy bu kaydı reddederse alan adı sorumlusu joker kaydı girmez.
+Alan adı sorumlusu ret mesajını DevOps sorumlusuna bildirir.
+DevOps sorumlusu her kiracı için ayrı bir A kaydı listesi hazırlar.
+Alan adı sorumlusu bu listeyi 4. adımdan başlayarak girer.
 
 ## 17. iş: Sonucu doğrulama
 
-1. Hüseyin Cengiz her kaydı `dig <kayıt-adı> <tür> +short` ile sorgular.
-2. Hüseyin Cengiz sorgu sonucunu kayıt listesiyle karşılaştırır.
-3. Hüseyin Cengiz adresin doğru sunucuya ulaştığını doğrular.
-4. DNS doğrulanınca Hüseyin Cengiz TLS sertifikasını alır.
-5. Hüseyin Cengiz sertifikayı `curl -sS -o /dev/null https://<adres>/` ile doğrular.
-6. Hüseyin Cengiz kayıt ve sertifika sonucunu kanıta ekler.
+1. DevOps sorumlusu her kaydı `dig <kayıt-adı> <tür> +short` ile sorgular.
+2. DevOps sorumlusu sorgu sonucunu kayıt listesiyle karşılaştırır.
+3. DevOps sorumlusu adresin doğru sunucuya ulaştığını doğrular.
+4. DNS doğrulanınca DevOps sorumlusu TLS sertifikasını alır.
+5. DevOps sorumlusu sertifikayı `curl -sS -o /dev/null https://<adres>/` ile doğrular.
+6. DevOps sorumlusu kayıt ve sertifika sonucunu kanıta ekler.
 
 ## Kabul ölçütü
 
@@ -72,7 +72,7 @@ MVP'de kayıtlar GoDaddy'de görünür. Her adres doğru sunucuya ulaşır.
 Her adresin TLS sertifikası geçerlidir.
 G-2'nin Route 53 kanıtı sonraki aşamada alınır.
 Kanıt, `app.atonota.net` için NS sorgusunun Route 53'ü gösterdiğini içerir.
-Hüseyin Cengiz o aşamada kiracı alt adreslerini kapsayan sertifikayı da doğrular.
+DevOps sorumlusu o aşamada kiracı alt adreslerini kapsayan sertifikayı da doğrular.
 
 Bu not uygulama adımlarını kaydeder. Canlı uygulama bekliyor.
 
