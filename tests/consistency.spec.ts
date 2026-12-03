@@ -813,6 +813,22 @@ test.describe('content consistency', () => {
     expect.soft(board.items['G-2'].status).toBe('not-started');
   });
 
+  test('G-126 API ownership registry is done with corecore evidence (AJA-6890)', () => {
+    // The registry and its CI gate merged into atonota/corecore main with PR 243 (AJA-2373, AJA-6855).
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const it = board.items['G-126'];
+    expect.soft(it.status).toBe('done');
+    expect.soft(it.evidenceClass).toBe('kod');
+    expect.soft(it.substatus).toBeUndefined();
+    expect.soft(it.evidence).toEqual({
+      commit: 'dea0053d',
+      release: { pr: 243, commit: '757aa7ad' },
+      tests: ['dev/tests/test_api_ownership_registry.py', 'dev/api_ownership/test_registry_check.py'],
+      repo: 'atonota/corecore',
+    });
+    expect.soft(board.update.note).toContain('G-126');
+  });
+
   test('PR 59 release reading is recorded without altering released evidence (AJA-978)', () => {
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     expect(boardHistory()).toContain('PR 59 yayını okundu (AJA-978).');
