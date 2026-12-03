@@ -2181,8 +2181,8 @@
  },
  {
   "id": "G-175",
-  "title": "corecore.dev geliştirici belgeleri",
-  "detail": "`corecore.dev` adresinde dış geliştirici belgeleri yayımlanır. Belgeler hızlı başlangıç, API başvurusu, genişletme noktaları, sürüm ve uyumluluk tablosu ile güvenlik kurallarını içerir. API başvurusu koddan üretilir. Böylece belge ile kod ayrışmaz. Sayfalar 320 CSS px genişlikte okunur. Kabul: yeni bir geliştirici yalnız belgeye bakarak örnek uygulamayı (G-176) kurar. API başvurusunda kod ile belge arasındaki fark CI'da hata verir.",
+  "title": "{{BRAND_DOMAIN}} geliştirici belgeleri",
+  "detail": "`{{BRAND_DOMAIN}}` adresinde dış geliştirici belgeleri yayımlanır. Belgeler hızlı başlangıç, API başvurusu, genişletme noktaları, sürüm ve uyumluluk tablosu ile güvenlik kurallarını içerir. API başvurusu koddan üretilir. Böylece belge ile kod ayrışmaz. Sayfalar 320 CSS px genişlikte okunur. Kabul: yeni bir geliştirici yalnız belgeye bakarak örnek uygulamayı (G-176) kurar. API başvurusunda kod ile belge arasındaki fark CI'da hata verir.",
   "rail": "App çerçevesi",
   "priority": "SHOULD",
   "phase": "P5",
