@@ -345,6 +345,16 @@ test.describe('content consistency', () => {
     for (const id of ['G-31', 'G-95']) expect(board.items[id].level, id).toBe('post-mvp');
   });
 
+  test('SA-15 is post-MVP because its Press ledger part depends on the P2 payment layer (AJA-6944)', () => {
+    // corecore devir belgesi ve Ray 5 belgesi Press defteri bölümünü MVP sonrasına koyar. Durum Sürüyor kalır.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const postMvp = board.levels.find((l) => l.id === 'post-mvp')!;
+    expect(postMvp.ids, 'SA-15 post-mvp istisnasında').toContain('SA-15');
+    expect(postMvp.rule).toContain("SA-15'in Press defteri bölümü P2 ödeme katmanına bağlıdır.");
+    expect(board.items['SA-15'].level).toBe('post-mvp');
+    expect(board.items['SA-15'].status).toBe('in-progress');
+  });
+
   test('every done task carries evidence that exists in the repository', () => {
     // "Bitti" yalnız kanıtla yazılır: kanıt commit'i depoda olmalı, test dosyası yolu gerçek olmalı.
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
