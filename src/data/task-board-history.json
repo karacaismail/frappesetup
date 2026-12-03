@@ -6,7 +6,7 @@
   },
   {
    "until": "2026-12-03",
-   "note": "2 Aralık 2026 Çarşamba günü pano düzenlendi (AJA-6330). Her Sürüyor kalemi bir alt durum aldı. Alt durum geçmiş nottaki kanıttan seçildi. Kanıt yoksa alt durum “Kod yok” oldu. Uzun geçmiş not task-board-history.json dosyasına taşındı. main dalında PR 139 birleşmesinden sonraki 8 birleşme okundu. Bunların 5 tanesinin gereksinim bağı yoktur."
+   "note": "2 Aralık 2026 Çarşamba günü pano düzenlendi (AJA-6330). Her Sürüyor kalemi bir alt durum aldı. Alt durum geçmiş nottaki kanıttan seçildi. Kanıt yoksa alt durum “Kod yok” oldu. Uzun geçmiş not task-board-history.json dosyasına taşındı. main dalında PR 139 birleşmesinden sonraki 8 birleşme okundu. Bunların 5 tanesinin gereksinim bağı yoktur. 3 Aralık 2026 Perşembe günü pano yeni Bitti tanımını aldı (AJA-6622). Karar AJA-6558 işindedir. Her Bitti kalemi bir kanıt sınıfı taşır. 22 Bitti kaleminin sınıfı “kod” oldu. 10 MVP kalemi “ayar” ya da “dagitim” sınıfını aldı. Bu 10 kalemin eksik kanıtı panoya yazıldı. Bu kalemler canlıya eş ortam denemesi gelene kadar Sürüyor kalır. MVP düzeyinde “Yalnız canlı deneme eksik” kalem sayısı 10 idi ve 0 oldu. main dalında PR 161 birleşmesi okundu. Bu birleşmenin gereksinim bağı yoktur."
   }
  ]
 }

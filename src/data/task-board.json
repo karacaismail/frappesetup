@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "3 Aralık 2026 Perşembe günü pano yeni Bitti tanımını aldı (AJA-6622). Karar AJA-6558 işindedir. Her Bitti kalemi bir kanıt sınıfı taşır. 22 Bitti kaleminin sınıfı “kod” oldu. 10 MVP kalemi “ayar” ya da “dagitim” sınıfını aldı. Bu 10 kalemin eksik kanıtı panoya yazıldı. Bu kalemler canlıya eş ortam denemesi gelene kadar Sürüyor kalır. MVP düzeyinde “Yalnız canlı deneme eksik” kalem sayısı 10 idi ve 0 oldu. main dalında PR 161 birleşmesi okundu. Bu birleşmenin gereksinim bağı yoktur.",
+  "note": "3 Aralık 2026 Perşembe günü SA-15 düzeyi MVP sonrası oldu (AJA-6944). SA-15'in Press defteri bölümü P2 ödeme katmanına bağlıdır. corecore devir belgesi ve Ray 5 belgesi bu bölümü MVP sonrasına koyar. SA-15 Sürüyor kalır. Bu güncelleme yeni birleşme okumadı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -85,8 +85,8 @@
    "SA-3",
    "G-178"
   ],
-  "mergesRead": 1,
-  "mergesWithoutRequirement": 1
+  "mergesRead": 0,
+  "mergesWithoutRequirement": 0
  },
  "statuses": [
   {
@@ -194,7 +194,7 @@
   {
    "id": "post-mvp",
    "label": "MVP sonrası",
-   "rule": "P2 ve P7 kalemleri MVP sonrası olur. MVP kararına göre ödeme katmanı MVP'ye girmez. K-61 kararına göre {{PRODUCT_NAME}} MVP sonrasıdır. P4'teki kendi kendine deneme ve etkinleştirme kalemleri de MVP sonrasıdır.",
+   "rule": "P2 ve P7 kalemleri MVP sonrası olur. MVP kararına göre ödeme katmanı MVP'ye girmez. K-61 kararına göre {{PRODUCT_NAME}} MVP sonrasıdır. P4'teki kendi kendine deneme ve etkinleştirme kalemleri de MVP sonrasıdır. SA-15'in Press defteri bölümü P2 ödeme katmanına bağlıdır. Bu yüzden SA-15 MVP sonrasıdır.",
    "phases": [
     "P2",
     "P7"
@@ -204,7 +204,8 @@
     "G-30",
     "G-31",
     "G-95",
-    "SA-16"
+    "SA-16",
+    "SA-15"
    ]
   },
   {
@@ -1478,7 +1479,7 @@
    "epic": "ai",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "SA-16": {
    "epic": "app-framework",
