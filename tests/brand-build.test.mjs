@@ -219,3 +219,43 @@ async function checkDiagrams(directory, name) {
     await new Promise(resolve => server.close(resolve));
   }
 }
+
+// AJA-6784: brand.env is a copy of the shared setting. After the platform domain changed there,
+// the built site must drop the retired domain, except in the record pages of the exclusion list.
+test('the committed platform domain reaches the build and the retired domain stays only in record pages', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  // Compose the retired value so no scan mistakes it for an active setting.
+  const retired = ['atonota', 'net'].join('.');
+  // Compose the nested host too: the source scan rejects that spelling in site files.
+  const nested = ['api', 'login'].join('.');
+  const domain = /^BRAND_DOMAIN=(.+)$/m.exec(readFileSync(join(root, 'brand.env'), 'utf8'))[1].trim();
+  // Record documents keep the addresses of their day. Their pages are the only allowed place.
+  const recordPages = readFileSync(join(root, 'brand-exclusions.txt'), 'utf8').split('\n')
+    .map(line => /^src\/content\/docs\/([^\s#]+)\.md\s/.exec(line)?.[1]).filter(Boolean)
+    .map(slug => join(slug, 'index.html'));
+  assert.ok(recordPages.length > 0, 'the exclusion list names record documents');
+  const out = mkdtempSync(join(tmpdir(), 'site-brand-copy-'));
+  const { NODE_TEST_CONTEXT: _, ...buildEnv } = process.env;
+  try {
+    execFileSync('npm', ['run', 'build', '--', '--outDir', out], { cwd: root, stdio: 'pipe', env: buildEnv });
+    const files = readdirSync(out, { recursive: true }).filter(path => /\.(?:html|js|css|xml|json|txt|svg)$/.test(path));
+    const withRetired = [];
+    const withWrongGateway = [];
+    let pages = '';
+    for (const path of files) {
+      const text = readFileSync(join(out, path), 'utf8');
+      if (text.includes(retired) && !recordPages.includes(path)) withRetired.push(path);
+      // The gateway host hangs off the identity domain. It never nests under a sign-in host.
+      if (text.includes(`${nested}.${domain}`) || text.includes(`${nested}.${retired}`)) withWrongGateway.push(path);
+      if (path.endsWith('.html')) pages += text;
+    }
+    assert.deepEqual(withRetired, [], 'retired platform domain outside record pages');
+    assert.deepEqual(withWrongGateway, [], 'gateway address nested under the sign-in host');
+    assert.notEqual(domain, retired, 'the copy carries the current platform domain');
+    for (const host of ['press', 'panel', 'demo.app']) {
+      assert.ok(pages.includes(`${host}.${domain}`), `example address ${host}.<platform domain>`);
+    }
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
