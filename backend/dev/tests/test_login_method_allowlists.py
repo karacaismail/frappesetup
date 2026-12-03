@@ -9,7 +9,8 @@ The allow lists are these:
 - Tenant panel account (a Frappe Website User): `website_user_allowed_methods` in the app hooks.
   `platform_core.shell.native_metadata` refuses every other method to a Website User.
 - Press guest: `GUEST_METHODS` in `press_tr/press_identity/request_policy.py` and the
-  `@press_customer` paths in `deploy/compose/site.caddy.template`.
+  `@press_customer` paths in `deploy/compose/site.caddy.template`. The edge lists the neutral path
+  of each method (AJA-5545). `METHODS` in `press_tr/press_identity/public_routes.py` maps them.
 - Press signed-in customer: `ACCOUNT_METHOD` in `request_policy.py` and the same Caddy paths.
 - Press service (identity-sync): `SERVICE_PARAMETERS` in `press_tr/press_identity/service.py`.
 - Press administrator: `ADMIN_METHOD` in `request_policy.py`. It answers only on Tailscale.
@@ -292,6 +293,13 @@ def caddy_customer_paths() -> set[str]:
 
 REQUEST_POLICY = PRESS / "press_identity/request_policy.py"
 SERVICE_FILE = PRESS / "press_identity/service.py"
+PUBLIC_ROUTES = PRESS / "press_identity/public_routes.py"
+
+
+def customer_path(method: str) -> str:
+    """The neutral path that customers call for a Press method (white label, AJA-5545)."""
+    paths = {name: path for path, name in assigned(PUBLIC_ROUTES, "METHODS").items()}
+    return paths[method]
 
 
 class LoginMethodAllowListTests(unittest.TestCase):
@@ -336,7 +344,8 @@ class LoginMethodAllowListTests(unittest.TestCase):
             with self.subTest(method=method):
                 if EXPECTED.get(method) == GUEST:
                     self.assertIn(method, guests)
-                    self.assertIn(f"/api/method/{method}", edge)
+                    self.assertIn(customer_path(method), edge)
+                    self.assertNotIn(f"/api/method/{method}", edge)
                 else:
                     self.assertNotIn(method, guests)
 
@@ -347,7 +356,8 @@ class LoginMethodAllowListTests(unittest.TestCase):
             if EXPECTED.get(method) == PANEL and method.startswith("press_tr."):
                 with self.subTest(method=method):
                     self.assertIn(method, account)
-                    self.assertIn(f"/api/method/{method}", edge)
+                    self.assertIn(customer_path(method), edge)
+                    self.assertNotIn(f"/api/method/{method}", edge)
 
     def test_press_service_and_admin_methods_stay_behind_their_lists(self):
         service = set(assigned(SERVICE_FILE, "SERVICE_PARAMETERS"))
@@ -427,7 +437,7 @@ class ScannerSelfTests(unittest.TestCase):
 
     def test_lists_are_read(self):
         self.assertIn("platform_core.api.auth.logout", website_user_methods())
-        self.assertIn("/api/method/press_tr.api.auth.get_login_url", caddy_customer_paths())
+        self.assertIn("/auth/start", caddy_customer_paths())
         self.assertIn("press_tr.api.identity.list_identities", assigned(SERVICE_FILE, "SERVICE_PARAMETERS"))
 
 

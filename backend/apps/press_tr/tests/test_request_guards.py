@@ -400,6 +400,9 @@ class RequestGuardsTest(unittest.TestCase):
 			facade.throw.side_effect = frappe.PermissionError
 			refused = (
 				("/account-deletion", "frappe.client.get_list"),
+				# AJA-5545: without the rewrite a neutral path is a plain page, so any "cmd" is refused.
+				("/account/deletion-request", "frappe.client.get_list"),
+				("/auth/start", "press_tr.api.auth.get_login_url"),
 				("/api/method/press_tr.api.account.request_deletion", "frappe.client.get_list"),
 				("/api/method/press_tr.api.auth.get_login_url", "press.api.account.signup"),
 				("/", "web_logout"),
