@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "3 Aralık 2026 Perşembe günü pano yeni Bitti tanımını aldı (AJA-6622). Karar AJA-6558 işindedir. Her Bitti kalemi bir kanıt sınıfı taşır. 22 Bitti kaleminin sınıfı “kod” oldu. 10 MVP kalemi “ayar” ya da “dagitim” sınıfını aldı. Bu 10 kalemin eksik kanıtı panoya yazıldı. Bu kalemler canlıya eş ortam denemesi gelene kadar Sürüyor kalır. MVP düzeyinde “Yalnız canlı deneme eksik” kalem sayısı 10 idi ve 0 oldu. main dalında PR 161 birleşmesi okundu. Bu birleşmenin gereksinim bağı yoktur. 2 Aralık 2026 Çarşamba günü G-99 ve G-179 metinleri karar notlarına göre düzeldi (AJA-6414). Karar notu 0021 hazır hesap konsolunu dış adreste kapattı. Karar notu 0024 hesap işlerini \"Hesabım\" sayfalarına verdi. G-99 artık hazır konsola bağlantı vermez. G-99 Sürüyor kalır. G-179 metni karar notu 0024'ü adıyla anar. G-179 Doğrulanmadı kalır. Bu işte yalnız kayıt yazıldı.",
+  "note": "3 Aralık 2026 Perşembe günü pano yeni Bitti tanımını aldı (AJA-6622). Karar AJA-6558 işindedir. Her Bitti kalemi bir kanıt sınıfı taşır. 22 Bitti kaleminin sınıfı “kod” oldu. 10 MVP kalemi “ayar” ya da “dagitim” sınıfını aldı. Bu 10 kalemin eksik kanıtı panoya yazıldı. Bu kalemler canlıya eş ortam denemesi gelene kadar Sürüyor kalır. MVP düzeyinde “Yalnız canlı deneme eksik” kalem sayısı 10 idi ve 0 oldu. main dalında PR 161 birleşmesi okundu. Bu birleşmenin gereksinim bağı yoktur. G-99 ve G-179 metinleri karar notu 0021 ve 0024'e göre düzeldi (AJA-6414). İki kalemin durumu değişmedi.",
   "reviewed": [
    "G-155",
    "G-156",
