@@ -483,7 +483,7 @@ test.describe('content consistency', () => {
   });
 
   test('G-47 records the daily outbound email quota on the Site Plan field (AJA-6418)', () => {
-    // Business Owner kotayı 2 Aralık 2026 Çarşamba günü belirledi (AJA-6411). Kota Site Plan alanındadır (AJA-6406).
+    // The Business Owner set the quota on Wednesday 2 December 2026 (AJA-6411). The quota lives on the Site Plan field (AJA-6406).
     const r = reqs.find((x) => x.id === 'G-47')!;
     expect.soft(r.title).toContain('Giden e-posta');
     expect.soft(r.detail).not.toContain('App Plan features');
@@ -498,7 +498,7 @@ test.describe('content consistency', () => {
     ]) {
       expect.soft(r.detail, part).toContain(part);
     }
-    // Plan fiyatları bu kararla değişmez; doküman sayfası da aynı alanı adlandırır.
+    // Plan prices do not change with this decision; the documentation page names the same field.
     const page = docs.find((d) => d.slug === 'rail-2-yapilandirma')!.text;
     expect.soft(page).not.toContain('App Plan özelliklerine');
     for (const part of ['ptr_outbound_email_daily', '500', '2.000', 'Her alıcı bir e-posta sayılır']) {
