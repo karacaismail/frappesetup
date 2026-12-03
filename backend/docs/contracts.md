@@ -42,7 +42,7 @@ Ayrıntılı istek ve yanıt biçimi `contracts/` klasöründeki OpenAPI dosyala
 
 | İstemci | Tür | Akış | Dönüş adresi | Çıkış bildirimi |
 | --- | --- | --- | --- | --- |
-| `site-tenant1` | Gizli sırlı | Yetkilendirme kodu ve PKCE (S256) | `<kiracı adresi>/api/method/platform_core.api.auth.keycloak_callback` | `<kiracı adresi>/api/method/platform_core.api.keycloak_backchannel_logout` |
+| `site-tenant1` | Gizli sırlı | Yetkilendirme kodu ve PKCE (S256) | `<kiracı adresi>/auth/callback` | `<kiracı adresi>/api/method/platform_core.api.keycloak_backchannel_logout` |
 | `press` | Gizli sırlı | Yetkilendirme kodu ve PKCE (S256) | `<Press adresi>/api/method/press_tr.api.auth.keycloak_callback` | `<Press adresi>/api/method/press_tr.api.keycloak_backchannel_logout` |
 | `site-tenant1-service` | Servis hesabı | İstemci kimlik bilgisi | Yok | Yok |
 | `identity-sync` | Servis hesabı | İstemci kimlik bilgisi | Yok | Yok |
@@ -240,7 +240,7 @@ Listedeki her yöntem ilk satırda `platform_core.identity.step_up.require` işl
 
 Altı yöntem `admin` düzeyini ister. `approve_proposal` yöntemi yalnız `employee` düzeyini ister. Bunun nedeni şudur: Son kullanıcı kendi yapay zekâ önerisini onaylar. Son kullanıcının güçlü anahtarı yoktur. Son kullanıcı yine de son 300 saniye içinde giriş yapmış olmalıdır.
 
-Ret yanıtı 403 olur. Yanıtta `error: reauthentication_required` yazar. Yanıt `reauthentication_url` alanını da taşır. Bu alan sitenin `start_login` adresidir. Adres `prompt=login`, `max_age=0` ve `acr_values` değerlerini taşır. `acr_values` yöntemin istediği düzeydir. Kullanıcı bu adrese gidince Keycloak girişi yeniden ister.
+Ret yanıtı 403 olur. Yanıtta `error: reauthentication_required` yazar. Yanıt `reauthentication_url` alanını da taşır. Bu alan sitenin `/auth/start` adresidir. Frappe bu adresi `start_login` ucuna iletir. Adres `prompt=login`, `max_age=0` ve `acr_values` değerlerini taşır. `acr_values` yöntemin istediği düzeydir. Kullanıcı bu adrese gidince Keycloak girişi yeniden ister.
 
 Token ile gelen istek oturum kaydı taşımaz. Bu yüzden token ile gelen istek bu yöntemleri çağıramaz. Böyle bir istek de 403 alır.
 

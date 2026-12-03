@@ -110,6 +110,8 @@ class LanguageScanners(unittest.TestCase):
         self.assertEqual(tc.classify("x/messages_tr.properties"), "data")
         self.assertEqual(tc.classify("x/translations/tr.csv"), "data")
         self.assertEqual(tc.classify("x/notes.md"), "data")
+        # Hash lists hold only hex digests, so they carry no comments (AJA-5434).
+        self.assertEqual(tc.classify("x/tests/terms.sha256"), "data")
         self.assertEqual(tc.classify("x/messages_en.properties"), "hash-line")
 
 

@@ -11,6 +11,9 @@ before_login = ["platform_core.identity.login_policy.before_login"]
 before_request = [
 	# G-40: refuse System Console and test endpoints first, unless the site opts in.
 	"platform_core.development_access.guard_development_endpoints",
+	# White label (AJA-5434): /auth/start and /auth/callback become their API path here, so every
+	# request hook below checks them exactly like the API path.
+	"platform_core.identity.public_routes.rewrite_method_path",
 	"platform_core.identity.login_policy.before_request",
 	"platform_core.identity.session_policy.before_request",
 	"platform_core.shell.native_metadata.guard_website_rpc_before_request",
@@ -322,10 +325,16 @@ doc_events = {
 	},
 }
 
-after_request = ["platform_core.shell.headers.add_security_headers"]
+# AJA-5430: the framework's info cookies stay inside the server; "sid" is untouched.
+after_request = [
+	"platform_core.shell.headers.add_security_headers",
+	"platform_core.identity.info_cookies.drop_info_cookies",
+]
 
 # Panel client routes (platform-core-kabuk): every /panel/<path> renders the /panel page.
 website_route_rules = [{"from_route": "/panel/<path:app_path>", "to_route": "panel"}]
+# White label (AJA-5434): the files of the sign-in page under /auth/assets/.
+page_renderer = ["platform_core.identity.public_routes.PublicRoute"]
 # G-53: the Desk check on the page Frappe resolves, such as the home page of "/" (AJA-963).
 # Frappe uses only the last resolver hook, so this list keeps one entry.
 website_path_resolver = ["platform_core.config.desk_policy.resolve_website_path"]

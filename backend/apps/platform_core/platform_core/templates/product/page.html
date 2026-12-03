@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+{#- The product's own page frame for error and message pages (AJA-5424, white label).
+    No framework base template, no generator tag, no framework script and no attribution.
+    Styles are inline: the frame must not load files from an app folder whose name tells the stack.
+    Rules: Outfit first, text >= 16 CSS px, mobile first from 320 px, no surrounding focus ring,
+    forced-colors exception, no coloured accent edge on rounded boxes. -#}
+<html lang="{{ lang | default('en') | e }}" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<meta name="referrer" content="no-referrer">
+	<title>{% block page_title %}{% endblock %}</title>
+	<style>
+		:root {
+			color-scheme: light dark;
+			--pp-font: "Outfit Variable", Outfit, system-ui, sans-serif;
+			--pp-size-body: 1rem;
+			--pp-size-title: 1.5rem;
+			--pp-space-1: 0.5rem;
+			--pp-space-2: 1rem;
+			--pp-space-3: 1.5rem;
+			--pp-radius: 0.5rem;
+			--pp-hit: 44px;
+			--pp-surface: #ffffff;
+			--pp-surface-2: #f3f5f7;
+			--pp-ink: #17202a;
+			--pp-quiet: #4f5b66;
+			--pp-accent: #0b5d6b;
+			--pp-accent-ink: #ffffff;
+			--pp-accent-hover: #094c57;
+			--pp-motion: 160ms cubic-bezier(.65, 0, .35, 1);
+		}
+		@media (any-pointer: coarse) { :root { --pp-hit: 48px; } }
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--pp-surface: #0f1419;
+				--pp-surface-2: #1a2129;
+				--pp-ink: #e8edf2;
+				--pp-quiet: #aab6c2;
+				--pp-accent: #6fd3e0;
+				--pp-accent-ink: #0b1a1e;
+				--pp-accent-hover: #8fe0ea;
+			}
+		}
+		@media (prefers-reduced-motion: reduce) { :root { --pp-motion: 0ms linear; } }
+		*, *::before, *::after { box-sizing: border-box; }
+		body {
+			margin: 0;
+			min-height: 100dvh;
+			display: grid;
+			place-items: center;
+			padding: var(--pp-space-2);
+			background: var(--pp-surface-2);
+			color: var(--pp-ink);
+			font-family: var(--pp-font);
+			font-size: var(--pp-size-body);
+			line-height: 1.5;
+			-webkit-text-size-adjust: 100%;
+		}
+		.page {
+			width: 100%;
+			max-width: 28rem;
+			display: grid;
+			gap: var(--pp-space-2);
+			padding: var(--pp-space-3) var(--pp-space-2);
+			background: var(--pp-surface);
+			border-radius: var(--pp-radius);
+			overflow-wrap: break-word;
+		}
+		.page__title { margin: 0; font-size: var(--pp-size-title); font-weight: 600; line-height: 1.25; }
+		.page__text, .page__text p { margin: 0; }
+		.page__quiet { margin: 0; color: var(--pp-quiet); }
+		.page__action {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			justify-self: start;
+			min-height: var(--pp-hit);
+			padding: 0 var(--pp-space-2);
+			border-radius: var(--pp-radius);
+			background: var(--pp-accent);
+			color: var(--pp-accent-ink);
+			font-weight: 600;
+			text-decoration: none;
+			transition: background-color var(--pp-motion);
+		}
+		.page__action:hover { background: var(--pp-accent-hover); }
+		:focus, :focus-visible { outline: none; }
+		a:focus-visible { text-decoration: underline; text-underline-offset: 0.2em; }
+		@media (forced-colors: active) {
+			a:focus-visible { outline: 2px solid CanvasText; text-decoration: none; }
+			.page__action { border: 1px solid ButtonText; }
+		}
+		{% block page_style %}{% endblock %}
+	</style>
+</head>
+<body data-page="product-page">
+	<main class="page" aria-labelledby="page-title">
+		{% block page_body %}{% endblock %}
+	</main>
+	{% block page_script %}{% endblock %}
+</body>
+</html>
