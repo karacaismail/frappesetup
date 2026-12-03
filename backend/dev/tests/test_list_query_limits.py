@@ -29,11 +29,8 @@ MARKER = "# list-limit:"
 LIMIT_KEYWORDS = {"limit", "limit_page_length", "page_length"}
 LIST_FUNCTIONS = {"get_all", "get_list"}
 # Files whose lists are fixed in their own task. Remove an entry when that task's branch is merged.
-PENDING = {
-    "hrms_tr/hrms_tr/home_summary.py": "AJA-1328",
-    "platform_core/platform_core/reseller/customers.py": "AJA-1328",
-    "platform_core/platform_core/model_gateway/large_file.py": "AJA-1329",
-}
+# A file that already passes the gate must leave this list.
+PENDING: dict[str, str] = {}
 
 
 def _is_frappe_list_call(node: ast.Call) -> bool:
@@ -123,6 +120,10 @@ class ListQueryLimitTest(unittest.TestCase):
     def test_pending_files_exist(self):
         for name in PENDING:
             self.assertTrue((APPS / name).is_file(), name)
+
+    def test_pending_files_still_need_their_task(self):
+        stale = [name for name in PENDING if not unbounded_calls((APPS / name).read_text(encoding="utf-8"))]
+        self.assertEqual(stale, [], "These files pass the gate. Remove them from PENDING.")
 
 
 class DetectorTest(unittest.TestCase):
