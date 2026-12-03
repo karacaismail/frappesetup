@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "3 Aralık 2026 Perşembe günü pano yeni Bitti tanımını aldı (AJA-6622). Karar AJA-6558 işindedir. Her Bitti kalemi bir kanıt sınıfı taşır. 22 Bitti kaleminin sınıfı “kod” oldu. 10 MVP kalemi “ayar” ya da “dagitim” sınıfını aldı. Bu 10 kalemin eksik kanıtı panoya yazıldı. Bu kalemler canlıya eş ortam denemesi gelene kadar Sürüyor kalır. MVP düzeyinde “Yalnız canlı deneme eksik” kalem sayısı 10 idi ve 0 oldu. main dalında PR 161 birleşmesi okundu. Bu birleşmenin gereksinim bağı yoktur.",
+  "note": "3 Aralık 2026 Perşembe günü G-126 Bitti oldu (AJA-6890). Kalemi AJA-6855 işi denetledi. Kanıt atonota/corecore deposundaki dea0053d commit'idir. Commit corecore PR 243 ile 757aa7ad birleşmesinde main dalına girdi. Testler test_api_ownership_registry.py ve test_registry_check.py dosyalarıdır. CI'daki dev-tests işi bu testleri koşar. Kayıtsız uç derlemeyi düşürür. corecore PR 243 birleşmesi okundu.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -86,7 +86,7 @@
    "G-178"
   ],
   "mergesRead": 1,
-  "mergesWithoutRequirement": 1
+  "mergesWithoutRequirement": 0
  },
  "statuses": [
   {
@@ -1225,9 +1225,21 @@
   },
   "G-126": {
    "epic": "delivery",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
+   "status": "done",
+   "level": "mvp",
+   "evidence": {
+    "commit": "dea0053d",
+    "release": {
+     "pr": 243,
+     "commit": "757aa7ad"
+    },
+    "tests": [
+     "dev/tests/test_api_ownership_registry.py",
+     "dev/api_ownership/test_registry_check.py"
+    ],
+    "repo": "atonota/corecore"
+   },
+   "evidenceClass": "kod"
   },
   "G-127": {
    "epic": "app-framework",
