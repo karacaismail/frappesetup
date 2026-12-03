@@ -438,7 +438,7 @@ test.describe('content consistency', () => {
   });
 
   test('G-179 account management follows G-178 and is a post-MVP item with the re-login rule (AJA-5814)', () => {
-    // Proje sahibi 2 Aralık 2026 Çarşamba günü hesap yönetimi ve yeniden giriş kararını verdi. G-99 metni değişmez.
+    // The project owner decided on account management and re-login on Wednesday 2 December 2026. The G-99 text does not change.
     // AJA-6148: the corecore.dev front pages took G-180 and the corecore.app site took G-181, after G-179.
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     const at = reqs.findIndex((x) => x.id === 'G-179');
