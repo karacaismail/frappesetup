@@ -188,13 +188,21 @@ const hasBackendHistory = () => {
 // 5. Sığ kopyada geçmiş yoktur. Yayın commit'i yerelde varsa onu adlandırmalıdır. Yoksa yalnız alan biçimi denetlenir.
 //    release null ise kayıt açıkça "henüz yayımlanmadı" der. Alan eksik olamaz (releaseShape).
 // head yalnız testte değişir: ana dal kopyası HEAD yerine origin/main ile denenir.
+// A work branch can also reach main directly through a GitHub pull request (AJA-6877).
+// Then the release commit is that PR's merge commit: its message names the PR number,
+// and the evidence commit is in the merged branch but not already on main before the merge.
+const mergedByPr = (r: NonNullable<Release>, c: string) =>
+  new RegExp(`^Merge pull request #${r.pr} from `).test(git('log', '-1', '--format=%B', r.commit)) &&
+  gitOk('rev-parse', '--verify', '--quiet', `${r.commit}^2`) &&
+  gitOk('merge-base', '--is-ancestor', c, `${r.commit}^2`) &&
+  !gitOk('merge-base', '--is-ancestor', c, `${r.commit}^1`);
 const evidenceProblems = (label: string, c: string, rel: Release, head = 'HEAD'): string[] => {
   const out: string[] = [];
   const shallow = isShallow();
   const inRef = (x: string) => hasCommit(x) && gitOk('merge-base', '--is-ancestor', x, head);
   const relNames = (r: NonNullable<Release>) => {
     if (hasCommit(r.commit)) {
-      if (!namesCommit(git('log', '-1', '--format=%B', r.commit), c))
+      if (!namesCommit(git('log', '-1', '--format=%B', r.commit), c) && !mergedByPr(r, c))
         out.push(`${label}: yayın commit'i ${r.commit} metninde ${c} commit'ini adlandırmıyor`);
     } else if (!shallow) {
       out.push(`${label}: yayın commit'i ${r.commit} depoda yok (origin/main çekilmemiş olabilir)`);
@@ -821,6 +829,16 @@ test.describe('content consistency', () => {
     expect(boardHistory()).toContain('hiçbir release alanı değişmedi.');
     const pr59Items = Object.entries(board.items).filter(([, it]) => it.evidence?.release?.pr === 59);
     expect(pr59Items, 'PR 59 release alanı atanmış kayıt olmamalı').toEqual([]);
+  });
+
+  test('a GitHub pull request merge counts as the release of a commit it brought to main (AJA-6877)', () => {
+    // Some work skips the backend branch: the work branch reaches main through a pull request.
+    // The release commit is then the PR merge commit, and the evidence commit must arrive through that PR.
+    test.skip(isShallow() || !hasCommit('019e5e65') || !hasCommit('a57c0b7b'), 'PR 130 geçmişi bu kopyada yok.');
+    expect(evidenceProblems('pr', 'a57c0b7b', { pr: 130, commit: '019e5e65' }), 'PR 130 yayını').toEqual([]);
+    expect(evidenceProblems('pr', 'a57c0b7b', { pr: 129, commit: '019e5e65' }), 'yanlış PR numarası').not.toEqual([]);
+    // The PR 128 commit was already on main before PR 130 merged.
+    expect(evidenceProblems('pr', '72420d86', { pr: 130, commit: '019e5e65' }), 'PR ile gelmeyen commit').not.toEqual([]);
   });
 
   test('fabricated evidence commits fail in full history', () => {
