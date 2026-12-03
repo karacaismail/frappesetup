@@ -13,12 +13,13 @@ const requirements: { id: string; title: string; detail: string; priority: strin
   fillBrandData(require('../src/data/requirements.json'), brand);
 type Release = { pr: number; commit: string } | null;
 const board: {
-  update: { date: string; commit: string; release: Release; note: string };
+  update: { date: string; commit: string; release: Release; note: string; mergesRead: number; mergesWithoutRequirement: number };
   audit: { commit: string; release: Release; note: string };
   epics: { id: string; title: string }[];
   statuses: { id: string; label: string }[];
+  substatuses: { id: string; label: string; rule: string }[];
   levels: { id: string; label: string }[];
-  items: Record<string, { epic: string; status: string; level: string; evidence?: { commit: string; release: Release } }>;
+  items: Record<string, { epic: string; status: string; substatus?: string; level: string; evidence?: { commit: string; release: Release } }>;
 } = fillBrandData(require('../src/data/task-board.json'), brand);
 const phaseList: { id: string; title: string }[] = fillBrandData(require('../src/data/phases.json'), brand);
 
@@ -1453,7 +1454,7 @@ test.describe('task board', () => {
       `Durumlar ${day.day} ${day.month} ${day.year} ${day.weekday} günü backend dalındaki ${board.update.commit} commit'ine göre güncellendi.`,
     );
     await expect(stamp).toBeVisible();
-    const audit = page.locator('.task-rules > p').nth(1);
+    const audit = page.getByTestId('task-board-audit');
     await expect(audit).toContainText(`Denetim backend dalındaki ${board.audit.commit} commit'inde yapıldı.`);
     // İki commit aynı biçimde görünür (inceleme 1, K-3).
     await expect(stamp.locator('code')).toHaveText(board.update.commit);
@@ -1473,6 +1474,26 @@ test.describe('task board', () => {
     const lead = (rel: Release) => (rel ? `PR #${rel.pr} ile yayımlandı.` : 'henüz yayımlanmadı.');
     await expect(stamp).toContainText(`${lead(board.update.release)} ${board.update.note}`);
     await expect(audit).toContainText(`${lead(board.audit.release)} ${board.audit.note}`);
+    await noHorizontalOverflow(page);
+  });
+
+  test('in-progress substatuses and kaizen counts are shown at 320 (AJA-6330)', async ({ page }) => {
+    // In-progress items carry one of three sub-statuses. The rules table shows each sub-status rule and its task count.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('gereksinimler/');
+    const region = page.getByRole('region', { name: 'Tablo: Sürüyor alt durumları (yatay kaydırılabilir)' });
+    await expect(region).toBeVisible();
+    for (const s of board.substatuses) {
+      const row = region.locator('tbody tr').filter({ has: page.locator('th', { hasText: s.label }) });
+      await expect(row).toHaveCount(1);
+      await expect(row.locator('td').first()).toHaveText(s.rule);
+      const n = countWhere((r) => board.items[r.id].substatus === s.id);
+      await expect(row.locator('td').nth(1)).toHaveText(String(n));
+    }
+    const kaizen = page.getByTestId('task-board-kaizen');
+    await expect(kaizen).toHaveText(
+      `Son güncelleme ${board.update.mergesRead} birleşme okudu. Bunların ${board.update.mergesWithoutRequirement} tanesinin gereksinim bağı yoktur.`,
+    );
     await noHorizontalOverflow(page);
   });
 
