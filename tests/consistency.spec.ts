@@ -27,15 +27,30 @@ const ids = new Set(reqs.map((r) => r.id));
 type Release = { pr: number; commit: string } | null;
 // repo: kanıt başka depodaysa o deponun adı (AJA-5522 kararı). Alan yoksa kanıt bu depodadır.
 type Evidence = { repo?: string; commit: string; tests: string[]; release: Release };
-type TaskItem = { epic: string; status: string; level: string; evidence?: Evidence };
+type TaskItem = { epic: string; status: string; level: string; substatus?: string; evidence?: Evidence };
 type TaskBoard = {
   audit: { date: string; commit: string; release: Release; note: string; addedAfter: string[] };
-  update: { date: string; commit: string; release: Release; note: string; reviewed: string[] };
+  // mergesRead and mergesWithoutRequirement are the kaizen counts (AJA-6330).
+  update: {
+    date: string;
+    commit: string;
+    release: Release;
+    note: string;
+    reviewed: string[];
+    mergesRead: number;
+    mergesWithoutRequirement: number;
+  };
   epics: { id: string; title: string; goal: string }[];
   statuses: { id: string; label: string; rule: string }[];
+  substatuses: { id: string; label: string; rule: string }[];
   levels: { id: string; label: string; rule: string; phases?: string[]; ids?: string[] }[];
   items: Record<string, TaskItem>;
 };
+// The long history note of board updates lives in a separate file (AJA-6330). update.note briefly describes only the latest update.
+type BoardHistory = { entries: { until: string; note: string }[] };
+const HISTORY_FILE = 'src/data/task-board-history.json';
+const boardHistory = () => (JSON.parse(read(HISTORY_FILE)) as BoardHistory).entries.map((e) => e.note).join(' ');
+const UPDATE_NOTE_MAX = 600;
 const decisionRows = docs.flatMap(({ text }) => [...text.matchAll(/^\| (K-\d+) \|.*$/gm)]);
 const RAILS = ['R1 Press', 'R2 Frappe yapılandırma', 'R2 Frappe geliştirme', 'R3 Frontend', 'R4 Keycloak', 'R5 AI', 'Shell', 'App çerçevesi', 'Çapraz', 'R6 Operasyon düzlemi'];
 
@@ -223,7 +238,8 @@ test.describe('content consistency', () => {
       expect(epicIds, `${id} epic`).toContain(it.epic);
       expect(board.statuses.map((s) => s.id), `${id} durum`).toContain(it.status);
       expect(board.levels.map((l) => l.id), `${id} düzey`).toContain(it.level);
-      const allowed = ['epic', 'status', 'level', ...(it.status === 'done' ? ['evidence'] : [])];
+      // An in-progress item carries a sub-status (AJA-6330). A separate test checks the sub-status value.
+      const allowed = ['epic', 'status', 'level', ...(it.status === 'done' ? ['evidence'] : []), ...(it.status === 'in-progress' ? ['substatus'] : [])];
       expect(Object.keys(it).filter((k) => !allowed.includes(k)), `${id} fazla alan`).toEqual([]);
     }
   });
@@ -306,7 +322,7 @@ test.describe('content consistency', () => {
       expect.soft(board.items[id].evidence?.release, id).toEqual({ pr: 57, commit: 'd5ec6fe5' });
       expect.soft(board.items[id].evidence?.tests, id).toContain('metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py');
     }
-    expect.soft(board.update.note).toContain('AJA-2202');
+    expect.soft(boardHistory()).toContain('AJA-2202');
   });
 
   test('G-178 white label rule follows G-177, is a P1 MVP item and names no vendor (AJA-5398)', () => {
@@ -469,8 +485,53 @@ test.describe('content consistency', () => {
     // Pano aynı dalda güncellenir. G-166 Sürüyor kalır: kuralı uygulayan kod P7 işidir.
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     expect.soft(board.items['G-166'].status).toBe('in-progress');
-    expect.soft(board.update.note).toContain('AJA-5805');
-    expect.soft(board.update.note).toContain('ödeme yapmayan hesap kararı');
+    expect.soft(boardHistory()).toContain('AJA-5805');
+    expect.soft(boardHistory()).toContain('ödeme yapmayan hesap kararı');
+  });
+
+  test('every in-progress item carries a known substatus (AJA-6330)', () => {
+    // An in-progress item carries one of three sub-statuses. Evidence decides the sub-status. Without evidence it is "no code".
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    expect(board.substatuses?.map((s) => s.id)).toEqual(['no-code', 'code-no-test', 'live-only']);
+    for (const s of board.substatuses ?? []) {
+      expect.soft(s.label.trim(), `${s.id} adı`).not.toBe('');
+      expect.soft(s.rule.trim(), `${s.id} kuralı`).not.toBe('');
+    }
+    const known = new Set((board.substatuses ?? []).map((s) => s.id));
+    const entries = Object.entries(board.items);
+    const missing = entries.filter(([, it]) => it.status === 'in-progress' && it.substatus === undefined).map(([id]) => id);
+    expect(missing, 'alt durumu olmayan Sürüyor kalemi').toEqual([]);
+    const unknown = entries.filter(([, it]) => it.substatus !== undefined && !known.has(it.substatus)).map(([id, it]) => `${id}: ${it.substatus}`);
+    expect(unknown, 'bilinmeyen alt durum').toEqual([]);
+    const stray = entries.filter(([, it]) => it.status !== 'in-progress' && it.substatus !== undefined).map(([id]) => id);
+    expect(stray, 'Sürüyor olmayan kalemde alt durum').toEqual([]);
+    // Examples come from evidence. G-13 has code and tests and lacks only a live trial. G-166 code is P7 work.
+    expect.soft(board.items['G-13'].substatus).toBe('live-only');
+    expect.soft(board.items['G-38'].substatus).toBe('code-no-test');
+    expect.soft(board.items['G-166'].substatus).toBe('no-code');
+  });
+
+  test('update note stays short; the long history lives in its own file (AJA-6330)', () => {
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    expect(board.update.note.length, `update.note en çok ${UPDATE_NOTE_MAX} karakter`).toBeLessThanOrEqual(UPDATE_NOTE_MAX);
+    expect(existsSync(new URL(HISTORY_FILE, root)), `${HISTORY_FILE} yok`).toBe(true);
+    const history: BoardHistory = JSON.parse(read(HISTORY_FILE));
+    expect(history.entries.length, 'geçmiş kaydı boş').toBeGreaterThan(0);
+    for (const e of history.entries) {
+      expect.soft(e.until, 'until YYYY-AA-GG').toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect.soft(e.note.trim(), 'geçmiş not boş').not.toBe('');
+    }
+    // The moved note is not lost: the history file keeps the trace of the last board reading.
+    expect(boardHistory()).toContain('AJA-5398');
+  });
+
+  test('update records the kaizen counts of merges read and merges without a requirement (AJA-6330)', () => {
+    const u = (JSON.parse(read('src/data/task-board.json')) as TaskBoard).update;
+    for (const key of ['mergesRead', 'mergesWithoutRequirement'] as const) {
+      expect(typeof u[key], `update.${key} sayı`).toBe('number');
+      expect(Number.isInteger(u[key]) && u[key] >= 0, `update.${key} negatif olmayan tam sayı`).toBe(true);
+    }
+    expect(u.mergesWithoutRequirement, 'bağsız birleşme okunan birleşmeyi aşamaz').toBeLessThanOrEqual(u.mergesRead);
   });
 
   test('task board update names a commit that is an ancestor of HEAD', () => {
@@ -575,13 +636,13 @@ test.describe('content consistency', () => {
         'metafrappe/backend:identity/keycloak/themes/atonota/test/tests/brand.spec.ts',
       ],
     });
-    expect.soft(board.update.note).toContain('Marka ayarı 30494610 birleşmesiyle geldi.');
-    expect.soft(board.update.note).toContain('backend/brand.env');
-    expect.soft(board.update.note).toContain('backend/brand-exclusions.txt');
+    expect.soft(boardHistory()).toContain('Marka ayarı 30494610 birleşmesiyle geldi.');
+    expect.soft(boardHistory()).toContain('backend/brand.env');
+    expect.soft(boardHistory()).toContain('backend/brand-exclusions.txt');
     // A shared brand setting does not finish mail delivery, theme acceptance or live DNS.
     for (const id of ['G-47', 'G-80', 'G-158']) {
       expect.soft(board.items[id].status, id).toBe('in-progress');
-      expect.soft(board.update.note, id).toContain(`${id} için kanıt 30494610`);
+      expect.soft(boardHistory(), id).toContain(`${id} için kanıt 30494610`);
     }
     // G-17 started later in the backend repository (corecore PR 60, AJA-5398); real delivery is still untested.
     expect.soft(board.items['G-17'].status).not.toBe('done');
@@ -590,10 +651,10 @@ test.describe('content consistency', () => {
 
   test('PR 59 release reading is recorded without altering released evidence (AJA-978)', () => {
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
-    expect(board.update.note).toContain('PR 59 yayını okundu (AJA-978).');
-    expect(board.update.note).toContain("Yayın commit'i f2e3a401 commit'idir.");
-    expect(board.update.note).toContain("Kaynak commit 3b818084 commit'idir.");
-    expect(board.update.note).toContain('hiçbir release alanı değişmedi.');
+    expect(boardHistory()).toContain('PR 59 yayını okundu (AJA-978).');
+    expect(boardHistory()).toContain("Yayın commit'i f2e3a401 commit'idir.");
+    expect(boardHistory()).toContain("Kaynak commit 3b818084 commit'idir.");
+    expect(boardHistory()).toContain('hiçbir release alanı değişmedi.');
     const pr59Items = Object.entries(board.items).filter(([, it]) => it.evidence?.release?.pr === 59);
     expect(pr59Items, 'PR 59 release alanı atanmış kayıt olmamalı').toEqual([]);
   });

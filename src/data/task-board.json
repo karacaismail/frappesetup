@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "Güncelleme denetimden sonra birleşen işleri okudu. Kanıt birleşme metni, değişen dosyalar ve testlerdir. Canlı sunucuda denenmemiş dağıtım işi bitti sayılmadı. idp pass kalemleri 24 Kasım 2026 Salı günü okundu. Kanıt, PR 23, PR 25 ve PR 27 ile yayımlanan birleşmelerdir. İşlem kararının Frappe ucu e7130aaa birleşmesindedir. Bu uç PR 25 ile yayımlandı ama canlıda denenmedi. Şirket sağlayıcısının istisna kaydı 43f13477 birleşmesindedir. Bu birleşme PR 27 ile yayımlandı ama canlıda denenmedi. G-160 bu yüzden sürüyor. Bu okumada kalemlerin hiçbiri bitti sayılmadı. Gerçek platform hesapları henüz yoktur. Aynı gün G-157 Bitti oldu. Kanıt PR 23 ile yayımlanan 18a9fff8 birleşmesi ve iki test dosyasıdır. G-165 Sürüyor oldu. Tanıtım sayfası yazıldı ama ürün sahibi metni onaylamadı. G-11 Press erişim izinleri 24 Kasım 2026 Salı günü Bitti oldu. Kanıt 2c21c9f5 birleşmesi ve test_press_access.py dosyasıdır. Testleri 3a918f8b commit'i ekledi. Gerçek Frappe denemesinde 8 testin 8'i geçti. Birleşme PR 42 ile yayımlandı ama canlıda denenmedi. G-13 Sürüyor kalır. Kod kanıtı 9f128360 commit'i ve test_panel_session.py dosyasıdır. Bu kanıt fed71b33 birleşmesiyle PR 43 üzerinden main dalına yayımlandı. Canlı madde açıktır: panel alan adında oturum çerezi ve anlık olay denenmedi. Bu denemeyi DevOps sorumlusu yapacak. G-81 kimlik eşitleme 24 Kasım 2026 Salı günü Bitti oldu. Kanıt b9c07e62 birleşmesi ve test_g81_closure.py dosyasıdır. Kanıt notunu 763dfab4 commit'i ekledi. Yerel ortamda kimlik eşitlemede 6 testin 6'sı geçti. Java eklentisinde 40 testin 40'ı geçti. Birleşme PR 44 ile yayımlandı ama canlıda denenmedi. G-104 İK yetki sözleşmesi 24 Kasım 2026 Salı günü Bitti oldu. Kanıt 4abc0cb3 birleşmesi ve test_permission_matrix.py dosyasıdır. Yetki tablosu notunu 96509586 commit'i ekledi. Gerçek Frappe denemesinde İK yetki testlerinde 8 testin 8'i geçti. Yetki tablosunda 7 testin 7'si geçti. Birleşme PR 45 ile yayımlandı ama canlıda denenmedi. 25 Kasım 2026 Çarşamba günü PR 49 yayını okundu. Yayın commit'i d3e8e891 commit'idir. G-155 Bitti oldu. Kanıt c9725c79 birleşmesi ve iki test dosyasıdır. Testler yerel Frappe yığınında geçti. G-40 ve G-41 Sürüyor durumundadır. Kod ve testler 52c05bff birleşmesindedir. Gerçek Frappe sitesi isteyen testler koşmadı. Canlıda denenmeyen dağıtım işi de Sürüyor kalır. Yayındaki üç işin gereksinim bağı bulunamadı. Bunlar ef5e0a5c, ab55d7c5 ve 116a5f6e birleşmeleridir. Bu işler için kayıt yazılmadı. Aynı gün PR 54 yayını okundu. Yayın commit'i 877cfb18 commit'idir. Kaynak ff22c889 birleşmesidir. G-38 Sürüyor oldu. Kod 63b67808 birleşmesindedir. Gerçek bench'te bench show-config kanıtı yoktur. G-50 Sürüyor oldu. Kod 360a0c99 birleşmesindedir. Beş canlı adım yapılmadı. O-55 IPv6 notu 1db5a37a birleşmesindedir. G-163 Sürüyor kalır. Canlı deneme listesi 8d54750d birleşmesindedir. Bu işin gereksinim kaydı yoktur. PR 38 ve PR 52 site işleri 42211a43 ve ff22c889 birleşmeleridir. Bu işlerin gereksinim bağı bulunamadı. Bu işler için kayıt yazılmadı. G-49 Sürüyor oldu. Kod 8c80e673 commit'indedir. Test backend/apps/press_tr/tests/test_backup_keys.py dosyasıdır. Bu bilgi ayrı bir pano denetiminden gelir. 26 Kasım 2026 Perşembe günü PR 57 yayını okundu. Yayın commit'i d5ec6fe5 commit'idir. Kaynak de653610 birleşmesidir. G-156 Sürüyor oldu. Kod ve testler 3b907289 birleşmesindedir. Sunucuda yazı tanıma aracı kurulmadı. G-163 Sürüyor kalır. Kurtarma isteği 291e8b35 birleşmesindedir. İş canlıda denenmedi. G-62 Sürüyor kalır. Rol uçları 6213b596 birleşmesindedir. Permission Log ucu a00eaf8e birleşmesindedir. Frappe, User Permission ve Access Rule değişikliğini Permission Log'a yazmaz. G-98 Sürüyor kalır. Davet ve Permission Log uçları a00eaf8e birleşmesindedir. Yönetim ekranları henüz yoktur. G-53 Sürüyor kalır. Deneme betiği 7a3417e1 birleşmesindedir. Masaüstü yönlendirmesi ve ayar değerleri depoda bulunamadı. G-168, G-169 ve G-170 bu dalın gereksinim listesinde yoktur. Bu yüzden panoya kayıt yazılmadı. Kod de653610 ve 1344311a birleşmelerindedir. 8f681889 ve 1e20a838 test düzeltmeleridir. Bu işlerin gereksinim bağı yoktur. G-11, G-81 ve G-104 kayıtları 971b6b32 ve 6a326701 birleşmeleriyle yazıldı. Bu kayıtların yayın alanı değişmedi. 25 Kasım 2026 Çarşamba günü G-80 için bir hata düzeltildi (AJA-648). Parola formlarına gizli bir kullanıcı adı alanı eklendi. Tarayıcı bu alanla yeni parolayı doğru hesaba bağlar. Gerçek parola yöneticisiyle deneme yapılmadı. G-80 bu yüzden sürüyor. 27 Kasım 2026 Cuma günü ana sayfa özelliği okundu (AJA-984, AJA-1244). Arka uç kodu 2ea78d4f birleşmesindedir. Bu birleşme izin talebini reddeden ucu ve ana sayfa özeti ucunu getirdi. Testler test_home_summary.py ve test_api.py dosyalarındadır. Ekran tarafı atonota-web deposunda PR 38 ile main dalına girdi. Ana sayfa artık bekleyen izin talepleri ekranıdır. Bu iş G-108 kalemini ilerletir ama bitirmez. G-108 bordro, SGK ve vergi işlerini de kapsar. Bu işlerin kodu yoktur. G-108 bu yüzden Sürüyor kalır. Birleşme henüz main dalına yayımlanmadı ve canlıda denenmedi. 27 Kasım 2026 Cuma günü kayıt formu birleşmesi okundu (AJA-986, AJA-1258). Arka uç kodu 8127ca66 birleşmesindedir. İzin ön bilgisi yolu hrms_tr.api.get_leave_request_context adını taşır. Testler backend/apps/hrms_tr/hrms_tr/test_api.py ve backend/dev/hrms/test_contract.py dosyalarındadır. Ekran kodu atonota-web deposunda PR 35 ile main dalına girdi. Birleşme commit'i 28e2f24 olur. Yeni izin talebinde bilinen alanlar kendiliğinden dolar. Alanın altında bilginin kaynağı görünür. Bu iş G-69 kalemini ilerletir. Bu kanıt bütün alan türlerini kapsamaz. PR 31 ve PR 33 form bölümlerini ve alan altı hataları getirdi. Bu iş G-71 kalemini ilerletir. Bu kanıt belge yaşam döngüsünün tamamını kapsamaz. Kişiye özel izin ön bilgisi G-108 kalemini ilerletir. Bu kanıt bordro ve SGK işlerini kapsamaz. G-69, G-71 ve G-108 bu yüzden Sürüyor kalır. Arka uç birleşmesi henüz main dalına yayımlanmadı. Bu özellik canlıda denenmedi. 27 Kasım 2026 Cuma günü marka birleşmesi okundu (AJA-1053, AJA-1287). Marka kodu 30494610 birleşmesiyle yerel backend dalına girdi. Birleşen dalın ucu b8d70d06 commit'idir. Ürün adı ve alan adı backend/brand.env dosyasından okunur. Taramaya alınmayan yollar backend/brand-exclusions.txt dosyasında gerekçeleriyle yazılıdır. Dokuz birleştirme kapısı geçti. G-157 Bitti kalır. Kanıt PR 23 ile yayımlanan 18a9fff8 birleşmesi ve eski iki test dosyasıdır. Marka ayarı 30494610 birleşmesiyle geldi. Ek marka testleri test_brand_texts.py ve test_brand_hardcode.py dosyalarındadır. Bu testler G-157 kanıt listesine eklenmedi. G-47 için kanıt 30494610 birleşmesidir. Frappe karşılama e-postası ürün adını ortak ayardan alır. Test backend/apps/platform_core/platform_core/identity/tests/test_brand_texts.py dosyasındadır. G-47 Sürüyor oldu. Gerçek e-posta gönderimi, kiracı gönderici alanı ve gönderim kotası doğrulanmadı. G-17 Başlanmadı kalır. Bu birleşme Press işlemsel e-posta şablonlarını ve gönderim ayarlarını tamamlamaz. G-80 için kanıt 30494610 birleşmesidir. Test backend/identity/keycloak/themes/atonota/test/tests/brand.spec.ts dosyasındadır. Tema marka adını ortak ayardan gösterir. G-80 Sürüyor kalır. Bu değişiklik bütün giriş ekranlarının kabulünü tamamlamaz. G-158 için kanıt 30494610 birleşmesidir. Ortam adresleri ortak alan adı ayarından üretilir. Testler backend/deploy/tests/test_brand.py ve backend/identity/atonota_login/tests/test_redirect_brand.py dosyalarındadır. G-158 Sürüyor kalır. Canlı giriş adresi ve keşif belgesindeki issuer değeri doğrulanmadı. Bu değer, giriş hizmetinin hangi adreste olduğunu belirtir. G-159 Sürüyor kalır. 30494610 birleşmesi dönüş adreslerini ortak ayara bağlar. Test backend/identity/atonota_login/tests/test_redirect_brand.py dosyasındadır. Gerçek platform hesaplarıyla giriş denenmedi. G-165 Sürüyor kalır. 30494610 birleşmesi tanıtım sayfasındaki ürün adını ortak ayara bağlar. Test tests/brand-build.test.mjs dosyasındadır. Bu birleşme ürün sahibinin metin onayı yerine geçmez. G-2 Başlanmadı kalır. Bu birleşme alan adı kayıtlarını ve yetki devrini uygulamaz. Birleşme henüz main dalına yayımlanmadı. Canlı sunucu denemesi yapılmadı. Canlıda denenmemiş dağıtım işi Bitti sayılmadı. 28 Kasım 2026 Cumartesi günü PR 59 yayını okundu (AJA-978). Yayın commit'i f2e3a401 commit'idir. Kaynak commit 3b818084 commit'idir. Kanıtlı 16 kaydın hiçbirinde release alanı null değildir. Bu kayıtların commit'leri PR 59 birleşmelerinde geçmez. Güncelleme commit'i 30494610 da PR 59 içinde değildir. Bu yüzden hiçbir release alanı değişmedi. G-53 ve G-160 Sürüyor kalır. 30 Kasım 2026 Pazartesi günü G-62 Bitti oldu (AJA-2291). Kanıt 6213b596 commit'idir. Bu commit kiracı yöneticisi rolünü ve rol uçlarını ekler. Commit PR 57 ile d5ec6fe5 yayın commit'inde main dalına geldi. test_permission_log.py dosyası kaldırılan ensure_role() işlevini çağırıyordu. 242bd13a commit'i bu testi düzeltti. Düzeltme PR 107 ile main dalına geldi. Dört test dosyası metafrappe/backend main dalında gerçek Frappe sitesinde koştu. 78 testin 78'i geçti. Kod canlı sunucuda denenmedi. 28 Kasım 2026 Cumartesi günü 15 MVP kalemi denetlendi (AJA-2202). Denetim üç depoyu okudu. Bunlar frappesetup, metafrappe/backend ve metafrappe/frontend depolarıdır. G-168, G-169 ve G-170 Bitti oldu. Kanıt de653610 birleşmesidir. Bu birleşme PR 57 ile yayımlandı. Testler panel rolleri, bayi kayıtları ve kurulum adımı dosyalarındadır. Frappe sitesi istemeyen testler yerelde geçti. Site isteyen HTTP testleri yerelde koşmadı. Birleşme metnine göre QA işleri AJA-903 ve AJA-921 geçti. Roller canlıda denenmedi. G-54 Sürüyor oldu. İmajlar sabit bir Frappe 16 sürümüne bağlıdır. Press Release Group ayarı ve ilk Deploy Candidate canlı sunucu ister. G-99 Sürüyor oldu. Panelde profil okuma, bağlı hesaplar ve hesap silme yolu vardır. Bu kod ve testleri metafrappe/frontend deposundadır. Profil düzenleme ve bildirim tercihleri yoktur. G-118 Sürüyor oldu. Bu depoda MIT lisansı ve içerik lisansı vardır. metafrappe/backend ve metafrappe/frontend depolarında lisans dosyası yoktur. SPDX başlıkları ve CI lisans taraması da yoktur. G-36, G-51, G-72, G-91, G-92, G-100, G-140, G-153 ve SA-39 Başlamadı oldu. Bu kalemlerin kodu bulunamadı. G-36 için Press imajında Telegram istemcisi kapalıdır. G-72 için yalnız rapor izin kapısı vardır. Rapor ekranı, grafik ve yazdırma yoktur. SA-39 için press-ai yalnız enable_mcp alanını okur. Press MCP açılmadı. 2 Aralık 2026 Çarşamba günü pano yeniden okundu (AJA-5398). Okuma 27 Kasım 2026 Cuma gününden sonra birleşen işleri kapsar. İki depo okundu: karacaismail/frappesetup ve metafrappe/backend. metafrappe/backend deposunun yeni adı atonota/corecore olur. Güncelleme commit'i c64d4758 birleşmesidir. Bu birleşme PR 63 ile 80189d0f yayın commit'inde main dalına girdi. 30494610, 2ea78d4f ve 8127ca66 birleşmeleri de PR 63 ile yayımlandı. AJA-2202 denetimi PR 87 dalından alındı. PR 87 kapatıldı. G-168, G-169 ve G-170 kanıt yolları metafrappe/backend:<yol> biçimine geçti. Bu dosyalar 9fd4233c commit'inde vardır. Bayi sözleşmesi testi yerelde geçti. Panel rolleri testi Frappe sitesi ister ve yeniden koşmadı. G-138 Bitti oldu. Kanıt 1048bba7 birleşmesi ve test_help_content.py dosyasıdır. Birleşme PR 63 ile yayımlandı. Test 2 Aralık 2026 Çarşamba günü yerelde koştu. 17 testin 17'si geçti. Şu kalemler Başlamadı durumundan Sürüyor durumuna geçti. G-9 plan sınırları corecore PR 135 ile geldi. Birleşme commit'i 106a45a4 olur. G-10 kur zamanlayıcısı corecore PR 129 ile, fatura kuru PR 135 ile geldi. G-17 Türkçe e-posta şablonları corecore PR 60 ile geldi. Gerçek gönderim denenmedi. G-18 destek onayı ve kiracı destek oturumu corecore PR 10 ile geldi. G-37 yedek sözü ve yerel geri yükleme denemesi corecore PR 104 ile geldi. Sunucu denemesi yapılmadı. G-39 site ayar anahtarı fixture'ı corecore PR 29 ile geldi. G-42 başsız kurulum sihirbazı bu depoda PR 120 ile geldi. Agent işi canlıda denenmedi. G-51 ayrı PDF işleyici kapsayıcısı corecore PR 68 ile geldi. Print Settings ayarı ve imaj yazı tipleri yoktur. G-97 özelleştirme izinleri corecore PR 123 ile geldi. Ekran ve veri aktarımı yoktur. G-146 dış adres koruması corecore PR 71 ile, PDF yalıtımı PR 68 ile geldi. SA-3 için site-ops istemcisi corecore PR 69 ile realm dosyasına girdi. Social Login Key ve rol eşlemesi yoktur. Şu Sürüyor kalemleri corecore deposunda yeni kod ve test aldı: G-43, G-47, G-53, G-64, G-79, G-90, G-98, G-112, G-118, G-142 ve G-145. Bu kalemler Sürüyor kalır. Kanıt commit'leri yalnız corecore deposundadır. Pano kanıt denetimi bu depodaki commit'i ister. G-128 Sürüyor kalır. Defter denetimi PR 128 ve PR 130 ile CI'a girdi. PR 130 bilinen bir sınır yazar. G-178 yeni bir gereksinimdir. Proje sahibi kararı 1 Aralık 2026 Salı gecesi verdi. Durumu Başlamadı olur. Canlı sunucu denemesi yapılmadı. 2 Aralık 2026 Çarşamba günü corecore kanıtları yeniden okundu. G-39 Bitti oldu. Kanıt atonota/corecore deposundaki 53c0f436 commit'i ve test_site_config_keys.py dosyasıdır. Commit önce corecore PR 29 ile PR 9 dalına birleşti. Sonra corecore PR 9 ile 0170991a birleşmesinde main dalına girdi. Fixture gereksinimdeki yedi anahtarı adı, türü ve internal değeriyle taşır. Press kurulumu isteyen iki test corecore PR 29'da koşmadı. Corecore kanıtı olan öteki kalemler Sürüyor kaldı. Bu kalemlerin PR'ları ve devir belgeleri açık parça yazıyor. Örneğin G-43 ve G-53 için gerçek girişle yapılan deneme eksik. G-64, G-97 ve G-98 için panel ekranı başka depoda bekliyor. G-47, G-112, G-17 ve G-37 canlı sunucu ya da DNS adımı bekliyor. G-118 için SPDX başlıkları ve CI lisans taraması eksik. G-142 için K-26 süre onayı ve ilk karar kaydı eksik. 2 Aralık 2026 Çarşamba günü üç karar kayda girdi (AJA-5814). G-179 yeni bir gereksinimdir. Kalem hesap yönetimini ve yeniden giriş kuralını yazar. G-179 Doğrulanmadı olur. Güncelleme bu kalemin kodunu aramadı. Bugün yalnız kayıt yazıldı. G-118 kaydına varsayılan lisansın MIT olduğu ve yasal istisna listesi yazıldı. G-118 Sürüyor kalır. SPDX başlıkları ve CI lisans taraması eksiktir. G-166 kaydına plan, fiyat ve ölçü birimi yazıldı. G-166 Sürüyor kalır. corecore deposunun 09f29f9b ucundaki plan dosyası 400 ve 750 dolar yazar. Bu dosya yeni kararla henüz eşitlenmedi. Aynı gün ödeme yapmayan hesap kararı kayda girdi (AJA-5805). Kararı Business Owner verdi. G-166 kaydına 14 günlük uyarı dönemi, askıdaki hesap ve 30. gün kuralı yazıldı. Veri silme ve veri saklama süresi açık karar olarak kaldı. G-166 Sürüyor kalır. Bu kuralı uygulayan kod P7 fazının işidir. Bugün yalnız kayıt yazıldı.",
+  "note": "2 Aralık 2026 Çarşamba günü pano düzenlendi (AJA-6330). Her Sürüyor kalemi bir alt durum aldı. Alt durum geçmiş nottaki kanıttan seçildi. Kanıt yoksa alt durum “Kod yok” oldu. Uzun geçmiş not task-board-history.json dosyasına taşındı. main dalında PR 139 birleşmesinden sonraki 8 birleşme okundu. Bunların 5 tanesinin gereksinim bağı yoktur.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -84,7 +84,9 @@
    "G-146",
    "SA-3",
    "G-178"
-  ]
+  ],
+  "mergesRead": 8,
+  "mergesWithoutRequirement": 5
  },
  "statuses": [
   {
@@ -106,6 +108,23 @@
    "id": "unverified",
    "label": "Doğrulanmadı",
    "rule": "Denetim ve güncelleme bu kalemi okumadı. Bunun üç nedeni olabilir. Kalem SHOULD ya da MAY olabilir. Kalem P5 ya da sonraki bir fazda olabilir. Kalem denetimden sonra eklenmiş olabilir."
+  }
+ ],
+ "substatuses": [
+  {
+   "id": "no-code",
+   "label": "Kod yok",
+   "rule": "Panoda bu kalem için kod kanıtı yoktur. Kanıt bulunmayan Sürüyor kalemi bu alt durumu alır."
+  },
+  {
+   "id": "code-no-test",
+   "label": "Kod var, test eksik",
+   "rule": "Kodun bir kısmı vardır. Testi ya da işin bir parçası eksiktir. Örneğin panel ekranı henüz yoktur."
+  },
+  {
+   "id": "live-only",
+   "label": "Yalnız canlı deneme eksik",
+   "rule": "Kod ve test vardır. Yalnız canlı sunucuda ya da gerçek ortamda deneme eksiktir."
   }
  ],
  "levels": [
@@ -277,6 +296,7 @@
   "G-1": {
    "epic": "infra",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-2": {
@@ -287,6 +307,7 @@
   "G-3": {
    "epic": "infra",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-4": {
@@ -297,6 +318,7 @@
   "G-5": {
    "epic": "resilience",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-6": {
@@ -307,6 +329,7 @@
   "G-7": {
    "epic": "press-ext",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-8": {
@@ -317,11 +340,13 @@
   "G-9": {
    "epic": "billing",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-10": {
    "epic": "billing",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-11": {
@@ -358,6 +383,7 @@
   "G-13": {
    "epic": "identity",
    "status": "in-progress",
+   "substatus": "live-only",
    "level": "mvp"
   },
   "G-14": {
@@ -373,16 +399,19 @@
   "G-16": {
    "epic": "press-ext",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-17": {
    "epic": "press-ext",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-18": {
    "epic": "operator",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-19": {
@@ -478,11 +507,13 @@
   "G-37": {
    "epic": "resilience",
    "status": "in-progress",
+   "substatus": "live-only",
    "level": "mvp"
   },
   "G-38": {
    "epic": "tenant-config",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-39": {
@@ -504,21 +535,25 @@
   "G-40": {
    "epic": "security",
    "status": "in-progress",
+   "substatus": "live-only",
    "level": "mvp"
   },
   "G-41": {
    "epic": "tenant-config",
    "status": "in-progress",
+   "substatus": "live-only",
    "level": "mvp"
   },
   "G-42": {
    "epic": "tenant-config",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-43": {
    "epic": "identity",
    "status": "in-progress",
+   "substatus": "live-only",
    "level": "mvp"
   },
   "G-44": {
@@ -562,6 +597,7 @@
   "G-47": {
    "epic": "tenant-config",
    "status": "in-progress",
+   "substatus": "live-only",
    "level": "mvp"
   },
   "G-48": {
@@ -572,31 +608,37 @@
   "G-49": {
    "epic": "resilience",
    "status": "in-progress",
+   "substatus": "live-only",
    "level": "mvp"
   },
   "G-50": {
    "epic": "infra",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-51": {
    "epic": "tenant-config",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-52": {
    "epic": "compliance",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-53": {
    "epic": "tenant-config",
    "status": "in-progress",
+   "substatus": "live-only",
    "level": "mvp"
   },
   "G-54": {
    "epic": "infra",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-55": {
@@ -607,6 +649,7 @@
   "G-56": {
    "epic": "tenant-config",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-57": {
@@ -643,6 +686,7 @@
   "G-59": {
    "epic": "ai",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-60": {
@@ -697,11 +741,13 @@
   "G-63": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-64": {
    "epic": "access",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-65": {
@@ -712,31 +758,37 @@
   "G-66": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-67": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-68": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-69": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-70": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-71": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-72": {
@@ -747,26 +799,31 @@
   "G-73": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-74": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-75": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-76": {
    "epic": "identity",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-77": {
    "epic": "identity",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-78": {
@@ -788,11 +845,13 @@
   "G-79": {
    "epic": "identity",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-80": {
    "epic": "identity",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-81": {
@@ -813,21 +872,25 @@
   "G-82": {
    "epic": "ai",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-83": {
    "epic": "ai",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-84": {
    "epic": "ai",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-85": {
    "epic": "ai",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-86": {
@@ -848,21 +911,25 @@
   "G-87": {
    "epic": "ai",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-88": {
    "epic": "ai",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-89": {
    "epic": "ai",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-90": {
    "epic": "ai",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-91": {
@@ -878,11 +945,13 @@
   "G-93": {
    "epic": "shell",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-94": {
    "epic": "shell",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-95": {
@@ -898,16 +967,19 @@
   "G-97": {
    "epic": "shell",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-98": {
    "epic": "shell",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-99": {
    "epic": "shell",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-100": {
@@ -923,11 +995,13 @@
   "G-102": {
    "epic": "app-framework",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-103": {
    "epic": "app-framework",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-104": {
@@ -948,6 +1022,7 @@
   "G-105": {
    "epic": "app-framework",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-106": {
@@ -958,11 +1033,13 @@
   "G-107": {
    "epic": "app-framework",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-108": {
    "epic": "app-framework",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-109": {
@@ -973,16 +1050,19 @@
   "G-110": {
    "epic": "infra",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-111": {
    "epic": "delivery",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-112": {
    "epic": "security",
    "status": "in-progress",
+   "substatus": "live-only",
    "level": "mvp"
   },
   "G-113": {
@@ -993,16 +1073,19 @@
   "G-114": {
    "epic": "resilience",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-115": {
    "epic": "security",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "post-mvp"
   },
   "G-116": {
    "epic": "compliance",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "post-mvp"
   },
   "G-117": {
@@ -1013,11 +1096,13 @@
   "G-118": {
    "epic": "delivery",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-119": {
    "epic": "identity",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-120": {
@@ -1038,6 +1123,7 @@
   "G-121": {
    "epic": "access",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-122": {
@@ -1048,6 +1134,7 @@
   "G-123": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-124": {
@@ -1063,6 +1150,7 @@
   "G-126": {
    "epic": "delivery",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-127": {
@@ -1073,11 +1161,13 @@
   "G-128": {
    "epic": "delivery",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-129": {
    "epic": "ai",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "poc"
   },
   "G-130": {
@@ -1088,11 +1178,13 @@
   "G-131": {
    "epic": "shell",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-132": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-133": {
@@ -1153,26 +1245,31 @@
   "G-142": {
    "epic": "security",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-143": {
    "epic": "security",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-144": {
    "epic": "identity",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-145": {
    "epic": "security",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-146": {
    "epic": "security",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-147": {
@@ -1198,11 +1295,13 @@
   "G-149": {
    "epic": "resilience",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-150": {
    "epic": "panel-core",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-151": {
@@ -1213,6 +1312,7 @@
   "G-152": {
    "epic": "identity",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "G-153": {
@@ -1238,6 +1338,7 @@
   "SA-3": {
    "epic": "identity",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "SA-4": {
@@ -1298,6 +1399,7 @@
   "SA-15": {
    "epic": "ai",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "mvp"
   },
   "SA-16": {
@@ -1464,6 +1566,7 @@
   "G-156": {
    "epic": "ai",
    "status": "in-progress",
+   "substatus": "live-only",
    "level": "mvp"
   },
   "G-157": {
@@ -1485,51 +1588,61 @@
   "G-158": {
    "epic": "login-product",
    "status": "in-progress",
+   "substatus": "live-only",
    "level": "post-mvp"
   },
   "G-159": {
    "epic": "login-product",
    "status": "in-progress",
+   "substatus": "live-only",
    "level": "post-mvp"
   },
   "G-160": {
    "epic": "login-product",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "enterprise"
   },
   "G-161": {
    "epic": "login-product",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "post-mvp"
   },
   "G-162": {
    "epic": "login-product",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "post-mvp"
   },
   "G-163": {
    "epic": "login-product",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "post-mvp"
   },
   "G-164": {
    "epic": "login-product",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "post-mvp"
   },
   "G-165": {
    "epic": "login-product",
    "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "post-mvp"
   },
   "G-166": {
    "epic": "login-product",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "post-mvp"
   },
   "G-167": {
    "epic": "login-product",
    "status": "in-progress",
+   "substatus": "no-code",
    "level": "post-mvp"
   },
   "G-168": {
