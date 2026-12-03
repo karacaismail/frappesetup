@@ -19,7 +19,20 @@ const board: {
   statuses: { id: string; label: string }[];
   substatuses: { id: string; label: string; rule: string }[];
   levels: { id: string; label: string }[];
-  items: Record<string, { epic: string; status: string; substatus?: string; level: string; evidence?: { commit: string; release: Release } }>;
+  evidenceClasses: { id: string; label: string; rule: string }[];
+  liveCheckOrder: string[][];
+  items: Record<
+    string,
+    {
+      epic: string;
+      status: string;
+      substatus?: string;
+      level: string;
+      evidence?: { commit: string; release: Release };
+      evidenceClass?: string;
+      missingEvidence?: string;
+    }
+  >;
 } = fillBrandData(require('../src/data/task-board.json'), brand);
 const phaseList: { id: string; title: string }[] = fillBrandData(require('../src/data/phases.json'), brand);
 
@@ -1494,6 +1507,35 @@ test.describe('task board', () => {
     await expect(kaizen).toHaveText(
       `Son güncelleme ${board.update.mergesRead} birleşme okudu. Bunların ${board.update.mergesWithoutRequirement} tanesinin gereksinim bağı yoktur.`,
     );
+    await noHorizontalOverflow(page);
+  });
+
+  test('evidence classes and items with missing evidence are shown at 320 (AJA-6622)', async ({ page }) => {
+    // A done item carries an evidence class. An item that waits for evidence shows what is missing and its alpha order.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('gereksinimler/');
+    const classes = page.getByRole('region', { name: 'Tablo: Kanıt sınıfları (yatay kaydırılabilir)' });
+    await expect(classes).toBeVisible();
+    for (const c of board.evidenceClasses) {
+      const row = classes.locator('tbody tr').filter({ has: page.getByRole('rowheader', { name: c.label, exact: true }) });
+      await expect(row).toHaveCount(1);
+      await expect(row.locator('td').first()).toHaveText(c.rule);
+      const n = countWhere((r) => board.items[r.id].status === 'done' && board.items[r.id].evidenceClass === c.id);
+      await expect(row.locator('td').nth(1)).toHaveText(String(n));
+    }
+    const waiting = Object.entries(board.items).filter(([, it]) => it.status !== 'done' && it.missingEvidence);
+    await expect(page.getByTestId('task-board-missing-evidence')).toContainText(`${waiting.length} görevin kodu ve testi vardır`);
+    const region = page.getByRole('region', { name: 'Tablo: Eksik kanıtı yazılı görevler (yatay kaydırılabilir)' });
+    await expect(region.locator('tbody tr')).toHaveCount(waiting.length);
+    for (const [id, it] of waiting) {
+      const row = region.locator('tbody tr').filter({ has: page.getByRole('rowheader', { name: id, exact: true }) });
+      const label = board.evidenceClasses.find((c) => c.id === it.evidenceClass)!.label;
+      const order = board.liveCheckOrder.findIndex((step) => step.includes(id)) + 1;
+      await expect(row.locator('td')).toHaveText([label, it.missingEvidence!, String(order)]);
+    }
+    // Rows follow the alpha order: G-112 is first and G-156 is last.
+    await expect(region.locator('tbody th').first()).toHaveText('G-112');
+    await expect(region.locator('tbody th').last()).toHaveText('G-156');
     await noHorizontalOverflow(page);
   });
 
