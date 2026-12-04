@@ -492,6 +492,30 @@ test.describe('content consistency', () => {
     expect.soft(d).toContain('G-112');
   });
 
+  test('G-47 records the daily outbound email quota on the Site Plan field (AJA-6418)', () => {
+    // The Business Owner set the quota on Wednesday 2 December 2026 (AJA-6411). The quota lives on the Site Plan field (AJA-6406).
+    const r = reqs.find((x) => x.id === 'G-47')!;
+    expect.soft(r.title).toContain('Giden e-posta');
+    expect.soft(r.detail).not.toContain('App Plan features');
+    for (const part of [
+      'Başlangıç planı günde 500 e-posta gönderir',
+      'Büyüme planı günde 2.000 e-posta gönderir',
+      'Kurumsal planda sayı yazılmaz. Sayı teklifte belirlenir',
+      'Her alıcı bir e-posta sayılır', 'Sayaç her gün sıfırlanır', 'Kota dolunca o günün gönderimi durur',
+      '`Site Plan` kaydındaki `ptr_outbound_email_daily` alanındadır', '`press_tr/plans.py`',
+      'toplu tanıtım e-postası için değildir', 'kötüye kullanımı önlemektir', '4 kat',
+      'pazar araştırmasına dayanmaz', 'Business Owner', '2 Aralık 2026 Çarşamba', 'AJA-6406',
+    ]) {
+      expect.soft(r.detail, part).toContain(part);
+    }
+    // Plan prices do not change with this decision; the documentation page names the same field.
+    const page = docs.find((d) => d.slug === 'rail-2-yapilandirma')!.text;
+    expect.soft(page).not.toContain('App Plan özelliklerine');
+    for (const part of ['ptr_outbound_email_daily', '500', '2.000', 'Her alıcı bir e-posta sayılır']) {
+      expect.soft(page, part).toContain(part);
+    }
+  });
+
   test('G-166 and K-61 record the price decision; the old K-61 note stays (AJA-5814)', () => {
     // Fiyat Business Owner kararıdır. Karar 2 Aralık 2026 Çarşamba günü kayda girdi.
     const r = reqs.find((x) => x.id === 'G-166')!;
