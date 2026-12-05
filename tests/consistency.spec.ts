@@ -437,11 +437,14 @@ test.describe('content consistency', () => {
     expect(hits.length, 'G-178 metninde yasak ad').toBe(0);
   });
 
-  test('G-179 account management is the last requirement and a post-MVP item with the re-login rule (AJA-5814)', () => {
+  test('G-179 account management follows G-178 and is a post-MVP item with the re-login rule (AJA-5814)', () => {
     // The project owner decided account management and the re-login rule on 2 December 2026.
+    // AJA-6148: the platform domain front pages took G-180 and the corecore.app site took G-181, after G-179.
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
-    const r = reqs.at(-1)!;
-    expect(r.id).toBe('G-179');
+    const at = reqs.findIndex((x) => x.id === 'G-179');
+    const r = reqs[at];
+    expect(reqs[at - 1].id).toBe('G-178');
+    expect(reqs.slice(at + 1).map((x) => x.id)).toEqual(['G-180', 'G-181']);
     expect.soft(r.phase).toBe('P7');
     expect.soft(r.priority).toBe('MUST');
     expect.soft(r.rail).toBe('R4 Keycloak');
@@ -473,6 +476,29 @@ test.describe('content consistency', () => {
     const g179 = reqs.find((x) => x.id === 'G-179')!.detail;
     expect.soft(g179).toContain('0024');
     expect.soft(g179).not.toContain('Not henüz birleşmedi.');
+  });
+
+  test('G-180 platform domain front pages and G-181 corecore.app site close the list (AJA-6148)', () => {
+    // The project owner set the domain names on Monday 30 November 2026. main gave the G-179 id to another item.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const raw: Req[] = JSON.parse(read('src/data/requirements.json'));
+    const dev = reqs.find((x) => x.id === 'G-180')!;
+    const app = reqs.at(-1)!;
+    expect(app.id).toBe('G-181');
+    expect.soft(raw.find((x) => x.id === 'G-180')!.title).toContain('{{BRAND_DOMAIN}}');
+    expect.soft(raw.find((x) => x.id === 'G-181')!.detail).toContain('{{BRAND_DOMAIN}}');
+    expect.soft(dev.title).toContain(brand.BRAND_DOMAIN);
+    expect.soft(app.title).toContain('corecore.app');
+    expect.soft(dev.detail).toContain('G-181 kaydındadır');
+    expect.soft(dev.phase).toBe('P1');
+    expect.soft(app.phase).toBe('P2');
+    expect.soft(board.items['G-180']).toEqual({ epic: 'help', status: 'not-started', level: 'mvp' });
+    expect.soft(board.items['G-181']).toEqual({ epic: 'help', status: 'unverified', level: 'enterprise' });
+    expect.soft(board.levels.find((l) => l.id === 'enterprise')!.ids).toContain('G-181');
+    expect.soft(board.audit.addedAfter).toEqual(expect.arrayContaining(['G-180', 'G-181']));
+    expect.soft(board.update.reviewed).toContain('G-180');
+    // main moved the long update note to the history file (AJA-6330).
+    expect.soft(boardHistory()).toContain('G-180 ve G-181 de yeni gereksinimlerdir');
   });
 
   test('G-118 records MIT as the default licence with the legal exception list (AJA-5814)', () => {

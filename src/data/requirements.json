@@ -2228,5 +2228,25 @@
   "phase": "P7",
   "source": "develop",
   "owner": "Platform ekibi"
+ },
+ {
+  "id": "G-180",
+  "title": "{{BRAND_DOMAIN}} ürün ve teknik sitesinin ön sayfaları",
+  "detail": "{{BRAND_DOMAIN}} ürünün ve teknik sitenin adresidir. Bu adresin ön sayfaları MVP'de çıkar. Müşteriye dönük tanıtım sayfaları bu gereksinimde yoktur. Onlar G-181 kaydındadır. Ön sayfalar yedi tanedir. 1. Ana sayfa: ürünü kısaca anlatır ve \"Giriş yap\" bağlantısını taşır. 2. Giriş: kullanıcıyı kendi çalışma alanının adresine gönderir. Kiracı adresleri `<kiracı>.app.` biçimindedir (G-75). 3. Belgeler: kullanım belgelerini taşır. Paneldeki yardım bağlantıları buraya gider (G-137). 4. Destek: destek kanalını yazar. Hesap silme ve hesap kurtarma bağlantılarını taşır (G-137). 5. Yasal metinler: aydınlatma metni, gizlilik, çerez ve kullanım koşulları sayfalarıdır (G-116). Çerez sayfası çerez yazılmadığını söyler. 6. Güvenlik: güvenlik açığı bildirme yolunu yazar ve `security.txt` dosyasını taşır (G-115). 7. Hata sayfası: bulunamayan adreste kullanıcıya yol gösterir. Sitede `robots.txt` ve `sitemap.xml` dosyaları da bulunur. MVP'de fiyat sayfası ve deneme başlatma sayfası yoktur. Bu sayfalar ödeme katmanıyla gelir. Durum, API başvuru ve sürüm notları sayfaları MVP sonrasıdır. Sayfalar oturum çerezi yazmaz. Hiçbir servis `Domain=<BRAND_DOMAIN>` çerezi yazmaz. Sayfalarda üçüncü taraf izleme kodu çalışmaz. Pazarlama ölçümü MVP sonrasıdır (G-134). Sayfalar Türkçedir. Metinler çeviri altyapısına uygundur. Sayfalar 320 pikselden başlar. Metin en az 14 CSS pikseldir. Site WCAG 2.2 AA kurallarına uyar. Görünen uygulama adı `APP_NAME` ayarından gelir. Sayfaya sabit ad yazılmaz. Yasal metinleri hukukçu onaylar. Ajan onaylı metin yerine uydurma metin yazmaz. Onay gelene kadar her yasal sayfa \"taslak\" notu taşır. Ön sayfalar çalışınca temel ad `<BRAND_DOMAIN>` ilk kiracının paneline yönlenmeyi bırakır. Kabul: yedi sayfanın hepsi açılır. Sayfalar çerez yazmaz. Sayfalarda üçüncü taraf isteği yoktur. Yasal sayfalar \"taslak\" notu taşır. Fiyat ve deneme sayfası yoktur. Sayfa 320 pikselde yatay taşmaz.",
+  "rail": "R3 Frontend",
+  "priority": "MUST",
+  "phase": "P1",
+  "source": "develop",
+  "owner": "Frontend ekibi; hukuk (yasal metinler)"
+ },
+ {
+  "id": "G-181",
+  "title": "corecore.app müşteriye dönük tanıtım sitesi",
+  "detail": "corecore.app müşteriye dönük tanıtım sitesinin adresidir. Tanıtım sayfalarının tamamı bu adreste durur. Bu site MVP işi değildir. Düzeyi kurumsal düzeydir (enterprise). Takım bu site için şimdi geliştirme işi açmaz. Bu kayıt yalnız gereksinimi tutar. Site ürünün değer önerilerini anlatır. Site yalnız var olan yeteneği anlatır. Yapılmamış özellik \"yakında\" diye ayrı gösterilir. Fiyat kararı kapanmadan sitede fiyat yazmaz. Site oturum çerezi yazmaz. Ölçüm satıcısına istek rıza olmadan gitmez (G-134). Site sitenin arayüz kurallarına uyar. Örneğin metin en az 14 CSS piksel olur ve sayfa 320 pikselde taşmaz. Görünen uygulama adı `APP_NAME` ayarından gelir. {{BRAND_DOMAIN}} ön sayfaları ayrıdır (G-180). Kimlik ürününün tanıtım sayfası da ayrıdır (G-165). Alan adı satın alma ve DNS kaydı insan işidir. Ajanlar bu işleri yapmaz. Kabul: sitedeki her değer önerisi bir gereksinime bağlıdır. Site geliştirme işi, ürün sahibi kapsamı onaylayana kadar açılmaz.",
+  "rail": "R3 Frontend",
+  "priority": "MAY",
+  "phase": "P2",
+  "source": "develop",
+  "owner": "Frontend ekibi; ürün sahibi (kapsam ve metin onayı)"
  }
 ]
