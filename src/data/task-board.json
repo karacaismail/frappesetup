@@ -1,1830 +1,1834 @@
 {
- "audit": {
-  "date": "2026-11-23",
-  "commit": "36afb874",
-  "release": {
-   "pr": 18,
-   "commit": "1d3e6344"
-  },
-  "note": "MVP durum denetimi. Denetim P0 ile P4 arasındaki MUST kalemlerini okudu. Bitti kalemleri yalnız yerel yığında testle geçti. G-155 ile G-167 arasındaki kalemler denetimden sonra eklendi.",
-  "addedAfter": [
-   "G-155",
-   "G-156",
-   "G-157",
-   "G-158",
-   "G-159",
-   "G-160",
-   "G-161",
-   "G-162",
-   "G-163",
-   "G-164",
-   "G-165",
-   "G-166",
-   "G-167",
-   "G-168",
-   "G-169",
-   "G-170",
-   "G-171",
-   "G-172",
-   "G-173",
-   "G-174",
-   "G-175",
-   "G-176",
-   "G-177",
-   "G-178",
-   "G-179"
-  ]
- },
- "update": {
-  "date": "2026-12-03",
-  "commit": "c64d4758",
-  "release": {
-   "pr": 63,
-   "commit": "80189d0f"
-  },
-  "note": "3 Aralık 2026 Perşembe günü G-146 kalemi okundu (AJA-7048). Kod kanıtı atonota/corecore deposunun f542be8e main ucundadır. Testler test_safe_fetch.py, test_frappe_egress.py ve test_pdf_renderer.py dosyalarıdır. Özel adres, yönlendirme zinciri ve DNS yeniden bağlama testleri geçti. 34 koruma testi ile 6 PDF testi yerelde geçti. PDF işleyici canlıya eş ortamda denenmedi. Uygulama sunucusunun çıkış izin listesi yoktur. G-146 Sürüyor kalır.",
-  "reviewed": [
-   "G-155",
-   "G-156",
-   "G-157",
-   "G-158",
-   "G-159",
-   "G-160",
-   "G-161",
-   "G-162",
-   "G-163",
-   "G-164",
-   "G-165",
-   "G-166",
-   "G-167",
-   "G-36",
-   "G-51",
-   "G-54",
-   "G-72",
-   "G-91",
-   "G-92",
-   "G-99",
-   "G-100",
-   "G-118",
-   "G-140",
-   "G-153",
-   "SA-39",
-   "G-168",
-   "G-169",
-   "G-170",
-   "G-138",
-   "G-9",
-   "G-10",
-   "G-17",
-   "G-18",
-   "G-37",
-   "G-39",
-   "G-42",
-   "G-97",
-   "G-146",
-   "SA-3",
-   "G-178"
-  ],
-  "mergesRead": 1,
-  "mergesWithoutRequirement": 1
- },
- "statuses": [
-  {
-   "id": "done",
-   "label": "Bitti",
-   "rule": "Her Bitti kalemi bir kanıt sınıfı taşır. Kanıt sınıfı “kod” ise commit, test dosyası ve yerel yığında geçen test yeter. Kanıt sınıfı “ayar” ya da “dagitim” ise canlıya eş ortam denemesi de gerekir. Bu kalem canlı deneme borcunu liveCheck alanında taşır."
-  },
-  {
-   "id": "in-progress",
-   "label": "Sürüyor",
-   "rule": "İşin bir kısmının kodu var. Kodu olup testi olmayan iş de burada kalır. Canlıya eş ortam denemesi eksik olan “ayar” ve “dagitim” kalemi de burada kalır. Alpha ortamındaki canlı denemesi düşen kalem buraya döner."
-  },
-  {
-   "id": "not-started",
-   "label": "Başlamadı",
-   "rule": "Denetim ve güncelleme depoda bu işin kodunu bulamadı."
-  },
-  {
-   "id": "unverified",
-   "label": "Doğrulanmadı",
-   "rule": "Denetim ve güncelleme bu kalemi okumadı. Bunun üç nedeni olabilir. Kalem SHOULD ya da MAY olabilir. Kalem P5 ya da sonraki bir fazda olabilir. Kalem denetimden sonra eklenmiş olabilir."
-  }
- ],
- "substatuses": [
-  {
-   "id": "no-code",
-   "label": "Kod yok",
-   "rule": "Panoda bu kalem için kod kanıtı yoktur. Kanıt bulunmayan Sürüyor kalemi bu alt durumu alır."
-  },
-  {
-   "id": "code-no-test",
-   "label": "Kod var, test eksik",
-   "rule": "Kodun bir kısmı vardır. Testi ya da işin bir parçası eksiktir. Örneğin panel ekranı henüz yoktur. Canlıya eş ortam denemesi eksik olan kalem de bu alt durumu alır."
-  },
-  {
-   "id": "live-only",
-   "label": "Yalnız canlı deneme eksik",
-   "rule": "Kod ve test vardır. Yalnız canlı sunucuda ya da gerçek ortamda deneme eksiktir. MVP kalemi bu alt durumu alpha ortamı kurulana kadar almaz. Alpha ortamındaki canlı denemesi düşen kalem bu alt durumu alır."
-  }
- ],
- "evidenceClasses": [
-  {
-   "id": "kod",
-   "label": "Kod",
-   "rule": "Ekran, API ucu ve yetki kuralı bu sınıftadır. Bitti için commit, test dosyası ve yerel yığında geçen test gerekir."
-  },
-  {
-   "id": "ayar",
-   "label": "Ayar",
-   "rule": "Frappe ayarı, parola politikası ve site_config bu sınıftadır. Bitti için commit, test dosyası ve canlıya eş ortamda geçen otomatik deneme gerekir. Kalem canlı deneme borcu taşır."
-  },
-  {
-   "id": "dagitim",
-   "label": "Dağıtım",
-   "rule": "Yedek, sır, e-posta, oturum çerezi ve sunucu aracı bu sınıftadır. Bitti için commit, test dosyası, canlıya eş ortamda geçen otomatik deneme ve hazır canlı deneme betiği gerekir. Kalem canlı deneme borcu taşır."
-  }
- ],
- "liveCheckOrder": [
-  [
-   "G-112"
-  ],
-  [
-   "G-49"
-  ],
-  [
-   "G-37"
-  ],
-  [
-   "G-40",
-   "G-41",
-   "G-43",
-   "G-53"
-  ],
-  [
-   "G-13"
-  ],
-  [
-   "G-47"
-  ],
-  [
-   "G-156"
-  ]
- ],
- "levels": [
-  {
-   "id": "poc",
-   "label": "PoC",
-   "rule": "Başlığında \"prototip\" geçen P1 kalemleri PoC olur. Bu kalemler beta ortamı denemesidir.",
-   "ids": [
-    "G-129",
-    "SA-40"
-   ]
-  },
-  {
-   "id": "mvp",
-   "label": "MVP",
-   "rule": "P0, P1, P3 ve P4 kalemleri MVP olur. MVP ilk kullanılabilir sürümdür.",
-   "phases": [
-    "P0",
-    "P1",
-    "P3",
-    "P4"
-   ]
-  },
-  {
-   "id": "post-mvp",
-   "label": "MVP sonrası",
-   "rule": "P2 ve P7 kalemleri MVP sonrası olur. MVP kararına göre ödeme katmanı MVP'ye girmez. K-61 kararına göre {{PRODUCT_NAME}} MVP sonrasıdır. P4'teki kendi kendine deneme ve etkinleştirme kalemleri de MVP sonrasıdır.",
-   "phases": [
-    "P2",
-    "P7"
-   ],
-   "ids": [
-    "G-29",
-    "G-30",
-    "G-31",
-    "G-95",
-    "SA-16"
-   ]
-  },
-  {
-   "id": "scale",
-   "label": "Ölçek",
-   "rule": "P5 ve P6 kalemleri ölçek düzeyidir. Bu kalemler yeni uygulamaları ve operasyon düzlemini kurar.",
-   "phases": [
-    "P5",
-    "P6"
-   ]
-  },
-  {
-   "id": "enterprise",
-   "label": "Kurumsal",
-   "rule": "Kurumsal müşteriye özgü kalemler kurumsal düzeyidir. Örnekler izolasyon kademeleri, zorunlu kurumsal giriş, iki katmanlı operatör yetkisi ve çift onaydır.",
-   "ids": [
-    "G-147",
-    "G-160",
-    "SA-25",
-    "SA-26"
-   ]
-  }
- ],
- "epics": [
-  {
-   "id": "infra",
-   "title": "Altyapı ve sürüm sabitleme",
-   "goal": "Sunucular, ortamlar, veritabanı ve sürüm kuralları kurulur."
-  },
-  {
-   "id": "resilience",
-   "title": "Yedek, izleme ve geri dönüş",
-   "goal": "Veri yedeklenir, sistem izlenir ve hata anında geri dönülür."
-  },
-  {
-   "id": "security",
-   "title": "Güvenlik ve sırlar",
-   "goal": "Saldırı yüzeyi daralır, sırlar korunur ve güvenlik yamaları izlenir."
-  },
-  {
-   "id": "delivery",
-   "title": "Yayın hattı ve kaynak kaydı",
-   "goal": "Kod test edilip yayına çıkar ve her iddianın kaynağı kayıtlı olur."
-  },
-  {
-   "id": "identity",
-   "title": "Kimlik ve oturum",
-   "goal": "Kullanıcı Keycloak ile girer ve oturum her yüzeyde aynı kişiye bağlanır."
-  },
-  {
-   "id": "press-ext",
-   "title": "Press uzantısı",
-   "goal": "press_tr uygulaması Press'i Türkiye ve platform kurallarına uyarlar."
-  },
-  {
-   "id": "tenant-config",
-   "title": "Kiracı site yapılandırması",
-   "goal": "Her kiracı site aynı güvenli ve Türkçe ayarlarla açılır."
-  },
-  {
-   "id": "access",
-   "title": "Yetki ve denetim izi",
-   "goal": "Kayıt, alan ve rol yetkisi her yüzeyde aynı sonucu verir ve iz bırakır."
-  },
-  {
-   "id": "panel-core",
-   "title": "Panel temeli ve meta arayüz",
-   "goal": "Panel liste ve formları sunucu meta verisinden üretir."
-  },
-  {
-   "id": "shell",
-   "title": "Kabuk ekranları ve paylaşım",
-   "goal": "Menü, arama, ayarlar, kullanıcı ekranları ve paylaşım bağlantıları çalışır."
-  },
-  {
-   "id": "help",
-   "title": "Yardım, tur ve keşif",
-   "goal": "Kullanıcı ekrandan çıkmadan yardım alır ve ilk ziyarette yol gösterilir."
-  },
-  {
-   "id": "ai",
-   "title": "AI ajan katmanı",
-   "goal": "AI kullanıcının yetkisiyle çalışır, her yazmada onay ister ve iz bırakır."
-  },
-  {
-   "id": "billing",
-   "title": "Ödeme ve abonelik",
-   "goal": "Müşteri TRY ile öder, abonelik ve tahsilat durumu tek akışta izlenir."
-  },
-  {
-   "id": "finance-ops",
-   "title": "Finans çekirdeği ve e-belge",
-   "goal": "Operasyon sitesi faturayı, e-belgeyi ve mutabakatı yürütür."
-  },
-  {
-   "id": "compliance",
-   "title": "KVKK ve hukuk",
-   "goal": "Rıza, saklama, silme ve yasal yükümlülükler kayda bağlanır."
-  },
-  {
-   "id": "measurement",
-   "title": "Ölçüm ve kampanya",
-   "goal": "Pazarlama ölçümü yalnız rıza varsa çalışır."
-  },
-  {
-   "id": "app-framework",
-   "title": "Uygulama çerçevesi ve HRMS TR",
-   "goal": "İlk uygulama ortak sözleşmelerle kurulur ve etkinleştirilir."
-  },
-  {
-   "id": "more-apps",
-   "title": "CRM, Webshop ve ölçek",
-   "goal": "Yeni uygulamalar aynı kontrol listesiyle yayına çıkar."
-  },
-  {
-   "id": "operator",
-   "title": "Operatör yetkisi ve iş zekâsı",
-   "goal": "Operatör işleri ayrı yetkiyle, çift onayla ve denetimle yapılır."
-  },
-  {
-   "id": "support",
-   "title": "Destek oturumu ve Helpdesk",
-   "goal": "Destek ekibi müşterinin rızasıyla ve sınırlı kapsamla yardım eder."
-  },
-  {
-   "id": "login-product",
-   "title": "{{PRODUCT_NAME}} ürünü",
-   "goal": "Giriş ekranı ayrı ve ücretli bir ürün olarak yayına çıkar."
-  }
- ],
- "items": {
-  "G-1": {
-   "epic": "infra",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-2": {
-   "epic": "infra",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-3": {
-   "epic": "infra",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-4": {
-   "epic": "infra",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-5": {
-   "epic": "resilience",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-6": {
-   "epic": "infra",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-7": {
-   "epic": "press-ext",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-8": {
-   "epic": "press-ext",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-9": {
-   "epic": "billing",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-10": {
-   "epic": "billing",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-11": {
-   "epic": "press-ext",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "2c21c9f5",
-    "release": {
-     "pr": 42,
-     "commit": "34dbdaeb"
-    },
-    "tests": [
-     "metafrappe/backend:apps/press_tr/tests/test_press_access.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-12": {
-   "epic": "identity",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
+  "audit": {
+    "date": "2026-11-23",
     "commit": "36afb874",
     "release": {
-     "pr": 18,
-     "commit": "1d3e6344"
+      "pr": 18,
+      "commit": "1d3e6344"
     },
-    "tests": [
-     "metafrappe/backend:apps/press_tr/tests/test_auth_http.py",
-     "metafrappe/backend:apps/press_tr/tests/test_authorization_code.py"
+    "note": "MVP durum denetimi. Denetim P0 ile P4 aras\u0131ndaki MUST kalemlerini okudu. Bitti kalemleri yaln\u0131z yerel y\u0131\u011f\u0131nda testle ge\u00e7ti. G-155 ile G-167 aras\u0131ndaki kalemler denetimden sonra eklendi.",
+    "addedAfter": [
+      "G-155",
+      "G-156",
+      "G-157",
+      "G-158",
+      "G-159",
+      "G-160",
+      "G-161",
+      "G-162",
+      "G-163",
+      "G-164",
+      "G-165",
+      "G-166",
+      "G-167",
+      "G-168",
+      "G-169",
+      "G-170",
+      "G-171",
+      "G-172",
+      "G-173",
+      "G-174",
+      "G-175",
+      "G-176",
+      "G-177",
+      "G-178",
+      "G-179"
     ]
-   },
-   "evidenceClass": "kod"
   },
-  "G-13": {
-   "epic": "identity",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp",
-   "evidenceClass": "dagitim",
-   "missingEvidence": "Canlıya eş ortamda TLS’li alan adında çerez ve anlık olay testi eksiktir."
-  },
-  "G-14": {
-   "epic": "delivery",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-15": {
-   "epic": "press-ext",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-16": {
-   "epic": "press-ext",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-17": {
-   "epic": "press-ext",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-18": {
-   "epic": "operator",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-19": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-20": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-21": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-22": {
-   "epic": "finance-ops",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-23": {
-   "epic": "compliance",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-24": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-25": {
-   "epic": "billing",
-   "status": "unverified",
-   "level": "post-mvp"
-  },
-  "G-26": {
-   "epic": "press-ext",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-27": {
-   "epic": "ai",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-28": {
-   "epic": "ai",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-29": {
-   "epic": "app-framework",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-30": {
-   "epic": "app-framework",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-31": {
-   "epic": "app-framework",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-32": {
-   "epic": "more-apps",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "G-33": {
-   "epic": "more-apps",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "G-34": {
-   "epic": "billing",
-   "status": "unverified",
-   "level": "post-mvp"
-  },
-  "G-35": {
-   "epic": "app-framework",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-36": {
-   "epic": "resilience",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-37": {
-   "epic": "resilience",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp",
-   "evidenceClass": "dagitim",
-   "missingEvidence": "Canlıya eş ortamda yedek alma ve geri yükleme testi eksiktir."
-  },
-  "G-38": {
-   "epic": "tenant-config",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-39": {
-   "epic": "tenant-config",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "53c0f436",
+  "update": {
+    "date": "2026-12-03",
+    "commit": "c64d4758",
     "release": {
-     "pr": 9,
-     "commit": "0170991a"
+      "pr": 63,
+      "commit": "80189d0f"
     },
-    "tests": [
-     "apps/press_tr/tests/test_site_config_keys.py"
+    "note": "3 Aral\u0131k 2026 Per\u015fembe g\u00fcn\u00fc G-146 kalemi okundu (AJA-7048). Kod kan\u0131t\u0131 atonota/corecore deposunun f542be8e main ucundad\u0131r. Testler test_safe_fetch.py, test_frappe_egress.py ve test_pdf_renderer.py dosyalar\u0131d\u0131r. \u00d6zel adres, y\u00f6nlendirme zinciri ve DNS yeniden ba\u011flama testleri ge\u00e7ti. 34 koruma testi ile 6 PDF testi yerelde ge\u00e7ti. PDF i\u015fleyici canl\u0131ya e\u015f ortamda denenmedi. Uygulama sunucusunun \u00e7\u0131k\u0131\u015f izin listesi yoktur. G-146 S\u00fcr\u00fcyor kal\u0131r.",
+    "reviewed": [
+      "G-155",
+      "G-156",
+      "G-157",
+      "G-158",
+      "G-159",
+      "G-160",
+      "G-161",
+      "G-162",
+      "G-163",
+      "G-164",
+      "G-165",
+      "G-166",
+      "G-167",
+      "G-36",
+      "G-51",
+      "G-54",
+      "G-72",
+      "G-91",
+      "G-92",
+      "G-99",
+      "G-100",
+      "G-118",
+      "G-140",
+      "G-153",
+      "SA-39",
+      "G-168",
+      "G-169",
+      "G-170",
+      "G-138",
+      "G-9",
+      "G-10",
+      "G-17",
+      "G-18",
+      "G-37",
+      "G-39",
+      "G-42",
+      "G-97",
+      "G-146",
+      "SA-3",
+      "G-178"
     ],
-    "repo": "atonota/corecore"
-   },
-   "evidenceClass": "kod"
+    "mergesRead": 1,
+    "mergesWithoutRequirement": 1
   },
-  "G-40": {
-   "epic": "security",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp",
-   "evidenceClass": "ayar",
-   "missingEvidence": "Gerçek Frappe sitesi isteyen testler canlıya eş ortamda koşmadı."
-  },
-  "G-41": {
-   "epic": "tenant-config",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp",
-   "evidenceClass": "ayar",
-   "missingEvidence": "Gerçek Frappe sitesi isteyen testler canlıya eş ortamda koşmadı."
-  },
-  "G-42": {
-   "epic": "tenant-config",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-43": {
-   "epic": "identity",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp",
-   "evidenceClass": "ayar",
-   "missingEvidence": "Gerçek girişle yapılan otomatik deneme eksiktir."
-  },
-  "G-44": {
-   "epic": "identity",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "36afb874",
-    "release": {
-     "pr": 18,
-     "commit": "1d3e6344"
+  "statuses": [
+    {
+      "id": "done",
+      "label": "Bitti",
+      "rule": "Her Bitti kalemi bir kan\u0131t s\u0131n\u0131f\u0131 ta\u015f\u0131r. Kan\u0131t s\u0131n\u0131f\u0131 \u201ckod\u201d ise commit, test dosyas\u0131 ve yerel y\u0131\u011f\u0131nda ge\u00e7en test yeter. Kan\u0131t s\u0131n\u0131f\u0131 \u201cayar\u201d ya da \u201cdagitim\u201d ise canl\u0131ya e\u015f ortam denemesi de gerekir. Bu kalem canl\u0131 deneme borcunu liveCheck alan\u0131nda ta\u015f\u0131r."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_login_policy.py",
-     "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_provider_setup.py",
-     "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_sign_in.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-45": {
-   "epic": "identity",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "36afb874",
-    "release": {
-     "pr": 18,
-     "commit": "1d3e6344"
+    {
+      "id": "in-progress",
+      "label": "S\u00fcr\u00fcyor",
+      "rule": "\u0130\u015fin bir k\u0131sm\u0131n\u0131n kodu var. Kodu olup testi olmayan i\u015f de burada kal\u0131r. Canl\u0131ya e\u015f ortam denemesi eksik olan \u201cayar\u201d ve \u201cdagitim\u201d kalemi de burada kal\u0131r. Alpha ortam\u0131ndaki canl\u0131 denemesi d\u00fc\u015fen kalem buraya d\u00f6ner."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/shell/test_panel_template.py",
-     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_http_contract.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-46": {
-   "epic": "security",
-   "status": "unverified",
-   "level": "post-mvp"
-  },
-  "G-47": {
-   "epic": "tenant-config",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp",
-   "evidenceClass": "dagitim",
-   "missingEvidence": "SMTP yakalayıcıyla gönderim testi eksiktir."
-  },
-  "G-48": {
-   "epic": "tenant-config",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-49": {
-   "epic": "resilience",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp",
-   "evidenceClass": "dagitim",
-   "missingEvidence": "Şifreli yedeğin canlıya eş ortamda açılma testi eksiktir."
-  },
-  "G-50": {
-   "epic": "infra",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-51": {
-   "epic": "tenant-config",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-52": {
-   "epic": "compliance",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-53": {
-   "epic": "tenant-config",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp",
-   "evidenceClass": "ayar",
-   "missingEvidence": "Gerçek girişle masaüstü erişim testi eksiktir."
-  },
-  "G-54": {
-   "epic": "infra",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-55": {
-   "epic": "infra",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-56": {
-   "epic": "tenant-config",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-57": {
-   "epic": "identity",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "36afb874",
-    "release": {
-     "pr": 18,
-     "commit": "1d3e6344"
+    {
+      "id": "not-started",
+      "label": "Ba\u015flamad\u0131",
+      "rule": "Denetim ve g\u00fcncelleme depoda bu i\u015fin kodunu bulamad\u0131."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_provisioning.py",
-     "metafrappe/backend:identity/identity_sync/tests/test_mapping.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-58": {
-   "epic": "identity",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "36afb874",
-    "release": {
-     "pr": 18,
-     "commit": "1d3e6344"
+    {
+      "id": "unverified",
+      "label": "Do\u011frulanmad\u0131",
+      "rule": "Denetim ve g\u00fcncelleme bu kalemi okumad\u0131. Bunun \u00fc\u00e7 nedeni olabilir. Kalem SHOULD ya da MAY olabilir. Kalem P5 ya da sonraki bir fazda olabilir. Kalem denetimden sonra eklenmi\u015f olabilir."
+    }
+  ],
+  "substatuses": [
+    {
+      "id": "no-code",
+      "label": "Kod yok",
+      "rule": "Panoda bu kalem i\u00e7in kod kan\u0131t\u0131 yoktur. Kan\u0131t bulunmayan S\u00fcr\u00fcyor kalemi bu alt durumu al\u0131r."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_sign_out.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-59": {
-   "epic": "ai",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-60": {
-   "epic": "access",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "36afb874",
-    "release": {
-     "pr": 18,
-     "commit": "1d3e6344"
+    {
+      "id": "code-no-test",
+      "label": "Kod var, test eksik",
+      "rule": "Kodun bir k\u0131sm\u0131 vard\u0131r. Testi ya da i\u015fin bir par\u00e7as\u0131 eksiktir. \u00d6rne\u011fin panel ekran\u0131 hen\u00fcz yoktur. Canl\u0131ya e\u015f ortam denemesi eksik olan kalem de bu alt durumu al\u0131r."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_record_rule.py",
-     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_hierarchy.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-61": {
-   "epic": "access",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "36afb874",
-    "release": {
-     "pr": 18,
-     "commit": "1d3e6344"
+    {
+      "id": "live-only",
+      "label": "Yaln\u0131z canl\u0131 deneme eksik",
+      "rule": "Kod ve test vard\u0131r. Yaln\u0131z canl\u0131 sunucuda ya da ger\u00e7ek ortamda deneme eksiktir. MVP kalemi bu alt durumu alpha ortam\u0131 kurulana kadar almaz. Alpha ortam\u0131ndaki canl\u0131 denemesi d\u00fc\u015fen kalem bu alt durumu al\u0131r."
+    }
+  ],
+  "evidenceClasses": [
+    {
+      "id": "kod",
+      "label": "Kod",
+      "rule": "Ekran, API ucu ve yetki kural\u0131 bu s\u0131n\u0131ftad\u0131r. Bitti i\u00e7in commit, test dosyas\u0131 ve yerel y\u0131\u011f\u0131nda ge\u00e7en test gerekir."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_field_level.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-62": {
-   "epic": "access",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "6213b596",
-    "release": {
-     "pr": 57,
-     "commit": "d5ec6fe5"
+    {
+      "id": "ayar",
+      "label": "Ayar",
+      "rule": "Frappe ayar\u0131, parola politikas\u0131 ve site_config bu s\u0131n\u0131ftad\u0131r. Bitti i\u00e7in commit, test dosyas\u0131 ve canl\u0131ya e\u015f ortamda ge\u00e7en otomatik deneme gerekir. Kalem canl\u0131 deneme borcu ta\u015f\u0131r."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_tenant_admin.py",
-     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_permission_log.py",
-     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_endpoints.py",
-     "metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py"
+    {
+      "id": "dagitim",
+      "label": "Da\u011f\u0131t\u0131m",
+      "rule": "Yedek, s\u0131r, e-posta, oturum \u00e7erezi ve sunucu arac\u0131 bu s\u0131n\u0131ftad\u0131r. Bitti i\u00e7in commit, test dosyas\u0131, canl\u0131ya e\u015f ortamda ge\u00e7en otomatik deneme ve haz\u0131r canl\u0131 deneme beti\u011fi gerekir. Kalem canl\u0131 deneme borcu ta\u015f\u0131r."
+    }
+  ],
+  "liveCheckOrder": [
+    [
+      "G-112"
+    ],
+    [
+      "G-49"
+    ],
+    [
+      "G-37"
+    ],
+    [
+      "G-40",
+      "G-41",
+      "G-43",
+      "G-53"
+    ],
+    [
+      "G-13"
+    ],
+    [
+      "G-47"
+    ],
+    [
+      "G-156"
     ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-63": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-64": {
-   "epic": "access",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-65": {
-   "epic": "tenant-config",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-66": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-67": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-68": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-69": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-70": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-71": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-72": {
-   "epic": "panel-core",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-73": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-74": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-75": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-76": {
-   "epic": "identity",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-77": {
-   "epic": "identity",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-78": {
-   "epic": "identity",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "36afb874",
-    "release": {
-     "pr": 18,
-     "commit": "1d3e6344"
+  ],
+  "levels": [
+    {
+      "id": "poc",
+      "label": "PoC",
+      "rule": "Ba\u015fl\u0131\u011f\u0131nda \"prototip\" ge\u00e7en P1 kalemleri PoC olur. Bu kalemler beta ortam\u0131 denemesidir.",
+      "ids": [
+        "G-129",
+        "SA-40"
+      ]
     },
-    "tests": [
-     "metafrappe/backend:identity/keycloak/tests/test_second_factor.py",
-     "metafrappe/backend:identity/keycloak/tests/test_session_lifetimes.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-79": {
-   "epic": "identity",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-80": {
-   "epic": "identity",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-81": {
-   "epic": "identity",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "b9c07e62",
-    "release": {
-     "pr": 44,
-     "commit": "1c326c33"
+    {
+      "id": "mvp",
+      "label": "MVP",
+      "rule": "P0, P1, P3 ve P4 kalemleri MVP olur. MVP ilk kullan\u0131labilir s\u00fcr\u00fcmd\u00fcr.",
+      "phases": [
+        "P0",
+        "P1",
+        "P3",
+        "P4"
+      ]
     },
-    "tests": [
-     "metafrappe/backend:identity/identity_sync/tests/test_g81_closure.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-82": {
-   "epic": "ai",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-83": {
-   "epic": "ai",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-84": {
-   "epic": "ai",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-85": {
-   "epic": "ai",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-86": {
-   "epic": "ai",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "36afb874",
-    "release": {
-     "pr": 18,
-     "commit": "1d3e6344"
+    {
+      "id": "post-mvp",
+      "label": "MVP sonras\u0131",
+      "rule": "P2 ve P7 kalemleri MVP sonras\u0131 olur. MVP karar\u0131na g\u00f6re \u00f6deme katman\u0131 MVP'ye girmez. K-61 karar\u0131na g\u00f6re {{PRODUCT_NAME}} MVP sonras\u0131d\u0131r. P4'teki kendi kendine deneme ve etkinle\u015ftirme kalemleri de MVP sonras\u0131d\u0131r.",
+      "phases": [
+        "P2",
+        "P7"
+      ],
+      "ids": [
+        "G-29",
+        "G-30",
+        "G-31",
+        "G-95",
+        "SA-16"
+      ]
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/ai/tests/test_approval.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-87": {
-   "epic": "ai",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-88": {
-   "epic": "ai",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-89": {
-   "epic": "ai",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-90": {
-   "epic": "ai",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-91": {
-   "epic": "ai",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-92": {
-   "epic": "ai",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-93": {
-   "epic": "shell",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-94": {
-   "epic": "shell",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-95": {
-   "epic": "app-framework",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-96": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-97": {
-   "epic": "shell",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-98": {
-   "epic": "shell",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-99": {
-   "epic": "shell",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-100": {
-   "epic": "shell",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-101": {
-   "epic": "shell",
-   "status": "unverified",
-   "level": "post-mvp"
-  },
-  "G-102": {
-   "epic": "app-framework",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-103": {
-   "epic": "app-framework",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-104": {
-   "epic": "app-framework",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "4abc0cb3",
-    "release": {
-     "pr": 45,
-     "commit": "e4bce744"
+    {
+      "id": "scale",
+      "label": "\u00d6l\u00e7ek",
+      "rule": "P5 ve P6 kalemleri \u00f6l\u00e7ek d\u00fczeyidir. Bu kalemler yeni uygulamalar\u0131 ve operasyon d\u00fczlemini kurar.",
+      "phases": [
+        "P5",
+        "P6"
+      ]
     },
-    "tests": [
-     "metafrappe/backend:apps/hrms_tr/hrms_tr/tests/test_permission_matrix.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-105": {
-   "epic": "app-framework",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-106": {
-   "epic": "app-framework",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-107": {
-   "epic": "app-framework",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-108": {
-   "epic": "app-framework",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-109": {
-   "epic": "more-apps",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "G-110": {
-   "epic": "infra",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-111": {
-   "epic": "delivery",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-112": {
-   "epic": "security",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp",
-   "evidenceClass": "dagitim",
-   "missingEvidence": "Sırların canlıya eş ortamda dosyaya düşmediğini gösteren test eksiktir."
-  },
-  "G-113": {
-   "epic": "resilience",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-114": {
-   "epic": "resilience",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-115": {
-   "epic": "security",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "post-mvp"
-  },
-  "G-116": {
-   "epic": "compliance",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "post-mvp"
-  },
-  "G-117": {
-   "epic": "compliance",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-118": {
-   "epic": "delivery",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-119": {
-   "epic": "identity",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-120": {
-   "epic": "identity",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "36afb874",
-    "release": {
-     "pr": 18,
-     "commit": "1d3e6344"
+    {
+      "id": "enterprise",
+      "label": "Kurumsal",
+      "rule": "Kurumsal m\u00fc\u015fteriye \u00f6zg\u00fc kalemler kurumsal d\u00fczeyidir. \u00d6rnekler izolasyon kademeleri, zorunlu kurumsal giri\u015f, iki katmanl\u0131 operat\u00f6r yetkisi ve \u00e7ift onayd\u0131r.",
+      "ids": [
+        "G-147",
+        "G-160",
+        "SA-25",
+        "SA-26"
+      ]
+    }
+  ],
+  "epics": [
+    {
+      "id": "infra",
+      "title": "Altyap\u0131 ve s\u00fcr\u00fcm sabitleme",
+      "goal": "Sunucular, ortamlar, veritaban\u0131 ve s\u00fcr\u00fcm kurallar\u0131 kurulur."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_sign_in.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-121": {
-   "epic": "access",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-122": {
-   "epic": "access",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "G-123": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-124": {
-   "epic": "identity",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-125": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-126": {
-   "epic": "delivery",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-127": {
-   "epic": "app-framework",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-128": {
-   "epic": "delivery",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-129": {
-   "epic": "ai",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "poc"
-  },
-  "G-130": {
-   "epic": "shell",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-131": {
-   "epic": "shell",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-132": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-133": {
-   "epic": "measurement",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-134": {
-   "epic": "measurement",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-135": {
-   "epic": "measurement",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "G-136": {
-   "epic": "operator",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "G-137": {
-   "epic": "help",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-138": {
-   "epic": "help",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "1048bba7",
-    "release": {
-     "pr": 63,
-     "commit": "80189d0f"
+    {
+      "id": "resilience",
+      "title": "Yedek, izleme ve geri d\u00f6n\u00fc\u015f",
+      "goal": "Veri yedeklenir, sistem izlenir ve hata an\u0131nda geri d\u00f6n\u00fcl\u00fcr."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/shell/test_help_content.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-139": {
-   "epic": "help",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-140": {
-   "epic": "help",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-141": {
-   "epic": "help",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-142": {
-   "epic": "security",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-143": {
-   "epic": "security",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-144": {
-   "epic": "identity",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-145": {
-   "epic": "security",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-146": {
-   "epic": "security",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "G-147": {
-   "epic": "more-apps",
-   "status": "unverified",
-   "level": "enterprise"
-  },
-  "G-148": {
-   "epic": "identity",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "36afb874",
-    "release": {
-     "pr": 18,
-     "commit": "1d3e6344"
+    {
+      "id": "security",
+      "title": "G\u00fcvenlik ve s\u0131rlar",
+      "goal": "Sald\u0131r\u0131 y\u00fczeyi daral\u0131r, s\u0131rlar korunur ve g\u00fcvenlik yamalar\u0131 izlenir."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/ai/tests/test_identity.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-149": {
-   "epic": "resilience",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-150": {
-   "epic": "panel-core",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-151": {
-   "epic": "infra",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-152": {
-   "epic": "identity",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "G-153": {
-   "epic": "tenant-config",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-154": {
-   "epic": "compliance",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-1": {
-   "epic": "operator",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "SA-2": {
-   "epic": "operator",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "SA-3": {
-   "epic": "identity",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
-  },
-  "SA-4": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-5": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-6": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-7": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-8": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-9": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-10": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-11": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-12": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-13": {
-   "epic": "billing",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-14": {
-   "epic": "press-ext",
-   "status": "unverified",
-   "level": "post-mvp"
-  },
-  "SA-15": {
-   "epic": "ai",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
-  },
-  "SA-16": {
-   "epic": "app-framework",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-17": {
-   "epic": "finance-ops",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-18": {
-   "epic": "finance-ops",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-19": {
-   "epic": "finance-ops",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-20": {
-   "epic": "operator",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-21": {
-   "epic": "finance-ops",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-22": {
-   "epic": "finance-ops",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-23": {
-   "epic": "finance-ops",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-24": {
-   "epic": "operator",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-25": {
-   "epic": "operator",
-   "status": "unverified",
-   "level": "enterprise"
-  },
-  "SA-26": {
-   "epic": "operator",
-   "status": "unverified",
-   "level": "enterprise"
-  },
-  "SA-27": {
-   "epic": "support",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-28": {
-   "epic": "support",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-29": {
-   "epic": "support",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-30": {
-   "epic": "support",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-31": {
-   "epic": "support",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-32": {
-   "epic": "more-apps",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-33": {
-   "epic": "finance-ops",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-34": {
-   "epic": "finance-ops",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-35": {
-   "epic": "finance-ops",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-36": {
-   "epic": "compliance",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-37": {
-   "epic": "operator",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-38": {
-   "epic": "operator",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-39": {
-   "epic": "ai",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "SA-40": {
-   "epic": "support",
-   "status": "not-started",
-   "level": "poc"
-  },
-  "SA-41": {
-   "epic": "finance-ops",
-   "status": "not-started",
-   "level": "post-mvp"
-  },
-  "SA-42": {
-   "epic": "support",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-43": {
-   "epic": "support",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "SA-44": {
-   "epic": "support",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "G-155": {
-   "epic": "ai",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "c9725c79",
-    "release": {
-     "pr": 49,
-     "commit": "d3e8e891"
+    {
+      "id": "delivery",
+      "title": "Yay\u0131n hatt\u0131 ve kaynak kayd\u0131",
+      "goal": "Kod test edilip yay\u0131na \u00e7\u0131kar ve her iddian\u0131n kayna\u011f\u0131 kay\u0131tl\u0131 olur."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/model_gateway/tests/test_connections.py",
-     "metafrappe/backend:apps/platform_core/platform_core/api/test_model.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-156": {
-   "epic": "ai",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp",
-   "evidenceClass": "dagitim",
-   "missingEvidence": "Yazı tanıma aracı kurulu imajla parçalama testi eksiktir."
-  },
-  "G-157": {
-   "epic": "login-product",
-   "status": "done",
-   "level": "post-mvp",
-   "evidence": {
-    "commit": "18a9fff8",
-    "release": {
-     "pr": 23,
-     "commit": "22e70ad7"
+    {
+      "id": "identity",
+      "title": "Kimlik ve oturum",
+      "goal": "Kullan\u0131c\u0131 Keycloak ile girer ve oturum her y\u00fczeyde ayn\u0131 ki\u015fiye ba\u011flan\u0131r."
     },
-    "tests": [
-     "metafrappe/backend:identity/atonota_login/tests/test_product_boundary.py",
-     "metafrappe/backend:identity/keycloak/themes/atonota/test/tests/brand.spec.ts"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-158": {
-   "epic": "login-product",
-   "status": "in-progress",
-   "substatus": "live-only",
-   "level": "post-mvp"
-  },
-  "G-159": {
-   "epic": "login-product",
-   "status": "in-progress",
-   "substatus": "live-only",
-   "level": "post-mvp"
-  },
-  "G-160": {
-   "epic": "login-product",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "enterprise"
-  },
-  "G-161": {
-   "epic": "login-product",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "post-mvp"
-  },
-  "G-162": {
-   "epic": "login-product",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "post-mvp"
-  },
-  "G-163": {
-   "epic": "login-product",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "post-mvp"
-  },
-  "G-164": {
-   "epic": "login-product",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "post-mvp"
-  },
-  "G-165": {
-   "epic": "login-product",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "post-mvp"
-  },
-  "G-166": {
-   "epic": "login-product",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "post-mvp"
-  },
-  "G-167": {
-   "epic": "login-product",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "post-mvp"
-  },
-  "G-168": {
-   "epic": "access",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "de653610",
-    "release": {
-     "pr": 57,
-     "commit": "d5ec6fe5"
+    {
+      "id": "press-ext",
+      "title": "Press uzant\u0131s\u0131",
+      "goal": "press_tr uygulamas\u0131 Press'i T\u00fcrkiye ve platform kurallar\u0131na uyarlar."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py",
-     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_role_tenant_admin_assistant.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-169": {
-   "epic": "access",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "de653610",
-    "release": {
-     "pr": 57,
-     "commit": "d5ec6fe5"
+    {
+      "id": "tenant-config",
+      "title": "Kirac\u0131 site yap\u0131land\u0131rmas\u0131",
+      "goal": "Her kirac\u0131 site ayn\u0131 g\u00fcvenli ve T\u00fcrk\u00e7e ayarlarla a\u00e7\u0131l\u0131r."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py",
-     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_role_reseller_admin.py",
-     "metafrappe/backend:apps/platform_core/platform_core/reseller/tests/test_reseller_contract.py",
-     "metafrappe/backend:apps/platform_core/platform_core/reseller/tests/test_reseller_operator.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-170": {
-   "epic": "access",
-   "status": "done",
-   "level": "mvp",
-   "evidence": {
-    "commit": "de653610",
-    "release": {
-     "pr": 57,
-     "commit": "d5ec6fe5"
+    {
+      "id": "access",
+      "title": "Yetki ve denetim izi",
+      "goal": "Kay\u0131t, alan ve rol yetkisi her y\u00fczeyde ayn\u0131 sonucu verir ve iz b\u0131rak\u0131r."
     },
-    "tests": [
-     "metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py",
-     "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_role_reseller_assistant.py",
-     "metafrappe/backend:apps/platform_core/platform_core/reseller/tests/test_reseller_contract.py"
-    ]
-   },
-   "evidenceClass": "kod"
-  },
-  "G-171": {
-   "epic": "compliance",
-   "status": "unverified",
-   "level": "post-mvp"
-  },
-  "G-172": {
-   "epic": "app-framework",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "G-173": {
-   "epic": "app-framework",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "G-174": {
-   "epic": "app-framework",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "G-175": {
-   "epic": "app-framework",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "G-176": {
-   "epic": "app-framework",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "G-177": {
-   "epic": "app-framework",
-   "status": "unverified",
-   "level": "scale"
-  },
-  "G-178": {
-   "epic": "security",
-   "status": "not-started",
-   "level": "mvp"
-  },
-  "G-179": {
-   "epic": "login-product",
-   "status": "unverified",
-   "level": "post-mvp"
+    {
+      "id": "panel-core",
+      "title": "Panel temeli ve meta aray\u00fcz",
+      "goal": "Panel liste ve formlar\u0131 sunucu meta verisinden \u00fcretir."
+    },
+    {
+      "id": "shell",
+      "title": "Kabuk ekranlar\u0131 ve payla\u015f\u0131m",
+      "goal": "Men\u00fc, arama, ayarlar, kullan\u0131c\u0131 ekranlar\u0131 ve payla\u015f\u0131m ba\u011flant\u0131lar\u0131 \u00e7al\u0131\u015f\u0131r."
+    },
+    {
+      "id": "help",
+      "title": "Yard\u0131m, tur ve ke\u015fif",
+      "goal": "Kullan\u0131c\u0131 ekrandan \u00e7\u0131kmadan yard\u0131m al\u0131r ve ilk ziyarette yol g\u00f6sterilir."
+    },
+    {
+      "id": "ai",
+      "title": "AI ajan katman\u0131",
+      "goal": "AI kullan\u0131c\u0131n\u0131n yetkisiyle \u00e7al\u0131\u015f\u0131r, her yazmada onay ister ve iz b\u0131rak\u0131r."
+    },
+    {
+      "id": "billing",
+      "title": "\u00d6deme ve abonelik",
+      "goal": "M\u00fc\u015fteri TRY ile \u00f6der, abonelik ve tahsilat durumu tek ak\u0131\u015fta izlenir."
+    },
+    {
+      "id": "finance-ops",
+      "title": "Finans \u00e7ekirde\u011fi ve e-belge",
+      "goal": "Operasyon sitesi faturay\u0131, e-belgeyi ve mutabakat\u0131 y\u00fcr\u00fct\u00fcr."
+    },
+    {
+      "id": "compliance",
+      "title": "KVKK ve hukuk",
+      "goal": "R\u0131za, saklama, silme ve yasal y\u00fck\u00fcml\u00fcl\u00fckler kayda ba\u011flan\u0131r."
+    },
+    {
+      "id": "measurement",
+      "title": "\u00d6l\u00e7\u00fcm ve kampanya",
+      "goal": "Pazarlama \u00f6l\u00e7\u00fcm\u00fc yaln\u0131z r\u0131za varsa \u00e7al\u0131\u015f\u0131r."
+    },
+    {
+      "id": "app-framework",
+      "title": "Uygulama \u00e7er\u00e7evesi ve HRMS TR",
+      "goal": "\u0130lk uygulama ortak s\u00f6zle\u015fmelerle kurulur ve etkinle\u015ftirilir."
+    },
+    {
+      "id": "more-apps",
+      "title": "CRM, Webshop ve \u00f6l\u00e7ek",
+      "goal": "Yeni uygulamalar ayn\u0131 kontrol listesiyle yay\u0131na \u00e7\u0131kar."
+    },
+    {
+      "id": "operator",
+      "title": "Operat\u00f6r yetkisi ve i\u015f zek\u00e2s\u0131",
+      "goal": "Operat\u00f6r i\u015fleri ayr\u0131 yetkiyle, \u00e7ift onayla ve denetimle yap\u0131l\u0131r."
+    },
+    {
+      "id": "support",
+      "title": "Destek oturumu ve Helpdesk",
+      "goal": "Destek ekibi m\u00fc\u015fterinin r\u0131zas\u0131yla ve s\u0131n\u0131rl\u0131 kapsamla yard\u0131m eder."
+    },
+    {
+      "id": "login-product",
+      "title": "{{PRODUCT_NAME}} \u00fcr\u00fcn\u00fc",
+      "goal": "Giri\u015f ekran\u0131 ayr\u0131 ve \u00fccretli bir \u00fcr\u00fcn olarak yay\u0131na \u00e7\u0131kar."
+    }
+  ],
+  "items": {
+    "G-1": {
+      "epic": "infra",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-2": {
+      "epic": "infra",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-3": {
+      "epic": "infra",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-4": {
+      "epic": "infra",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-5": {
+      "epic": "resilience",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-6": {
+      "epic": "infra",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-7": {
+      "epic": "press-ext",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-8": {
+      "epic": "press-ext",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-9": {
+      "epic": "billing",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-10": {
+      "epic": "billing",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-11": {
+      "epic": "press-ext",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "2c21c9f5",
+        "release": {
+          "pr": 42,
+          "commit": "34dbdaeb"
+        },
+        "tests": [
+          "metafrappe/backend:apps/press_tr/tests/test_press_access.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-12": {
+      "epic": "identity",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "36afb874",
+        "release": {
+          "pr": 18,
+          "commit": "1d3e6344"
+        },
+        "tests": [
+          "metafrappe/backend:apps/press_tr/tests/test_auth_http.py",
+          "metafrappe/backend:apps/press_tr/tests/test_authorization_code.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-13": {
+      "epic": "identity",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp",
+      "evidenceClass": "dagitim",
+      "missingEvidence": "Canl\u0131ya e\u015f ortamda TLS\u2019li alan ad\u0131nda \u00e7erez ve anl\u0131k olay testi eksiktir."
+    },
+    "G-14": {
+      "epic": "delivery",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-15": {
+      "epic": "press-ext",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-16": {
+      "epic": "press-ext",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-17": {
+      "epic": "press-ext",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-18": {
+      "epic": "operator",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-19": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-20": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-21": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-22": {
+      "epic": "finance-ops",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-23": {
+      "epic": "compliance",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-24": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-25": {
+      "epic": "billing",
+      "status": "unverified",
+      "level": "post-mvp"
+    },
+    "G-26": {
+      "epic": "press-ext",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-27": {
+      "epic": "ai",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-28": {
+      "epic": "ai",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-29": {
+      "epic": "app-framework",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-30": {
+      "epic": "app-framework",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-31": {
+      "epic": "app-framework",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-32": {
+      "epic": "more-apps",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "G-33": {
+      "epic": "more-apps",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "G-34": {
+      "epic": "billing",
+      "status": "unverified",
+      "level": "post-mvp"
+    },
+    "G-35": {
+      "epic": "app-framework",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-36": {
+      "epic": "resilience",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-37": {
+      "epic": "resilience",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp",
+      "evidenceClass": "dagitim",
+      "missingEvidence": "Canl\u0131ya e\u015f ortamda yedek alma ve geri y\u00fckleme testi eksiktir."
+    },
+    "G-38": {
+      "epic": "tenant-config",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-39": {
+      "epic": "tenant-config",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "53c0f436",
+        "release": {
+          "pr": 9,
+          "commit": "0170991a"
+        },
+        "tests": [
+          "apps/press_tr/tests/test_site_config_keys.py"
+        ],
+        "repo": "atonota/corecore"
+      },
+      "evidenceClass": "kod"
+    },
+    "G-40": {
+      "epic": "security",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp",
+      "evidenceClass": "ayar",
+      "missingEvidence": "Ger\u00e7ek Frappe sitesi isteyen testler canl\u0131ya e\u015f ortamda ko\u015fmad\u0131."
+    },
+    "G-41": {
+      "epic": "tenant-config",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp",
+      "evidenceClass": "ayar",
+      "missingEvidence": "Ger\u00e7ek Frappe sitesi isteyen testler canl\u0131ya e\u015f ortamda ko\u015fmad\u0131."
+    },
+    "G-42": {
+      "epic": "tenant-config",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-43": {
+      "epic": "identity",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp",
+      "evidenceClass": "ayar",
+      "missingEvidence": "Ger\u00e7ek giri\u015fle yap\u0131lan otomatik deneme eksiktir."
+    },
+    "G-44": {
+      "epic": "identity",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "36afb874",
+        "release": {
+          "pr": 18,
+          "commit": "1d3e6344"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_login_policy.py",
+          "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_provider_setup.py",
+          "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_sign_in.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-45": {
+      "epic": "identity",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "36afb874",
+        "release": {
+          "pr": 18,
+          "commit": "1d3e6344"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/shell/test_panel_template.py",
+          "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_http_contract.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-46": {
+      "epic": "security",
+      "status": "unverified",
+      "level": "post-mvp"
+    },
+    "G-47": {
+      "epic": "tenant-config",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp",
+      "evidenceClass": "dagitim",
+      "missingEvidence": "SMTP yakalay\u0131c\u0131yla g\u00f6nderim testi eksiktir."
+    },
+    "G-48": {
+      "epic": "tenant-config",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-49": {
+      "epic": "resilience",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp",
+      "evidenceClass": "dagitim",
+      "missingEvidence": "\u015eifreli yede\u011fin canl\u0131ya e\u015f ortamda a\u00e7\u0131lma testi eksiktir."
+    },
+    "G-50": {
+      "epic": "infra",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-51": {
+      "epic": "tenant-config",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-52": {
+      "epic": "compliance",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-53": {
+      "epic": "tenant-config",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp",
+      "evidenceClass": "ayar",
+      "missingEvidence": "Ger\u00e7ek giri\u015fle masa\u00fcst\u00fc eri\u015fim testi eksiktir."
+    },
+    "G-54": {
+      "epic": "infra",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-55": {
+      "epic": "infra",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-56": {
+      "epic": "tenant-config",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-57": {
+      "epic": "identity",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "36afb874",
+        "release": {
+          "pr": 18,
+          "commit": "1d3e6344"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_provisioning.py",
+          "metafrappe/backend:identity/identity_sync/tests/test_mapping.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-58": {
+      "epic": "identity",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "36afb874",
+        "release": {
+          "pr": 18,
+          "commit": "1d3e6344"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_sign_out.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-59": {
+      "epic": "ai",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-60": {
+      "epic": "access",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "36afb874",
+        "release": {
+          "pr": 18,
+          "commit": "1d3e6344"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_record_rule.py",
+          "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_hierarchy.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-61": {
+      "epic": "access",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "36afb874",
+        "release": {
+          "pr": 18,
+          "commit": "1d3e6344"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_field_level.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-62": {
+      "epic": "access",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "6213b596",
+        "release": {
+          "pr": 57,
+          "commit": "d5ec6fe5"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_tenant_admin.py",
+          "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_permission_log.py",
+          "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_endpoints.py",
+          "metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-63": {
+      "epic": "panel-core",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-64": {
+      "epic": "access",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-65": {
+      "epic": "tenant-config",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-66": {
+      "epic": "panel-core",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-67": {
+      "epic": "panel-core",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-68": {
+      "epic": "panel-core",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-69": {
+      "epic": "panel-core",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-70": {
+      "epic": "panel-core",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-71": {
+      "epic": "panel-core",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-72": {
+      "epic": "panel-core",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-73": {
+      "epic": "panel-core",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-74": {
+      "epic": "panel-core",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-75": {
+      "epic": "panel-core",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "14eae1f8",
+        "testFile": "e2e/panel-origin.spec.ts",
+        "repo": "atonota/corecore"
+      }
+    },
+    "G-76": {
+      "epic": "identity",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-77": {
+      "epic": "identity",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-78": {
+      "epic": "identity",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "36afb874",
+        "release": {
+          "pr": 18,
+          "commit": "1d3e6344"
+        },
+        "tests": [
+          "metafrappe/backend:identity/keycloak/tests/test_second_factor.py",
+          "metafrappe/backend:identity/keycloak/tests/test_session_lifetimes.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-79": {
+      "epic": "identity",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-80": {
+      "epic": "identity",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-81": {
+      "epic": "identity",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "b9c07e62",
+        "release": {
+          "pr": 44,
+          "commit": "1c326c33"
+        },
+        "tests": [
+          "metafrappe/backend:identity/identity_sync/tests/test_g81_closure.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-82": {
+      "epic": "ai",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-83": {
+      "epic": "ai",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-84": {
+      "epic": "ai",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-85": {
+      "epic": "ai",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-86": {
+      "epic": "ai",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "36afb874",
+        "release": {
+          "pr": 18,
+          "commit": "1d3e6344"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/ai/tests/test_approval.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-87": {
+      "epic": "ai",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-88": {
+      "epic": "ai",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-89": {
+      "epic": "ai",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-90": {
+      "epic": "ai",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-91": {
+      "epic": "ai",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-92": {
+      "epic": "ai",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-93": {
+      "epic": "shell",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-94": {
+      "epic": "shell",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-95": {
+      "epic": "app-framework",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-96": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-97": {
+      "epic": "shell",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-98": {
+      "epic": "shell",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-99": {
+      "epic": "shell",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-100": {
+      "epic": "shell",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-101": {
+      "epic": "shell",
+      "status": "unverified",
+      "level": "post-mvp"
+    },
+    "G-102": {
+      "epic": "app-framework",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-103": {
+      "epic": "app-framework",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-104": {
+      "epic": "app-framework",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "4abc0cb3",
+        "release": {
+          "pr": 45,
+          "commit": "e4bce744"
+        },
+        "tests": [
+          "metafrappe/backend:apps/hrms_tr/hrms_tr/tests/test_permission_matrix.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-105": {
+      "epic": "app-framework",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-106": {
+      "epic": "app-framework",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-107": {
+      "epic": "app-framework",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-108": {
+      "epic": "app-framework",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-109": {
+      "epic": "more-apps",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "G-110": {
+      "epic": "infra",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-111": {
+      "epic": "delivery",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-112": {
+      "epic": "security",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp",
+      "evidenceClass": "dagitim",
+      "missingEvidence": "S\u0131rlar\u0131n canl\u0131ya e\u015f ortamda dosyaya d\u00fc\u015fmedi\u011fini g\u00f6steren test eksiktir."
+    },
+    "G-113": {
+      "epic": "resilience",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-114": {
+      "epic": "resilience",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-115": {
+      "epic": "security",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "post-mvp"
+    },
+    "G-116": {
+      "epic": "compliance",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "post-mvp"
+    },
+    "G-117": {
+      "epic": "compliance",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-118": {
+      "epic": "delivery",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-119": {
+      "epic": "identity",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-120": {
+      "epic": "identity",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "36afb874",
+        "release": {
+          "pr": 18,
+          "commit": "1d3e6344"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/identity/tests/test_sign_in.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-121": {
+      "epic": "access",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-122": {
+      "epic": "access",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "G-123": {
+      "epic": "panel-core",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-124": {
+      "epic": "identity",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-125": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-126": {
+      "epic": "delivery",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-127": {
+      "epic": "app-framework",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-128": {
+      "epic": "delivery",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-129": {
+      "epic": "ai",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "poc"
+    },
+    "G-130": {
+      "epic": "shell",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-131": {
+      "epic": "shell",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-132": {
+      "epic": "panel-core",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-133": {
+      "epic": "measurement",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-134": {
+      "epic": "measurement",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-135": {
+      "epic": "measurement",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "G-136": {
+      "epic": "operator",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "G-137": {
+      "epic": "help",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-138": {
+      "epic": "help",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "1048bba7",
+        "release": {
+          "pr": 63,
+          "commit": "80189d0f"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/shell/test_help_content.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-139": {
+      "epic": "help",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-140": {
+      "epic": "help",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-141": {
+      "epic": "help",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-142": {
+      "epic": "security",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-143": {
+      "epic": "security",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-144": {
+      "epic": "identity",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-145": {
+      "epic": "security",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-146": {
+      "epic": "security",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "G-147": {
+      "epic": "more-apps",
+      "status": "unverified",
+      "level": "enterprise"
+    },
+    "G-148": {
+      "epic": "identity",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "36afb874",
+        "release": {
+          "pr": 18,
+          "commit": "1d3e6344"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/ai/tests/test_identity.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-149": {
+      "epic": "resilience",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-150": {
+      "epic": "panel-core",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-151": {
+      "epic": "infra",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-152": {
+      "epic": "identity",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "G-153": {
+      "epic": "tenant-config",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-154": {
+      "epic": "compliance",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-1": {
+      "epic": "operator",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "SA-2": {
+      "epic": "operator",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "SA-3": {
+      "epic": "identity",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp"
+    },
+    "SA-4": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-5": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-6": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-7": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-8": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-9": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-10": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-11": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-12": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-13": {
+      "epic": "billing",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-14": {
+      "epic": "press-ext",
+      "status": "unverified",
+      "level": "post-mvp"
+    },
+    "SA-15": {
+      "epic": "ai",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "mvp"
+    },
+    "SA-16": {
+      "epic": "app-framework",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-17": {
+      "epic": "finance-ops",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-18": {
+      "epic": "finance-ops",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-19": {
+      "epic": "finance-ops",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-20": {
+      "epic": "operator",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-21": {
+      "epic": "finance-ops",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-22": {
+      "epic": "finance-ops",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-23": {
+      "epic": "finance-ops",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-24": {
+      "epic": "operator",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-25": {
+      "epic": "operator",
+      "status": "unverified",
+      "level": "enterprise"
+    },
+    "SA-26": {
+      "epic": "operator",
+      "status": "unverified",
+      "level": "enterprise"
+    },
+    "SA-27": {
+      "epic": "support",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-28": {
+      "epic": "support",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-29": {
+      "epic": "support",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-30": {
+      "epic": "support",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-31": {
+      "epic": "support",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-32": {
+      "epic": "more-apps",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-33": {
+      "epic": "finance-ops",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-34": {
+      "epic": "finance-ops",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-35": {
+      "epic": "finance-ops",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-36": {
+      "epic": "compliance",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-37": {
+      "epic": "operator",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-38": {
+      "epic": "operator",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-39": {
+      "epic": "ai",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "SA-40": {
+      "epic": "support",
+      "status": "not-started",
+      "level": "poc"
+    },
+    "SA-41": {
+      "epic": "finance-ops",
+      "status": "not-started",
+      "level": "post-mvp"
+    },
+    "SA-42": {
+      "epic": "support",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-43": {
+      "epic": "support",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "SA-44": {
+      "epic": "support",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "G-155": {
+      "epic": "ai",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "c9725c79",
+        "release": {
+          "pr": 49,
+          "commit": "d3e8e891"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/model_gateway/tests/test_connections.py",
+          "metafrappe/backend:apps/platform_core/platform_core/api/test_model.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-156": {
+      "epic": "ai",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "mvp",
+      "evidenceClass": "dagitim",
+      "missingEvidence": "Yaz\u0131 tan\u0131ma arac\u0131 kurulu imajla par\u00e7alama testi eksiktir."
+    },
+    "G-157": {
+      "epic": "login-product",
+      "status": "done",
+      "level": "post-mvp",
+      "evidence": {
+        "commit": "18a9fff8",
+        "release": {
+          "pr": 23,
+          "commit": "22e70ad7"
+        },
+        "tests": [
+          "metafrappe/backend:identity/atonota_login/tests/test_product_boundary.py",
+          "metafrappe/backend:identity/keycloak/themes/atonota/test/tests/brand.spec.ts"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-158": {
+      "epic": "login-product",
+      "status": "in-progress",
+      "substatus": "live-only",
+      "level": "post-mvp"
+    },
+    "G-159": {
+      "epic": "login-product",
+      "status": "in-progress",
+      "substatus": "live-only",
+      "level": "post-mvp"
+    },
+    "G-160": {
+      "epic": "login-product",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "enterprise"
+    },
+    "G-161": {
+      "epic": "login-product",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "post-mvp"
+    },
+    "G-162": {
+      "epic": "login-product",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "post-mvp"
+    },
+    "G-163": {
+      "epic": "login-product",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "post-mvp"
+    },
+    "G-164": {
+      "epic": "login-product",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "post-mvp"
+    },
+    "G-165": {
+      "epic": "login-product",
+      "status": "in-progress",
+      "substatus": "code-no-test",
+      "level": "post-mvp"
+    },
+    "G-166": {
+      "epic": "login-product",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "post-mvp"
+    },
+    "G-167": {
+      "epic": "login-product",
+      "status": "in-progress",
+      "substatus": "no-code",
+      "level": "post-mvp"
+    },
+    "G-168": {
+      "epic": "access",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "de653610",
+        "release": {
+          "pr": 57,
+          "commit": "d5ec6fe5"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py",
+          "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_role_tenant_admin_assistant.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-169": {
+      "epic": "access",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "de653610",
+        "release": {
+          "pr": 57,
+          "commit": "d5ec6fe5"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py",
+          "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_role_reseller_admin.py",
+          "metafrappe/backend:apps/platform_core/platform_core/reseller/tests/test_reseller_contract.py",
+          "metafrappe/backend:apps/platform_core/platform_core/reseller/tests/test_reseller_operator.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-170": {
+      "epic": "access",
+      "status": "done",
+      "level": "mvp",
+      "evidence": {
+        "commit": "de653610",
+        "release": {
+          "pr": 57,
+          "commit": "d5ec6fe5"
+        },
+        "tests": [
+          "metafrappe/backend:apps/platform_core/platform_core/setup/tests/test_panel_roles.py",
+          "metafrappe/backend:apps/platform_core/platform_core/access/tests/test_role_reseller_assistant.py",
+          "metafrappe/backend:apps/platform_core/platform_core/reseller/tests/test_reseller_contract.py"
+        ]
+      },
+      "evidenceClass": "kod"
+    },
+    "G-171": {
+      "epic": "compliance",
+      "status": "unverified",
+      "level": "post-mvp"
+    },
+    "G-172": {
+      "epic": "app-framework",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "G-173": {
+      "epic": "app-framework",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "G-174": {
+      "epic": "app-framework",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "G-175": {
+      "epic": "app-framework",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "G-176": {
+      "epic": "app-framework",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "G-177": {
+      "epic": "app-framework",
+      "status": "unverified",
+      "level": "scale"
+    },
+    "G-178": {
+      "epic": "security",
+      "status": "not-started",
+      "level": "mvp"
+    },
+    "G-179": {
+      "epic": "login-product",
+      "status": "unverified",
+      "level": "post-mvp"
+    }
   }
- }
 }
