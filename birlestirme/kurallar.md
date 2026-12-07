@@ -1,0 +1,480 @@
+# Commit, PR, birleştirme, CI ve CD kuralları
+
+Belgenin sürümü 1.1.3. Kullanıcı 29 Kasım 2026 Pazar günü onayladı.
+
+Bu dosya kimin hangi koşulda ne yapacağını tek yerde toplar. Dosya onaylanınca kimse commit, PR ve birleştirme sorusu sormaz.
+
+## Kurallar nasıl çalışır?
+
+1. Her PR için karar betiği çalışır.
+2. Betik karar sırasındaki kuralları baştan sona dener.
+3. İlk uyan kural geçerlidir.
+4. Betik tek bir karar verir: yapılacak iş ve işi yapacak rol.
+5. Betik hiçbir durumda "kullanıcıya sor" demez.
+
+Karar betiği `pr_karar.py` dosyasıdır. Betik şu komutla çalışır:
+
+```bash
+python3 -I /Users/w6x/Documents/metaops/birlestirme/pr_karar.py <sahip/depo> --pr <numara>
+```
+
+## Terimler
+
+- PR, bir dalın ana dala alınması isteğidir.
+- main, deponun ana dalıdır.
+- CI, her değişiklikte kendiliğinden çalışan testlerdir.
+- CD, kodun sunucuya çıkarılmasıdır.
+- Temiz PR, GitHub'ın "CLEAN" dediği ve bütün denetimleri yeşil olan PR'dır.
+- Kabul, QA denemesi ve Committer onayıdır. Kabulün işareti `auto-merge` etiketidir.
+- Riskli yol, değişmesi güvenliği etkileyen dosya yoludur.
+
+## Değişmez ilkeler
+
+Bu ilkeleri yalnız kullanıcı değiştirir.
+
+- **I-1.** Kimse main dalına doğrudan commit atmaz ve push etmez. Her değişiklik PR ile gelir.
+- **I-2.** Her commit'in yazarı ve committer'ı karacaismail olur. Tek istisna GitHub'ın birleşme commit'idir. O commit'te committer GitHub olur.
+- **I-3.** Commit mesajında yapay zekâ, model ya da "Co-Authored-By" satırı bulunmaz.
+- **I-4.** Denetim kırmızıyken ya da sürerken PR birleşmez. Çalışmayan zorunlu test geçmiş sayılmaz.
+- **I-5.** Kabul belli bir commit için verilir. Yeni commit gelince kabul düşer.
+- **I-6.** Yazar kendi PR'ını kabul etmez. Yazar, QA ve Committer ayrı ajanlardır.
+- **I-7.** Orkestratör commit atmaz, dal güncellemez, birleştirmez ve bunu önermez. Kullanıcı açıkça söylerse yapar.
+- **I-8.** Commit, PR, dal, birleştirme ve CI konusunda kullanıcıya soru sorulmaz.
+- **I-9.** Canlı ortama (prod) çıkış kullanıcının onayını ister.
+
+## Kim ne yapar?
+
+### Geliştirici (Scrum takımı)
+
+- Dal açar, commit atar, dalı GitHub'a gönderir ve PR açar.
+- Kırmızı denetimi aynı dalda düzeltir.
+- ProPR'ın bulgusunu düzeltir ya da gerekçeyle yanıtlar.
+- PR'da çakışma olursa çakışmayı yerelde çözer.
+- Yasak satır taşıyan commit mesajını düzeltir.
+
+Bu rol şunları yapmaz:
+
+- main dalına dokunmaz.
+- Kendi PR'ını kabul etmez.
+- PR'ı birleştirmez.
+
+### QA
+
+- PR'ı kabul ölçütüne göre dener.
+- Sonucu ve denediği commit'i PR'a yazar.
+
+Bu rol şunları yapmaz:
+
+- Kendi yazdığı kodu denemez.
+- PR'ı birleştirmez.
+
+### SecOps
+
+- Riskli yol değiştiren PR'ı inceler.
+- Uygunsa PR'a `secops-onay` etiketini koyar.
+
+Bu rol şunları yapmaz:
+
+- PR'ı birleştirmez.
+
+### Committer
+
+- QA geçince PR'ın son hâlini inceler.
+- Uygunsa PR'a `auto-merge` etiketini koyar.
+- Karar betiğini çalıştırır ve betiğin dediğini uygular.
+- Betik "dalı güncelle" derse dalı yerelde güncel main ile birleştirir ya da yazara verir.
+- Betik "ProPR ile birleştir" derse birleştirmeyi ProPR'a yaptırır.
+- Betik "gh ile birleştir" derse PR'ı `gh pr merge --merge` komutuyla birleştirir.
+- Birleşen işi Team SAFe RM ajanına bildirir.
+
+Bu rol şunları yapmaz:
+
+- Betik "birleştir" demeden birleştirmez.
+- Dalı yerelde birleştirip main dalına göndermez.
+- Kullanıcıya birleştirme sorusu sormaz.
+
+### ProPR
+
+- Her PR'ı kendiliğinden inceler ve bulgularını yazar.
+- Committer tetikleyince PR'ı main dalına birleştirir.
+
+Bu rol şunları yapmaz:
+
+- Özellik geliştirmez.
+- Çakışma çözmez.
+- PR yorumuyla istenen kod değişikliğini yapmaz.
+- `.propr` klasörünü değiştiren PR'ı birleştirmez.
+- Kabul almamış PR'ı birleştirmez.
+
+### RTE
+
+- Betiğin karar veremediği PR'ı çözer.
+- Üç denemede ilerlemeyen PR'ı çözer.
+- Depolar arası birleşme sırasını belirler.
+- Biten ama kapanmayan engelleri kapatır.
+
+Bu rol şunları yapmaz:
+
+- Bu konularda kullanıcıya kart açmaz.
+
+### PO
+
+- Takımın PR önceliğini belirler.
+- Eskimiş PR için "kapat" ya da "sürdür" kararını verir.
+
+Bu rol şunları yapmaz:
+
+- Birleştirme kararını kullanıcıya sormaz.
+
+### DevOps
+
+- CI dosyalarını PR ile değiştirir.
+- Jenkins dosyalarını ve dağıtım betiklerini hazırlar.
+
+Bu rol şunları yapmaz:
+
+- Sunucuya dağıtım yapmaz.
+
+### RM
+
+- Sürüm notunu git kaydından yazar.
+- Sürüm etiketini hazırlar.
+
+Bu rol şunları yapmaz:
+
+- Canlıya çıkış kararı vermez.
+
+### System Architect
+
+- Kural eksikse yeni kural önerir.
+- SecOps ile birlikte işletim kurallarını günceller.
+
+Bu rol şunları yapmaz:
+
+- Değişmez ilkeleri değiştirmez.
+
+### Orkestratör
+
+- İzler ve raporlar.
+- Karar betiğini ve erişimleri çalışır tutar.
+- Engel kaldırır ve kapasite açar.
+
+Bu rol şunları yapmaz:
+
+- Ürün depolarına commit atmaz.
+- Dal güncellemez.
+- Birleştirmez ve bunu önermez.
+
+### Hüseyin Cengiz
+
+- Sunucuyu ve Jenkins'i kurar.
+- Dağıtımı ve geri almayı yapar.
+
+### Kullanıcı
+
+- Canlıya çıkışı onaylar.
+- Lisans ve depo görünürlüğü kararını verir.
+- Değişmez ilkeleri değiştirir.
+
+Bu rol şunları yapmaz:
+
+- Tek tek PR kararı vermek zorunda kalmaz.
+
+## Karar sırası
+
+Kurallar sırayla denenir. İlk uyan kural geçerlidir.
+
+### K-01
+
+Bu kural şu koşulda çalışır:
+
+- PR taslak durumunda.
+
+Beklenir.
+
+Yazar taslağı bitirince betik yeniden çalışır.
+
+### K-02
+
+Bu kural şu koşulda çalışır:
+
+- PR'da çakışma var.
+
+Yazar çakışmayı yerelde `git merge origin/main` ile çözer ve gönderir.
+
+ProPR çakışma çözmez. Çakışan PR'a `/merge` yorumu yazılmaz.
+
+### K-03
+
+Bu kural şu koşulda çalışır:
+
+- En az bir denetim kırmızı.
+
+Yazar hatayı aynı dalda düzeltir.
+
+Aynı commit'te denetim en çok 2 kez yeniden koşturulur.
+
+### K-04
+
+Bu kural şu koşulda çalışır:
+
+- Denetim sürüyor.
+
+Beklenir. Kimse bir şey yapmaz.
+
+Denetim bitince betik yeniden çalışır.
+
+### K-05
+
+Bu kural şu koşulda çalışır:
+
+- Dal eski.
+- Ya da PR'da CI sonucu yok.
+
+Yazar ya da Committer dalı yerelde güncel main ile birleştirir ve GitHub'a gönderir.
+
+GitHub'ın dal güncelleme düğmesi kullanılmaz. O düğme commit'in committer alanına GitHub yazar. Bu durum I-2 ilkesine aykırıdır.
+
+Şu sınır geçerlidir:
+
+- Bir depoda aynı anda en çok 5 dal güncellenir.
+
+### K-06
+
+Bu kural şu koşulda çalışır:
+
+- GitHub PR durumunu "bilinmiyor" gösteriyor.
+
+Betik 10 dakika sonra yeniden dener.
+
+Üçüncü denemede de bilinmiyorsa PR RTE'ye gider.
+
+### K-07
+
+Bu kural şu koşulda çalışır:
+
+- Bir commit mesajında yasak satır var.
+
+Yazar commit mesajını düzeltir. Dalı `--force-with-lease` ile gönderir.
+
+Yalnız commit mesajını değiştiren yeniden yazım kabulü düşürmez. Committer kodun aynı kaldığını doğrular ve `auto-merge` etiketini yeniden koyar.
+
+Yasak satır örneği: "Model: Claude Opus 5.5".
+
+### K-08
+
+Bu kural şu koşulda çalışır:
+
+- Bir commit'in yazarı ya da committer'ı karacaismail değil.
+
+Yazar commit kimliğini düzeltir.
+
+Commit başka bir kişinin korunan işiyse PR RTE'ye gider.
+
+GitHub'ın dal güncelleme düğmesi committer alanına GitHub yazar. Yazar bu commit'i yerelde yeniden oluşturur. Kod aynı kalırsa kabul düşmez. Tek istisna, birleşmiş bir PR'ın "Merge pull request" commit'idir.
+
+### K-09
+
+Bu kural şu koşulda çalışır:
+
+- PR riskli bir yolu değiştiriyor.
+- PR'da `secops-onay` etiketi yok.
+
+SecOps PR'ı inceler. Uygunsa etiketi koyar.
+
+Riskli yol listesini System Architect ve SecOps genişletir.
+
+### K-10
+
+Bu kural şu koşulda çalışır:
+
+- PR'da `auto-merge` etiketi yok.
+
+QA PR'ı dener. QA geçerse Committer inceler ve etiketi koyar.
+
+### K-11
+
+Bu kural şu koşulda çalışır:
+
+- `auto-merge` etiketinden sonra yeni commit geldi.
+- Yeni commit yalnız PR'ın hedef dalını PR dalına alan commit değil.
+
+Kabul düşer. QA ve Committer yeniden kabul eder.
+
+Dal güncellemesi kabulü düşürmez. Yeter ki denetimler yeni commit'te yeşil olsun.
+
+### K-12
+
+Bu kural şu koşulda çalışır:
+
+- ProPR'ın hazırlık kararı "hazır" değil.
+
+Yazar ProPR'ın yazdığı nedeni giderir.
+
+Bu kural yalnız ProPR'a bağlı depolarda çalışır.
+
+### K-13
+
+Bu kural şu koşulda çalışır:
+
+- PR temiz.
+- PR kabul almış.
+- Depo ProPR'a bağlı.
+- PR `.propr` klasörünü değiştirmiyor.
+
+Committer birleştirmeyi ProPR'a yaptırır.
+
+ProPR birleşme commit'i oluşturur. Squash kullanılmaz.
+
+### K-14
+
+Bu kural şu koşulda çalışır:
+
+- PR temiz.
+- PR kabul almış.
+- ProPR bu PR'ı birleştiremez.
+
+Committer PR'ı `gh pr merge --merge` komutuyla birleştirir.
+
+ProPR şu durumlarda birleştiremez:
+
+- Depo ProPR'a bağlı değil.
+- PR `.github` ya da `.propr` klasörünü değiştiriyor.
+
+Bu iki klasör deponun `.propr/workflow.yml` dosyasında korumalıdır. Betiğin listesi bu dosyayla aynı kalır.
+
+### K-15
+
+Bu kural şu koşulda çalışır:
+
+- K-13 geçerli.
+- ProPR 60 dakika içinde 3 kez birleştiremedi.
+
+Committer PR'ı `gh pr merge --merge` komutuyla birleştirir ve RTE'ye bildirir.
+
+### K-16
+
+Bu kural şu koşulda çalışır:
+
+- Birleşmeden sonra main dalının CI'ı kırmızı oldu.
+
+Committer geri alma PR'ı açar. O depoda yeni birleştirme durur.
+
+main yeşil olunca birleştirme sürer. RTE bilgilendirilir.
+
+PR'ın son commit'i güncel main dalını içeriyorsa betik geri almayı denetler.
+
+PR'ın son commit'i son yeşil commit ile aynı içeriği taşıyorsa tam geri alma geçer.
+
+Betik düzeltmeli geri alma için şu koşulları da denetler.
+
+- PR'daki bir commit son yeşil commit ile aynı içeriği taşır.
+- PR'ın son commit'indeki tüm CI denetimleri yeşildir.
+- Düzeltme yalnız son yeşil commit ile güncel main arasında değişen dosyalara dokunur.
+- Düzeltme son yeşil içeriğe yeni dosya eklemez.
+- Betik deponun CI dosyalarını güvenilen kayıttan okur.
+- Düzeltme CI ayarını değiştirmez. Test silmez veya zayıflatmaz.
+
+Diğer birleştirme kuralları bu PR'lar için de geçerlidir.
+
+İleri düzeltme, hatayı yeni bir değişiklikle gideren PR'dır.
+Betik PR dalını güncel main ile karşılaştırır.
+Dal gerideyse geliştirici `git merge origin/main` komutunu çalıştırır.
+Geliştirici güncellenen dalı GitHub'a gönderir.
+
+Betik otomatik denetimleri PR'ın son commit'inde kontrol eder.
+Zorunlu denetimler ve main dalında düşen denetimler geçmelidir.
+Betik dalı veya denetim sonucunu okuyamazsa işi Team SAFe RTE'ye verir.
+Betik GitHub'ın dal güncelliği ayarını sonuçta `strict` alanına yazar.
+Bu ayar kapalıyken de ileri düzeltme için aynı koşullar geçerlidir.
+
+### K-17
+
+Bu kural şu koşulda çalışır:
+
+- PR 14 gündür değişmedi.
+- PR'ın işi kapanmış ya da PR bir başkasının kopyası.
+
+PO "kapat" ya da "sürdür" kararını verir.
+
+### Birleşme sırası
+
+1. Bir depoda birleştirme tek tek yapılır.
+2. Her birleşmeden sonra betik sıradaki PR'ı yeniden değerlendirir.
+3. Önce kullanıcının öncelik verdiği PR'lar gelir. Bugün bunlar AtonotA Login PR'larıdır.
+4. Sonra en çok işi açan PR gelir.
+5. Sonra en eski hazır PR gelir.
+
+## CI kuralları
+
+- **CI-1.** Her deponun main dalında zorunlu denetim tanımlıdır. GitHub bu denetim geçmeden birleştirmeye izin vermez.
+- **CI-2.** CI dosyalarını yalnız DevOps değiştirir. Değişiklik PR ile gelir ve SecOps onayı ister.
+- **CI-3.** Kimse bir denetimi zayıflatmaz, bir testi silmez ya da atlamaz. Böyle bir değişiklik SecOps incelemesine girer.
+- **CI-4.** Ağır testler GitHub'da çalışır. Yerelde yalnız hızlı testler çalışır.
+- **CI-5.** Firefox testi yalnız kullanıcı açıkça isterse çalışır.
+
+## CD kuralları
+
+- **CD-1.** main dalı güncellenince alpha ortamı kendiliğinden güncellenir. Bu kural Jenkins kurulunca çalışır.
+- **CD-2.** alpha ortamından beta ortamına ve rc ortamına geçişi Hüseyin Cengiz Jenkins düğmesiyle yapar.
+- **CD-3.** rc ortamından canlı ortama geçiş kullanıcının onayını ister. Geçişi Hüseyin Cengiz yapar.
+- **CD-4.** Geri almayı Hüseyin Cengiz yapar.
+- **CD-5.** Ajanlar sunucuya dağıtım yapmaz. Ajanlar dosyaları ve devir notunu hazırlar.
+- **CD-6.** RM sürüm notunu git kaydından yazar.
+
+## Soru yasağı
+
+- **S-1.** Hiçbir ajan commit, PR, dal, birleştirme ve CI konusunda kullanıcıya kart açmaz.
+- **S-2.** Ajan karar betiğini çalıştırır ve betiğin dediğini yapar.
+- **S-3.** Betik karar veremezse konu RTE'ye gider. RTE çözemezse System Architect yeni kural önerir.
+- **S-4.** Orkestratör birleştirme önermez ve bu konuda soru sormaz.
+- **S-5.** Kullanıcıya yalnız şu konular gider: canlıya çıkış onayı, lisans, depo görünürlüğü ve değişmez ilkelerin değişmesi.
+
+### Kuralları kim değiştirir?
+
+- Değişmez ilkeleri yalnız kullanıcı değiştirir.
+- İşletim kurallarını System Architect ve SecOps birlikte değiştirir. Örneğin riskli yol listesi bir işletim kuralıdır.
+- Her değişiklik bu dosyaya sürüm numarasıyla yazılır.
+- Orkestratör değişikliği kullanıcıya günlük raporda bildirir. Onay istemez.
+
+## Türetilen kurallar
+
+Bu kuralları kullanıcı tek tek söylemedi. Orkestratör bu kuralları kullanıcının önceki kararlarından türetti. Kullanıcı istediği kuralı değiştirebilir.
+
+- **T-1.** ProPR'ın birleştiremediği PR'ı Committer `gh` ile birleştirir. Bu kural K-14 kuralına bağlıdır.
+  Kullanıcı `.propr` PR'ları ve SAFeBoard PR #1 için Committer'a bu izni verdi. Kural bu izni kalıcı yapar.
+- **T-2.** ProPR 60 dakikada 3 kez birleştiremezse Committer `gh` ile birleştirir. Bu kural K-15 kuralına bağlıdır.
+  Bu yedek yol olmazsa hat yine durur ve yine soru doğar.
+- **T-3.** CI dosyası değiştiren PR'ı insan değil Committer birleştirir. Koşul SecOps onayıdır. Bu kural K-09 kuralına bağlıdır.
+  Takımlar bu PR'lar için kullanıcıya "siz birleştirin" kartı açıyordu. Kullanıcı bu soruları istemiyor.
+- **T-4.** frappesetup deposunda da PR'ları Committer birleştirir. "Orkestratör birleştirir" kararı kalkar. Bu kural K-14 kuralına bağlıdır.
+  Kullanıcının 29 Kasım 2026 Pazar günkü sözü: "ben söylemedikçe sen birleştirmeyeceksin."
+- **T-5.** Dal güncellemesi kabulü düşürmez. Bu kural K-11 kuralına bağlıdır.
+  Aksi durumda her dal güncellemesi yeni bir QA turu ister ve hat yavaşlar.
+- **T-6.** Aynı anda en çok 5 dal güncellenir. Bu kural K-05 kuralına bağlıdır.
+  Business Owner bu sınırı kullanıcı kuralı olarak kaydetti.
+- **T-7.** Kuralın karşılamadığı durum kullanıcıya değil RTE'ye gider. Bu kural S-3 kuralına bağlıdır.
+  Kullanıcı bu konuda soru istemiyor.
+- **T-8.** SAFeBoard deposunun main dalına zorunlu denetim eklenir. Bu kural CI-1 kuralına bağlıdır.
+  Bugün bu dalda zorunlu denetim yok. Kural I-4 orada GitHub tarafından korunmuyor.
+- **T-9.** Dal yerelde güncellenir. GitHub'ın dal güncelleme düğmesi ve ProPR'ın aynı işi yapan aracı kullanılmaz. Bu kural K-05 kuralına bağlıdır.
+  Bu araçlar commit'in committer alanına GitHub yazar. Kullanıcının kimlik kuralı yalnız son birleşme commit'i için bu istisnayı kabul eder.
+- **T-10.** Yalnız commit mesajını değiştiren yeniden yazım kabulü düşürmez. Bu kural K-07 kuralına bağlıdır.
+  Kod değişmediği için QA denemesini yinelemek gerekmez.
+- **T-11.** Kimse PR yorumuyla ProPR'dan kod değişikliği istemez. Çakışan PR'a `/merge` yorumu yazılmaz. ProPR yalnız inceler ve birleştirir. Bu kural K-02 kuralına bağlıdır.
+  ProPR kendi attığı commit'e "Model:" satırı yazar. Bu satır I-3 ilkesine aykırıdır. Karar Team SAFe RTE'nindir (AJA-3144).
+
+## Sürüm geçmişi
+
+- 1.0.1: K-05 kuralı I-2 ilkesine uyduruldu. Dal artık yerelde güncellenir. K-07 kuralına kabulün korunması notu eklendi.
+- 1.0.2: K-08 kuralı committer alanını da denetler. Karar Team SAFe RTE'nindir (AJA-2986).
+- 1.0.3: K-02 kuralı değişti. Çakışmayı yazar yerelde çözer. T-11 kuralı eklendi. ProPR kod değiştirmez. Öneri System Architect'indir (AJA-3013). Karar Team SAFe RTE'nindir (AJA-3144). SecOps görüşü uygundur (AJA-3155). Kullanıcı 29 Kasım 2026 Pazar günü onayladı.
+- 1.0.4: Betik düzeltmesi. K-16 kuralı, main dalını son yeşil içeriğe döndüren geri alma PR'ını durdurmaz. Kilit AJA-3206 işinde bildirildi.
+- 1.1.1: Betik düzeltmesi. Betik PR'ın hedef dalını okur. K-02 ve K-05 kararı hedef dalı yazar. Örneğin `git merge origin/backend` yazar. K-16 hedef dalın CI sonucuna bakar. BLOCKED durumu yalnız dal gerçekten geride ise K-05 olur. Geçersiz hedef dal adı karar metnine girmez. Bu durumda karar K-06 olur ve PR RTE'ye gider (AJA-3650). K-05 BLOCKED durumunda CI sonucu yoksa da yalnız dal gerideyse çıkar. Git'in reddettiği dal adları da geçersiz sayılır. Örneğin `.x` ve `x.lock` geçersizdir (AJA-3714). Kural metni değişmedi. K-02, K-05 ve K-16 kuralında `main` yazan yerde PR'ın hedef dalı anlaşılır. Kilit AJA-3602 işinde bildirildi.
+- 1.1.2 (AJA-3734): K-16, koşulları karşılayan düzeltmeli geri almaya izin verir.
+- 1.1.3: K-11, PR'ın hedef dalını alan güncellemelerde kabulü korur (AJA-3789).
+
+Riskli yollar:
+- .github/**
+- .propr/**
+- birlestirme/onay_kapisi.py
