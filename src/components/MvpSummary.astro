@@ -1,0 +1,19 @@
+---
+import board from '../data/task-board.json';
+
+const mvp = Object.values(board.items).filter(({ level }) => level === 'mvp');
+const count = (status: string) => mvp.filter((item) => item.status === status).length;
+const unverified = count('unverified');
+const summary = `MVP: ${mvp.length} kalem, ${count('done')} bitti, ${count('in-progress')} sürüyor, ${count('not-started')} başlamadı`
+  + (unverified ? `, ${unverified} doğrulanmadı.` : '.');
+---
+
+<p data-testid="mvp-summary">{summary}</p>
+
+<style>
+  p {
+    color: var(--fs-ink);
+    font-size: var(--fs-font-body);
+    line-height: var(--fs-leading-body);
+  }
+</style>

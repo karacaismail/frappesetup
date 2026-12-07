@@ -439,7 +439,7 @@ test.describe('content consistency', () => {
   });
 
   test('G-179 account management is the last requirement and a post-MVP item with the re-login rule (AJA-5814)', () => {
-    // Proje sahibi 2 Aralık 2026 Çarşamba günü hesap yönetimi ve yeniden giriş kararını verdi. G-99 metni değişmez.
+    // The project owner decided account management and the re-login rule on 2 December 2026.
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     const r = reqs.at(-1)!;
     expect(r.id).toBe('G-179');
@@ -462,8 +462,18 @@ test.describe('content consistency', () => {
     ]) {
       expect.soft(r.detail, part).toContain(part);
     }
-    // G-99 metni aynen kalır: hesap konsoluna yönlendirme cümlesi bu kalemde durur.
-    expect.soft(reqs.find((x) => x.id === 'G-99')!.detail).toContain('Keycloak Account Console v3');
+  });
+
+  test('G-99 and G-179 follow decision notes 0021 and 0024 (AJA-6414)', () => {
+    // Decision note 0021 closed the stock account console on the public address. Decision note 0024 put the account pages in its place.
+    const g99 = reqs.find((x) => x.id === 'G-99')!.detail;
+    expect.soft(g99).not.toContain('Account Console');
+    for (const part of ['"Hesabım" sayfaları', 'G-179', '0021', '0024', 'Frappe User', 'G-57', "'Hesabımı sil' KVKK"]) {
+      expect.soft(g99, part).toContain(part);
+    }
+    const g179 = reqs.find((x) => x.id === 'G-179')!.detail;
+    expect.soft(g179).toContain('0024');
+    expect.soft(g179).not.toContain('Not henüz birleşmedi.');
   });
 
   test('G-118 records MIT as the default licence with the legal exception list (AJA-5814)', () => {
@@ -905,8 +915,19 @@ test.describe('content consistency', () => {
 
   test('published retention, AI safeguards and decision caveats remain documented', () => {
     const text = (slug: string) => docs.find((doc) => doc.slug === slug)!.text;
-    expect(text('rail-5-ai')).toContain('konuşma içeriği 90 gün');
-    expect(reqs.find((req) => req.id === 'G-87')?.detail).toContain('konuşma içeriği 90 gün');
+    // AJA-5650 decision (AJA-5665, AJA-5678): conversation content is not stored.
+    // Only the session_id summary is deleted after 90 days; the date and user stay in the log line for 365 days.
+    const g87 = reqs.find((req) => req.id === 'G-87')!.detail;
+    const g52 = reqs.find((req) => req.id === 'G-52')!.detail;
+    for (const body of [text('rail-5-ai'), g87, g52]) {
+      expect(body).toContain('Konuşma içeriği saklanmaz.');
+      expect(body).toContain('AI Action Log ve AI Usage Log, konuşmanın kimliğini özet olarak tutar.');
+      expect(body).toContain('Bu konuşma bağı 90 gün sonra silinir');
+      expect(body).not.toMatch(/üst veri/i);
+      expect(body).not.toMatch(/konuşma içeriği 90 gün/i);
+      expect(body).not.toContain('Ajan veritabanı');
+    }
+    expect(g87).toContain('Günlük satırları 365 gün saklanır.');
 
     const k9 = text('kararlar').split('\n').find((line) => line.startsWith('| K9 |'));
     const homeCard = read('src/pages/index.astro').split('\n').find((line) => line.includes("id: 'K9'"));
