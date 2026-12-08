@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "3 Aralık 2026 Perşembe günü G-146 kalemi okundu (AJA-7048). Kod kanıtı atonota/corecore deposunun f542be8e main ucundadır. Testler test_safe_fetch.py, test_frappe_egress.py ve test_pdf_renderer.py dosyalarıdır. Özel adres, yönlendirme zinciri ve DNS yeniden bağlama testleri geçti. 34 koruma testi ile 6 PDF testi yerelde geçti. PDF işleyici canlıya eş ortamda denenmedi. Uygulama sunucusunun çıkış izin listesi yoktur. G-146 Sürüyor kalır.",
+  "note": "8 Aralık 2026 Salı günü G-38 kalemi okundu (AJA-6869). atonota/corecore deposunda PR 264 main dalına birleşti. Birleşme commit'i a1d687d4 kodudur. CI her PR'da bench show-config denemesini çalıştırır. Deneme betiği dev/bin/verify-config-layers dosyasıdır. Testi dev/tests/test_ci_workflow.py dosyasıdır. Deneme iki mevcut sitede yeni değeri gösterdi. Kalemin sınıfı “ayar” oldu. Release Group ayarının update_config ile mevcut bench'e gitmesi canlıya eş ortamda denenmedi. G-38 Sürüyor kalır. main dalında 1 birleşme okundu. Bu birleşmenin gereksinim bağı vardır.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -86,7 +86,7 @@
    "G-178"
   ],
   "mergesRead": 1,
-  "mergesWithoutRequirement": 1
+  "mergesWithoutRequirement": 0
  },
  "statuses": [
   {
@@ -563,7 +563,9 @@
    "epic": "tenant-config",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp"
+   "level": "mvp",
+   "evidenceClass": "ayar",
+   "missingEvidence": "Release Group ayarının update_config ile mevcut bench’e gitmesi canlıya eş ortamda denenmedi."
   },
   "G-39": {
    "epic": "tenant-config",
