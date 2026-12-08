@@ -1247,9 +1247,19 @@
   },
   "G-128": {
    "epic": "delivery",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
+   "status": "done",
+   "level": "mvp",
+   "evidence": {
+    "commit": "a57c0b7b",
+    "release": {
+     "pr": 130,
+     "commit": "019e5e65"
+    },
+    "tests": [
+     "scripts/test_source_ledger.py"
+    ]
+   },
+   "evidenceClass": "kod"
   },
   "G-129": {
    "epic": "ai",

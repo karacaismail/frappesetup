@@ -177,25 +177,35 @@ const hasBackendHistory = () => {
   backendCache = refs.some((r) => gitOk('rev-parse', '--verify', '--quiet', r)) || sources.some(hasCommit);
   return backendCache;
 };
-// Denetim kopyanın türüne göre ayrılır (inceleme 1 Ö-2, inceleme r2-1 E-1 ve K-1):
-// 1. Commit yerelde varsa ve HEAD geçmişindeyse release doluysa yayın commit'i de yerelde olmalı ve metninde kanıt
-//    commit'ini adlandırmalıdır. release null ise origin/main'deki hiçbir yayın commit'i onu adlandırmamalıdır.
-// 2. Commit yerelde var ama HEAD geçmişinde yoksa commit ancak bir yayınla gelmiş olabilir. Bu, yerel backend dalı olan
-//    ana dal kopyasında olur (AJA-1371). 4. maddedeki yayın denetimi uygulanır. Yayımlanmamış commit düşer.
-// 3. Commit yerelde yoksa ve backend geçmişi varsa commit uydurmadır.
-// 4. Tam geçmişli main kopyasında commit yoktur. release doluysa yayın commit'i HEAD geçmişinde olmalı ve kanıt commit'ini
-//    adlandırmalıdır. release null ise HEAD geçmişindeki bir yayın commit'i onu adlandırmalıdır. Bu, dosyayı main'e
-//    getiren yayındır.
-// 5. Sığ kopyada geçmiş yoktur. Yayın commit'i yerelde varsa onu adlandırmalıdır. Yoksa yalnız alan biçimi denetlenir.
-//    release null ise kayıt açıkça "henüz yayımlanmadı" der. Alan eksik olamaz (releaseShape).
-// head yalnız testte değişir: ana dal kopyası HEAD yerine origin/main ile denenir.
+// The check depends on the kind of clone (review 1 O-2, review r2-1 E-1 and K-1):
+// 1. The commit is local and in the HEAD history. If release is set, the release commit must also be local and
+//    its message must name the evidence commit. If release is null, no release commit on origin/main may name it.
+// 2. The commit is local but not in the HEAD history. Then it can only have arrived through a release. This happens
+//    in a main clone that has a local backend branch (AJA-1371). The release check of item 4 applies. An unreleased
+//    commit fails.
+// 3. The commit is not local and backend history exists. Then the commit is fabricated.
+// 4. A full-history main clone does not have the commit. If release is set, the release commit must be in the HEAD
+//    history and must name the evidence commit. If release is null, a release commit in the HEAD history must name
+//    it. That is the release that brought the file to main.
+// 5. A shallow clone has no history. If the release commit is local, it must name the evidence commit. Otherwise
+//    only the field shape is checked. If release is null, the record is explicitly unpublished. The field cannot
+//    be missing (releaseShape).
+// head changes only in tests: the main clone is checked against origin/main instead of HEAD.
+// A work branch can also reach main directly through a GitHub pull request (AJA-6877).
+// Then the release commit is that PR's merge commit: its message names the PR number,
+// and the evidence commit is in the merged branch but not already on main before the merge.
+const mergedByPr = (r: NonNullable<Release>, c: string) =>
+  new RegExp(`^Merge pull request #${r.pr} from `).test(git('log', '-1', '--format=%B', r.commit)) &&
+  gitOk('rev-parse', '--verify', '--quiet', `${r.commit}^2`) &&
+  gitOk('merge-base', '--is-ancestor', c, `${r.commit}^2`) &&
+  !gitOk('merge-base', '--is-ancestor', c, `${r.commit}^1`);
 const evidenceProblems = (label: string, c: string, rel: Release, head = 'HEAD'): string[] => {
   const out: string[] = [];
   const shallow = isShallow();
   const inRef = (x: string) => hasCommit(x) && gitOk('merge-base', '--is-ancestor', x, head);
   const relNames = (r: NonNullable<Release>) => {
     if (hasCommit(r.commit)) {
-      if (!namesCommit(git('log', '-1', '--format=%B', r.commit), c))
+      if (!namesCommit(git('log', '-1', '--format=%B', r.commit), c) && !mergedByPr(r, c))
         out.push(`${label}: yayın commit'i ${r.commit} metninde ${c} commit'ini adlandırmıyor`);
     } else if (!shallow) {
       out.push(`${label}: yayın commit'i ${r.commit} depoda yok (origin/main çekilmemiş olabilir)`);
@@ -902,6 +912,16 @@ test.describe('content consistency', () => {
     expect(boardHistory()).toContain('hiçbir release alanı değişmedi.');
     const pr59Items = Object.entries(board.items).filter(([, it]) => it.evidence?.release?.pr === 59);
     expect(pr59Items, 'PR 59 release alanı atanmış kayıt olmamalı').toEqual([]);
+  });
+
+  test('a GitHub pull request merge counts as the release of a commit it brought to main (AJA-6877)', () => {
+    // Some work skips the backend branch: the work branch reaches main through a pull request.
+    // The release commit is then the PR merge commit, and the evidence commit must arrive through that PR.
+    test.skip(isShallow() || !hasCommit('019e5e65') || !hasCommit('a57c0b7b'), 'PR 130 geçmişi bu kopyada yok.');
+    expect(evidenceProblems('pr', 'a57c0b7b', { pr: 130, commit: '019e5e65' }), 'PR 130 yayını').toEqual([]);
+    expect(evidenceProblems('pr', 'a57c0b7b', { pr: 129, commit: '019e5e65' }), 'yanlış PR numarası').not.toEqual([]);
+    // The PR 128 commit was already on main before PR 130 merged.
+    expect(evidenceProblems('pr', '72420d86', { pr: 130, commit: '019e5e65' }), 'PR ile gelmeyen commit').not.toEqual([]);
   });
 
   test('fabricated evidence commits fail in full history', () => {
