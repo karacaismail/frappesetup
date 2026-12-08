@@ -18,3 +18,14 @@ export function liveCheckDebt(requirements: readonly { id: string; title: string
     })
     .sort((a, b) => a.order - b.order);
 }
+
+// The debt list is empty for two different reasons (AJA-6714). The page tells them apart.
+// No item carries liveCheck: no debt was ever opened. Every liveCheck has a result: all debts are closed.
+// The function returns null while a debt is open; then the page draws the table.
+export function liveCheckEmptyText(items: Record<string, DebtItem>): string | null {
+  const checks = Object.values(items).flatMap((it) => (it.liveCheck ? [it.liveCheck] : []));
+  if (checks.some((live) => live.result === null)) return null;
+  return checks.length === 0
+    ? 'Ayar ya da Dağıtım sınıfında Bitti olan görev henüz yoktur. Bu yüzden liste boştur.'
+    : 'Bütün canlı denemelerin sonucu yazıldı. Açık borç kalmadı.';
+}

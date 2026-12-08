@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import { EVIDENCE_REPOS, evidenceView } from '../src/lib/task-evidence';
-import { liveCheckDebt } from '../src/lib/live-check-debt';
+import { liveCheckDebt, liveCheckEmptyText } from '../src/lib/live-check-debt';
 
 // İçerik tutarlılığı (rapor E-15): gereksinim JSON'u, fazlar, açık kararlar ve markdown sayfaları aynı karar setine
 // bağlı kalmalı. Tarayıcı gerektirmez; tek projede koşar.
@@ -737,6 +737,23 @@ test.describe('content consistency', () => {
     const open = Object.values(board.items).filter((it) => it.liveCheck !== undefined && it.liveCheck.result === null);
     expect(liveCheckDebt(reqs, board.items)).toHaveLength(open.length);
     expect(read('src/components/TaskBoardRules.astro')).toContain('liveCheckDebt(');
+  });
+
+  test('live trial debt list tells its two empty states apart (AJA-6714)', () => {
+    const live = (result: unknown) => ({ environment: 'alpha', script: 's.sh', parityTest: 't.py', order: 1, result });
+    const none = 'Ayar ya da Dağıtım sınıfında Bitti olan görev henüz yoktur. Bu yüzden liste boştur.';
+    const closed = 'Bütün canlı denemelerin sonucu yazıldı. Açık borç kalmadı.';
+    // No item carries liveCheck: no debt was ever opened.
+    expect(liveCheckEmptyText({})).toBe(none);
+    expect(liveCheckEmptyText({ 'G-1': {}, 'G-2': {} })).toBe(none);
+    // Every liveCheck has a result: all debts are closed.
+    expect(liveCheckEmptyText({ 'G-1': { liveCheck: live('pass') }, 'G-2': {}, 'G-3': { liveCheck: live('fail') } })).toBe(closed);
+    // An open debt means the list is not empty; the page draws the table.
+    expect(liveCheckEmptyText({ 'G-1': { liveCheck: live('pass') }, 'G-2': { liveCheck: live(null) } })).toBeNull();
+    // The page takes the sentence from the same function and keeps no copy of it.
+    const page = read('src/components/TaskBoardRules.astro');
+    expect(page).toContain('liveCheckEmptyText(');
+    expect(page).not.toContain('Bu yüzden liste boştur');
   });
 
   test('update note stays short; the long history lives in its own file (AJA-6330)', () => {
