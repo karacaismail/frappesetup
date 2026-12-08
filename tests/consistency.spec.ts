@@ -822,6 +822,11 @@ test.describe('content consistency', () => {
       expect.soft(board.items[id].status, `${id} durumu`).toBe('in-progress');
       expect.soft(board.items[id].substatus, `${id} alt durumu`).toBe('code-no-test');
     }
+    // G-103 asks for the frontend package contract. corecore PR 54 brought only the server list endpoint; the item is not done.
+    expect.soft(board.items['G-103'].status, 'G-103 durumu').toBe('in-progress');
+    expect.soft(board.items['G-103'].substatus, 'G-103 alt durumu').toBe('code-no-test');
+    expect.soft(board.items['G-103'].evidence, 'G-103 kanıtı').toBeUndefined();
+    expect.soft(board.update.note).toContain('G-103');
     // The merges named G-4 cite the standards rule G-4, not this requirement; the item stays as it was.
     expect.soft(board.items['G-4'].status).toBe('not-started');
     expect.soft(board.update.date).toBe('2026-12-08');

@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "8 Aralık 2026 Salı günü pano yeniden sayıldı (AJA-7200). Sayım 3 Aralık 2026 Perşembe gününden beri birleşen 101 PR okudu. 76 PR atonota/corecore, 25 PR atonota/corecore-web deposundadır. G-56, G-112, G-126 ve G-142 Bitti oldu. G-112 canlı deneme borcunu taşır. 21 kalemin kodu kısmen geldi ve bu kalemler Sürüyor kaldı. Panel deposu kanıt izin listesinde yoktur. Bu yüzden yalnız panel kanıtı olan kalem Bitti olmadı.",
+  "note": "8 Aralık 2026 Salı günü pano yeniden sayıldı (AJA-7200). Sayım 3 Aralık 2026 Perşembe gününden beri birleşen 101 PR okudu. 76 PR atonota/corecore, 25 PR atonota/corecore-web deposundadır. G-56, G-112, G-126 ve G-142 Bitti oldu. G-112 canlı deneme borcunu taşır. 21 kalemin kodu kısmen geldi ve bu kalemler Sürüyor kaldı. Panel deposu kanıt izin listesinde yoktur. Bu yüzden yalnız panel kanıtı olan kalem Bitti olmadı. G-103 için corecore PR 54 yalnız sunucu ucunu getirdi. Arayüz paketi sözleşmesi eksiktir. G-103 Sürüyor kaldı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -83,7 +83,8 @@
    "G-97",
    "G-146",
    "SA-3",
-   "G-178"
+   "G-178",
+   "G-103"
   ],
   "mergesRead": 101,
   "mergesWithoutRequirement": 54
@@ -1086,7 +1087,7 @@
   "G-103": {
    "epic": "app-framework",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-104": {
