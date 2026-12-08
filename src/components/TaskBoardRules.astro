@@ -3,7 +3,7 @@
 import requirements from '../data/requirements.json';
 import boardSource from '../data/task-board.json';
 import { fillBrandData, REPO_URL } from '../data/site';
-import { liveCheckDebt } from '../lib/live-check-debt';
+import { liveCheckDebt, liveCheckEmptyText } from '../lib/live-check-debt';
 
 const board = fillBrandData(boardSource);
 
@@ -40,6 +40,8 @@ const missing = all
   .sort((a, b) => (alphaOrder.get(a.id) ?? 0) - (alphaOrder.get(b.id) ?? 0));
 // Open live trial debts come from the liveCheck field of done items (AJA-6623).
 const debts = liveCheckDebt(requirements, board.items as Parameters<typeof liveCheckDebt>[1]);
+// The empty list has two reasons; the sentence names the right one (AJA-6714).
+const debtEmptyText = liveCheckEmptyText(board.items as Parameters<typeof liveCheckEmptyText>[0]);
 const phasesOf = (list: typeof all) => [...new Set(list.map((r) => r.phase))].sort().join(', ');
 ---
 
@@ -191,10 +193,8 @@ const phasesOf = (list: typeof all) => [...new Set(list.map((r) => r.phase))].so
     bekleyen canlı denemesidir. Deneme sonucu yazılınca borç kapanır.
   </p>
   {
-    debts.length === 0 ? (
-      <p data-testid="task-board-live-debt-empty">
-        Ayar ya da Dağıtım sınıfında Bitti olan görev henüz yoktur. Bu yüzden liste boştur.
-      </p>
+    debtEmptyText !== null ? (
+      <p data-testid="task-board-live-debt-empty">{debtEmptyText}</p>
     ) : (
       <>
         <p>Liste borçları alpha sırasıyla gösterir. Alpha sırası, canlı denemenin alpha ortamındaki sırasıdır.</p>

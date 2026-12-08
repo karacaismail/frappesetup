@@ -1584,7 +1584,15 @@ test.describe('task board', () => {
     if (debts.length === 0) {
       // No table is drawn for an empty list; the page says so in a full sentence.
       await expect(region).toHaveCount(0);
-      await expect(page.getByTestId('task-board-live-debt-empty')).toBeVisible();
+      // The sentence names the reason: no debt was ever opened, or every debt is closed (AJA-6714).
+      const everOpened = Object.values(board.items).some((it) => it.liveCheck !== undefined);
+      const empty = page.getByTestId('task-board-live-debt-empty');
+      await expect(empty).toHaveText(
+        everOpened
+          ? 'Bütün canlı denemelerin sonucu yazıldı. Açık borç kalmadı.'
+          : 'Ayar ya da Dağıtım sınıfında Bitti olan görev henüz yoktur. Bu yüzden liste boştur.',
+      );
+      expect(await empty.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
     } else {
       await expect(region.locator('tbody tr')).toHaveCount(debts.length);
       await expect(region.locator('tbody th')).toHaveText(debts.map((d) => d.id));
