@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import { EVIDENCE_REPOS, evidenceView } from '../src/lib/task-evidence';
+import { liveCheckDebt } from '../src/lib/live-check-debt';
 
 // İçerik tutarlılığı (rapor E-15): gereksinim JSON'u, fazlar, açık kararlar ve markdown sayfaları aynı karar setine
 // bağlı kalmalı. Tarayıcı gerektirmez; tek projede koşar.
@@ -707,6 +708,35 @@ test.describe('content consistency', () => {
       expect.soft(it.evidenceClass, `${id} sınıfı`).toBe(cls);
       if (it.status !== 'done') expect.soft(filled(it.missingEvidence), `${id} eksik kanıtı`).toBe(true);
     }
+  });
+
+  test('live trial debt list shows open debts in alpha order (AJA-6623)', () => {
+    // A debt is open while liveCheck.result is null. Rows follow the alpha order; items in one step keep the requirement order.
+    const live = (order: number, result: unknown = null) => ({ environment: 'alpha', script: 's.sh', parityTest: 't.py', order, result });
+    const list = [
+      { id: 'G-1', title: 'Bir' },
+      { id: 'G-2', title: 'İki' },
+      { id: 'G-3', title: 'Üç' },
+      { id: 'G-4', title: 'Dört' },
+      { id: 'G-5', title: 'Beş' },
+    ];
+    const rows = liveCheckDebt(list, {
+      'G-1': { liveCheck: live(7) },
+      'G-2': {},
+      'G-3': { liveCheck: live(1, 'pass') },
+      'G-4': { liveCheck: live(4) },
+      'G-5': { liveCheck: live(4) },
+    });
+    expect(rows).toEqual([
+      { id: 'G-4', title: 'Dört', environment: 'alpha', order: 4 },
+      { id: 'G-5', title: 'Beş', environment: 'alpha', order: 4 },
+      { id: 'G-1', title: 'Bir', environment: 'alpha', order: 7 },
+    ]);
+    // The page count equals the number of open debts in the data.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const open = Object.values(board.items).filter((it) => it.liveCheck !== undefined && it.liveCheck.result === null);
+    expect(liveCheckDebt(reqs, board.items)).toHaveLength(open.length);
+    expect(read('src/components/TaskBoardRules.astro')).toContain('liveCheckDebt(');
   });
 
   test('update note stays short; the long history lives in its own file (AJA-6330)', () => {

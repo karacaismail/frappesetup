@@ -31,6 +31,7 @@ const board: {
       evidence?: { commit: string; release: Release };
       evidenceClass?: string;
       missingEvidence?: string;
+      liveCheck?: { environment: string; order: number; result: null | string };
     }
   >;
 } = fillBrandData(require('../src/data/task-board.json'), brand);
@@ -1564,6 +1565,34 @@ test.describe('task board', () => {
     // Rows follow the alpha order: G-112 is first and G-156 is last.
     await expect(region.locator('tbody th').first()).toHaveText('G-112');
     await expect(region.locator('tbody th').last()).toHaveText('G-156');
+    await noHorizontalOverflow(page);
+  });
+
+  test('live trial debt list shows the open debt count and rows at 320 (AJA-6623)', async ({ page }) => {
+    // A done item in class ayar or dagitim owes a live trial until its liveCheck result is written.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('gereksinimler/');
+    const debts = requirements
+      .filter((r) => board.items[r.id].liveCheck?.result === null)
+      .map((r) => ({ ...r, live: board.items[r.id].liveCheck! }))
+      .sort((a, b) => a.live.order - b.live.order);
+    await expect(page.getByRole('heading', { level: 3, name: 'Canlı deneme borcu' })).toBeVisible();
+    const count = page.getByTestId('task-board-live-debt');
+    await expect(count).toContainText(`Panoda ${debts.length} açık canlı deneme borcu vardır.`);
+    expect(await count.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
+    const region = page.getByRole('region', { name: 'Tablo: Canlı deneme borcu (yatay kaydırılabilir)' });
+    if (debts.length === 0) {
+      // No table is drawn for an empty list; the page says so in a full sentence.
+      await expect(region).toHaveCount(0);
+      await expect(page.getByTestId('task-board-live-debt-empty')).toBeVisible();
+    } else {
+      await expect(region.locator('tbody tr')).toHaveCount(debts.length);
+      await expect(region.locator('tbody th')).toHaveText(debts.map((d) => d.id));
+      for (const d of debts) {
+        const row = region.locator('tbody tr').filter({ has: page.getByRole('rowheader', { name: d.id, exact: true }) });
+        await expect(row.locator('td')).toHaveText([d.title, d.live.environment, String(d.live.order)]);
+      }
+    }
     await noHorizontalOverflow(page);
   });
 
