@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "3 Aralık 2026 Perşembe günü G-146 kalemi okundu (AJA-7048). Kod kanıtı atonota/corecore deposunun f542be8e main ucundadır. Testler test_safe_fetch.py, test_frappe_egress.py ve test_pdf_renderer.py dosyalarıdır. Özel adres, yönlendirme zinciri ve DNS yeniden bağlama testleri geçti. 34 koruma testi ile 6 PDF testi yerelde geçti. PDF işleyici canlıya eş ortamda denenmedi. Uygulama sunucusunun çıkış izin listesi yoktur. G-146 Sürüyor kalır.",
+  "note": "8 Aralık 2026 Salı günü G-73 kalemi okundu (AJA-1364). atonota/corecore-web deposunda PR 132 main dalına birleşti. Birleşme commit'i b2d0be32 kodudur. Sayfanın lang ve dir değeri dille birlikte değişir. Yeni CSS'te fiziksel yön kuralı lint kapısında hata verir. Testleri src/app/e2e/html-lang.spec.ts ve src/design/direction-gate.node.test.ts dosyalarıdır. GILT işinin öteki parçaları bitmedi. G-73 Sürüyor kalır. Alt durumu “Kod var, test eksik” oldu. Okunan 1 birleşmenin gereksinim bağı vardır.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -86,7 +86,7 @@
    "G-178"
   ],
   "mergesRead": 1,
-  "mergesWithoutRequirement": 1
+  "mergesWithoutRequirement": 0
  },
  "statuses": [
   {
@@ -868,7 +868,7 @@
   "G-73": {
    "epic": "panel-core",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-74": {
