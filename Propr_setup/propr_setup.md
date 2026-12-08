@@ -472,6 +472,8 @@ Betik işi şu sırayla yapar:
 
 Betik `propr-tls-proxy` konteynerini durdurmaz. Betik belge ve tünel servislerini de açmaz.
 
+Betik üç konteyneri daha arar. Adları `propr-docs`, `propr-tunnel` ve `propr-analysis-worker` olur. Bu konteynerlerden biri varsa betik onu da durdurur. Betik bu üç konteyneri yeniden açmaz.
+
 Bu sıra zorunludur. ProPR 0.9.3 sürümü, servisler çalışırken yeniden kurmayı reddeder. O zaman şu hata çıkar: "Refusing to run database migrations while database services are running". Bu hatada ProPR konteynerlere dokunmaz.
 
 Betik “Servisler durdu ama yeniden kurulamadı” yazarsa ProPR kapalıdır. Önce hatayı giderin. Sonra betiği yeniden çalıştırın.

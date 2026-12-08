@@ -1,16 +1,16 @@
-// ProPR'ın yerel servislerini ProPR'ın kendi başlatma koduyla yeniden kurar.
-// .env dosyası değişince bu betiği çalıştırın. `docker restart` bazı ayarları okumaz.
+// Rebuilds ProPR's local services with ProPR's own start-up code.
+// Run this script after the .env file changes. `docker restart` does not read some settings.
 //
-// Sıra şöyledir:
-//   1. Betik ProPR servislerini tek tek ve düzgünce durdurur.
-//   2. Betik servisleri `startStack` ile yeniden kurar.
-// ProPR 0.9.3, servisler çalışırken veritabanı geçişini reddeder. Bu yüzden önce durdurma gerekir.
+// The order is:
+//   1. The script stops the ProPR services one by one, gracefully.
+//   2. The script rebuilds the services with `startStack`.
+// ProPR 0.9.3 refuses the database migration while services are running, so they must stop first.
 //
-// Betik yalnız adı aşağıda yazılı servislere dokunur. `propr-tls-proxy` kabına dokunmaz.
-// Belge ve tünel servisleri kapalı kalır.
+// The script only touches the services named below. It does not touch the `propr-tls-proxy` container.
+// The docs and tunnel services stay off.
 //
-// Deneme kipi: `node restart-propr-stack.mjs --dry-run`
-// Deneme kipi hiçbir kabı durdurmaz ve başlatmaz. Yalnız yapılacak işi yazar.
+// Dry run: `node restart-propr-stack.mjs --dry-run`
+// A dry run stops and starts no container. It only prints what would be done.
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -26,15 +26,15 @@ const rootDir = join(home, 'Library/Application Support/ProPR Desktop/local-runt
 const cfg = resolveHostConfig({ rootDir, env: process.env, manifestPath: join(resources, 'manifest.json') });
 const log = (m) => console.log(String(m).slice(0, 200));
 
-// Durdurma sırası başlatma sırasının tersidir. Önce arayüz, en son Redis durur.
-// Eski `analysis-worker` kabı kaldıysa o da durur. ProPR bu kabı da veritabanı servisi sayar.
+// The stop order is the reverse of the start order: the UI stops first, Redis last.
+// A leftover `analysis-worker` container is stopped too. ProPR counts it as a database service.
 const toStop = [...SERVICES].reverse().concat('analysis-worker');
 const proxyName = `${cfg.stack}-tls-proxy`;
 if (toStop.some((service) => `${cfg.stack}-${service}` === proxyName)) {
   throw new Error(`${proxyName} durdurma listesinde olamaz.`);
 }
 
-// Vekil kabının kimliğini ve başlama anını okur. Kap yoksa boş metin döner.
+// Reads the proxy container ID and start time. Returns an empty string when the container is missing.
 function proxyState() {
   const res = docker(['inspect', '--format', '{{.Id}} {{.State.StartedAt}}', proxyName], { capture: true });
   return res.status === 0 ? res.stdout.trim() : '';
