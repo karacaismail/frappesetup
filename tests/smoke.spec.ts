@@ -1561,8 +1561,9 @@ test.describe('task board', () => {
       const order = board.liveCheckOrder.findIndex((step) => step.includes(id)) + 1;
       await expect(row.locator('td')).toHaveText([label, it.missingEvidence!, String(order)]);
     }
-    // Rows follow the alpha order: G-112 is first and G-156 is last.
-    await expect(region.locator('tbody th').first()).toHaveText('G-112');
+    // Rows follow the alpha order. G-112 left the list when it became done (AJA-7200): G-49 is first and G-156 is last.
+    expect(board.items['G-112'].status).toBe('done');
+    await expect(region.locator('tbody th').first()).toHaveText('G-49');
     await expect(region.locator('tbody th').last()).toHaveText('G-156');
     await noHorizontalOverflow(page);
   });
