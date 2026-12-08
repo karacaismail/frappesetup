@@ -36,13 +36,13 @@
   ]
  },
  "update": {
-  "date": "2026-12-03",
+  "date": "2026-12-08",
   "commit": "c64d4758",
   "release": {
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "3 Aralık 2026 Perşembe günü G-146 kalemi okundu (AJA-7048). Kod kanıtı atonota/corecore deposunun f542be8e main ucundadır. Testler test_safe_fetch.py, test_frappe_egress.py ve test_pdf_renderer.py dosyalarıdır. Özel adres, yönlendirme zinciri ve DNS yeniden bağlama testleri geçti. 34 koruma testi ile 6 PDF testi yerelde geçti. PDF işleyici canlıya eş ortamda denenmedi. Uygulama sunucusunun çıkış izin listesi yoktur. G-146 Sürüyor kalır.",
+  "note": "8 Aralık 2026 Salı günü pano yeniden sayıldı (AJA-7200). Sayım 3 Aralık 2026 Perşembe gününden beri birleşen 101 PR okudu. 76 PR atonota/corecore, 25 PR atonota/corecore-web deposundadır. G-56, G-112, G-126 ve G-142 Bitti oldu. G-112 canlı deneme borcunu taşır. 21 kalemin kodu kısmen geldi ve bu kalemler Sürüyor kaldı. Panel deposu kanıt izin listesinde yoktur. Bu yüzden yalnız panel kanıtı olan kalem Bitti olmadı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -85,8 +85,8 @@
    "SA-3",
    "G-178"
   ],
-  "mergesRead": 1,
-  "mergesWithoutRequirement": 1
+  "mergesRead": 101,
+  "mergesWithoutRequirement": 54
  },
  "statuses": [
   {
@@ -446,7 +446,7 @@
   "G-16": {
    "epic": "press-ext",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-17": {
@@ -543,7 +543,8 @@
   },
   "G-35": {
    "epic": "app-framework",
-   "status": "not-started",
+   "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-36": {
@@ -662,7 +663,8 @@
   },
   "G-48": {
    "epic": "tenant-config",
-   "status": "not-started",
+   "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-49": {
@@ -688,7 +690,7 @@
   "G-52": {
    "epic": "compliance",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-53": {
@@ -712,9 +714,20 @@
   },
   "G-56": {
    "epic": "tenant-config",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
+   "status": "done",
+   "level": "mvp",
+   "evidence": {
+    "commit": "83cc73b5",
+    "release": {
+     "pr": 278,
+     "commit": "89fa5cb3"
+    },
+    "tests": [
+     "dev/tests/test_platform_core_hooks.py"
+    ],
+    "repo": "atonota/corecore"
+   },
+   "evidenceClass": "kod"
   },
   "G-57": {
    "epic": "identity",
@@ -752,7 +765,7 @@
   "G-59": {
    "epic": "ai",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-60": {
@@ -810,7 +823,7 @@
   "G-63": {
    "epic": "panel-core",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-64": {
@@ -839,7 +852,7 @@
   "G-68": {
    "epic": "panel-core",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-69": {
@@ -851,7 +864,7 @@
   "G-70": {
    "epic": "panel-core",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-71": {
@@ -868,7 +881,7 @@
   "G-73": {
    "epic": "panel-core",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-74": {
@@ -880,13 +893,13 @@
   "G-75": {
    "epic": "panel-core",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-76": {
    "epic": "identity",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-77": {
@@ -943,7 +956,7 @@
   "G-82": {
    "epic": "ai",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-83": {
@@ -989,7 +1002,7 @@
   "G-88": {
    "epic": "ai",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-89": {
@@ -1017,13 +1030,13 @@
   "G-93": {
    "epic": "shell",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-94": {
    "epic": "shell",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-95": {
@@ -1134,11 +1147,28 @@
   },
   "G-112": {
    "epic": "security",
-   "status": "in-progress",
-   "substatus": "code-no-test",
+   "status": "done",
    "level": "mvp",
+   "evidence": {
+    "commit": "0eeffeeb",
+    "release": {
+     "pr": 252,
+     "commit": "46c6b1ce"
+    },
+    "tests": [
+     "deploy/parity/tests/test_secret_files.py",
+     "deploy/tests/test_live_secret_files.py"
+    ],
+    "repo": "atonota/corecore"
+   },
    "evidenceClass": "dagitim",
-   "missingEvidence": "Sırların canlıya eş ortamda dosyaya düşmediğini gösteren test eksiktir."
+   "liveCheck": {
+    "environment": "alpha",
+    "script": "atonota/corecore:deploy/live/secret_files.py",
+    "parityTest": "atonota/corecore:deploy/parity/tests/test_secret_files.py",
+    "order": 1,
+    "result": null
+   }
   },
   "G-113": {
    "epic": "resilience",
@@ -1177,7 +1207,7 @@
   "G-119": {
    "epic": "identity",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-120": {
@@ -1199,7 +1229,7 @@
   "G-121": {
    "epic": "access",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-122": {
@@ -1210,7 +1240,7 @@
   "G-123": {
    "epic": "panel-core",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-124": {
@@ -1225,13 +1255,26 @@
   },
   "G-126": {
    "epic": "delivery",
-   "status": "in-progress",
-   "substatus": "no-code",
-   "level": "mvp"
+   "status": "done",
+   "level": "mvp",
+   "evidence": {
+    "commit": "dea0053d",
+    "release": {
+     "pr": 243,
+     "commit": "757aa7ad"
+    },
+    "tests": [
+     "dev/tests/test_api_ownership_registry.py",
+     "dev/api_ownership/test_registry_check.py"
+    ],
+    "repo": "atonota/corecore"
+   },
+   "evidenceClass": "kod"
   },
   "G-127": {
    "epic": "app-framework",
-   "status": "not-started",
+   "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-128": {
@@ -1321,14 +1364,25 @@
   },
   "G-142": {
    "epic": "security",
-   "status": "in-progress",
-   "substatus": "code-no-test",
-   "level": "mvp"
+   "status": "done",
+   "level": "mvp",
+   "evidence": {
+    "commit": "614c6fe2",
+    "release": {
+     "pr": 277,
+     "commit": "614c6fe2"
+    },
+    "tests": [
+     "dev/security/test_advisories.py"
+    ],
+    "repo": "atonota/corecore"
+   },
+   "evidenceClass": "kod"
   },
   "G-143": {
    "epic": "security",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-144": {
@@ -1384,7 +1438,8 @@
   },
   "G-151": {
    "epic": "infra",
-   "status": "not-started",
+   "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-152": {

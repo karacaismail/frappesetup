@@ -642,6 +642,11 @@ test.describe('content consistency', () => {
 
   test('the evidence class check rejects each broken board (AJA-6622)', () => {
     const base: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    // G-112 is done on the board since the recount (AJA-7200). The broken boards below start from its open state.
+    const open = base.items['G-112'];
+    Object.assign(open, { status: 'in-progress', substatus: 'code-no-test', missingEvidence: 'Canlıya eş ortam testi eksiktir.' });
+    delete open.evidence;
+    delete open.liveCheck;
     const withItem = (id: string, patch: (it: TaskItem) => void) => {
       const copy: TaskBoard = structuredClone(base);
       patch(copy.items[id]);
@@ -774,6 +779,55 @@ test.describe('content consistency', () => {
     expect(evidencePathProblems('X', 'backend/apps/a/test_x.py')).toHaveLength(1);
     expect(evidencePathProblems('X', `${BACKEND_PREFIX}apps/yok/test_x.py`)).toHaveLength(1);
     expect(evidencePathProblems('X', 'tests/consistency.spec.ts')).toEqual([]);
+  });
+
+  test('the board recount of 8 December reads 101 merges and finishes four items (AJA-7200)', () => {
+    // The recount read every pull request merged into atonota/corecore and atonota/corecore-web since 3 December 2026.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const corecore = (commit: string, pr: number, release: string, tests: string[]) => ({
+      commit,
+      release: { pr, commit: release },
+      tests,
+      repo: 'atonota/corecore',
+    });
+    const finished: Record<string, [cls: string, evidence: Evidence]> = {
+      'G-56': ['kod', corecore('83cc73b5', 278, '89fa5cb3', ['dev/tests/test_platform_core_hooks.py'])],
+      'G-112': [
+        'dagitim',
+        corecore('0eeffeeb', 252, '46c6b1ce', ['deploy/parity/tests/test_secret_files.py', 'deploy/tests/test_live_secret_files.py']),
+      ],
+      'G-126': [
+        'kod',
+        corecore('dea0053d', 243, '757aa7ad', ['dev/tests/test_api_ownership_registry.py', 'dev/api_ownership/test_registry_check.py']),
+      ],
+      'G-142': ['kod', corecore('614c6fe2', 277, '614c6fe2', ['dev/security/test_advisories.py'])],
+    };
+    for (const [id, [cls, evidence]] of Object.entries(finished)) {
+      const it = board.items[id];
+      expect.soft(it.status, `${id} durumu`).toBe('done');
+      expect.soft(it.evidenceClass, `${id} sınıfı`).toBe(cls);
+      expect.soft(it.substatus, `${id} alt durumu`).toBeUndefined();
+      expect.soft(it.evidence, `${id} kanıtı`).toEqual(evidence);
+    }
+    // G-112 is a deployment item: it is done with its live trial debt, and the trial result stays open until alpha exists.
+    expect.soft(board.items['G-112'].liveCheck).toEqual({
+      environment: 'alpha',
+      script: 'atonota/corecore:deploy/live/secret_files.py',
+      parityTest: 'atonota/corecore:deploy/parity/tests/test_secret_files.py',
+      order: 1,
+      result: null,
+    });
+    // A merge that covers only part of a requirement moves the item to in progress with code; it does not finish it.
+    for (const id of ['G-35', 'G-48', 'G-127', 'G-151', 'G-16', 'G-70', 'G-121']) {
+      expect.soft(board.items[id].status, `${id} durumu`).toBe('in-progress');
+      expect.soft(board.items[id].substatus, `${id} alt durumu`).toBe('code-no-test');
+    }
+    // The merges named G-4 cite the standards rule G-4, not this requirement; the item stays as it was.
+    expect.soft(board.items['G-4'].status).toBe('not-started');
+    expect.soft(board.update.date).toBe('2026-12-08');
+    expect.soft(board.update.mergesRead).toBe(101);
+    expect.soft(board.update.note).toContain('AJA-7200');
+    expect.soft(boardHistory()).toContain('AJA-7048');
   });
 
   test('evidence from another repository is checked by shape only (AJA-5528)', () => {
