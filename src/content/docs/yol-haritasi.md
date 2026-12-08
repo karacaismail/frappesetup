@@ -18,7 +18,7 @@ Hedef, çıkış ve sahip `phases.json`, gereksinim kimlikleri `requirements.jso
 
 <div data-embed="timeline"></div>
 
-P2 ticari katman, P1'deki Keycloak adımı bitince başlar. P2 operasyon sitesinin finans çekirdeğini (SA-17, SA-19, SA-35, SA-41) içerir. P3 AI ve P4 HRMS TR ilk dikey dilimden (P1 çıkışı) sonra paralel yürür. P6 operasyon düzlemi P2 tamamlanınca açılır. P5, ilk ödeyen müşteri kapısından sonra gelir. P7 {{PRODUCT_NAME}} ürünü MVP sonrasıdır. P7, P1 ve P2 bitince açılır. P1 Keycloak girişini kurar. P2 ücretli kullanım için tahsilatı kurar (K-61). Bu kapı P2 ve P4 çıkışına bağlıdır.
+P2 ticari katman, P1'deki Keycloak adımı bitince başlar. P2 operasyon sitesinin finans çekirdeğini (SA-17, SA-19, SA-35, SA-41) içerir. P3 AI ve P4 HRMS TR ilk dikey dilimden (P1 çıkışı) sonra paralel yürür. P6 operasyon düzlemi P2 tamamlanınca açılır. P5, ilk ödeyen müşteri kapısından sonra gelir. P7 {{PRODUCT_NAME}} ürünü MVP sonrasıdır. P7, P1 ve P2 bitince açılır. P1 Keycloak girişini kurar. {{PRODUCT_NAME}} ürününün Frappe katmanı corecore SDK hazır olduktan sonra yazılır (karar notu 0028, `metafrappe/backend:docs/decisions/0028-idp-pass-frappe-layer.md`). Keycloak tarafı bu sıraya bağlı değildir. corecore'un MVP girişi Keycloak ile sürer. 24 Kasım 2026 Salı günkü "önce kimlik ürünü bitsin, sonra MVP" sırası geçersizdir. P2 ücretli kullanım için tahsilatı kurar (K-61). Bu kapı P2 ve P4 çıkışına bağlıdır.
 
 ## MVP kapsamı ve backend durumu
 

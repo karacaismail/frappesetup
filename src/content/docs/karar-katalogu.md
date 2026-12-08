@@ -25,7 +25,7 @@ KC kimlik rehberini, AE yapay zekâ ekosistemi notunu gösterir. KS Kaizen şart
 | KM-10 | Magic link açık gereksinimdir; e-posta kodu tamamlanınca kapanmış sayılmaz. | Açık | KC | K-38 |
 | KM-11 | Telefon numarasını yazıp giriş tasarım kararı bekler (Frappe kullanıcı modeli e-posta ister). | Açık | KC | K-39 |
 | KM-12 | E-postasız hesap kararı bekler. | Açık | KC | K-40 |
-| KM-13 | Casdoor güvenlik kaydı hedef sürümde düzeldiği gösterilene kadar çekirdek aday değil; Better Auth ve Logto öncelikli değil. | Açık | KC | K-44 |
+| KM-13 | Keycloak idp pass ürününün arkasında kalır. Casdoor, Better Auth ve Logto aday değildir. Proje sahibi 30 Kasım 2026 Pazartesi günü yeniden değerlendirmeyeceğini söyledi. K-44 kapandı. | Kesin | KC | [Rail 4](/frappesetup/rail-4-keycloak/) |
 | KM-14 | Oturum süreleri (Keycloak boşta/azami, Frappe) ürün kararıdır; tek çıkış bildirimi kaçarsa kısa Frappe oturum süresi yedektir. | Açık | KC | K-41 |
 | KM-15 | Yük altında kabul edilen giriş süresi hedefi belirlenmemiştir. | Açık | KC | K-42 |
 | KM-16 | Teknik inceleyici (ekipten geliştirici ya da dış güvenlik danışmanı) belirlenir; faz kapılarını yürütür. | Açık | KC | K-43 |
