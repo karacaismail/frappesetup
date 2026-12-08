@@ -1,4 +1,5 @@
 ---
+import MvpSummary from '../components/MvpSummary.astro';
 import { getCollection } from 'astro:content';
 import { IconArrowRight } from '@tabler/icons-react';
 import Site from '../layouts/Site.astro';
@@ -54,6 +55,7 @@ const phaseCards = phases.map((p) => ({ id: p.id, title: p.title, goal: p.goal }
         operasyon düzlemini tek plan altında birleştirir. Yalnızca olması gerekenler yazılır; her madde
         numaralı, sahipli ve fazlıdır.
       </p>
+      <MvpSummary />
       <div class="actions">
         <a class="btn btn-primary" href={`${base}/kararlar/`}>
           <span>Kararlardan başla</span>
