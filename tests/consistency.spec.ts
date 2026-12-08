@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import { EVIDENCE_REPOS, evidenceView } from '../src/lib/task-evidence';
+import { liveCheckDebt, liveCheckEmptyText } from '../src/lib/live-check-debt';
 
 // İçerik tutarlılığı (rapor E-15): gereksinim JSON'u, fazlar, açık kararlar ve markdown sayfaları aynı karar setine
 // bağlı kalmalı. Tarayıcı gerektirmez; tek projede koşar.
@@ -448,7 +449,7 @@ test.describe('content consistency', () => {
   });
 
   test('G-179 account management is the last requirement and a post-MVP item with the re-login rule (AJA-5814)', () => {
-    // Proje sahibi 2 Aralık 2026 Çarşamba günü hesap yönetimi ve yeniden giriş kararını verdi. G-99 metni değişmez.
+    // The project owner decided account management and the re-login rule on 2 December 2026.
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     const r = reqs.at(-1)!;
     expect(r.id).toBe('G-179');
@@ -471,8 +472,18 @@ test.describe('content consistency', () => {
     ]) {
       expect.soft(r.detail, part).toContain(part);
     }
-    // G-99 metni aynen kalır: hesap konsoluna yönlendirme cümlesi bu kalemde durur.
-    expect.soft(reqs.find((x) => x.id === 'G-99')!.detail).toContain('Keycloak Account Console v3');
+  });
+
+  test('G-99 and G-179 follow decision notes 0021 and 0024 (AJA-6414)', () => {
+    // Decision note 0021 closed the stock account console on the public address. Decision note 0024 put the account pages in its place.
+    const g99 = reqs.find((x) => x.id === 'G-99')!.detail;
+    expect.soft(g99).not.toContain('Account Console');
+    for (const part of ['"Hesabım" sayfaları', 'G-179', '0021', '0024', 'Frappe User', 'G-57', "'Hesabımı sil' KVKK"]) {
+      expect.soft(g99, part).toContain(part);
+    }
+    const g179 = reqs.find((x) => x.id === 'G-179')!.detail;
+    expect.soft(g179).toContain('0024');
+    expect.soft(g179).not.toContain('Not henüz birleşmedi.');
   });
 
   test('G-118 records MIT as the default licence with the legal exception list (AJA-5814)', () => {
@@ -490,6 +501,30 @@ test.describe('content consistency', () => {
     // Git yazarlık politikası ve sır kuralı aynı kalemde kalır.
     expect.soft(d).toContain('karacaismail');
     expect.soft(d).toContain('G-112');
+  });
+
+  test('G-47 records the daily outbound email quota on the Site Plan field (AJA-6418)', () => {
+    // The Business Owner set the quota on Wednesday 2 December 2026 (AJA-6411). The quota lives on the Site Plan field (AJA-6406).
+    const r = reqs.find((x) => x.id === 'G-47')!;
+    expect.soft(r.title).toContain('Giden e-posta');
+    expect.soft(r.detail).not.toContain('App Plan features');
+    for (const part of [
+      'Başlangıç planı günde 500 e-posta gönderir',
+      'Büyüme planı günde 2.000 e-posta gönderir',
+      'Kurumsal planda sayı yazılmaz. Sayı teklifte belirlenir',
+      'Her alıcı bir e-posta sayılır', 'Sayaç her gün sıfırlanır', 'Kota dolunca o günün gönderimi durur',
+      '`Site Plan` kaydındaki `ptr_outbound_email_daily` alanındadır', '`press_tr/plans.py`',
+      'toplu tanıtım e-postası için değildir', 'kötüye kullanımı önlemektir', '4 kat',
+      'pazar araştırmasına dayanmaz', 'Business Owner', '2 Aralık 2026 Çarşamba', 'AJA-6406',
+    ]) {
+      expect.soft(r.detail, part).toContain(part);
+    }
+    // Plan prices do not change with this decision; the documentation page names the same field.
+    const page = docs.find((d) => d.slug === 'rail-2-yapilandirma')!.text;
+    expect.soft(page).not.toContain('App Plan özelliklerine');
+    for (const part of ['ptr_outbound_email_daily', '500', '2.000', 'Her alıcı bir e-posta sayılır']) {
+      expect.soft(page, part).toContain(part);
+    }
   });
 
   test('G-166 and K-61 record the price decision; the old K-61 note stays (AJA-5814)', () => {
@@ -683,6 +718,52 @@ test.describe('content consistency', () => {
       expect.soft(it.evidenceClass, `${id} sınıfı`).toBe(cls);
       if (it.status !== 'done') expect.soft(filled(it.missingEvidence), `${id} eksik kanıtı`).toBe(true);
     }
+  });
+
+  test('live trial debt list shows open debts in alpha order (AJA-6623)', () => {
+    // A debt is open while liveCheck.result is null. Rows follow the alpha order; items in one step keep the requirement order.
+    const live = (order: number, result: unknown = null) => ({ environment: 'alpha', script: 's.sh', parityTest: 't.py', order, result });
+    const list = [
+      { id: 'G-1', title: 'Bir' },
+      { id: 'G-2', title: 'İki' },
+      { id: 'G-3', title: 'Üç' },
+      { id: 'G-4', title: 'Dört' },
+      { id: 'G-5', title: 'Beş' },
+    ];
+    const rows = liveCheckDebt(list, {
+      'G-1': { liveCheck: live(7) },
+      'G-2': {},
+      'G-3': { liveCheck: live(1, 'pass') },
+      'G-4': { liveCheck: live(4) },
+      'G-5': { liveCheck: live(4) },
+    });
+    expect(rows).toEqual([
+      { id: 'G-4', title: 'Dört', environment: 'alpha', order: 4 },
+      { id: 'G-5', title: 'Beş', environment: 'alpha', order: 4 },
+      { id: 'G-1', title: 'Bir', environment: 'alpha', order: 7 },
+    ]);
+    // The page count equals the number of open debts in the data.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const open = Object.values(board.items).filter((it) => it.liveCheck !== undefined && it.liveCheck.result === null);
+    expect(liveCheckDebt(reqs, board.items)).toHaveLength(open.length);
+    expect(read('src/components/TaskBoardRules.astro')).toContain('liveCheckDebt(');
+  });
+
+  test('live trial debt list tells its two empty states apart (AJA-6714)', () => {
+    const live = (result: unknown) => ({ environment: 'alpha', script: 's.sh', parityTest: 't.py', order: 1, result });
+    const none = 'Ayar ya da Dağıtım sınıfında Bitti olan görev henüz yoktur. Bu yüzden liste boştur.';
+    const closed = 'Bütün canlı denemelerin sonucu yazıldı. Açık borç kalmadı.';
+    // No item carries liveCheck: no debt was ever opened.
+    expect(liveCheckEmptyText({})).toBe(none);
+    expect(liveCheckEmptyText({ 'G-1': {}, 'G-2': {} })).toBe(none);
+    // Every liveCheck has a result: all debts are closed.
+    expect(liveCheckEmptyText({ 'G-1': { liveCheck: live('pass') }, 'G-2': {}, 'G-3': { liveCheck: live('fail') } })).toBe(closed);
+    // An open debt means the list is not empty; the page draws the table.
+    expect(liveCheckEmptyText({ 'G-1': { liveCheck: live('pass') }, 'G-2': { liveCheck: live(null) } })).toBeNull();
+    // The page takes the sentence from the same function and keeps no copy of it.
+    const page = read('src/components/TaskBoardRules.astro');
+    expect(page).toContain('liveCheckEmptyText(');
+    expect(page).not.toContain('Bu yüzden liste boştur');
   });
 
   test('update note stays short; the long history lives in its own file (AJA-6330)', () => {
@@ -895,8 +976,19 @@ test.describe('content consistency', () => {
 
   test('published retention, AI safeguards and decision caveats remain documented', () => {
     const text = (slug: string) => docs.find((doc) => doc.slug === slug)!.text;
-    expect(text('rail-5-ai')).toContain('konuşma içeriği 90 gün');
-    expect(reqs.find((req) => req.id === 'G-87')?.detail).toContain('konuşma içeriği 90 gün');
+    // AJA-5650 decision (AJA-5665, AJA-5678): conversation content is not stored.
+    // Only the session_id summary is deleted after 90 days; the date and user stay in the log line for 365 days.
+    const g87 = reqs.find((req) => req.id === 'G-87')!.detail;
+    const g52 = reqs.find((req) => req.id === 'G-52')!.detail;
+    for (const body of [text('rail-5-ai'), g87, g52]) {
+      expect(body).toContain('Konuşma içeriği saklanmaz.');
+      expect(body).toContain('AI Action Log ve AI Usage Log, konuşmanın kimliğini özet olarak tutar.');
+      expect(body).toContain('Bu konuşma bağı 90 gün sonra silinir');
+      expect(body).not.toMatch(/üst veri/i);
+      expect(body).not.toMatch(/konuşma içeriği 90 gün/i);
+      expect(body).not.toContain('Ajan veritabanı');
+    }
+    expect(g87).toContain('Günlük satırları 365 gün saklanır.');
 
     const k9 = text('kararlar').split('\n').find((line) => line.startsWith('| K9 |'));
     const homeCard = read('src/pages/index.astro').split('\n').find((line) => line.includes("id: 'K9'"));

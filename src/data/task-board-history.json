@@ -7,6 +7,18 @@
   {
    "until": "2026-12-03",
    "note": "2 Aralık 2026 Çarşamba günü pano düzenlendi (AJA-6330). Her Sürüyor kalemi bir alt durum aldı. Alt durum geçmiş nottaki kanıttan seçildi. Kanıt yoksa alt durum “Kod yok” oldu. Uzun geçmiş not task-board-history.json dosyasına taşındı. main dalında PR 139 birleşmesinden sonraki 8 birleşme okundu. Bunların 5 tanesinin gereksinim bağı yoktur."
+  },
+  {
+   "until": "2026-12-03",
+   "note": "3 Aralık 2026 Perşembe günü pano yeni Bitti tanımını aldı (AJA-6622). Karar AJA-6558 işindedir. Her Bitti kalemi bir kanıt sınıfı taşır. 22 Bitti kaleminin sınıfı “kod” oldu. 10 MVP kalemi “ayar” ya da “dagitim” sınıfını aldı. Bu 10 kalemin eksik kanıtı panoya yazıldı. Bu kalemler canlıya eş ortam denemesi gelene kadar Sürüyor kalır. MVP düzeyinde “Yalnız canlı deneme eksik” kalem sayısı 10 idi ve 0 oldu. main dalında PR 161 birleşmesi okundu. Bu birleşmenin gereksinim bağı yoktur. G-99 ve G-179 metinleri karar notu 0021 ve 0024'e göre düzeldi (AJA-6414). İki kalemin durumu değişmedi."
+  },
+  {
+   "until": "2026-12-08",
+   "note": "3 Aralık 2026 Perşembe günü G-146 kalemi okundu (AJA-7048). Kod kanıtı atonota/corecore deposunun f542be8e main ucundadır. Testler test_safe_fetch.py, test_frappe_egress.py ve test_pdf_renderer.py dosyalarıdır. Özel adres, yönlendirme zinciri ve DNS yeniden bağlama testleri geçti. 34 koruma testi ile 6 PDF testi yerelde geçti. PDF işleyici canlıya eş ortamda denenmedi. Uygulama sunucusunun çıkış izin listesi yoktur. G-146 Sürüyor kalır."
+  },
+  {
+   "until": "2026-12-08",
+   "note": "8 Aralık 2026 Salı günü G-38 kalemi okundu (AJA-6869). atonota/corecore deposunda PR 264 main dalına birleşti. Birleşme commit'i a1d687d4 kodudur. CI her PR'da bench show-config denemesini çalıştırır. Testi dev/tests/test_ci_workflow.py dosyasıdır. Release Group ayarının update_config ile mevcut bench'e gitmesi canlıya eş ortamda denenmedi. Alpha deneme sırasında bu kalem yoktur. G-38 Sürüyor kalır. Okunan 1 birleşmenin gereksinim bağı vardır."
   }
  ]
 }

@@ -31,10 +31,39 @@ const board: {
       evidence?: { commit: string; release: Release };
       evidenceClass?: string;
       missingEvidence?: string;
+      liveCheck?: { environment: string; order: number; result: null | string };
     }
   >;
 } = fillBrandData(require('../src/data/task-board.json'), brand);
 const phaseList: { id: string; title: string }[] = fillBrandData(require('../src/data/phases.json'), brand);
+
+test('MVP summary matches the board and fits at 320 CSS px', async ({ page }) => {
+  const mvp = Object.values(board.items).filter(({ level }) => level === 'mvp');
+  const count = (status: string) => mvp.filter((item) => item.status === status).length;
+  const unverified = count('unverified');
+  const expected = `MVP: ${mvp.length} kalem, ${count('done')} bitti, ${count('in-progress')} sürüyor, ${count('not-started')} başlamadı`
+    + (unverified ? `, ${unverified} doğrulanmadı.` : '.');
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const route of ['./', 'gereksinimler/']) {
+    const response = await page.goto(route);
+    const summary = page.getByTestId('mvp-summary');
+    await expect(summary).toHaveText(expected);
+    await expect(summary).toBeVisible();
+    expect(await summary.evaluate((element) => {
+      const root = document.documentElement;
+      const bounds = element.getBoundingClientRect();
+      return parseFloat(getComputedStyle(element).fontSize) >= parseFloat(getComputedStyle(root).fontSize)
+        && bounds.left >= 0 && bounds.right <= root.clientWidth
+        && element.scrollWidth <= element.clientWidth;
+    })).toBe(true);
+    if (route === './') {
+      expect(gzipSync(await response!.body()).length).toBeLessThanOrEqual(25 * 1024);
+    } else {
+      await expect(page.locator('header:has(h1)').getByTestId('mvp-summary')).toHaveCount(1);
+    }
+  }
+});
 
 // Kabul: 320→360→375→390→yatay telefon→tablet→masaüstü; yatay taşma yok; metin ≥ 1rem (SVG dahil);
 // tek odak göstergesi yalnız klavye odağında; menü, tema, gezgin, diyagramlar ve erişilebilirlik.
@@ -1536,6 +1565,42 @@ test.describe('task board', () => {
     // Rows follow the alpha order: G-112 is first and G-156 is last.
     await expect(region.locator('tbody th').first()).toHaveText('G-112');
     await expect(region.locator('tbody th').last()).toHaveText('G-156');
+    await noHorizontalOverflow(page);
+  });
+
+  test('live trial debt list shows the open debt count and rows at 320 (AJA-6623)', async ({ page }) => {
+    // A done item in class ayar or dagitim owes a live trial until its liveCheck result is written.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('gereksinimler/');
+    const debts = requirements
+      .filter((r) => board.items[r.id].liveCheck?.result === null)
+      .map((r) => ({ ...r, live: board.items[r.id].liveCheck! }))
+      .sort((a, b) => a.live.order - b.live.order);
+    await expect(page.getByRole('heading', { level: 3, name: 'Canlı deneme borcu' })).toBeVisible();
+    const count = page.getByTestId('task-board-live-debt');
+    await expect(count).toContainText(`Panoda ${debts.length} açık canlı deneme borcu vardır.`);
+    expect(await count.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
+    const region = page.getByRole('region', { name: 'Tablo: Canlı deneme borcu (yatay kaydırılabilir)' });
+    if (debts.length === 0) {
+      // No table is drawn for an empty list; the page says so in a full sentence.
+      await expect(region).toHaveCount(0);
+      // The sentence names the reason: no debt was ever opened, or every debt is closed (AJA-6714).
+      const everOpened = Object.values(board.items).some((it) => it.liveCheck !== undefined);
+      const empty = page.getByTestId('task-board-live-debt-empty');
+      await expect(empty).toHaveText(
+        everOpened
+          ? 'Bütün canlı denemelerin sonucu yazıldı. Açık borç kalmadı.'
+          : 'Ayar ya da Dağıtım sınıfında Bitti olan görev henüz yoktur. Bu yüzden liste boştur.',
+      );
+      expect(await empty.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
+    } else {
+      await expect(region.locator('tbody tr')).toHaveCount(debts.length);
+      await expect(region.locator('tbody th')).toHaveText(debts.map((d) => d.id));
+      for (const d of debts) {
+        const row = region.locator('tbody tr').filter({ has: page.getByRole('rowheader', { name: d.id, exact: true }) });
+        await expect(row.locator('td')).toHaveText([d.title, d.live.environment, String(d.live.order)]);
+      }
+    }
     await noHorizontalOverflow(page);
   });
 
