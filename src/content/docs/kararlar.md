@@ -21,12 +21,12 @@ Aşağıdaki on karar sabittir; dokümandaki her plan bu kararların üzerine ku
 
 K3 notu olarak Hetzner'in AB içinde olması KVKK yurt dışı aktarım şartlarını tek başına karşılamaz. Hetzner ve dış yapay zekâ sağlayıcıları için aktarım zinciri ve Standart Sözleşme seçimi 6698 m.9 uyarınca avukat incelemesiyle belirlenir (G-90, G-116, K-64). Ayrıntılar [KVKK ve VERBİS](/frappesetup/kvkk-roller-verbis/) sayfasındadır.
 
-K1 ve K9 notu: Bu iki satır 23 Kasım 2026 Pazartesi günü backend proje kaydına göre güncellendi. Kayıt `backend/PROJECT-RECORD.md` dosyasındadır. D ile başlayan kimlikler proje sahibinin kararlarıdır. O ile başlayan kimlikler orkestratörün kararlarıdır. Proje sahibi bu kararları orkestratöre bıraktı.
+K1 ve K9 notu: Bu iki satır 23 Kasım 2026 Pazartesi günü backend proje kaydına göre güncellendi. Kayıt metafrappe/backend deposundaki `PROJECT-RECORD.md` dosyasındadır. D ile başlayan kimlikler proje sahibinin kararlarıdır. O ile başlayan kimlikler orkestratörün kararlarıdır. Proje sahibi bu kararları orkestratöre bıraktı.
 
 ## Kapsam
 
 - **Kapsam içi:** Press'in self-host yapılandırması ve ticari katmanı (Rail 1), müşteri sitesi backend'inin yapılandırması ve platform çekirdek app'i (Rail 2), headless admin shell ve metadata motoru (Rail 3), Keycloak kimlik katmanı (Rail 4), AI katmanı (Rail 5), operasyon düzlemi (Rail 6), ürün sözleşmeleri (kalite kuralları, URL ve paylaşım, ölçüm, yardım ve tur), gereksinim çerçevesi, app şablonu ve yol haritası.
-- **Durum:** Bu doküman tasarım ve karar çerçevesidir; SaaS henüz kurulmadı. Tanımlanan kontroller gereksinimdir, uygulanmış veya test edilmiş güvenlik sayılmaz. Backend kodu `backend/` klasöründe MVP düzeyinde yazılıyor. Kod yalnız yerelde ve örnek veriyle denendi. Canlı sunucu henüz yoktur. Bu yüzden hiçbir iş canlıda çalışmıyor.
+- **Durum:** Bu doküman tasarım ve karar çerçevesidir; SaaS henüz kurulmadı. Tanımlanan kontroller gereksinimdir, uygulanmış veya test edilmiş güvenlik sayılmaz. Backend kodu metafrappe/backend deposunda MVP düzeyinde yazılıyor. Panel kodu metafrappe/frontend deposundadır. Kod yalnız yerelde ve örnek veriyle denendi. Canlı sunucu henüz yoktur. Bu yüzden hiçbir iş canlıda çalışmıyor.
 - **Kapsam dışı:** Pazarlama web sitesi ve müşteri sitelerinin iş kuralları (bunlar app'lerin kendi dokümanlarında yer alır).
 
 ## Roller

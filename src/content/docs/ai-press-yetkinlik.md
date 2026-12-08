@@ -4,7 +4,7 @@ nav: "Press yetkinliği"
 order: 24
 ---
 
-Soru: [Press kılavuzundaki](https://karacaismail.github.io/pressguide/) işlemlerden hangisi hangi araçla yapılabilir ve hangi kural nerede zorlanır? Kapsam tablosu paketin operasyon kontratından (`packages/press-ai/contracts/`) üretilir; elle yazılmaz. Kaynaklar: frappe/press develop `ebf3e22` (statik), pressguide `2b83441` (67 adım: 54 canlı, 13 tarihsel). Kurulu Press'in commit'i bilinmiyor; canlı uyum `unknown`, canlı Press doğrulaması `not_run`.
+Soru: [Press kılavuzundaki](https://karacaismail.github.io/pressguide/) işlemlerden hangisi hangi araçla yapılabilir ve hangi kural nerede zorlanır? Kapsam tablosu paketin operasyon kontratından (`tools/press-ai/contracts/`) üretilir; elle yazılmaz. Kaynaklar: frappe/press develop `ebf3e22` (statik), pressguide `2b83441` (67 adım: 54 canlı, 13 tarihsel). Kurulu Press'in commit'i bilinmiyor; canlı uyum `unknown`, canlı Press doğrulaması `not_run`.
 
 ## Backend dalındaki Press kanıtı
 
@@ -14,7 +14,7 @@ Yerel deneme sürümleri İzlenebilirlik sayfasındaki KD-05 kaydında yer alır
 
 Yerel kurulum kaydı aşağıdaki paket kapsamını değiştirmez. Canlı Press üzerinde paket işlemleri ve gerçek MCP istemci oturumu denenmedi (`not_run`). Canlı Keycloak ile kullanıcı eşitlemesi de denenmedi (`not_run`).
 
-Kaynak `backend/PROJECT-RECORD.md` içindeki “Sürümler”, O-9 ve “Teknik borç” kayıtlarıdır.
+Kaynak `metafrappe/backend:PROJECT-RECORD.md` içindeki “Sürümler”, O-9 ve “Teknik borç” kayıtlarıdır.
 
 ## Statüler
 

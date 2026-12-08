@@ -137,4 +137,4 @@ Website User yalnız izin listesindeki yöntemleri çağırabilir. Sunucu diğer
 - Kayıt yöntemleri belge izinlerine uyar. Bunlar `/api/v2/document/<doctype>/<name>/method/<method>/` ve eski `run_method` çağrılarıdır.
 - Frappe masaüstü hesabı bu listeden etkilenmez.
 
-Website User yöntem izin listesini `backend/docs/contracts.md` dosyasının 5. bölümü tanımlar.
+Website User yöntem izin listesini `metafrappe/backend:docs/contracts.md` dosyasının 5. bölümü tanımlar.

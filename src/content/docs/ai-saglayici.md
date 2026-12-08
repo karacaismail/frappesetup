@@ -223,7 +223,7 @@ Yönetici bir dosya işinin toplam maliyetini bu satırlardan görür.
 
 ## Backend sözleşmesi
 
-Uçların sözleşmesi `backend/contracts/platform_core-model-gateway.openapi.yaml` dosyasındadır. Panel işi bu sözleşmeye göre yazılır.
+Uçların sözleşmesi `metafrappe/backend:contracts/platform_core-model-gateway.openapi.yaml` dosyasındadır. Panel işi bu sözleşmeye göre yazılır.
 
 | Uç | İşi |
 | --- | --- |

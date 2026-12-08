@@ -8,7 +8,7 @@ P1'de bu katmanın yalnız beta ortamında bir prototipi vardır (G-129). Bu ray
 
 ## 8.0 Backend durumu ve mimari kararı (D-9, D-11, O-10, O-13)
 
-Bu bölüm backend'in 23 Kasım 2026 Pazartesi günkü durumunu anlatır. Kaynak `backend/PROJECT-RECORD.md`, `backend/docs/contracts.md` (10. ve 11. bölüm) ve karar notları 0002 ile 0004'tür. Canlı sunucu yoktur. Kod yalnız yerelde denendi.
+Bu bölüm backend'in 23 Kasım 2026 Pazartesi günkü durumunu anlatır. Kaynak `metafrappe/backend:PROJECT-RECORD.md`, `metafrappe/backend:docs/contracts.md` (10. ve 11. bölüm) ve karar notları 0002 ile 0004'tür. Canlı sunucu yoktur. Kod yalnız yerelde denendi.
 
 - **Sağlayıcıdan bağımsız katman (D-9, O-10).** Yapay zekâ katmanı tek bir model sağlayıcısına bağlı değildir. Model ve sağlayıcı ayardan gelir. Eski K9 kararındaki Claude Agent SDK seçimi artık zorunlu değildir.
 - **Çok sağlayıcı (D-11).** Sisteme birden çok sağlayıcı eklenebilir. Her sağlayıcıya birden çok hesap, her hesaba birden çok API eklenebilir.
@@ -137,7 +137,7 @@ Bileşen adları kurulu @ant-design/x sürümünde doğrulanır (doğrulanacak).
 
 - Her dış model sağlayıcısı veri envanterine ve aydınlatma metnine 'AI işleme' alıcısı olarak işlenir; kiracı admin AI özelliğini takım düzeyinde kapatabilir; her sağlayıcının saklama ve eğitim dışı tutma koşulları sözleşmede teyit edilir (doğrulanacak).
 - İlk dış model çağrısından önce (sınıflandırma dahil) yerel ve deterministik veri seçimi ve maskeleme uygulanır: araç yalnız gereken alanları döner, permlevel ile gizli alanlar gönderilmez, TCKN/VKN/IBAN/kart ve ortak sözlükteki sınıflar regex + alan sınıfıyla maskelenir; ham kişisel veri dış modele gitmez; maskeleme kuralları golden testlerde yer alır ve Rail 6 ortak maskeleme sözlüğüyle paylaşılır (SA-36). Model geçidinde dış sağlayıcıya giden içerik her zaman maskelenir. Yolun veri kısıtını "AI Manager" rolü seçer.
-- Saklama: AI Action Log 365 gün, AI Usage Log 365 gün, konuşma içeriği 90 gün (G-52 ve G-87 ile uyumlu). Mesaj içeriği varsayılan olarak günlüğe yazılmaz. Saklama Hetzner'dedir. İşleme seçilen sağlayıcıdadır. Aktarım mekanizması hukukça belirlenir (G-116).
+- Saklama: AI Action Log 365 gün, AI Usage Log 365 gün saklanır. Konuşma içeriği saklanmaz. AI Action Log ve AI Usage Log, konuşmanın kimliğini özet olarak tutar. Bu konuşma bağı 90 gün sonra silinir (G-52 ve G-87 ile uyumlu). Mesaj içeriği varsayılan olarak günlüğe yazılmaz. Saklama Hetzner'dedir. İşleme seçilen sağlayıcıdadır. Aktarım mekanizması hukukça belirlenir (G-116).
 - Kota ve kredi: Marketplace App Plan features'ta aylık mesaj/token kotası; aşımı Press `Balance Transaction` defterinden düşen AI kredisiyle karşılanır, ek kredi iyzico ile yüklenir (SA-6, SA-15); agent DB sayaçları kalan kota ve bakiyeyi panele döner; aşımda yumuşak sınır + plan yükseltme önerisi. Birim fiyatlar `AI Model` kaydındadır. X-07 tablosu bu kayıttan beslenir. Bu sayfa model adı ve fiyatı yazmaz.
 - Kalite kapıları (G-91): Türkçe golden konuşma seti, araç seçimi doğruluğu, yanlış yıkıcı aksiyon = 0, yetki ihlali = 0; izler GlitchTip + OpenTelemetry; model/prompt sürümleri kayıtlı; kademeli dağıtım.
 

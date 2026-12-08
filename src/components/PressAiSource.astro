@@ -1,0 +1,104 @@
+---
+// press-ai kaynak bloğu (statik HTML, JS yok). Paket metafrappe/backend deposundaki tools/press-ai klasöründedir.
+// Site ZIP üretmez (AJA-5308, PM kararı). Bağlantılar paket klasörüne ve ilgili alt klasöre gider.
+// Düğme görünümü ana sayfadaki .btn ile aynı token'lardan gelir; odak global :focus-visible kuralıdır.
+import { PRESS_AI_URL } from '../data/site';
+
+type Group = 'mcp' | 'skills' | 'agents' | 'package';
+interface Props {
+  group: Group;
+}
+
+const { group } = Astro.props;
+const parts: Record<Exclude<Group, 'package'>, { path: string; label: string; meta: string }> = {
+  mcp: { path: 'press_ai', label: 'MCP sunucusunun kodu', meta: 'server.py ve press_ai klasörü' },
+  skills: { path: 'skills', label: "Skill'ler", meta: "Her skill kendi klasöründedir. Klasörde SKILL.md ve başvurular vardır." },
+  agents: { path: 'agents', label: 'Ajan dosyaları', meta: 'Dört ajan tanımı' },
+};
+const part = group === 'package' ? undefined : parts[group];
+---
+
+<div class="dl" data-group={group}>
+  {
+    part && (
+      <div class="dl-item">
+        <div class="dl-actions">
+          <a class="dl-link" href={`${PRESS_AI_URL}/${part.path}`}>{part.label}</a>
+        </div>
+        <p class="dl-meta">{part.meta}</p>
+      </div>
+    )
+  }
+  <div class="dl-package">
+    <div class="dl-actions">
+      <a class="dl-link dl-primary" href={PRESS_AI_URL}>press-ai paketi</a>
+    </div>
+    <p class="dl-meta">Paket metafrappe/backend deposundaki <code>tools/press-ai</code> klasöründedir.</p>
+  </div>
+</div>
+
+<style>
+  .dl {
+    display: grid;
+    gap: var(--mantine-spacing-md);
+    margin: var(--mantine-spacing-md) 0 var(--mantine-spacing-lg);
+  }
+  .dl-item,
+  .dl-package {
+    margin: 0;
+    display: grid;
+    gap: var(--mantine-spacing-xs);
+  }
+  .dl-meta {
+    margin: 0;
+    font-size: var(--mantine-font-size-sm);
+    color: var(--fs-quiet);
+  }
+  .dl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mantine-spacing-sm);
+  }
+  /* index.astro .btn ile aynı görünüm (global.css --fs-control-* token'ları); odak yalnız global outline. */
+  .dl-link {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fs-control-gap);
+    min-height: var(--fs-hit);
+    padding: var(--fs-control-pad-block) var(--fs-control-pad-inline);
+    border-radius: var(--mantine-radius-md);
+    background: var(--fs-surface);
+    box-shadow: var(--fs-control-edge);
+    color: var(--fs-ink);
+    text-decoration: none;
+    font-weight: var(--fs-weight-strong);
+    font-size: var(--mantine-font-size-sm);
+    transition:
+      background-color var(--fs-dur) var(--fs-ease),
+      box-shadow var(--fs-dur) var(--fs-ease),
+      transform var(--fs-dur) var(--fs-ease);
+  }
+  .dl-link:hover {
+    background: var(--fs-tint);
+    color: var(--fs-ink);
+  }
+  .dl-primary {
+    background: var(--fs-accent);
+    color: var(--fs-on-accent);
+    box-shadow: var(--fs-shadow-1);
+  }
+  .dl-primary:hover {
+    background: var(--fs-accent-strong);
+    color: var(--fs-on-accent);
+    transform: translateY(var(--fs-control-lift));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dl-link {
+      transition: none;
+    }
+    .dl-primary:hover {
+      transform: none;
+    }
+  }
+</style>
