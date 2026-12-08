@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "8 Aralık 2026 Salı günü G-38 kalemi okundu (AJA-6869). atonota/corecore deposunda PR 264 main dalına birleşti. Birleşme commit'i a1d687d4 kodudur. CI her PR'da bench show-config denemesini çalıştırır. Deneme betiği dev/bin/verify-config-layers dosyasıdır. Testi dev/tests/test_ci_workflow.py dosyasıdır. Deneme iki mevcut sitede yeni değeri gösterdi. Kalemin sınıfı “ayar” oldu. Release Group ayarının update_config ile mevcut bench'e gitmesi canlıya eş ortamda denenmedi. G-38 Sürüyor kalır. main dalında 1 birleşme okundu. Bu birleşmenin gereksinim bağı vardır.",
+  "note": "8 Aralık 2026 Salı günü G-38 kalemi okundu (AJA-6869). atonota/corecore deposunda PR 264 main dalına birleşti. Birleşme commit'i a1d687d4 kodudur. CI her PR'da bench show-config denemesini çalıştırır. Testi dev/tests/test_ci_workflow.py dosyasıdır. Release Group ayarının update_config ile mevcut bench'e gitmesi canlıya eş ortamda denenmedi. Alpha deneme sırasında bu kalem yoktur. G-38 Sürüyor kalır. Okunan 1 birleşmenin gereksinim bağı vardır.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -563,9 +563,7 @@
    "epic": "tenant-config",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp",
-   "evidenceClass": "ayar",
-   "missingEvidence": "Release Group ayarının update_config ile mevcut bench’e gitmesi canlıya eş ortamda denenmedi."
+   "level": "mvp"
   },
   "G-39": {
    "epic": "tenant-config",
