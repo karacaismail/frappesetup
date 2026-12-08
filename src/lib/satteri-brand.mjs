@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { fillBrand } from './brand.mjs';
+import { BRAND_KEY_PATTERN, fillBrand } from './brand.mjs';
 
 /** Fill HAST text rather than raw HTML so the serializer escapes brand values. */
 export function brandPlaceholders(brand) {
@@ -29,7 +29,7 @@ export function brandPlaceholders(brand) {
             // Mermaid entities keep label punctuation out of the diagram grammar.
             PRODUCT_NAME: brand.PRODUCT_NAME.replace(/[&<>"'{}\[\]():;|#\\]/g, char => `#${char.codePointAt(0)};`),
           } : brand;
-          const matches = [...source.matchAll(/\{\{(PRODUCT_NAME|BRAND_DOMAIN)\}\}/g)].reverse();
+          const matches = [...source.matchAll(new RegExp(`\\{\\{(${BRAND_KEY_PATTERN})\\}\\}`, 'g'))].reverse();
           let offset = 0;
           for (const leaf of leaves) {
             let value = leaf.value;
@@ -50,7 +50,7 @@ export function brandPlaceholders(brand) {
         for (const key of ['href', 'src', 'title', 'alt']) {
           const value = node.properties?.[key];
           if (typeof value !== 'string') continue;
-          const decoded = value.replace(/%7B%7B(PRODUCT_NAME|BRAND_DOMAIN)%7D%7D/gi, '{{$1}}');
+          const decoded = value.replace(new RegExp(`%7B%7B(${BRAND_KEY_PATTERN})%7D%7D`, 'gi'), '{{$1}}');
           const filled = fillBrand(decoded, brand);
           if (filled !== value) ctx.setProperty(node, key, filled);
         }

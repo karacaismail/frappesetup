@@ -1,4 +1,5 @@
-import { parseBrand, fillBrandData } from '../src/lib/brand.mjs';
+import { readBrand } from '../src/lib/brand-file.mjs';
+import { fillBrandData } from '../src/lib/brand.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { gzipSync } from 'node:zlib';
@@ -7,19 +8,61 @@ import AxeBuilder from '@axe-core/playwright';
 import { waitForRequirementsView } from './requirements-view';
 
 const require = createRequire(import.meta.url);
-const brand = parseBrand(readFileSync(new URL('../backend/brand.env', import.meta.url), 'utf8'));
+const brand = readBrand(new URL('../', import.meta.url));
 const requirements: { id: string; title: string; detail: string; priority: string; phase: string; owner?: string }[] =
   fillBrandData(require('../src/data/requirements.json'), brand);
 type Release = { pr: number; commit: string } | null;
 const board: {
-  update: { date: string; commit: string; release: Release; note: string };
+  update: { date: string; commit: string; release: Release; note: string; mergesRead: number; mergesWithoutRequirement: number };
   audit: { commit: string; release: Release; note: string };
   epics: { id: string; title: string }[];
   statuses: { id: string; label: string }[];
+  substatuses: { id: string; label: string; rule: string }[];
   levels: { id: string; label: string }[];
-  items: Record<string, { epic: string; status: string; level: string; evidence?: { commit: string; release: Release } }>;
+  evidenceClasses: { id: string; label: string; rule: string }[];
+  liveCheckOrder: string[][];
+  items: Record<
+    string,
+    {
+      epic: string;
+      status: string;
+      substatus?: string;
+      level: string;
+      evidence?: { commit: string; release: Release };
+      evidenceClass?: string;
+      missingEvidence?: string;
+    }
+  >;
 } = fillBrandData(require('../src/data/task-board.json'), brand);
 const phaseList: { id: string; title: string }[] = fillBrandData(require('../src/data/phases.json'), brand);
+
+test('MVP summary matches the board and fits at 320 CSS px', async ({ page }) => {
+  const mvp = Object.values(board.items).filter(({ level }) => level === 'mvp');
+  const count = (status: string) => mvp.filter((item) => item.status === status).length;
+  const unverified = count('unverified');
+  const expected = `MVP: ${mvp.length} kalem, ${count('done')} bitti, ${count('in-progress')} sürüyor, ${count('not-started')} başlamadı`
+    + (unverified ? `, ${unverified} doğrulanmadı.` : '.');
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const route of ['./', 'gereksinimler/']) {
+    const response = await page.goto(route);
+    const summary = page.getByTestId('mvp-summary');
+    await expect(summary).toHaveText(expected);
+    await expect(summary).toBeVisible();
+    expect(await summary.evaluate((element) => {
+      const root = document.documentElement;
+      const bounds = element.getBoundingClientRect();
+      return parseFloat(getComputedStyle(element).fontSize) >= parseFloat(getComputedStyle(root).fontSize)
+        && bounds.left >= 0 && bounds.right <= root.clientWidth
+        && element.scrollWidth <= element.clientWidth;
+    })).toBe(true);
+    if (route === './') {
+      expect(gzipSync(await response!.body()).length).toBeLessThanOrEqual(25 * 1024);
+    } else {
+      await expect(page.locator('header:has(h1)').getByTestId('mvp-summary')).toHaveCount(1);
+    }
+  }
+});
 
 // Kabul: 320→360→375→390→yatay telefon→tablet→masaüstü; yatay taşma yok; metin ≥ 1rem (SVG dahil);
 // tek odak göstergesi yalnız klavye odağında; menü, tema, gezgin, diyagramlar ve erişilebilirlik.
@@ -490,9 +533,12 @@ test.describe('text scaling', () => {
   for (const { root, viewport } of SCALES) {
     test(`${root}% root font at ${viewport.width}px keeps layout and text >= 1rem`, async ({ page }) => {
       await page.setViewportSize(viewport);
+      // Tarayıcının yazı ayarı sayfa betiklerinden önce geçerlidir. Kök yazı bu yüzden ayrıştırma bitince, ertelenen
+      // betikler koşmadan önce büyür ("interactive"). DOMContentLoaded betiklerden sonra gelir: kod kutusu ölçümü eski
+      // kök yazıyla yapılır, yeniden ölçüm bir sonraki kareye kalır ve test arada geçici taşmayı okur (AJA-5358).
       await page.addInitScript((pct) => {
-        document.addEventListener('DOMContentLoaded', () => {
-          document.documentElement.style.fontSize = `${pct}%`;
+        document.addEventListener('readystatechange', () => {
+          if (document.readyState === 'interactive') document.documentElement.style.fontSize = `${pct}%`;
         });
       }, root);
       for (const path of ['', 'kararlar/', 'gereksinimler/', 'yol-haritasi/', 'rail-4-keycloak/']) {
@@ -812,6 +858,20 @@ test.describe('documents without JavaScript', () => {
     await expect(page.getByTestId('nav-wrapper-ai')).toBeDisabled();
   });
 
+  test('the product logo stands still and its button stays hidden without JavaScript', async ({ page }) => {
+    await page.goto('atonota-login/');
+    const block = page.locator('.prose [data-embed-source="product-logo"]');
+    await expect(block.locator('object')).toBeVisible();
+    await expect(block.locator('button.logo-toggle')).toBeDisabled();
+    await expect(block.locator('button.logo-toggle')).toBeHidden();
+    // The script of the SVG does not run either: the resting picture stays in the document.
+    await expect
+      .poll(() =>
+        block.locator('object').evaluate((el: HTMLObjectElement) => !!el.contentDocument?.getElementById('logo-fallback')),
+      )
+      .toBe(true);
+  });
+
   test('mobile readers can reach the section list without JavaScript @touch', async ({ page }) => {
     await page.goto('kararlar/');
     await page.getByRole('link', { name: 'Doküman bölümlerini aç' }).click();
@@ -987,6 +1047,7 @@ const STANDALONE_CONTROLS = [
   '.footer-link',
   '.btn',
   '.dl-link',
+  '.logo-toggle',
   '.more',
   '.rail',
   '.section-card',
@@ -1023,7 +1084,7 @@ async function expectHitAreas(page: Page, expectCoarse: boolean) {
 test.describe('touch targets', () => {
   test('standalone controls keep a 44 px hit area with a fine pointer', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 900 });
-    for (const path of ['', 'kararlar/', 'rail-4-keycloak/', 'gereksinimler/', 'ai-skills/']) {
+    for (const path of ['', 'kararlar/', 'rail-4-keycloak/', 'gereksinimler/', 'ai-skills/', 'atonota-login/']) {
       await page.goto(path);
       await waitForHydration(page);
       await waitForMermaid(page);
@@ -1046,6 +1107,10 @@ test.describe('touch targets', () => {
     await expectHitAreas(page, true);
     await page.goto('ai-skills/');
     await waitForHydration(page);
+    await expectHitAreas(page, true);
+    await page.goto('atonota-login/');
+    await waitForHydration(page);
+    await expect(page.locator('.logo-toggle')).toBeEnabled();
     await expectHitAreas(page, true);
   });
 });
@@ -1430,7 +1495,7 @@ test.describe('task board', () => {
       `Durumlar ${day.day} ${day.month} ${day.year} ${day.weekday} günü backend dalındaki ${board.update.commit} commit'ine göre güncellendi.`,
     );
     await expect(stamp).toBeVisible();
-    const audit = page.locator('.task-rules > p').nth(1);
+    const audit = page.getByTestId('task-board-audit');
     await expect(audit).toContainText(`Denetim backend dalındaki ${board.audit.commit} commit'inde yapıldı.`);
     // İki commit aynı biçimde görünür (inceleme 1, K-3).
     await expect(stamp.locator('code')).toHaveText(board.update.commit);
@@ -1450,6 +1515,55 @@ test.describe('task board', () => {
     const lead = (rel: Release) => (rel ? `PR #${rel.pr} ile yayımlandı.` : 'henüz yayımlanmadı.');
     await expect(stamp).toContainText(`${lead(board.update.release)} ${board.update.note}`);
     await expect(audit).toContainText(`${lead(board.audit.release)} ${board.audit.note}`);
+    await noHorizontalOverflow(page);
+  });
+
+  test('in-progress substatuses and kaizen counts are shown at 320 (AJA-6330)', async ({ page }) => {
+    // In-progress items carry one of three sub-statuses. The rules table shows each sub-status rule and its task count.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('gereksinimler/');
+    const region = page.getByRole('region', { name: 'Tablo: Sürüyor alt durumları (yatay kaydırılabilir)' });
+    await expect(region).toBeVisible();
+    for (const s of board.substatuses) {
+      const row = region.locator('tbody tr').filter({ has: page.locator('th', { hasText: s.label }) });
+      await expect(row).toHaveCount(1);
+      await expect(row.locator('td').first()).toHaveText(s.rule);
+      const n = countWhere((r) => board.items[r.id].substatus === s.id);
+      await expect(row.locator('td').nth(1)).toHaveText(String(n));
+    }
+    const kaizen = page.getByTestId('task-board-kaizen');
+    await expect(kaizen).toHaveText(
+      `Son güncelleme ${board.update.mergesRead} birleşme okudu. Bunların ${board.update.mergesWithoutRequirement} tanesinin gereksinim bağı yoktur.`,
+    );
+    await noHorizontalOverflow(page);
+  });
+
+  test('evidence classes and items with missing evidence are shown at 320 (AJA-6622)', async ({ page }) => {
+    // A done item carries an evidence class. An item that waits for evidence shows what is missing and its alpha order.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('gereksinimler/');
+    const classes = page.getByRole('region', { name: 'Tablo: Kanıt sınıfları (yatay kaydırılabilir)' });
+    await expect(classes).toBeVisible();
+    for (const c of board.evidenceClasses) {
+      const row = classes.locator('tbody tr').filter({ has: page.getByRole('rowheader', { name: c.label, exact: true }) });
+      await expect(row).toHaveCount(1);
+      await expect(row.locator('td').first()).toHaveText(c.rule);
+      const n = countWhere((r) => board.items[r.id].status === 'done' && board.items[r.id].evidenceClass === c.id);
+      await expect(row.locator('td').nth(1)).toHaveText(String(n));
+    }
+    const waiting = Object.entries(board.items).filter(([, it]) => it.status !== 'done' && it.missingEvidence);
+    await expect(page.getByTestId('task-board-missing-evidence')).toContainText(`${waiting.length} görevin kodu ve testi vardır`);
+    const region = page.getByRole('region', { name: 'Tablo: Eksik kanıtı yazılı görevler (yatay kaydırılabilir)' });
+    await expect(region.locator('tbody tr')).toHaveCount(waiting.length);
+    for (const [id, it] of waiting) {
+      const row = region.locator('tbody tr').filter({ has: page.getByRole('rowheader', { name: id, exact: true }) });
+      const label = board.evidenceClasses.find((c) => c.id === it.evidenceClass)!.label;
+      const order = board.liveCheckOrder.findIndex((step) => step.includes(id)) + 1;
+      await expect(row.locator('td')).toHaveText([label, it.missingEvidence!, String(order)]);
+    }
+    // Rows follow the alpha order: G-112 is first and G-156 is last.
+    await expect(region.locator('tbody th').first()).toHaveText('G-112');
+    await expect(region.locator('tbody th').last()).toHaveText('G-156');
     await noHorizontalOverflow(page);
   });
 
@@ -1911,6 +2025,248 @@ test.describe(`${brand.PRODUCT_NAME} landing page`, () => {
 });
 
 /* ------------------------------------------------------------------ */
+// Product logo (AJA-4308): the moving SVG has its own section on the product page and sits on a dark surface in
+// both themes. The file is checked as the site serves it: no dark ground and nothing loaded from elsewhere.
+const LOGO_FILE = 'brand/idp-pass-logo.svg';
+// Read on demand: a missing file fails the logo tests, not the whole spec file.
+const logoSource = () => readFileSync(new URL(`../public/${LOGO_FILE}`, import.meta.url), 'utf8');
+const logoViewBox = () => (logoSource().match(/<svg [^>]*viewBox="([^"]+)"/)?.[1] ?? '').split(' ').map(Number);
+const LOGO_PATH = 'atonota-login/';
+const logoBlock = (page: Page) => page.locator('.prose [data-embed-source="product-logo"]');
+const logoObject = (page: Page) => logoBlock(page).locator('object');
+
+type LogoState = { view: string; playing: boolean; reduced: boolean; clock: number; hero: string };
+// The script inside the SVG document exposes window.logoDemo; the object shares the page origin.
+async function logoState(page: Page): Promise<LogoState> {
+  const handle = await page.waitForFunction(() => {
+    const object = document.querySelector<HTMLObjectElement>('.prose [data-embed-source="product-logo"] object');
+    type Demo = {
+      state(): { view: string; playing: boolean; reduced: boolean; clock: number };
+      config: { heroState: string };
+    };
+    const demo = (object?.contentDocument?.defaultView as (Window & { logoDemo?: Demo }) | null | undefined)?.logoDemo;
+    if (!demo) return null;
+    const { view, playing, reduced, clock } = demo.state();
+    return { view, playing, reduced, clock, hero: demo.config.heroState };
+  });
+  return (await handle.jsonValue()) as LogoState;
+}
+// Real motion: the logo clock moves while the logo plays. WebKit pauses animation frames of a nested document
+// outside the viewport, so the logo is brought into view first.
+async function logoMoves(page: Page) {
+  await logoBlock(page).scrollIntoViewIfNeeded();
+  const before = (await logoState(page)).clock;
+  await page.waitForTimeout(600);
+  return (await logoState(page)).clock > before;
+}
+// At rest: a change that was already under way may finish first; after that the clock stands still.
+async function expectLogoAtRest(page: Page, message: string) {
+  await expect.poll(() => logoMoves(page), { message, timeout: 8_000 }).toBe(false);
+}
+
+test.describe('product logo', () => {
+  // The motion setting is fixed before the page opens, so the nested SVG document never sees it change.
+  test.use({ reducedMotion: 'no-preference' });
+  const name = `${brand.PRODUCT_NAME} logosu`;
+  const toggle = (page: Page) => logoBlock(page).locator('button.logo-toggle');
+
+  test('the logo file is served without a dark ground and loads nothing else', async ({ request }) => {
+    const res = await request.get(LOGO_FILE);
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toContain('image/svg+xml');
+    const svg = await res.text();
+    expect(svg, 'the served file is the repository copy').toBe(logoSource());
+    expect(svg).not.toContain('logo-ground');
+    expect(logoViewBox()).toEqual([-210, -80, 420, 160]);
+    expect(svg, 'the file is used with <img> or <object>, never pasted into a page').toContain(
+      'Do not paste it into the HTML of a page',
+    );
+    expect(svg).toContain('prefers-reduced-motion');
+    expect(svg).toContain('SIL Open Font License, Version 1.1');
+    const markup = svg.replace(/<!--[\s\S]*?-->/g, '');
+    expect(markup.match(/\b(?:href|src)="(?!#)[^"]*"/g) ?? [], 'references outside the file').toEqual([]);
+    expect(markup).not.toMatch(/@import|url\((?!#)|fetch\(|XMLHttpRequest|importScripts|<foreignObject/);
+    // The script runs with the rights of the site origin: it must not reach the page or stored data.
+    expect(markup).not.toMatch(
+      /\b(?:parent|top|opener)\s*\.|window\.(?:parent|top|opener)|localStorage|sessionStorage|indexedDB|document\.cookie|\beval\s*\(|\bFunction\s*\(|postMessage/,
+    );
+  });
+
+  test('the product page shows the logo in its own section with an accessible name', async ({ page }) => {
+    await page.goto(LOGO_PATH);
+    const block = logoBlock(page);
+    await expect(block).toBeVisible();
+    await expect(block.locator('xpath=preceding-sibling::h2[1]')).toHaveText(/^Logo#?$/);
+    const object = logoObject(page);
+    await expect(object).toHaveCount(1);
+    await expect(object).toHaveAttribute('type', 'image/svg+xml');
+    await expect(object).toHaveAttribute('data', `/frappesetup/${LOGO_FILE}`);
+    await expect(object).toHaveAttribute('role', 'img');
+    await expect(object).toHaveAccessibleName(name);
+    const fallback = object.locator('img');
+    await expect(fallback).toHaveAttribute('src', `/frappesetup/${LOGO_FILE}`);
+    await expect(fallback).toHaveAttribute('alt', name);
+    expect((await logoState(page)).view, 'the SVG document and its script loaded').toBeTruthy();
+    await expect(toggle(page)).toBeEnabled();
+    await expect(toggle(page)).toHaveText('Logoyu durdur');
+  });
+
+  test('the logo plays by itself', async ({ page }) => {
+    await page.goto(LOGO_PATH);
+    expect(await logoState(page)).toMatchObject({ playing: true, reduced: false });
+    expect(await logoMoves(page), 'the logo clock moves').toBe(true);
+  });
+
+  test('the button stays hidden when the logo file does not load', async ({ page }) => {
+    await page.route(`**/${LOGO_FILE}`, (route) => route.abort());
+    await page.goto(LOGO_PATH, { waitUntil: 'load' });
+    const button = toggle(page);
+    await expect(button).toBeDisabled();
+    await expect(button).toBeHidden();
+  });
+
+  test('the button pauses and restarts the motion with the mouse and the keyboard', async ({ page, browserName }) => {
+    await page.goto(LOGO_PATH);
+    expect((await logoState(page)).playing).toBe(true);
+    const button = toggle(page);
+    await button.click();
+    await expect(button).toHaveText('Logoyu oynat');
+    expect((await logoState(page)).playing).toBe(false);
+    await expectLogoAtRest(page, 'paused');
+    await button.click();
+    await expect(button).toHaveText('Logoyu durdur');
+    expect(await logoMoves(page), 'playing again').toBe(true);
+
+    const anchor = logoBlock(page).locator('xpath=preceding-sibling::h2[1]').locator('a.heading-anchor');
+    await anchor.focus();
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(button).toHaveText('Logoyu oynat');
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveText('Logoyu durdur');
+  });
+
+  test('the logo sits on a dark surface in both themes without a frame', async ({ page }) => {
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto(LOGO_PATH);
+      await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', scheme);
+      const surface = await logoBlock(page).locator('.product-logo').evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const probe = document.createElement('div');
+        probe.style.backgroundColor = 'var(--fs-logo-surface)';
+        el.append(probe);
+        const token = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        const [r, g, b] = (cs.backgroundColor.match(/[\d.]+/g) ?? []).map(Number).map((c) => {
+          const s = c / 255;
+          return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        });
+        return {
+          background: cs.backgroundColor,
+          token,
+          luminance: 0.2126 * r + 0.7152 * g + 0.0722 * b,
+          borders: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth],
+          outline: cs.outlineStyle,
+          shadow: cs.boxShadow,
+        };
+      });
+      expect(surface.background, `${scheme}: surface comes from --fs-logo-surface`).toBe(surface.token);
+      expect(surface.luminance, `${scheme}: surface is dark`).toBeLessThan(0.02);
+      expect(surface.borders, `${scheme}: no decorative border`).toEqual(['0px', '0px', '0px', '0px']);
+      expect(surface.outline).toBe('none');
+      expect(surface.shadow).toBe('none');
+    }
+  });
+
+  test('the logo stays fluid at 320px and keeps the aspect ratio of the file @touch', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(LOGO_PATH);
+    await logoState(page);
+    const object = await logoObject(page).boundingBox();
+    const block = await logoBlock(page).boundingBox();
+    expect(object && block).toBeTruthy();
+    expect(object!.width).toBeLessThanOrEqual(block!.width);
+    expect(object!.x).toBeGreaterThanOrEqual(block!.x);
+    const [, , width, height] = logoViewBox();
+    expect(object!.width / object!.height).toBeCloseTo(width / height, 1);
+    await noHorizontalOverflow(page);
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('the logo stands still on its brand view and the button offers to play', async ({ page }) => {
+      await page.goto(LOGO_PATH);
+      const still = await logoState(page);
+      expect(still).toMatchObject({ playing: false, reduced: true });
+      expect(still.view).toBe(still.hero);
+      await expectLogoAtRest(page, 'the logo clock stands still');
+      // Playing is an explicit choice of the reader: the button offers it and the views change again.
+      const button = toggle(page);
+      await expect(button).toBeVisible();
+      await expect(button).toHaveText('Logoyu oynat');
+      await button.click();
+      await expect(button).toHaveText('Logoyu durdur');
+      await expect.poll(async () => (await logoState(page)).view, { timeout: 8_000 }).not.toBe(still.hero);
+    });
+
+    test('keyboard focus skips the logo and marks the button with one underline, never a ring', async ({
+      page,
+      browserName,
+    }) => {
+      await page.setViewportSize({ width: 1366, height: 900 });
+      await page.goto(LOGO_PATH);
+      await logoState(page);
+      const button = toggle(page);
+      const look = () =>
+        button.evaluate((el) => {
+          const cs = getComputedStyle(el);
+          return {
+            outline: cs.outlineStyle,
+            underline: cs.textDecorationLine,
+            shadow: cs.boxShadow,
+            radius: cs.borderRadius,
+            background: cs.backgroundColor,
+          };
+        });
+      // Rest look before the pointer ever touches the button. The hover colour clears some frames after the
+      // pointer leaves, so each later read waits for the rest colour first.
+      const rest = await look();
+      expect(rest).toMatchObject({ outline: 'none', underline: 'none' });
+      const leave = async () => {
+        await page.mouse.move(0, 0);
+        await expect.poll(async () => (await look()).background).toBe(rest.background);
+      };
+      // Mouse: the click keeps the button focused but draws no mark.
+      await button.click();
+      await leave();
+      expect(await look()).toEqual(rest);
+      await button.click();
+      await leave();
+      const anchor = logoBlock(page).locator('xpath=preceding-sibling::h2[1]').locator('a.heading-anchor');
+      await anchor.focus();
+      await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+      const next = await page.evaluate(() => {
+        const active = document.activeElement;
+        const object = document.querySelector<HTMLObjectElement>('.prose [data-embed-source="product-logo"] object');
+        return {
+          tag: active?.tagName,
+          className: String(active?.className ?? ''),
+          afterLogo: !!object && !!active && !!(object.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING),
+        };
+      });
+      expect(next.tag, 'the object is not a tab stop').not.toBe('OBJECT');
+      expect(next.afterLogo, 'the next tab stop follows the logo').toBe(true);
+      expect(next.className).toContain('logo-toggle');
+      // The only change is the underline: no outline ring, and edge, radius and colour stay as they were.
+      expect(await look()).toEqual({ ...rest, underline: 'underline' });
+    });
+  });
+});
+
+/* ------------------------------------------------------------------ */
 test.describe('accessibility (axe)', () => {
   // Kapı: WCAG 2.0/2.1/2.2 A ve AA kuralları + axe best-practice; HER etki düzeyi (minor dahil) başarısızlıktır.
   // Bu, otomatik kuralların kapsadığı kadarını kanıtlar; tam WCAG AA uyumu iddiası değildir (elle denetim ayrı).
@@ -1992,6 +2348,7 @@ test.describe('network budget', () => {
     assets.filter((a) => a.kind === kind && filter(a)).reduce((sum, a) => sum + a.gz, 0) / 1024;
   const isMermaid = (a: Asset) => /mermaid|cytoscape|dagre|katex|elk|d3/i.test(a.url.split('/').pop() ?? '');
   const isExplorer = (a: Asset) => /RequirementsExplorer/.test(a.url);
+  const isLogo = (a: Asset) => a.url.endsWith(`/${LOGO_FILE}`);
 
   test('budgets per route and conditional loading', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'Bayt bütçesi tarayıcıdan bağımsızdır; tek motorda ölçülür.');
@@ -2014,6 +2371,7 @@ test.describe('network budget', () => {
     expect(kb(home, 'font'), 'ilk görünüm yazı tipleri').toBeLessThanOrEqual(200);
     expect(home.filter(isExplorer), 'gezgin adası yalnız Gereksinimler sayfasında').toEqual([]);
     expect(home.filter(isMermaid), 'mermaid yalnız diyagramlı sayfada').toEqual([]);
+    expect(home.filter(isLogo), 'the product logo loads only on the product page').toEqual([]);
 
     // Koşullu yükleme ad bağımsız denetlenir: kabuk dışındaki her JS parçası "ek" sayılır.
     const shellUrls = new Set(home.filter((a) => a.kind === 'js').map((a) => a.url));
@@ -2040,5 +2398,14 @@ test.describe('network budget', () => {
     const diagram = await load(page, 'rail-4-keycloak/');
     expect(diagram.filter(isMermaid).length, 'diyagramlı sayfada mermaid dinamik yüklenir').toBeGreaterThan(0);
     expect(extraJs(diagram).length, 'diyagram parçaları kabuğa ek olarak yalnız burada iner').toBeGreaterThan(0);
+
+    // The logo is one SVG file with its own script; the <img> fallback names the same file.
+    const product = await load(page, LOGO_PATH);
+    const logos = product.filter(isLogo);
+    expect(logos.length, 'the product page loads its logo once (the <img> fallback is lazy)').toBe(1);
+    const logoKb = logos[0].gz / 1024;
+    test.info().annotations.push({ type: 'ölçüm', description: `logo SVG ${logoKb.toFixed(1)} KB gzip (budget 25)` });
+    console.log(`[bütçe] logo SVG ${logoKb.toFixed(1)} KB`);
+    expect(logoKb, 'product logo SVG').toBeLessThanOrEqual(25);
   });
 });

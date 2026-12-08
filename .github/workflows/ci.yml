@@ -10,29 +10,70 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Akış: press-ai ve build paralel → e2e (4 parça, aynı dist) → build-and-test (toplayıcı).
+# Akış: site-gates ve build paralel → e2e (4 parça, aynı dist) → build-and-test (toplayıcı).
 # ProPR kapısı `build-and-test` denetimini bekler; bu iş yalnız bütün işler geçince yeşil olur.
 jobs:
-  press-ai:
+  comment-language:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # packages/press-ai: yalnız stdlib; koşucunun python3'ü yeterli. pressguide verisi gerekmez (o alt denetim atlanır).
-      - name: press-ai gate (unittest + contract check)
+        with:
+          # Full history, so the merge base with the target branch is available.
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Unit tests of the check and the per-folder Turkish comment counter.
+      - name: comment-language tests
+        run: npm run test:comments
+      # Only lines changed by this pull request are checked. Old comments do not fail.
+      - name: New comments are in English (changed lines only)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: npm run lint:comments -- --merge-base-with "origin/$BASE_REF"
+
+  site-gates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Site backend kodunu okumaz (AJA-5308). İki klasör silinir; derleme ve testler onlarsız koşar.
+      - name: Backend klasörlerini kaldır
+        run: rm -rf backend packages/press-ai
+      # press-ai ve backend testleri metafrappe/backend deposunun CI'ında koşar (AJA-5308).
+      # G-128: denetim Markdown'ı sitenin ayrıştırıcısıyla (Sätteri) çözer; node ve npm ci gerekir (AJA-4692).
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # brand.env, metafrappe/backend main dalındaki dosyanın kopyasıdır. Kaynak alınamazsa adım düşer.
+      - name: Marka ayarı metafrappe/backend ile aynı mı
+        run: node scripts/brand-copy-gate.mjs
+      - name: source ledger gate (G-128 check + unittest)
         run: |
-          python3 --version
-          python3 -I -m unittest discover -s packages/press-ai/tests
-          python3 -I packages/press-ai/server.py check-contract
-      # Jenkins dağıtım hattının sürüm ve sunucu betiği testleri (backend/deploy). Yalnız stdlib ve GNU araçları.
-      - name: deploy gate (release manifest + remote scripts)
-        run: python3 -I -m unittest discover -s backend/deploy/tests -v
+          python3 -I scripts/source_ledger.py
+          python3 -I -m unittest discover -s scripts -p 'test_source_ledger.py'
+      # Başka depodaki pano kanıtı GitHub kaydına karşı denenir (AJA-5522, AJA-5529). Betik yalnız okur.
+      # Ağ hatasında bir istek en çok 3 kez denenir; yine olmazsa adım düşer.
+      - name: Başka depo kanıtı ağdan doğrulanır (test + denetim)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I -m unittest discover -s scripts -p 'test_evidence_remote.py'
+          python3 -I scripts/evidence_remote.py
 
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Site backend kodunu okumaz (AJA-5308). İki klasör silinir; derleme ve testler onlarsız koşar.
+      - name: Backend klasörlerini kaldır
+        run: rm -rf backend packages/press-ai
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -63,6 +104,9 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Site backend kodunu okumaz (AJA-5308). İki klasör silinir; derleme ve testler onlarsız koşar.
+      - name: Backend klasörlerini kaldır
+        run: rm -rf backend packages/press-ai
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -91,7 +135,7 @@ jobs:
           retention-days: 1
 
   build-and-test:
-    needs: [press-ai, build, e2e]
+    needs: [comment-language, site-gates, build, e2e]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -125,7 +169,7 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "press-ai, build, e2e: $RESULTS"
+          echo "comment-language, site-gates, build, e2e: $RESULTS"
           for r in $RESULTS; do
             if [ "$r" != "success" ]; then
               echo "::error::Bir iş başarısız, iptal ya da atlandı: $r"

@@ -37,7 +37,23 @@ Site Config Key tohumlama press\_tr fixture'ıdır: Password → `mail_password`
 
 ## Giden e-posta (G-47)
 
-Release Group `common_site_config`: mail\_server, mail\_port=587, use\_tls=1, mail\_login, mail\_password (Password), auto\_email\_id `bildirim@<marka>`, always\_use\_account\_email\_id\_as\_sender=1, always\_use\_account\_name\_as\_sender\_name=1, email\_sender\_name=`<marka>`. System Settings: `welcome/reset_password` şablonları platform Email Template'lerine bağlı, `email_footer_address` dolu, disable\_standard\_email\_footer=1, email\_retry\_limit=3. Relay Hetzner'de Postfix veya AB bölgeli sağlayıcı (KVKK envanterine girer): DevOps sorumlusu relay'i kurar ve SPF/DKIM/DMARC/PTR değerlerini hazırlar, alan adı sorumlusu GoDaddy'de kayıtları uygular, DevOps sorumlusu teslimatı doğrular. Kiracı kendi gönderici domainini Email Domain + Email Account ile panelden tanımlar. Kota, App Plan özelliklerine bağlıdır.
+Release Group `common_site_config`: mail\_server, mail\_port=587, use\_tls=1, mail\_login, mail\_password (Password), auto\_email\_id `bildirim@<marka>`, always\_use\_account\_email\_id\_as\_sender=1, always\_use\_account\_name\_as\_sender\_name=1, email\_sender\_name=`<marka>`. System Settings: `welcome/reset_password` şablonları platform Email Template'lerine bağlı, `email_footer_address` dolu, disable\_standard\_email\_footer=1, email\_retry\_limit=3. Relay Hetzner'de Postfix veya AB bölgeli sağlayıcı (KVKK envanterine girer): DevOps sorumlusu relay'i kurar ve SPF/DKIM/DMARC/PTR değerlerini hazırlar, alan adı sorumlusu GoDaddy'de kayıtları uygular, DevOps sorumlusu teslimatı doğrular. Kiracı kendi gönderici domainini Email Domain + Email Account ile panelden tanımlar.
+
+Günlük giden e-posta kotası `Site Plan` kaydındaki `ptr_outbound_email_daily` alanındadır. Alanın tek kaynağı corecore deposundaki `press_tr/plans.py` dosyasıdır. Kararı Business Owner 2 Aralık 2026 Çarşamba günü verdi.
+
+| Plan | Günlük e-posta |
+| --- | --- |
+| Başlangıç | 500 |
+| Büyüme | 2.000 |
+| Kurumsal | Sayı yazılmaz. Sayı teklifte belirlenir. |
+
+Sayım kuralı şöyledir:
+
+- Her alıcı bir e-posta sayılır.
+- Sayaç her gün sıfırlanır.
+- Kota dolunca o günün gönderimi durur.
+
+Bu kanal iş e-postası içindir. Örneğin fatura ve parola sıfırlama e-postası bu kanaldan gider. Toplu tanıtım e-postası bu kanaldan gitmez. Bütün kiracılar aynı gönderim sunucusunu kullanır. Günlük sınır bir kiracının taşkın gönderiminden öteki kiracıları korur. Tam gerekçe G-47 kaydındadır.
 
 ## Dosya depolama (G-48)
 

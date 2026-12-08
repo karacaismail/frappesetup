@@ -27,7 +27,7 @@ Press ve kiracı, kullanıcıyı belirteçteki `(iss, sub)` bağıyla eşler. E-
 
 Tek Keycloak SSO oturumu her siteye etkileşimsiz OIDC dönüşüyle ayrı bir site oturumu açtırır; ortak parent-domain `sid` yoktur. Bu tablo tasarım sözleşmesidir; uygulanmadı ve test edilmedi.
 
-Tablodaki adlar backend ad haritasına uyar. Adlar prod adıyla yazıldı. alpha, beta ve rc ortamlarında ortam adı araya girer. Örneğin beta'da giriş adresi `api.login.beta.{{BRAND_DOMAIN}}` olur. Tam harita [Rail 6](/frappesetup/rail-6-operasyon/#canlı-ortamlar-ve-dağıtım-hattı) sayfasındadır. Ad haritasında olmayan adlar "MVP sonrası hedef" diye ayrıldı.
+Tablodaki adlar backend ad haritasına uyar. Adlar prod adıyla yazıldı. alpha, beta ve rc ortamlarında ortam adı araya girer. Örneğin beta'da giriş adresi `login.beta.{{IDENTITY_DOMAIN}}` olur. Tam harita [Rail 6](/frappesetup/rail-6-operasyon/#canlı-ortamlar-ve-dağıtım-hattı) sayfasındadır. Ad haritasında olmayan adlar "MVP sonrası hedef" diye ayrıldı.
 
 İki panel birbirine karışmasın: `panel.` adı Press'in müşteri panelidir, kiracının paneli ise kiracı adresinin `/panel` yoludur (örneğin `demo.app.{{BRAND_DOMAIN}}/panel`).
 
@@ -40,7 +40,8 @@ Tablodaki adlar backend ad haritasına uyar. Adlar prod adıyla yazıldı. alpha
 | Doğrulanmış özel alan adı | Aynı kiracı sitesi; kiracının kayıtlı origin'i (G-119) | O host'a bağlı `sid` | Aynı | Yok | Aynı origin; redirect URI tam adres (G-124) |
 | `ops.{{BRAND_DOMAIN}}` (MVP sonrası hedef) | Operasyon sitesi (personel Desk); operatör modu buraya yalnız `ops-bff` üzerinden erişir | Host'a bağlı `sid` | Desk / www | Yok | — |
 | `agent.` ve Hocuspocus (MVP sonrası hedef) | Agent servisi, Hocuspocus | Çerez yok; aracı belirteci / tek kullanımlık bilet (G-148) | Gerekmez | Aracı belirteci ve müşteri bileti yalnız basan kiracının kayıtlı origin'lerinden (kiracı host'u ve doğrulanmış özel alan adları, G-119), operatör bileti yalnız `operator.` origin'inden (`ops.` listede yok); kimlik bilgisiz | Bilet + aktif Support Session |
-| `api.login.{{BRAND_DOMAIN}}` ({{PRODUCT_NAME}}, K-61) | Keycloak | Yalnız Keycloak SSO oturumu | Keycloak | Yok | — |
+| `login.{{IDENTITY_DOMAIN}}` ({{PRODUCT_NAME}}, K-61) | Keycloak | Yalnız Keycloak SSO oturumu | Keycloak | Yok | — |
+| `api.{{IDENTITY_DOMAIN}}` ({{PRODUCT_NAME}} geçidi) | Ürünün program arayüzü. Listelenmeyen her yol 404 verir. Bugün liste boştur | Çerez yok | Gerekmez | Yok | — |
 
 ## 2. Akışlar
 
@@ -165,18 +166,18 @@ Realm rolleri yalnızca servis hesapları ve `platform-operator` grubu için tan
 
 ## 6. Press SSO (G-12)
 
-Social Login Key: provider 'Keycloak', `custom_base_url=1`, `base_url=https://api.login.{{BRAND_DOMAIN}}/realms/platform`, `/protocol/openid-connect/{auth,token,userinfo}`, `auth_url_data {response_type: code, scope: openid}`, `sign_ups='Allow'`, `user_id_property='sub'`. press\_tr `before_request`: `press.api.account.signup/send_otp/verify_otp/send_login_link/login_using_key/reset_password/enable_2fa/verify_2fa` ve `product_trial.send_verification_code_for_login` → 403; `/login`, `/signup`, `/dashboard/login` → panel. MFA Keycloak'ta, Press User 2FA zorunluluğu kapalı (G-78). Agent delegasyonu Press OAuth Client ile (G-28).
+Social Login Key: provider 'Keycloak', `custom_base_url=1`, `base_url=https://login.{{IDENTITY_DOMAIN}}/realms/platform`, `/protocol/openid-connect/{auth,token,userinfo}`, `auth_url_data {response_type: code, scope: openid}`, `sign_ups='Allow'`, `user_id_property='sub'`. press\_tr `before_request`: `press.api.account.signup/send_otp/verify_otp/send_login_link/login_using_key/reset_password/enable_2fa/verify_2fa` ve `product_trial.send_verification_code_for_login` → 403; `/login`, `/signup`, `/dashboard/login` → panel. MFA Keycloak'ta, Press User 2FA zorunluluğu kapalı (G-78). Agent delegasyonu Press OAuth Client ile (G-28).
 
 ## 7. Realm politikaları (G-43, G-78, G-80)
 
-Sertleştirme (G-144): yönetim konsolu ve Admin REST API public host'ta reverse proxy'de kapalı (ayrı `hostname-admin` tek başına yetmez; doğrulandı: Keycloak hostname rehberi), anonim dinamik istemci kaydı kapalı, redirect URI'leri tam adres, kullanılmayan özellikler (JWT Authorization Grant, stateless mod) kapalı, her minor sürüm Upgrading Guide ile rc ortamında. Politikalar: Login with email, Verify email Required, brute force detection (5 deneme / 300 sn), parola ≥12 + geçmiş + yaygın parola listesi, TOTP + WebAuthn/passkey, oturum süreleri 9. bölümdeki O-25 değerleridir (kiracı boşta 1 saat ve toplam 24 saat, Press 7 gün ve 30 gün), access token 5 dk, refresh token rotation, Remember me kapalı. Tema: Keycloak'ın kendi tema yapısıyla kurulur. Tema `keycloak.v2` temasından türer. Renk ve yazılar CSS değişkeniyle verilir (backend O-4). Keycloakify, panelin tasarım tokenları hazır olunca yeniden değerlendirilir. Giriş sayfası ve panel tasarım tokenlarını bugün iki ayrı dosyada tutar. Bu bir backend borcudur: bir dosyadaki değer değişince öteki eski kalabilir. Türkçe birinci dil, 320 px kabul, Playwright E2E (X-16).
+Sertleştirme (G-144): yönetim konsolu ve Admin REST API public host'ta reverse proxy'de kapalı (ayrı `hostname-admin` tek başına yetmez; doğrulandı: Keycloak hostname rehberi), anonim dinamik istemci kaydı kapalı, redirect URI'leri tam adres, kullanılmayan özellikler (JWT Authorization Grant, stateless mod) kapalı, her minor sürüm Upgrading Guide ile rc ortamında. Politikalar: Login with email, Verify email Required, brute force detection (5 deneme / 300 sn), parola ≥12 + geçmiş + yaygın parola listesi, TOTP + WebAuthn/passkey, oturum süreleri 9. bölümdeki O-25 değerleridir (kiracı boşta 1 saat ve toplam 24 saat, Press 7 gün ve 30 gün), access token 5 dk, refresh token rotation, Remember me kapalı. Tema: giriş ekranları Keycloakify ile React'te yazılır (backend D-17). Ekranları Keycloak sunar. Güvenlik akışları Keycloak'ta kalır. Ekranlar panelin tasarım değerlerini kullanır ve Keycloak'a benzemez. Tema özel Java kodu içermez. Türkçe birinci dil, 320 px kabul, Playwright E2E (X-16).
 
 ## 8. HA kurulum ve sahipler (G-76)
 
 | İş | Sahip |
 | --- | --- |
 | 2 Keycloak düğümü (26.x, Docker Engine), Infinispan küme, PostgreSQL streaming replika (sürüm Keycloak uyumluluk matrisinden, doğrulanacak), nginx TLS, admin konsolu yalnızca Tailscale/özel ağ | DevOps sorumlusu |
-| `api.login.{{BRAND_DOMAIN}}` için A ve AAAA kaydı. alpha, beta ve rc için ad `api.login.<ortam>.{{BRAND_DOMAIN}}` olur (K-61). Değerleri DevOps sorumlusu hazırlar. Alan adı sorumlusu kaydı `{{BRAND_DOMAIN}}` bölgesine yazar. IPv6 ağ ayarı önce deneme sunucusunda yapılır. Sonuç doğrulanınca prod ortamına uygulanır (K-63). | DevOps sorumlusu / alan adı sorumlusu |
+| `login.{{IDENTITY_DOMAIN}}` ve `api.{{IDENTITY_DOMAIN}}` için A ve AAAA kaydı. alpha, beta ve rc için adlar `login.<ortam>.{{IDENTITY_DOMAIN}}` ve `api.<ortam>.{{IDENTITY_DOMAIN}}` olur (K-61). Değerleri DevOps sorumlusu hazırlar. Alan adı sorumlusu kaydı `{{IDENTITY_DOMAIN}}` bölgesine yazar. IPv6 ağ ayarı önce deneme sunucusunda yapılır. Sonuç doğrulanınca prod ortamına uygulanır (K-63). | DevOps sorumlusu / alan adı sorumlusu |
 | Google, Apple ve LinkedIn geliştirici hesapları (K-63). Hesaplar açılınca DevOps sorumlusu istemcileri bu hesaplarda açar. | Hesap sorumlusu |
 | Günlük şifreli PostgreSQL yedeği (fsn1 → nbg1), haftalık realm export, RPO ≤ 1 saat (WAL), çeyreklik geri yükleme tatbikatı (G-114) | DevOps sorumlusu |
 | Login/admin event'leri Log Server'a (KVKK/5651 saklama, G-117), metrikler Monitor Server'a (X-05) | DevOps sorumlusu |
@@ -225,5 +226,5 @@ Hesap silme sırasını proje kaydı O-27 ve sözleşmenin 7. bölümü belirler
 
 | Kimlik | Karar | Kaynak |
 | --- | --- | --- |
-| K-6 | MVP'de ekip giriş temasını Keycloak'ın kendi tema yapısıyla (FTL) kurar. Tema Java kodu içermez. Giriş sayfası ve panelin tasarım değerleri bugün iki ayrı dosyadadır. Tek kaynağa geçiş backend borcudur. Panel tasarım değerleri hazır olunca ekip Keycloakify seçeneğini yeniden değerlendirir. | Backend O-4, G-80 ve G-152. Faz P1. |
+| K-6 | Ekip giriş ekranlarını Keycloakify ile yazar. Proje sahibi bu kararı 30 Kasım 2026 Pazartesi günü verdi. Eski erteleme kalktı. Ekranları Keycloak sunar. Parola, iki adımlı giriş ve geçiş anahtarı akışları Keycloak'ta kalır. Ekranlar panelin tasarım değerlerini kullanır. Tema Java kodu içermez. Hesap sayfası, Keycloak 26.8 için Keycloakify hesap paketi yayımlanınca geçer. | Backend D-17 (O-4 yerine), karar notu 0021, G-80 ve G-152. Faz P1. |
 | K-62 | Operatör ayar farkı denetimini elle başlatır. Gecelik rapor seçeneği kapandı. | KM-22, D-6, O-11 ve SUS-03. |

@@ -4,7 +4,7 @@ nav: "Karar kataloğu"
 order: 26
 ---
 
-Kullanıcının araştırma notlarından çıkan kararlar; her ihtiyaç bir kez, bir satırda. Notlar karardır: repodaki aktif veriyle çelişenler **Çelişki** olarak işaretlendi ve repo verisi değişmedi. Repoda zaten yazılı kararlar (320-first, `issuer + sub`, ROPC yasağı, belirteç tarayıcıya inmez, hibrit giriş, gerçek cihaz ayrı rapor vb.) tekrar edilmedi. Açık ve çelişkili satırlar ilgili kararlara bağlanır. Açık konular [Açık kararlar](/frappesetup/acik-kararlar/) sayfasındadır. AtonotA Login kararı K-61'dir. KVKK rolleri ve VERBİS kararı K-64'tür.
+Kullanıcının araştırma notlarından çıkan kararlar; her ihtiyaç bir kez, bir satırda. Notlar karardır: repodaki aktif veriyle çelişenler **Çelişki** olarak işaretlendi ve repo verisi değişmedi. Repoda zaten yazılı kararlar (320-first, `issuer + sub`, ROPC yasağı, belirteç tarayıcıya inmez, hibrit giriş, gerçek cihaz ayrı rapor vb.) tekrar edilmedi. Açık ve çelişkili satırlar ilgili kararlara bağlanır. Açık konular [Açık kararlar](/frappesetup/acik-kararlar/) sayfasındadır. idp pass kararı K-61'dir. KVKK rolleri ve VERBİS kararı K-64'tür.
 
 **Durum:** Kesin · Koşullu (koşul sağlanınca) · Açık (karar bekliyor) · Çelişki (repo verisiyle zıt, onay bekliyor).
 KC kimlik rehberini, AE yapay zekâ ekosistemi notunu gösterir. KS Kaizen şartnamesini, KP Kaizen paketini gösterir. AM, A1 ve A2 uyarlanan arayüz notlarını gösterir. Dosya adları [İzlenebilirlik](/frappesetup/izlenebilirlik/) sayfasında KD-38 ile KD-44 arasındadır.
@@ -25,11 +25,11 @@ KC kimlik rehberini, AE yapay zekâ ekosistemi notunu gösterir. KS Kaizen şart
 | KM-10 | Magic link açık gereksinimdir; e-posta kodu tamamlanınca kapanmış sayılmaz. | Açık | KC | K-38 |
 | KM-11 | Telefon numarasını yazıp giriş tasarım kararı bekler (Frappe kullanıcı modeli e-posta ister). | Açık | KC | K-39 |
 | KM-12 | E-postasız hesap kararı bekler. | Açık | KC | K-40 |
-| KM-13 | Casdoor güvenlik kaydı hedef sürümde düzeldiği gösterilene kadar çekirdek aday değil; Better Auth ve Logto öncelikli değil. | Açık | KC | K-44 |
+| KM-13 | Keycloak idp pass ürününün arkasında kalır. Casdoor, Better Auth ve Logto aday değildir. Proje sahibi 30 Kasım 2026 Pazartesi günü yeniden değerlendirmeyeceğini söyledi. K-44 kapandı. | Kesin | KC | [Rail 4](/frappesetup/rail-4-keycloak/) |
 | KM-14 | Oturum süreleri (Keycloak boşta/azami, Frappe) ürün kararıdır; tek çıkış bildirimi kaçarsa kısa Frappe oturum süresi yedektir. | Açık | KC | K-41 |
 | KM-15 | Yük altında kabul edilen giriş süresi hedefi belirlenmemiştir. | Açık | KC | K-42 |
 | KM-16 | Teknik inceleyici (ekipten geliştirici ya da dış güvenlik danışmanı) belirlenir; faz kapılarını yürütür. | Açık | KC | K-43 |
-| KM-17 | Ticari dağıtım modeli (yalnız SaaS ya da müşteriye kurulum) AGPL ve GPL yükümlülüklerini belirler. | Açık | KC | K-1 |
+| KM-17 | Ticari dağıtım modeli (yalnız SaaS ya da müşteriye kurulum) AGPL ve GPL yükümlülüklerini belirler. idp pass için cevap kesindir: idp pass, Keycloak tabanlı bir SaaS uygulamasıdır ve ürünü biz işletiriz (proje sahibi, 30 Kasım 2026 Pazartesi). corecore bir SaaS SDK'dır ve dış geliştiriciler de kullanır. corecore'un kendi kodu MIT lisanslıdır (D-19). corecore için dağıtım modeli açıktır. | Açık | KC | K-1, K-65 |
 | KM-18 | Hazır giriş yöntemleri: parola + e-posta doğrulaması, Google, passkey. Aday (prototip): Apple, SMS, WhatsApp/Telegram, e-posta kodu; kabul testi geçmeden canlıya çıkmaz. | Kesin | KC | [Rail 4](/frappesetup/rail-4-keycloak/) |
 | KM-19 | Eklenti seçimi altı koşulla: lisans kapısı, sabit sürümle derleme, kendi testleri, yakın sürüm ve güvenlik yolu, bağımsız kod incelemesi, kabul testleri. Başarısızlıkta özel kod yazılmaz; önce neden, sonra başka bileşen, daraltma ya da güvenlik incelemeli özgün geliştirme. | Kesin | KC | [Rail 4](/frappesetup/rail-4-keycloak/) |
 | KM-20 | Kimlik kabul testleri gruplar hâlinde: giriş yöntemleri, SSO, tek çıkış, köprü, eşleme, şirket izolasyonu, yetki ve KYC/KYB, oturum, kötüye kullanım, yapılandırma ve yükseltme, yük. Kapsam yüzdesi tek başına kanıt değildir. | Kesin | KC | [Rail 4](/frappesetup/rail-4-keycloak/) |

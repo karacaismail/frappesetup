@@ -1,0 +1,14 @@
+# Marka taramasının dışında kalan yollar.
+# Her satırda bir yol ve bir neden bulunur. Biçim: yol  # neden
+# "/" ile biten yol bir klasördür. Klasörün altındaki bütün dosyalar dışarıda kalır.
+# JSON dosyasında "::/alan/alt-alan" yalnız belirtilen metin alanını dışarıda bırakır.
+# Listedeki bir yol artık yoksa test düşer.
+# Test: tests/test_site_brand.py. Tarayıcı: scripts/brand_scanner.py.
+brand.env  # Tek kaynak. Değerler burada yazılıdır. Dosya metafrappe/backend kopyasıdır.
+src/content/docs/acik-kararlar.md  # Açık kararlar kaydı. Kayıt ürün adını ve o günkü adresleri yazar.
+src/content/docs/karar-katalogu.md  # Karar kataloğu. Katalog ürün adını yazar.
+src/content/docs/izlenebilirlik.md  # İzlenebilirlik kaydı. Kayıt o günkü kiracı adresini yazar.
+src/data/task-board.json::/audit/note  # İlk denetimin notu o günkü adı korur.
+src/data/task-board.json::/update/note  # Geçmiş güncelleme notu ürün adını yazar.
+public/brand/idp-pass-logo.svg  # Logo dosyası. Logo ürün adını kendi harfleriyle çizer.
+src/data/task-board-history.json  # Pano güncellemelerinin geçmiş notu. Not o günkü ürün adlarını korur.

@@ -10,14 +10,13 @@ import { fileURLToPath } from 'node:url';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PLAYWRIGHT = join(KOK, 'node_modules', '.bin', 'playwright');
+// Backend uçtan uca test ayarı metafrappe/backend deposundadır. Kilit bağı orada denetlenir (AJA-5308).
 const AYARLAR = {
   kok: [],
-  backend: ['-c', 'backend/e2e/playwright.config.ts'],
 };
 // Her ayarın hata mesajında yazması gereken doğru komut.
 const DOGRU_KOMUT = {
   kok: /npm run test:e2e/,
-  backend: /scripts\/agir-test npx playwright test -c backend\/e2e\/playwright\.config\.ts/,
 };
 
 // Kilit ve CI değişkenleri olmadan temiz bir ortam kurar.
