@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "8 Aralık 2026 Salı günü G-102 ve G-107 kalemleri okundu (AJA-7178). atonota/corecore deposunda PR 307 main dalına birleşti. Birleşme commit'i 23b36eef kodudur. Testi apps/hrms_tr/hrms_tr/tests/test_scaffold.py dosyasıdır. G-107 Bitti oldu. Menü kaydı “Sidebar” türündedir. Kurulu Frappe sürümünde “Workspace Sidebar” türü arşivdir. Karar o depodaki O-81 kaydıdır. G-102 Sürüyor kalır. Alt durumu “Kod var, test eksik” oldu. rc ortamındaki aktivasyon testi ve yayın eksiktir. PR açıklamasında gereksinim satırı yoktu. Okunan 1 birleşme bu yüzden bağsız sayıldı.",
+  "note": "8 Aralık 2026 Salı günü G-94 kalemi okundu (AJA-6868). atonota/corecore-web deposunda PR 120 ve PR 134 main dalına birleşti. Birleşme commit'leri 08184b24 ve 92c46230 kodlarıdır. Menü kurulu uygulama listesine bakar. Kullanıcı sekmeye dönünce menü yeniden çekilir. Ağ ya da sunucu hatasında eski menü ve eski izinler kalır. Testler src/app/view-data.test.ts ve src/shell/layout/AppShell.test.tsx dosyalarıdır. Beş eksik açıktır. Örneğin uygulama adı ve mağaza girişi menüde yoktur. G-94 Sürüyor kalır. Alt durumu “Kod var, test eksik” oldu. Okunan 2 birleşmeden PR 120 bağsızdır.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -85,7 +85,7 @@
    "SA-3",
    "G-178"
   ],
-  "mergesRead": 1,
+  "mergesRead": 2,
   "mergesWithoutRequirement": 1
  },
  "statuses": [
@@ -1023,7 +1023,7 @@
   "G-94": {
    "epic": "shell",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-95": {

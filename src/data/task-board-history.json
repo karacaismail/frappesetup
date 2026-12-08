@@ -19,6 +19,10 @@
   {
    "until": "2026-12-08",
    "note": "8 Aralık 2026 Salı günü G-38 kalemi okundu (AJA-6869). atonota/corecore deposunda PR 264 main dalına birleşti. Birleşme commit'i a1d687d4 kodudur. CI her PR'da bench show-config denemesini çalıştırır. Testi dev/tests/test_ci_workflow.py dosyasıdır. Release Group ayarının update_config ile mevcut bench'e gitmesi canlıya eş ortamda denenmedi. Alpha deneme sırasında bu kalem yoktur. G-38 Sürüyor kalır. Okunan 1 birleşmenin gereksinim bağı vardır."
+  },
+  {
+   "until": "2026-12-08",
+   "note": "8 Aralık 2026 Salı günü G-102 ve G-107 kalemleri okundu (AJA-7178). atonota/corecore deposunda PR 307 main dalına birleşti. Birleşme commit'i 23b36eef kodudur. Testi apps/hrms_tr/hrms_tr/tests/test_scaffold.py dosyasıdır. G-107 Bitti oldu. Menü kaydı “Sidebar” türündedir. Kurulu Frappe sürümünde “Workspace Sidebar” türü arşivdir. Karar o depodaki O-81 kaydıdır. G-102 Sürüyor kalır. Alt durumu “Kod var, test eksik” oldu. rc ortamındaki aktivasyon testi ve yayın eksiktir. PR açıklamasında gereksinim satırı yoktu. Okunan 1 birleşme bu yüzden bağsız sayıldı."
   }
  ]
 }
