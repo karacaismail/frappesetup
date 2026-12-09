@@ -43,7 +43,7 @@ Ayrıntılı istek ve yanıt biçimi `contracts/` klasöründeki OpenAPI dosyala
 | İstemci | Tür | Akış | Dönüş adresi | Çıkış bildirimi |
 | --- | --- | --- | --- | --- |
 | `site-tenant1` | Gizli sırlı | Yetkilendirme kodu ve PKCE (S256) | `<kiracı adresi>/auth/callback` | `<kiracı adresi>/api/method/platform_core.api.keycloak_backchannel_logout` |
-| `press` | Gizli sırlı | Yetkilendirme kodu ve PKCE (S256) | `<Press adresi>/api/method/press_tr.api.auth.keycloak_callback` | `<Press adresi>/api/method/press_tr.api.keycloak_backchannel_logout` |
+| `press` | Gizli sırlı | Yetkilendirme kodu ve PKCE (S256) | `<Press adresi>/auth/callback` | `<Press adresi>/auth/backchannel-logout` |
 | `site-tenant1-service` | Servis hesabı | İstemci kimlik bilgisi | Yok | Yok |
 | `identity-sync` | Servis hesabı | İstemci kimlik bilgisi | Yok | Yok |
 | `press-service` | Servis hesabı | İstemci kimlik bilgisi | Yok | Yok |
@@ -338,6 +338,20 @@ Açılan kullanıcının türü “Website User” olur (Proje kaydı D-5).
 | `press_tr.api.identity.ensure_team` | POST | Servis belirteci, `azp=identity-sync` | Takımı ve üyeliği hazırlar. Aynı istek iki kez gelirse aynı sonucu döner. |
 | `press_tr.api.identity.remove_team_member` | POST | Servis belirteci, `azp=identity-sync` | Üyeliği kaldırır. |
 | `press_tr.api.identity.anonymize_user` | POST | Servis belirteci, `azp=identity-sync` | Press kullanıcısını kapatır, API anahtarlarını geçersiz kılar ve kişiyi gösteren alanları anonim yapar. Fatura gibi iş kayıtları silinmez. |
+
+### Müşterinin çağırdığı yansız yollar
+
+Müşteri bu uçları yöntem adıyla çağırmaz. Müşteri yansız bir yol çağırır (AJA-5545). Uygulama bu yolu istek başında yöntemin iç yoluna çevirir. Bu yüzden iç yolun bütün güvenlik kuralları yeni yolda da geçerlidir.
+
+| Yansız yol | Yöntem | İç uç |
+| --- | --- | --- |
+| `/auth/start` | POST | `press_tr.api.auth.get_login_url` |
+| `/auth/callback` | GET | `press_tr.api.auth.keycloak_callback` |
+| `/auth/backchannel-logout` | POST | `press_tr.api.keycloak_backchannel_logout` |
+| `/account/deletion-request` | POST | `press_tr.api.account.request_deletion` |
+| `/account/recovery-request` | POST | `press_tr.api.account.request_recovery` |
+
+Kenar sunucusu müşteriye yalnız yansız yolları açar. Kenar sunucusu bu beş yöntemin iç yoluna 404 döner. Bu kural Tailscale ağında da geçerlidir.
 
 ### Kuruluş ile takım eşlemesi
 

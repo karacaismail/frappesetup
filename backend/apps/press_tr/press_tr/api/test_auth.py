@@ -1,8 +1,8 @@
 import json
 from uuid import uuid4
 
-LOGIN_ROUTE = "/api/method/press_tr.api.auth.get_login_url"
-CALLBACK_ROUTE = "/api/method/press_tr.api.auth.keycloak_callback"
+LOGIN_ROUTE = "/auth/start"
+CALLBACK_ROUTE = "/auth/callback"
 
 
 class AuthAccessTests:

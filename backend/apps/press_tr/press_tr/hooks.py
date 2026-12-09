@@ -269,6 +269,8 @@ after_migrate = ["press_tr.press_identity.recovery.ensure_reviewer_role"]
 
 before_request = [
 	"press_tr.ansible_bridge.activate",
+	# White label (AJA-5545): a neutral customer path becomes its API path before the policy reads it.
+	"press_tr.press_identity.public_routes.rewrite_method_path",
 	"press_tr.press_identity.request_policy.before_request",
 ]
 before_job = ["press_tr.ansible_bridge.activate"]

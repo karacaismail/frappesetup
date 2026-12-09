@@ -54,7 +54,8 @@ class ImageContractTest(unittest.TestCase):
             "--context colima-factory ps -q --filter label=com.docker.compose.project=press-test-fixture "
             "--filter label=com.docker.compose.service=web --filter label=com.docker.compose.oneoff=False",
         )
-        self.assertEqual(result.stdout.count("web-container"), 4)
+        # Three copies of the app and its contract, two of the white label hash list, one exec.
+        self.assertEqual(result.stdout.count("web-container"), 6)
         self.assertNotIn("fs-press-tr-web-1", result.stdout)
 
     def test_readme_python_matches_shared_press_image_tag(self):

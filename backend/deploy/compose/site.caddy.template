@@ -29,6 +29,7 @@ __ID_HOST__ {
 # and return, Keycloak's logout notice and the deletion request. They also reach the account
 # recovery request (G-163), because a person who lost their key cannot sign in. A new customer
 # path is added here one by one, with its reason in O-55. Everything else gets 404.
+# The five methods of that flow answer on neutral paths (AJA-5545), listed in @press_customer.
 # Only the Tailscale ranges count as private. Docker's own 172.16.0.0/12 addresses do not: a public
 # IPv6 client can reach Caddy from the Docker gateway address.
 __PRESS_HOST__ {
@@ -40,13 +41,29 @@ __PRESS_HOST__ {
 	# matcher must all hold, so each refusal has its own matcher.
 	@press_refused query cmd=*
 	@press_refused_path vars_regexp {http.request.orig_uri.path} (?i)(\.\.|%2e|%2f|%5c|\\|//)
+	# White label (AJA-5545): customers call neutral paths. The app sends each one to its method:
+	# /auth/start, /auth/callback, /auth/backchannel-logout, /account/deletion-request and
+	# /account/recovery-request. The old method paths name the app and the vendor, so every client
+	# gets 404 there, on Tailscale too. Nothing calls them any more. "path_regexp" reads the cleaned
+	# and decoded path, the second matcher the raw one. The third closes the same methods by "cmd".
+	@press_old path_regexp (?i)^/+api/+(v[12]/+)?method/+press_tr\.api\.(auth\.(get_login_url|keycloak_callback)|keycloak_backchannel_logout|account\.(request_deletion|request_recovery))(/|$)
+	@press_old_raw vars_regexp {http.request.orig_uri.path} (?i)^/+api/+(v[12]/+)?method/+press_tr\.api\.(auth\.(get_login_url|keycloak_callback)|keycloak_backchannel_logout|account\.(request_deletion|request_recovery))(/|$)
+	@press_old_cmd query cmd=press_tr.api.auth.get_login_url cmd=press_tr.api.auth.keycloak_callback cmd=press_tr.api.keycloak_backchannel_logout cmd=press_tr.api.account.request_deletion cmd=press_tr.api.account.request_recovery
 	@press_customer {
 		path /account-deletion /account-deletion/ /assets/* /website_script.js
-		path /api/method/press_tr.api.auth.get_login_url /api/method/press_tr.api.auth.keycloak_callback
-		path /api/method/press_tr.api.keycloak_backchannel_logout /api/method/press_tr.api.account.request_deletion
-		path /api/method/press_tr.api.account.request_recovery
+		path /auth/start /auth/callback /auth/backchannel-logout
+		path /account/deletion-request /account/recovery-request
 	}
 	@press_private remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48
+	handle @press_old {
+		respond 404
+	}
+	handle @press_old_raw {
+		respond 404
+	}
+	handle @press_old_cmd {
+		respond 404
+	}
 	handle @press_private {
 		reverse_proxy __ENV__-press:8080
 	}

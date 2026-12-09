@@ -200,7 +200,7 @@ class RealmSettingsTest(unittest.TestCase):
             f"{get_environment_value('ATONOTA_SITE_TENANT1_URL')}/api/method/platform_core.api.keycloak_backchannel_logout",
         )
         press = admin("/clients?clientId=press", self.admin_token).json()[0]
-        self.assertEqual(press["redirectUris"], [f"{get_environment_value('ATONOTA_PRESS_URL')}/api/method/press_tr.api.auth.keycloak_callback"])
+        self.assertEqual(press["redirectUris"], [f"{get_environment_value('ATONOTA_PRESS_URL')}/auth/callback"])
 
     def test_google_disabled(self):
         google = admin("/identity-provider/instances/google", self.admin_token).json()

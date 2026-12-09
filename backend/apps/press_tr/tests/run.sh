@@ -27,6 +27,10 @@ python3.14 -B -m unittest discover -s backend/dev/press
 docker --context "$press_context" cp "$repo_app/press_tr/." "$container:$container_app/press_tr/"
 docker --context "$press_context" cp "$repo_app/tests/." "$container:$container_app/tests/"
 docker --context "$press_context" cp backend/contracts/press_tr.openapi.yaml "$container:$container_app/tests/"
+# The white label scan of the customer addresses reads the hash list of the tenant app (AJA-5545).
+white_label=backend/apps/platform_core/platform_core/identity/tests
+docker --context "$press_context" cp "$white_label/white_label.py" "$container:$container_app/tests/"
+docker --context "$press_context" cp "$white_label/white_label_terms.sha256" "$container:$container_app/tests/"
 docker --context "$press_context" exec -i -e PRESS_TEST_PORT -e PRESS_TEST_PANEL_URL \
     -e PRESS_TEST_MEASURE_ANONYMIZATION "$container" bash -s <<'BENCH'
 set -eu
