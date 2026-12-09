@@ -94,6 +94,25 @@ __PRESS_HOST__ {
 # of them. The two open handles serve the same routes.
 __TENANT_SITES__ {
 	import security_headers
+	# White label (AJA-6409): the panel calls four framework addresses by neutral names. The edge
+	# rewrites each neutral path to its internal path at the start of the request. It also copies
+	# the neutral verification (CSRF) header into the internal header and drops the neutral one.
+	# These lines sit outside every "handle", so they run first, on Tailscale too. The application
+	# still sees the internal path and header, so its rules apply unchanged. The refusals below
+	# read the raw request path. The old addresses stay open: the current panel release calls them.
+	@panel_session path /api/session/user
+	@panel_search path /api/search/link
+	@panel_import_preview path /api/data-import/get_preview_from_template
+	@panel_import_start path /api/data-import/form_start_import
+	@panel_import_logs path /api/data-import/get_import_logs
+	@panel_verification header X-CSRF-Token *
+	rewrite @panel_session /api/method/frappe.auth.get_logged_user
+	rewrite @panel_search /api/method/frappe.desk.search.search_link
+	rewrite @panel_import_preview /api/method/frappe.core.doctype.data_import.data_import.get_preview_from_template
+	rewrite @panel_import_start /api/method/frappe.core.doctype.data_import.data_import.form_start_import
+	rewrite @panel_import_logs /api/method/frappe.core.doctype.data_import.data_import.get_import_logs
+	request_header @panel_verification X-Frappe-CSRF-Token {http.request.header.X-CSRF-Token}
+	request_header -X-CSRF-Token
 	# White label (AJA-5434): the sign-in flow uses /auth/start, /auth/callback and /auth/assets/.
 	# Frappe serves them itself. The old internal paths name the app and the vendor, so customers get
 	# 404 there, on Tailscale too. "handle" runs before a "respond" next to it, so the refusals sit

@@ -327,6 +327,22 @@ Yedek dil, kullanıcının dili bilinmeyince seçilen dildir. Yedek dil MVP'de i
 
 Açılan kullanıcının türü “Website User” olur (Proje kaydı D-5).
 
+### Panelin çağırdığı yansız adresler
+
+Panel dört çatı adresini yansız adla çağırabilir (AJA-6409). Kenar sunucusu yansız yolu istek başında iç yola çevirir. Uygulama yalnız iç yolu görür. Bu yüzden iç yolun bütün güvenlik kuralları yeni yolda da geçerlidir.
+
+| Yansız yol | İç uç |
+| --- | --- |
+| `/api/session/user` | `frappe.auth.get_logged_user` |
+| `/api/search/link` | `frappe.desk.search.search_link` |
+| `/api/data-import/get_preview_from_template` | `frappe.core.doctype.data_import.data_import.get_preview_from_template` |
+| `/api/data-import/form_start_import` | `frappe.core.doctype.data_import.data_import.form_start_import` |
+| `/api/data-import/get_import_logs` | `frappe.core.doctype.data_import.data_import.get_import_logs` |
+
+Panel yazma isteğinde `X-CSRF-Token` başlığını gönderebilir. Kenar sunucusu bu değeri `X-Frappe-CSRF-Token` başlığına yazar. Sonra yansız başlığı siler. İki başlık birlikte gelirse yansız başlığın değeri geçerli olur.
+
+Eski iç adresler açık kalır. Bugünkü panel sürümü hâlâ onları çağırır. Panel yeni adlara geçince eski adreslerin kapanmasına ayrı bir iş karar verir.
+
 ## 6. `press_tr` uçları
 
 | Yol | Yöntem | Kimlik | İşi |
