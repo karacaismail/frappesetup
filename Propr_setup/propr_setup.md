@@ -12,7 +12,7 @@ Bu klasör depoda `Propr_setup` adıyla durur. Klasörde altı dosya vardır:
 - `open-propr.sh` betiği ProPR'ı doğru ayarla açar.
 - `set-oauth-secret.sh` betiği GitHub istemci sırrını gizli olarak alır.
 - `devir-notu-devops.md` dosyası `main` dalının korunması için devir notudur.
-- `restart-propr-stack.mjs` betiği ProPR servislerini ProPR'ın kendi koduyla yeniden kurar.
+- `restart-propr-stack.mjs` betiği ProPR servislerini önce durdurur. Sonra servisleri ProPR'ın kendi koduyla yeniden kurar.
 - `devops-runbook.md` dosyası repo taşıma kontrol listesini ve takılı dal runbook'unu içerir.
 
 İki betiğin asıl yeri `~/.config/propr-docker` klasörüdür. Devir notunun asıl yeri `~/.config/frappesetup-pr` klasörüdür. Buradaki dosyalar yedektir.
@@ -444,7 +444,17 @@ done
 chmod 600 "$E"
 ```
 
-7. ProPR servislerini yeniden kurun. `Propr_setup` klasöründe şu komutu çalıştırın.
+7. Çalışan bir ProPR işi olmadığını denetleyin. Betik servisleri durdurur. Süren iş yarıda kalır.
+
+8. Betiği önce deneme kipinde çalıştırın. `Propr_setup` klasöründe şu komutu yazın.
+
+```bash
+node restart-propr-stack.mjs --dry-run
+```
+
+Deneme kipi hiçbir konteynere dokunmaz. Betik yalnız durduracağı konteynerleri yazar. Listede `propr-tls-proxy` adı “dokunulmayacak” satırında görünmeli.
+
+9. ProPR servislerini yeniden kurun. Aynı klasörde şu komutu çalıştırın.
 
 ```bash
 node restart-propr-stack.mjs
@@ -452,16 +462,32 @@ node restart-propr-stack.mjs
 
 ProPR konteynerleri bu iki ayarı yalnız kurulurken okur. Bu yüzden `docker restart` yetmez.
 
-8. Vekilin hâlâ çalıştığını denetleyin.
+Betik işi şu sırayla yapar:
+
+1. Betik yarım kalmış bir kurulum olup olmadığını denetler. Yarım kurulum varsa betik durur ve hiçbir konteynere dokunmaz.
+2. Betik servisleri tek tek durdurur ve siler. Sıra şudur: `propr-ui`, `propr-api`, `propr-indexing-worker`, `propr-worker`, `propr-daemon`, `propr-redis`.
+3. Betik her servise kapanması için 10 saniye verir.
+4. Betik servisleri ProPR'ın `startStack` koduyla yeniden kurar. ProPR önce veritabanını günceller, sonra servisleri başlatır.
+5. Betik `propr-tls-proxy` konteynerinin değişmediğini denetler.
+
+Betik `propr-tls-proxy` konteynerini durdurmaz. Betik belge ve tünel servislerini de açmaz.
+
+Betik üç konteyneri daha arar. Adları `propr-docs`, `propr-tunnel` ve `propr-analysis-worker` olur. Bu konteynerlerden biri varsa betik onu da durdurur. Betik bu üç konteyneri yeniden açmaz.
+
+Bu sıra zorunludur. ProPR 0.9.3 sürümü, servisler çalışırken yeniden kurmayı reddeder. O zaman şu hata çıkar: "Refusing to run database migrations while database services are running". Bu hatada ProPR konteynerlere dokunmaz.
+
+Betik “Servisler durdu ama yeniden kurulamadı” yazarsa ProPR kapalıdır. Önce hatayı giderin. Sonra betiği yeniden çalıştırın.
+
+10. Vekilin hâlâ çalıştığını denetleyin.
 
 ```bash
 docker ps --format '{{.Names}} | {{.Ports}}' | grep propr-tls-proxy
 ```
 
-9. ProPR'da "Settings" sayfasını açın.
-10. "Integrations & MCP" bölümünde "Enable MCP server" seçeneğini açın.
-11. Kapsam tavanında yalnız `read` bırakın. `plan` ve `review` seçeneklerini kaldırın.
-12. MCP adresinin yanıt verdiğini denetleyin.
+11. ProPR'da "Settings" sayfasını açın.
+12. "Integrations & MCP" bölümünde "Enable MCP server" seçeneğini açın.
+13. Kapsam tavanında yalnız `read` bırakın. `plan` ve `review` seçeneklerini kaldırın.
+14. MCP adresinin yanıt verdiğini denetleyin.
 
 ```bash
 curl --cacert "$D/ca.crt" -s -o /dev/null -w '%{http_code}\n' https://localhost:4443/.well-known/oauth-protected-resource/api/mcp

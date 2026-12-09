@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import { EVIDENCE_REPOS, evidenceView } from '../src/lib/task-evidence';
+import { liveCheckDebt, liveCheckEmptyText } from '../src/lib/live-check-debt';
 
 // İçerik tutarlılığı (rapor E-15): gereksinim JSON'u, fazlar, açık kararlar ve markdown sayfaları aynı karar setine
 // bağlı kalmalı. Tarayıcı gerektirmez; tek projede koşar.
@@ -176,25 +177,35 @@ const hasBackendHistory = () => {
   backendCache = refs.some((r) => gitOk('rev-parse', '--verify', '--quiet', r)) || sources.some(hasCommit);
   return backendCache;
 };
-// Denetim kopyanın türüne göre ayrılır (inceleme 1 Ö-2, inceleme r2-1 E-1 ve K-1):
-// 1. Commit yerelde varsa ve HEAD geçmişindeyse release doluysa yayın commit'i de yerelde olmalı ve metninde kanıt
-//    commit'ini adlandırmalıdır. release null ise origin/main'deki hiçbir yayın commit'i onu adlandırmamalıdır.
-// 2. Commit yerelde var ama HEAD geçmişinde yoksa commit ancak bir yayınla gelmiş olabilir. Bu, yerel backend dalı olan
-//    ana dal kopyasında olur (AJA-1371). 4. maddedeki yayın denetimi uygulanır. Yayımlanmamış commit düşer.
-// 3. Commit yerelde yoksa ve backend geçmişi varsa commit uydurmadır.
-// 4. Tam geçmişli main kopyasında commit yoktur. release doluysa yayın commit'i HEAD geçmişinde olmalı ve kanıt commit'ini
-//    adlandırmalıdır. release null ise HEAD geçmişindeki bir yayın commit'i onu adlandırmalıdır. Bu, dosyayı main'e
-//    getiren yayındır.
-// 5. Sığ kopyada geçmiş yoktur. Yayın commit'i yerelde varsa onu adlandırmalıdır. Yoksa yalnız alan biçimi denetlenir.
-//    release null ise kayıt açıkça "henüz yayımlanmadı" der. Alan eksik olamaz (releaseShape).
-// head yalnız testte değişir: ana dal kopyası HEAD yerine origin/main ile denenir.
+// The check depends on the kind of clone (review 1 O-2, review r2-1 E-1 and K-1):
+// 1. The commit is local and in the HEAD history. If release is set, the release commit must also be local and
+//    its message must name the evidence commit. If release is null, no release commit on origin/main may name it.
+// 2. The commit is local but not in the HEAD history. Then it can only have arrived through a release. This happens
+//    in a main clone that has a local backend branch (AJA-1371). The release check of item 4 applies. An unreleased
+//    commit fails.
+// 3. The commit is not local and backend history exists. Then the commit is fabricated.
+// 4. A full-history main clone does not have the commit. If release is set, the release commit must be in the HEAD
+//    history and must name the evidence commit. If release is null, a release commit in the HEAD history must name
+//    it. That is the release that brought the file to main.
+// 5. A shallow clone has no history. If the release commit is local, it must name the evidence commit. Otherwise
+//    only the field shape is checked. If release is null, the record is explicitly unpublished. The field cannot
+//    be missing (releaseShape).
+// head changes only in tests: the main clone is checked against origin/main instead of HEAD.
+// A work branch can also reach main directly through a GitHub pull request (AJA-6877).
+// Then the release commit is that PR's merge commit: its message names the PR number,
+// and the evidence commit is in the merged branch but not already on main before the merge.
+const mergedByPr = (r: NonNullable<Release>, c: string) =>
+  new RegExp(`^Merge pull request #${r.pr} from `).test(git('log', '-1', '--format=%B', r.commit)) &&
+  gitOk('rev-parse', '--verify', '--quiet', `${r.commit}^2`) &&
+  gitOk('merge-base', '--is-ancestor', c, `${r.commit}^2`) &&
+  !gitOk('merge-base', '--is-ancestor', c, `${r.commit}^1`);
 const evidenceProblems = (label: string, c: string, rel: Release, head = 'HEAD'): string[] => {
   const out: string[] = [];
   const shallow = isShallow();
   const inRef = (x: string) => hasCommit(x) && gitOk('merge-base', '--is-ancestor', x, head);
   const relNames = (r: NonNullable<Release>) => {
     if (hasCommit(r.commit)) {
-      if (!namesCommit(git('log', '-1', '--format=%B', r.commit), c))
+      if (!namesCommit(git('log', '-1', '--format=%B', r.commit), c) && !mergedByPr(r, c))
         out.push(`${label}: yayın commit'i ${r.commit} metninde ${c} commit'ini adlandırmıyor`);
     } else if (!shallow) {
       out.push(`${label}: yayın commit'i ${r.commit} depoda yok (origin/main çekilmemiş olabilir)`);
@@ -492,6 +503,30 @@ test.describe('content consistency', () => {
     expect.soft(d).toContain('G-112');
   });
 
+  test('G-47 records the daily outbound email quota on the Site Plan field (AJA-6418)', () => {
+    // The Business Owner set the quota on Wednesday 2 December 2026 (AJA-6411). The quota lives on the Site Plan field (AJA-6406).
+    const r = reqs.find((x) => x.id === 'G-47')!;
+    expect.soft(r.title).toContain('Giden e-posta');
+    expect.soft(r.detail).not.toContain('App Plan features');
+    for (const part of [
+      'Başlangıç planı günde 500 e-posta gönderir',
+      'Büyüme planı günde 2.000 e-posta gönderir',
+      'Kurumsal planda sayı yazılmaz. Sayı teklifte belirlenir',
+      'Her alıcı bir e-posta sayılır', 'Sayaç her gün sıfırlanır', 'Kota dolunca o günün gönderimi durur',
+      '`Site Plan` kaydındaki `ptr_outbound_email_daily` alanındadır', '`press_tr/plans.py`',
+      'toplu tanıtım e-postası için değildir', 'kötüye kullanımı önlemektir', '4 kat',
+      'pazar araştırmasına dayanmaz', 'Business Owner', '2 Aralık 2026 Çarşamba', 'AJA-6406',
+    ]) {
+      expect.soft(r.detail, part).toContain(part);
+    }
+    // Plan prices do not change with this decision; the documentation page names the same field.
+    const page = docs.find((d) => d.slug === 'rail-2-yapilandirma')!.text;
+    expect.soft(page).not.toContain('App Plan özelliklerine');
+    for (const part of ['ptr_outbound_email_daily', '500', '2.000', 'Her alıcı bir e-posta sayılır']) {
+      expect.soft(page, part).toContain(part);
+    }
+  });
+
   test('G-166 and K-61 record the price decision; the old K-61 note stays (AJA-5814)', () => {
     // Fiyat Business Owner kararıdır. Karar 2 Aralık 2026 Çarşamba günü kayda girdi.
     const r = reqs.find((x) => x.id === 'G-166')!;
@@ -685,6 +720,52 @@ test.describe('content consistency', () => {
     }
   });
 
+  test('live trial debt list shows open debts in alpha order (AJA-6623)', () => {
+    // A debt is open while liveCheck.result is null. Rows follow the alpha order; items in one step keep the requirement order.
+    const live = (order: number, result: unknown = null) => ({ environment: 'alpha', script: 's.sh', parityTest: 't.py', order, result });
+    const list = [
+      { id: 'G-1', title: 'Bir' },
+      { id: 'G-2', title: 'İki' },
+      { id: 'G-3', title: 'Üç' },
+      { id: 'G-4', title: 'Dört' },
+      { id: 'G-5', title: 'Beş' },
+    ];
+    const rows = liveCheckDebt(list, {
+      'G-1': { liveCheck: live(7) },
+      'G-2': {},
+      'G-3': { liveCheck: live(1, 'pass') },
+      'G-4': { liveCheck: live(4) },
+      'G-5': { liveCheck: live(4) },
+    });
+    expect(rows).toEqual([
+      { id: 'G-4', title: 'Dört', environment: 'alpha', order: 4 },
+      { id: 'G-5', title: 'Beş', environment: 'alpha', order: 4 },
+      { id: 'G-1', title: 'Bir', environment: 'alpha', order: 7 },
+    ]);
+    // The page count equals the number of open debts in the data.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const open = Object.values(board.items).filter((it) => it.liveCheck !== undefined && it.liveCheck.result === null);
+    expect(liveCheckDebt(reqs, board.items)).toHaveLength(open.length);
+    expect(read('src/components/TaskBoardRules.astro')).toContain('liveCheckDebt(');
+  });
+
+  test('live trial debt list tells its two empty states apart (AJA-6714)', () => {
+    const live = (result: unknown) => ({ environment: 'alpha', script: 's.sh', parityTest: 't.py', order: 1, result });
+    const none = 'Ayar ya da Dağıtım sınıfında Bitti olan görev henüz yoktur. Bu yüzden liste boştur.';
+    const closed = 'Bütün canlı denemelerin sonucu yazıldı. Açık borç kalmadı.';
+    // No item carries liveCheck: no debt was ever opened.
+    expect(liveCheckEmptyText({})).toBe(none);
+    expect(liveCheckEmptyText({ 'G-1': {}, 'G-2': {} })).toBe(none);
+    // Every liveCheck has a result: all debts are closed.
+    expect(liveCheckEmptyText({ 'G-1': { liveCheck: live('pass') }, 'G-2': {}, 'G-3': { liveCheck: live('fail') } })).toBe(closed);
+    // An open debt means the list is not empty; the page draws the table.
+    expect(liveCheckEmptyText({ 'G-1': { liveCheck: live('pass') }, 'G-2': { liveCheck: live(null) } })).toBeNull();
+    // The page takes the sentence from the same function and keeps no copy of it.
+    const page = read('src/components/TaskBoardRules.astro');
+    expect(page).toContain('liveCheckEmptyText(');
+    expect(page).not.toContain('Bu yüzden liste boştur');
+  });
+
   test('update note stays short; the long history lives in its own file (AJA-6330)', () => {
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     expect(board.update.note.length, `update.note en çok ${UPDATE_NOTE_MAX} karakter`).toBeLessThanOrEqual(UPDATE_NOTE_MAX);
@@ -831,6 +912,16 @@ test.describe('content consistency', () => {
     expect(boardHistory()).toContain('hiçbir release alanı değişmedi.');
     const pr59Items = Object.entries(board.items).filter(([, it]) => it.evidence?.release?.pr === 59);
     expect(pr59Items, 'PR 59 release alanı atanmış kayıt olmamalı').toEqual([]);
+  });
+
+  test('a GitHub pull request merge counts as the release of a commit it brought to main (AJA-6877)', () => {
+    // Some work skips the backend branch: the work branch reaches main through a pull request.
+    // The release commit is then the PR merge commit, and the evidence commit must arrive through that PR.
+    test.skip(isShallow() || !hasCommit('019e5e65') || !hasCommit('a57c0b7b'), 'PR 130 geçmişi bu kopyada yok.');
+    expect(evidenceProblems('pr', 'a57c0b7b', { pr: 130, commit: '019e5e65' }), 'PR 130 yayını').toEqual([]);
+    expect(evidenceProblems('pr', 'a57c0b7b', { pr: 129, commit: '019e5e65' }), 'yanlış PR numarası').not.toEqual([]);
+    // The PR 128 commit was already on main before PR 130 merged.
+    expect(evidenceProblems('pr', '72420d86', { pr: 130, commit: '019e5e65' }), 'PR ile gelmeyen commit').not.toEqual([]);
   });
 
   test('fabricated evidence commits fail in full history', () => {

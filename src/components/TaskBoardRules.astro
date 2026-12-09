@@ -3,6 +3,7 @@
 import requirements from '../data/requirements.json';
 import boardSource from '../data/task-board.json';
 import { fillBrandData, REPO_URL } from '../data/site';
+import { liveCheckDebt, liveCheckEmptyText } from '../lib/live-check-debt';
 
 const board = fillBrandData(boardSource);
 
@@ -37,6 +38,10 @@ const classLabel = (id?: string) => board.evidenceClasses.find((c) => c.id === i
 const missing = all
   .filter((r) => r.status !== 'done' && r.missingEvidence)
   .sort((a, b) => (alphaOrder.get(a.id) ?? 0) - (alphaOrder.get(b.id) ?? 0));
+// Open live trial debts come from the liveCheck field of done items (AJA-6623).
+const debts = liveCheckDebt(requirements, board.items as Parameters<typeof liveCheckDebt>[1]);
+// The empty list has two reasons; the sentence names the right one (AJA-6714).
+const debtEmptyText = liveCheckEmptyText(board.items as Parameters<typeof liveCheckEmptyText>[0]);
 const phasesOf = (list: typeof all) => [...new Set(list.map((r) => r.phase))].sort().join(', ');
 ---
 
@@ -181,6 +186,43 @@ const phasesOf = (list: typeof all) => [...new Set(list.map((r) => r.phase))].so
       </tbody>
     </table>
   </div>
+
+  <h3>Canlı deneme borcu</h3>
+  <p data-testid="task-board-live-debt">
+    <strong>Panoda {debts.length} açık canlı deneme borcu vardır.</strong> Canlı deneme borcu, Bitti olan bir görevin
+    bekleyen canlı denemesidir. Deneme sonucu yazılınca borç kapanır.
+  </p>
+  {
+    debtEmptyText !== null ? (
+      <p data-testid="task-board-live-debt-empty">{debtEmptyText}</p>
+    ) : (
+      <>
+        <p>Liste borçları alpha sırasıyla gösterir. Alpha sırası, canlı denemenin alpha ortamındaki sırasıdır.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Tablo: Canlı deneme borcu (yatay kaydırılabilir)">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Görev</th>
+                <th scope="col">Ad</th>
+                <th scope="col">Ortam</th>
+                <th scope="col">Alpha sırası</th>
+              </tr>
+            </thead>
+            <tbody>
+              {debts.map((d) => (
+                <tr>
+                  <th scope="row">{d.id}</th>
+                  <td>{d.title}</td>
+                  <td>{d.environment}</td>
+                  <td>{d.order}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )
+  }
 
   <h3>Olgunluk düzeyi kuralları</h3>
   <p>
