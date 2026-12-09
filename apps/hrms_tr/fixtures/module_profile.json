@@ -1,0 +1,17 @@
+[
+  {
+    "doctype": "Module Profile",
+    "module_profile_name": "HRMS TR",
+    "roles": [
+      {
+        "role": "HRT Employee"
+      },
+      {
+        "role": "HRT Manager"
+      },
+      {
+        "role": "HRT Admin"
+      }
+    ]
+  }
+]
