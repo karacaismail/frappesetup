@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "12 Aralık 2026 Cumartesi günü G-54 kalemi okundu. atonota/corecore deposunda PR 332 main dalına birleşti. Birleşme commit'i 82e37679 kodudur. Testi deploy/tests/test_g54_release_pins.py dosyasıdır. Test sürüm ve dal sabitlerini doğrular. İlk derleme adayında Python ve Node sürümü canlıya eş ortamda denenmedi. Site güncelleme kuralı da canlıya eş ortamda denenmedi. G-54 Sürüyor kalır. PR açıklamasında gereksinim satırı yoktu. Okunan 1 birleşme bu yüzden bağsız sayıldı.",
+  "note": "12 Aralık 2026 Cumartesi günü G-118 kalemi okundu. atonota/corecore deposunda PR 336 main dalına birleşti. Birleşme commit'i 4c3d4435 kodudur. Testi dev/tests/test_spdx.py dosyasıdır. Denetim yeni kaynak dosyalarda lisans başlığını arar. Denetim CI'da henüz çalışmıyor. Bağımlılık lisans taraması bu PR'da yoktur. G-118 Sürüyor kalır. PR açıklamasında gereksinim satırı yoktu. Okunan 1 birleşme bu yüzden bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
