@@ -703,9 +703,7 @@
    "epic": "infra",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp",
-   "evidenceClass": "ayar",
-   "missingEvidence": "İlk derleme adayında Python ve Node sürümü canlıya eş ortamda denenmedi."
+   "level": "mvp"
   },
   "G-55": {
    "epic": "infra",
