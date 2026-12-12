@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Kural kopyası kapısı (AJA-5308).
+ * Rule copy gate (AJA-5308).
  *
- * Bu betik, frappesetup deposundan kural belgelerini kontrol eder.
- * Kural belgeleri artık metafrappe/backend deposunda yer alıyor.
- * 
- * Betik, metafrappe/backend deposundaki standart dosyaları indirip
- * mevcut kopya ile karşılaştırır. Dosyalar farklıysa kapı 1 ile çıkar.
+ * This script checks the rule documents kept in this repository.
+ * The source of the rule documents is now the metafrappe/backend repository.
  *
- * Kullanım: node scripts/standards-gate.mjs
+ * The script downloads the standard files from metafrappe/backend and
+ * compares them with the local copy. If a file differs, it exits with code 1.
+ *
+ * Usage: node scripts/standards-gate.mjs
  */
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -16,26 +16,26 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Kural belgelerinin yeni konumu - metafrappe/backend deposu
+// New home of the rule documents: the metafrappe/backend repository.
 export const SOURCE_URL = 'https://raw.githubusercontent.com/metafrappe/backend/main/docs/standards';
 export const COPY_PATH = resolve(root, 'docs', 'standards');
 
 const TIMEOUT_MS = 30_000;
 
 /**
- * Kural kopyasını kaynakla karşılaştırır.
+ * Compares the rule copy with its source.
  * @param {{ copyPath?: string, sourceUrl?: string, fetchImpl?: typeof fetch }} [options]
  * @returns {Promise<{ ok: boolean, problems: string[] }>}
  */
 export async function compareStandards({ copyPath = COPY_PATH, sourceUrl = SOURCE_URL, fetchImpl = fetch } = {}) {
-  // Kural belgeleri klasörünü kontrol et
+  // Check that the rule documents folder exists.
   try {
     const fs = await import('node:fs');
     if (!fs.existsSync(copyPath)) {
       return { ok: false, problems: [`Kopya dizini bulunamadı: ${copyPath}`] };
     }
     
-    // Kural belgelerinin varlığını kontrol et
+    // Check that each rule document exists.
     const standardFiles = ['headless-frontend-standartlari.md', 'frappe-python-standartlari.md'];
     for (const file of standardFiles) {
       const filePath = resolve(copyPath, file);
@@ -47,7 +47,7 @@ export async function compareStandards({ copyPath = COPY_PATH, sourceUrl = SOURC
         };
       }
       
-      // Dosyaların içeriğini oku
+      // Read the local copy.
       const copyContent = readFileSync(filePath, 'utf-8');
       
       try {
@@ -61,7 +61,7 @@ export async function compareStandards({ copyPath = COPY_PATH, sourceUrl = SOURC
         
         const sourceContent = await response.text();
         
-        // İçerikleri karşılaştır
+        // Compare the two contents.
         if (copyContent !== sourceContent) {
           return {
             ok: false,
