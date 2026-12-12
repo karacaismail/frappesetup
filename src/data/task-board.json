@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-118 kalemi okundu. atonota/corecore deposunda PR 338 main dalına birleşti. Birleşme commit'i 04b3b4bf kodudur. Testi dev/tests/test_dependency_licenses.py dosyasıdır. Yeni betik, doğrudan Python bağımlılıklarının lisans kaydını denetler. Betik yalnız depo dosyalarını okur. Bir satır lisans kararı bekliyor: tr_localization parçasındaki erpnext bağımlılığı. npm ve Maven bağımlılıkları ayrı işlerdir. Betik CI'da henüz çalışmaz. G-118 Sürüyor kalır. PR açıklamasında gereksinim satırı yoktu. Okunan 1 birleşme bağsız sayıldı.",
+  "note": "13 Aralık 2026 Pazar günü G-118 kalemi yeniden okundu. atonota/corecore deposunda PR 352 main dalına birleşti. Birleşme commit'i 85e42979 kodudur. Testi dev/tests/test_dependency_licenses.py dosyasıdır. Lisans denetimi artık package.json dosyalarındaki doğrudan bağımlılıkları da okur. Üç satır lisans kararı bekliyor. İkisi yalnız testlerde kullanılan aynı pakettir. pom.xml bağımlılıkları ayrı bir iştir. Betik CI'da henüz çalışmaz. G-118 Sürüyor kalır. PR 350 ve PR 354 yalnız düşen iki testi onardı. Okunan 3 birleşmeden 2'si bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -85,8 +85,8 @@
    "SA-3",
    "G-178"
   ],
-  "mergesRead": 1,
-  "mergesWithoutRequirement": 1
+  "mergesRead": 3,
+  "mergesWithoutRequirement": 2
  },
  "statuses": [
   {
