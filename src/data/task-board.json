@@ -995,7 +995,7 @@
   "G-89": {
    "epic": "ai",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-90": {
