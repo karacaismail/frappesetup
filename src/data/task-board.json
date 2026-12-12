@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-85 kalemi okundu. atonota/corecore deposunda PR 346 main dalına birleşti. Birleşme commit'i dcc7af60 kodudur. Testi apps/platform_core/platform_core/ai/tests/test_permission_parity.py dosyasıdır. Testler üç ret durumunu doğrular: yetkisiz DocType, kullanıcının göremediği kayıt ve izin düzeyi 1 olan alan. Reddedilen çağrı günlüğe denied olarak yazılır. Testler yerel yığında geçti. CI bu testleri çalıştırmaz. Başka takımın sitesi ve ticari aksiyon testi yoktur. G-85 Sürüyor kalır. PR açıklamasında gereksinim satırı yoktu. Okunan 1 birleşme bağsız sayıldı.",
+  "note": "13 Aralık 2026 Pazar günü G-84 kalemi okundu. atonota/corecore deposunda PR 348 main dalına birleşti. Birleşme commit'i 44278aa4 kodudur. Testi apps/platform_core/platform_core/ai/tests/test_registry.py dosyasıdır. Her araç tanımı artık iki bilgi taşır: aracın ücretli olup olmadığı ve gereken roller. Yıkıcı bayrağı önceden vardı. Yeni testler yerel yığında geçti. CI bu testleri çalıştırmaz. Araç listesinin kurulu uygulamalara göre daralması henüz yoktur. G-84 Sürüyor kalır. PR açıklamasında gereksinim satırı yoktu. Okunan 1 birleşme bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -955,7 +955,7 @@
   "G-84": {
    "epic": "ai",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-85": {
