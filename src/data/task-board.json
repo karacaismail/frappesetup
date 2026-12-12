@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "12 Aralık 2026 Cumartesi günü G-118 kalemi okundu. atonota/corecore deposunda PR 336 main dalına birleşti. Birleşme commit'i 4c3d4435 kodudur. Testi dev/tests/test_spdx.py dosyasıdır. Denetim yeni kaynak dosyalarda lisans başlığını arar. Denetim CI'da henüz çalışmıyor. Bağımlılık lisans taraması bu PR'da yoktur. G-118 Sürüyor kalır. PR açıklamasında gereksinim satırı yoktu. Okunan 1 birleşme bu yüzden bağsız sayıldı.",
+  "note": "12 Aralık 2026 Cumartesi günü G-90 kalemi okundu. atonota/corecore deposunda PR 334 main dalına birleşti. Birleşme commit'i 97589b63 kodudur. Testi apps/platform_core/platform_core/model_gateway/tests/test_trace_storage.py dosyasıdır. Konuşma izi ayrı veritabanında 90 gün saklanır. Ayrı veritabanı canlıda henüz kurulmadı. AI özelliğini kapatma ayarı ayrı iştir ve henüz birleşmedi. G-90 Sürüyor kalır. PR açıklamasında gereksinim satırı yoktu. Okunan 1 birleşme bu yüzden bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
