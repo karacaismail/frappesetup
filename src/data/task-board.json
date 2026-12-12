@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "12 Aralık 2026 Cumartesi günü G-90 kalemi okundu. atonota/corecore deposunda PR 340 main dalına birleşti. Birleşme commit'i 45ff63dd kodudur. Testi apps/platform_core/platform_core/model_gateway/tests/test_switch.py dosyasıdır. Kiracı yöneticisi AI özelliğini sitede kapatabilir. Kapalı sitede yeni AI çağrısı dış sağlayıcıya gitmez. Paneldeki kapatma düğmesi henüz yoktur. Ayrı veritabanı canlıda henüz kurulmadı. G-90 Sürüyor kalır. PR açıklamasında gereksinim satırı yoktu. Okunan 1 birleşme bu yüzden bağsız sayıldı.",
+  "note": "12 Aralık 2026 Cumartesi günü G-89 kalemi okundu. atonota/corecore deposunda PR 342 main dalına birleşti. Birleşme commit'i 7eba7010 kodudur. Testi apps/platform_core/platform_core/ai/tests/test_injection.py dosyasıdır. Yazma aracı, bilinen altı şüpheli talimat kalıbından birini görünce durur. Çağrı reddedilir ve günlüğe yazılır. Kırmızı takım örnekleri bir dosyadan test edilir. Takım oran sınırı ve plan kotası henüz yoktur. G-89 Sürüyor kalır. PR açıklamasında gereksinim satırı yoktu. Okunan 1 birleşme bu yüzden bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -995,7 +995,7 @@
   "G-89": {
    "epic": "ai",
    "status": "in-progress",
-   "substatus": "no-code",
+   "substatus": "code-no-test",
    "level": "mvp"
   },
   "G-90": {
