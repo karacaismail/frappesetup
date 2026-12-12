@@ -23,6 +23,10 @@
   {
    "until": "2026-12-12",
    "note": "8 Aralık 2026 Salı günü G-102 ve G-107 kalemleri okundu (AJA-7178). atonota/corecore deposunda PR 307 main dalına birleşti. Birleşme commit'i 23b36eef kodudur. Testi apps/hrms_tr/hrms_tr/tests/test_scaffold.py dosyasıdır. G-107 Bitti oldu. Menü kaydı “Sidebar” türündedir. Kurulu Frappe sürümünde “Workspace Sidebar” türü arşivdir. Karar o depodaki O-81 kaydıdır. G-102 Sürüyor kalır. Alt durumu “Kod var, test eksik” oldu. rc ortamındaki aktivasyon testi ve yayın eksiktir. PR açıklamasında gereksinim satırı yoktu. Okunan 1 birleşme bu yüzden bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-12",
+   "note": "12 Aralık 2026 Cumartesi günü G-142 ve G-50 kalemleri okundu. atonota/corecore deposunda PR 326 ve PR 327 main dalına birleşti. PR 326 birleşme commit'i 40a07d20 kodudur. Testi dev/security/test_advisories.py dosyasıdır. G-142 Bitti oldu. Acil yama hedef süreleri K-26 kararını bekler. PR 327 birleşme commit'i 83324d5b kodudur. İşçi ve kuyruk değerleri canlıya eş ortamda denenmedi. G-50 Sürüyor kalır. İki PR açıklamasında gereksinim satırı yoktu. Okunan 2 birleşme bu yüzden bağsız sayıldı. Aynı gün birleşen diğer 10 PR okunmadı."
   }
  ]
 }
