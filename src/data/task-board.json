@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-10 kalemi yeniden okundu. atonota/corecore deposunda PR 380 main dalına birleşti. Birleşme commit'i b77f5893 kodudur. Testi dev/tests/test_press_tr_bench_free.py dosyasıdır. Döviz kuru, ödeme bildirimi ve çekirdek koruması testleri artık her değişiklikte çalışır. Bu 72 test önce yalnız elle çalışıyordu. Fiyatın hangi para biriminde saklanacağı kararı açıktır. G-10 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
+  "note": "13 Aralık 2026 Pazar günü G-69 ve G-145 kalemleri yeniden okundu. atonota/corecore-web deposunda PR 149 main dalına birleşti. Birleşme commit'i 7f92a5db kodudur. Panelde hedef tür değişince bağlı alan artık boşalır. atonota/corecore deposunda PR 378 main dalına birleşti. Birleşme commit'i 22a3c58c kodudur. Panel yanıtı artık güvenli tür ilkesini yalnız rapor kipinde gönderir. İki kalemin kalan işleri sürüyor. G-69 ve G-145 Sürüyor kalır. Okunan 2 birleşmeden 0'ı bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -85,7 +85,7 @@
    "SA-3",
    "G-178"
   ],
-  "mergesRead": 1,
+  "mergesRead": 2,
   "mergesWithoutRequirement": 0
  },
  "statuses": [
