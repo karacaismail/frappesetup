@@ -211,6 +211,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-54 kalemi yeniden okundu. atonota/corecore deposunda PR 416 main dalına birleşti. Birleşme commit'i 48d41b14 kodudur. Testi deploy/tests/test_g54_release_audit.py dosyasıdır. Denetim betiği artık canlı sürüm grubu belgesini sabitlerle karşılaştırır. Betik eksik, farklı ve yinelenen sabiti ayrı ayrı yazar. Dosyada 28 test vardır. Betik canlı sunucuda henüz çalıştırılmadı. G-54 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-112 kalemi yeniden okundu. Kanıt atonota/corecore deposunda PR 252 ile main dalına girdi. Birleşme commit'i 46c6b1ce kodudur. Canlıya eş ortamın 41 testi geçti. Sır dosyası testi deploy/parity/tests/test_secret_files.py dosyasıdır. Canlı deneme betiği deploy/live/secret_files.py bu ortamda 0 bulgu verdi. İstemci anahtarı cümlesi güncel sözleşmeye göre düzeltildi. Özel ağ, SSH sertifikası ve anahtar yenileme için canlı deneme betiği eksiktir. G-112 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
