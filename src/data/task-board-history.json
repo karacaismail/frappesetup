@@ -199,6 +199,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-37 kalemi yeniden okundu. atonota/corecore deposunda PR 412 main dalına birleşti. Birleşme commit'i f26325ff kodudur. Testi deploy/tests/test_restore_drill.py dosyasıdır. Geri yükleme denemesi artık şifreli işaretli yedek parçasını adından tanır. Deneme bu parçayı geri yüklemeden durur ve parçanın adını yazar. Dosyada 29 test vardır. Canlıya eş ortamda yedek alma ve geri yükleme testi eksiktir. G-37 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-51 kalemi yeniden okundu. atonota/corecore deposunda PR 414 main dalına birleşti. Birleşme commit'i ecd8fa7c kodudur. Testi deploy/tests/test_remote.py dosyasıdır. Dağıtım betiği artık kiracı ortamında eşzamanlı PDF sınırını 2 olarak yazar. Web süreci bu ayardan sonra başlar. Dosyada 51 test vardır. Yazı tipi denetimi ve dış adres engeli eksiktir. G-51 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
