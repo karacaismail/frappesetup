@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-69 kalemi yeniden okundu. atonota/corecore-web deposunda PR 165 main dalına birleşti. Birleşme commit'i ddb489e8 kodudur. Testi src/views/record/__tests__/use-fetch-from.test.ts dosyasıdır. Bağlantı alanı değişince bağlı kaydı okuyan kanca yazıldı. Kanca kopyalanacak değerleri hesaplar. Kayıt formu bu kancayı henüz çağırmaz. Dosyada 18 test vardır. G-69 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
+  "note": "14 Aralık 2026 Pazartesi günü G-37 kalemi yeniden okundu. atonota/corecore deposunda PR 421 main dalına birleşti. Birleşme commit'i 4e734426 kodudur. Testi deploy/tests/test_remote.py dosyasıdır. Sunucudaki geri yükleme betiği şifreli yedek dosyasını adından bulur. Betik her dosyayı SHA256SUMS listesiyle karşılaştırır. Dosyada 65 test vardır. Şifreli yedekle geri yükleme canlıya eş ortamda henüz denenmedi. G-37 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
