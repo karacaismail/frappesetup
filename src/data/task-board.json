@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-89 kalemi yeniden okundu. atonota/corecore deposunda PR 362 main dalına birleşti. Birleşme commit'i 75c50c6e kodudur. Testi dev/tests/test_red_team_cases.py dosyasıdır. 21 kırmızı takım senaryosu artık CI'da çalışır. Önceden yalnız bir site testi bu senaryoları çalıştırırdı. CI site testlerini çalıştırmaz. Takım başına oran sınırı ve plan kotası eksiktir. G-89 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
+  "note": "13 Aralık 2026 Pazar günü G-69 kalemi yeniden okundu. atonota/corecore-web deposunda PR 143 main dalına birleşti. Birleşme commit'i 02e2f4b8 kodudur. Testi src/views/record/__tests__/field-mapping.test.tsx dosyasıdır. Kayıt görünümü artık sözleşmeden türeyen belge türünü sunar. Sözleşmedeki alanlar kendi türünü taşır. Siteye özel alanlar bilinmeyen tür olarak kalır. Tarih seçicisi, alan getirme ve sayı biçimi parçaları eksiktir. G-69 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
