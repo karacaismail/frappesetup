@@ -135,6 +135,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-9 ve G-69 kalemleri yeniden okundu. atonota/corecore deposunda PR 386 main dalına birleşti. Birleşme commit'i c43c55f0 kodudur. Plan setinin 26 testi artık her değişiklikte çalışır. atonota/corecore-web deposunda PR 151 main dalına birleşti. Birleşme commit'i e15b130d kodudur. Alt tabloda bir kez yazılan hücre kayıttan sonra kilitlenir. İki kalemin kalan işleri sürüyor. G-9 ve G-69 Sürüyor kalır. Okunan 2 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-89 kalemi yeniden okundu. atonota/corecore deposunda PR 384 main dalına birleşti. Birleşme commit'i 4070d810 kodudur. Testi dev/tests/test_gateway_quota_rules.py dosyasıdır. Kota kurallarının 15 testi artık her değişiklikte çalışır. Testler fiyatı, aylık bütçeyi, kullanıcı sınırını ve API sınırını denetler. Takım ve plan kotası eksiktir. G-89 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
