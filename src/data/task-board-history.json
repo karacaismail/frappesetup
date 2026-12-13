@@ -163,6 +163,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-17 kalemi yeniden okundu. atonota/corecore deposunda PR 398 main dalına birleşti. Birleşme commit'i 4678f900 kodudur. Testi apps/press_tr/tests/test_translation_contract.py dosyasıdır. Bu birleşme yeni kanıt getirmedi. CI bu 6 testi ayrı bir adımda zaten çalıştırıyordu. Birleşme aynı testleri genel yükleyiciye de ekledi. Yükleyici 209 yerine 215 test çalıştırır. E-posta şablonu testi CI'da çalışmaz. Gerçek gönderim denemesi de eksiktir. G-17 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-69 kalemi yeniden okundu. atonota/corecore-web deposunda PR 155 main dalına birleşti. Birleşme commit'i 0133db4e kodudur. Testi src/views/record/__tests__/attach-upload.test.tsx dosyasıdır. Dosya alanı artık seçilen dosyayı bağdaştırıcıyla yükler. Yükleme sürerken alan temizlenirse eski sonuç yazılmaz. Dosyada 7 test vardır. Sunucuya yükleyen gerçek bağdaştırıcı henüz yazılmadı. G-69 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
