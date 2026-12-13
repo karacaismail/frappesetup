@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-18 kalemi yeniden okundu. atonota/corecore deposunda PR 369 main dalına birleşti. Birleşme commit'i 7980202e kodudur. Testi dev/tests/test_press_tr_bench_free.py dosyasıdır. Destek erişiminin hizmet ve oturum testleri artık CI'da çalışır. Bu iki dosyada 39 test vardır. Yönetici oturumu, müşteri onay ekranı ve gerçek ağ denemesi eksiktir. G-18 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
+  "note": "13 Aralık 2026 Pazar günü G-118 ve G-69 kalemleri yeniden okundu. atonota/corecore deposunda PR 374 main dalına birleşti. Birleşme commit'i 2d609046 kodudur. Bağımlılık lisans denetimi artık gerçek depoyu da sınar. Testi dev/tests/test_dependency_licenses.py dosyasıdır. Dört lisans satırı karar bekler. atonota/corecore-web deposunda PR 147 main dalına birleşti. Birleşme commit'i 223a7db3 kodudur. Kayıt görünümü arka ucun beş bileşen adını tanır. İki kalem de Sürüyor kalır. Okunan 2 birleşmeden 0'ı bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -85,7 +85,7 @@
    "SA-3",
    "G-178"
   ],
-  "mergesRead": 1,
+  "mergesRead": 2,
   "mergesWithoutRequirement": 0
  },
  "statuses": [
