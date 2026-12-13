@@ -151,6 +151,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-85 kalemi yeniden okundu. atonota/corecore deposunda PR 388 main dalına birleşti. Birleşme commit'i f47a37cd kodudur. Testi dev/tests/test_ai_field_rules.py dosyasıdır. Yapay zekâ katmanının alan kuralları artık 15 testle denetlenir. Testler gizli alanın okunmadığını ve kişisel alanın maskelendiğini doğrular. Testler site istemez. Araç kaydı ve canlı sitede deneme eksiktir. G-85 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-90 kalemi yeniden okundu. atonota/corecore deposunda PR 392 main dalına birleşti. Birleşme commit'i 6e4935c3 kodudur. Testi dev/tests/test_ai_bench_free.py dosyasıdır. İz saklama testleri artık CI'da çalışır. Yükleyici 8 yerine 22 test çalıştırır. Testler her iz kaydına 90 günlük süre verildiğini doğrular. Testler site istemez. Canlı ortamda saklama süresi denemesi eksiktir. G-90 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
