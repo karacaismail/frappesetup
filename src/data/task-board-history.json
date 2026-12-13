@@ -111,6 +111,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-53 kalemi yeniden okundu. atonota/corecore deposunda PR 370 main dalına birleşti. Birleşme commit'i 2646755e kodudur. Testi dev/tests/test_desk_policy_guard.py dosyasıdır. Yönetim masası yönlendirme kuralının dokuz testi artık CI'da çalışır. Kuralın canlıya eş ortamdaki denemesi eksiktir. G-53 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-49 kalemi yeniden okundu. atonota/corecore deposunda PR 376 main dalına birleşti. Birleşme commit'i b6d9b732 kodudur. Testi apps/press_tr/tests/test_backup_keys.py dosyasıdır. Tire ile başlayan yedek anahtarı artık kayıtta reddedilir. Yedekleme aracı böyle bir anahtarı seçenek sanar. Şifreli yedeğin canlıya eş ortamda açılma testi eksiktir. G-49 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
