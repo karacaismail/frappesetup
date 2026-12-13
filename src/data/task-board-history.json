@@ -219,6 +219,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-18 kalemi yeniden okundu. atonota/corecore deposunda PR 418 main dalına birleşti. Birleşme commit'i d56b60c9 kodudur. Testi apps/press_tr/tests/test_support_consent.py dosyasıdır. Destek erişimi rıza kurallarının 12 denetimi artık testle korunur. Dosyada 26 test vardır. Gerçek siteyle destek oturumu denemesi eksiktir. G-18 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-71 kalemi yeniden okundu. atonota/corecore-web deposunda PR 167 main dalına birleşti. Birleşme commit'i 0ec1a749 kodudur. Testi src/views/record/__tests__/select-option-validation.test.ts dosyasıdır. Kayıt formu artık tablo satırında listede olmayan seçeneği reddeder. Form gizli ve salt okunur satır alanını denetlemez. Dosyada 25 test vardır. Sunucu hatasını alana eşleme eksiktir. Onayla ve İptal et düğmeleri eksiktir. G-71 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
