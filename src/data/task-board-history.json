@@ -159,6 +159,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-51 kalemi yeniden okundu. atonota/corecore deposunda PR 394 main dalına birleşti. Birleşme commit'i 496a3cac kodudur. Testi dev/tests/test_turkey_setup_defaults.py dosyasıdır. Kurulum artık her sitede PDF üreticisini başsız tarayıcı yapar. Tarayıcı yolu ayara yazılmaz. Dosyadaki 24 test site istemez. Eşzamanlı PDF sınırı, yazı tipi denetimi ve dış adres engeli eksiktir. G-51 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-17 kalemi yeniden okundu. atonota/corecore deposunda PR 398 main dalına birleşti. Birleşme commit'i 4678f900 kodudur. Testi apps/press_tr/tests/test_translation_contract.py dosyasıdır. Bu birleşme yeni kanıt getirmedi. CI bu 6 testi ayrı bir adımda zaten çalıştırıyordu. Birleşme aynı testleri genel yükleyiciye de ekledi. Yükleyici 209 yerine 215 test çalıştırır. E-posta şablonu testi CI'da çalışmaz. Gerçek gönderim denemesi de eksiktir. G-17 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
