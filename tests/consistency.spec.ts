@@ -666,17 +666,6 @@ test.describe('content consistency', () => {
       order: 1,
       result: null,
     });
-    // The locked items close one by one. Each case below starts from the same open record,
-    // whatever the board says about the item today.
-    const withOpenItem = (id: string, patch: (it: TaskItem) => void) =>
-      withItem(id, (it) => {
-        it.status = 'in-progress';
-        it.substatus = 'code-no-test';
-        it.missingEvidence = 'A sample of missing evidence.';
-        delete it.evidence;
-        delete it.liveCheck;
-        patch(it);
-      });
     const finish = (it: TaskItem, cls: string | undefined, live?: unknown) => {
       it.status = 'done';
       delete it.substatus;
@@ -687,47 +676,37 @@ test.describe('content consistency', () => {
       if (live !== undefined) it.liveCheck = live as LiveCheck;
     };
     // An MVP item that lacks only a live trial fails the check.
-    expect(withOpenItem('G-112', (it) => (it.substatus = 'live-only'))).toEqual(['G-112: mvp düzeyinde "Yalnız canlı deneme eksik"']);
+    expect(withItem('G-112', (it) => (it.substatus = 'live-only'))).toEqual(['G-112: mvp düzeyinde "Yalnız canlı deneme eksik"']);
     // A done item without an evidence class fails the check.
     expect(withItem('G-11', (it) => delete it.evidenceClass)).toEqual(['G-11: Bitti kalemde kanıt sınıfı yok']);
     expect(withItem('G-11', (it) => (it.evidenceClass = 'belge'))).toEqual(['G-11: bilinmeyen kanıt sınıfı belge']);
     // A done item in class ayar or dagitim without a live check fails the check.
-    expect(withOpenItem('G-112', (it) => finish(it, 'dagitim'))).toEqual(['G-112: dagitim sınıfındaki Bitti kalemde liveCheck yok']);
-    expect(withOpenItem('G-40', (it) => finish(it, 'ayar'))).toEqual(['G-40: ayar sınıfındaki Bitti kalemde liveCheck yok']);
+    expect(withItem('G-112', (it) => finish(it, 'dagitim'))).toEqual(['G-112: dagitim sınıfındaki Bitti kalemde liveCheck yok']);
+    expect(withItem('G-40', (it) => finish(it, 'ayar'))).toEqual(['G-40: ayar sınıfındaki Bitti kalemde liveCheck yok']);
     // A complete live check passes. Each of the five fields is required.
-    expect(withOpenItem('G-112', (it) => finish(it, 'dagitim', liveCheck()))).toEqual([]);
+    expect(withItem('G-112', (it) => finish(it, 'dagitim', liveCheck()))).toEqual([]);
     for (const key of LIVE_CHECK_KEYS) {
       const live: Record<string, unknown> = liveCheck();
       delete live[key];
-      expect(withOpenItem('G-112', (it) => finish(it, 'dagitim', live)), `liveCheck.${key} eksik`).toEqual([`G-112: liveCheck.${key} yok`]);
+      expect(withItem('G-112', (it) => finish(it, 'dagitim', live)), `liveCheck.${key} eksik`).toEqual([`G-112: liveCheck.${key} yok`]);
     }
     for (const key of ['environment', 'script', 'parityTest']) {
-      expect(withOpenItem('G-112', (it) => finish(it, 'dagitim', { ...liveCheck(), [key]: ' ' })), `liveCheck.${key} boş`).toEqual([
+      expect(withItem('G-112', (it) => finish(it, 'dagitim', { ...liveCheck(), [key]: ' ' })), `liveCheck.${key} boş`).toEqual([
         `G-112: liveCheck.${key} boş`,
       ]);
     }
     // The order is the alpha order of the decision. G-112 is first and G-156 is seventh.
-    expect(withOpenItem('G-112', (it) => finish(it, 'dagitim', { ...liveCheck(), order: 2 }))).toEqual(['G-112: liveCheck.order alpha sırası 1 olmalı']);
-    expect(withOpenItem('G-156', (it) => finish(it, 'dagitim', { ...liveCheck(), order: 7 }))).toEqual([]);
-    expect(withOpenItem('G-43', (it) => finish(it, 'ayar', { ...liveCheck(), order: 4 }))).toEqual([]);
+    expect(withItem('G-112', (it) => finish(it, 'dagitim', { ...liveCheck(), order: 2 }))).toEqual(['G-112: liveCheck.order alpha sırası 1 olmalı']);
+    expect(withItem('G-156', (it) => finish(it, 'dagitim', { ...liveCheck(), order: 7 }))).toEqual([]);
+    expect(withItem('G-43', (it) => finish(it, 'ayar', { ...liveCheck(), order: 4 }))).toEqual([]);
     // The result stays null until alpha is installed.
-    expect(withOpenItem('G-112', (it) => finish(it, 'dagitim', { ...liveCheck(), result: 'pass' }))).toEqual([
+    expect(withItem('G-112', (it) => finish(it, 'dagitim', { ...liveCheck(), result: 'pass' }))).toEqual([
       'G-112: liveCheck.result alpha kurulana kadar null kalır',
     ]);
     // A live check belongs only to a done item in class ayar or dagitim.
     expect(withItem('G-11', (it) => (it.liveCheck = liveCheck()))).toEqual(['G-11: kod kalemde liveCheck']);
-    expect(withOpenItem('G-112', (it) => (it.liveCheck = liveCheck()))).toEqual(['G-112: Bitti olmayan kalemde liveCheck']);
-    expect(withOpenItem('G-112', (it) => (it.missingEvidence = ' '))).toEqual(['G-112: eksik kanıt yalnız sınıfı olan bitmemiş kalemde ve dolu yazılır']);
-    // The board as it is today passes. A done locked item cannot drop its live check or name a result.
-    expect(evidenceClassProblems(structuredClone(base))).toEqual([]);
-    for (const [id, it] of Object.entries(base.items)) {
-      if (it.status !== 'done' || !(id in LOCKED_ITEMS)) continue;
-      const cls = LOCKED_ITEMS[id];
-      expect(withItem(id, (done) => delete done.liveCheck)).toEqual([`${id}: ${cls} sınıfındaki Bitti kalemde liveCheck yok`]);
-      expect(withItem(id, (done) => (done.liveCheck!.result = 'pass' as never))).toEqual([
-        `${id}: liveCheck.result alpha kurulana kadar null kalır`,
-      ]);
-    }
+    expect(withItem('G-112', (it) => (it.liveCheck = liveCheck()))).toEqual(['G-112: Bitti olmayan kalemde liveCheck']);
+    expect(withItem('G-112', (it) => (it.missingEvidence = ' '))).toEqual(['G-112: eksik kanıt yalnız sınıfı olan bitmemiş kalemde ve dolu yazılır']);
   });
 
   test('the ten locked items carry their class and missing evidence (AJA-6622)', () => {

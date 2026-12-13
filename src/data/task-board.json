@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-112 kalemi yeniden okundu. Canlıya eş ortam atonota/corecore deposunun 90fb147a commit'iyle açıldı. Ortamın 41 testi geçti. Sır dosyası testi deploy/parity/tests/test_secret_files.py dosyasıdır. Canlı deneme betiği deploy/live/secret_files.py bu ortamda 0 bulguyla PASS verdi. G-112 Bitti oldu. Kalem canlı deneme borcu taşır. Özel ağ, SSH sertifikası ve 90 günlük anahtar yenileme alpha ortamında denenecek. İstemci anahtarı cümlesi güncel sözleşmeyle çelişir ve sahibin kararını bekler. Bu güncellemede yeni birleşme okunmadı.",
+  "note": "13 Aralık 2026 Pazar günü G-112 kalemi yeniden okundu. Kanıt atonota/corecore deposunda PR 252 ile main dalına girdi. Birleşme commit'i 46c6b1ce kodudur. Canlıya eş ortamın 41 testi geçti. Sır dosyası testi deploy/parity/tests/test_secret_files.py dosyasıdır. Canlı deneme betiği deploy/live/secret_files.py bu ortamda 0 bulgu verdi. İstemci anahtarı cümlesi güncel sözleşmeyle çelişir ve proje sahibinin kararını bekler. Özel ağ, SSH sertifikası ve anahtar yenileme canlı sunucuda denenecek. G-112 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -85,7 +85,7 @@
    "SA-3",
    "G-178"
   ],
-  "mergesRead": 0,
+  "mergesRead": 1,
   "mergesWithoutRequirement": 0
  },
  "statuses": [
@@ -1146,28 +1146,11 @@
   },
   "G-112": {
    "epic": "security",
-   "status": "done",
+   "status": "in-progress",
+   "substatus": "code-no-test",
    "level": "mvp",
-   "evidence": {
-    "commit": "e7f56f43",
-    "release": {
-     "pr": 252,
-     "commit": "46c6b1ce"
-    },
-    "tests": [
-     "deploy/parity/tests/test_secret_files.py",
-     "deploy/tests/test_live_secret_files.py"
-    ],
-    "repo": "atonota/corecore"
-   },
    "evidenceClass": "dagitim",
-   "liveCheck": {
-    "environment": "alpha",
-    "script": "atonota/corecore:deploy/live/secret_files.py",
-    "parityTest": "atonota/corecore:deploy/parity/tests/test_secret_files.py",
-    "order": 1,
-    "result": null
-   }
+   "missingEvidence": "Sır dosyası testi canlıya eş ortamda geçti. İstemci anahtarı cümlesi güncel sözleşmeyle çelişir ve proje sahibinin kararını bekler."
   },
   "G-113": {
    "epic": "resilience",
