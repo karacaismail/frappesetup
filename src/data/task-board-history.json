@@ -175,6 +175,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-18 kalemi yeniden okundu. atonota/corecore deposunda PR 402 main dalına birleşti. Birleşme commit'i cc8cb120 kodudur. Testi apps/platform_core/platform_core/identity/tests/test_support_session.py dosyasıdır. Destek oturumunun kiracı tarafını denetleyen 24 test artık CI'da çalışır. Testler site istemez. Gerçek siteyle destek oturumu denemesi eksiktir. G-18 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-69 kalemi yeniden okundu. atonota/corecore-web deposunda PR 157 main dalına birleşti. Birleşme commit'i b2fe20b6 kodudur. Testi src/views/record/__tests__/adapter-upload.test.ts dosyasıdır. Kayıt formu artık dosyayı gerçek sunucu ucuna yükler ve dosya adresini alana yazar. 4 test bu yolu denetler. Dosya boyutu sınırı, ilerleme göstergesi ve tarayıcı testi eksiktir. G-69 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
