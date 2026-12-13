@@ -183,6 +183,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-65 kalemi yeniden okundu. atonota/corecore deposunda PR 404 main dalına birleşti. Birleşme commit'i 25cd23dc kodudur. Testi dev/tests/test_tr_localization_bench_free.py dosyasıdır. Türkiye yerelleştirme uygulamasının 46 testi artık CI'da çalışır. Testler site istemez. Uygulamanın kodu depoda vardır. Bu yüzden G-65 Başlamadı durumundan Sürüyor durumuna geçti. Gerçek siteyle kurulum denemesi ve e-belge alanları eksiktir. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-65 kalemi yeniden okundu. atonota/corecore deposunda PR 408 ve PR 411 main dalına birleşti. Birleşme commit'leri ffa2244a ve 3cb4901c kodlarıdır. Testi dev/tests/test_tr_localization_bench_free.py dosyasıdır. Kayıt testi düzeldi ve CI'a girdi. Vergi numarası uzunluğu ve yabancı adres kuralı artık testle denetlenir. Yükleyici artık 53 test çalıştırır. G-65 Sürüyor durumunda kalır. Gerçek siteyle kurulum denemesi ve e-belge alanları eksiktir. Okunan 2 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
