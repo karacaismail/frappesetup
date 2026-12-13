@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-156 kalemi yeniden okundu. atonota/corecore deposunda PR 382 main dalına birleşti. Birleşme commit'i 645636fa kodudur. Testi dev/tests/test_gateway_routing.py dosyasıdır. Parçaları hesaplar arasında dağıtan kuralın 12 testi artık her değişiklikte çalışır. Kural önceliğe, ağırlığa, bekleme süresine ve bütçeye bakar. Yazı tanıma aracı kurulu imajla parçalama testi eksiktir. G-156 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
+  "note": "13 Aralık 2026 Pazar günü G-9 ve G-69 kalemleri yeniden okundu. atonota/corecore deposunda PR 386 main dalına birleşti. Birleşme commit'i c43c55f0 kodudur. Plan setinin 26 testi artık her değişiklikte çalışır. atonota/corecore-web deposunda PR 151 main dalına birleşti. Birleşme commit'i e15b130d kodudur. Alt tabloda bir kez yazılan hücre kayıttan sonra kilitlenir. İki kalemin kalan işleri sürüyor. G-9 ve G-69 Sürüyor kalır. Okunan 2 birleşmeden 0'ı bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -85,7 +85,7 @@
    "SA-3",
    "G-178"
   ],
-  "mergesRead": 1,
+  "mergesRead": 2,
   "mergesWithoutRequirement": 0
  },
  "statuses": [
