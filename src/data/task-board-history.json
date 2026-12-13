@@ -191,6 +191,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-69 ve G-85 kalemleri yeniden okundu. atonota/corecore-web deposunda PR 159 main dalına birleşti. Birleşme commit'i ead5137d kodudur. Kayıt formu artık bağlantı alanından kopyalanacak değerleri hesaplar. Testi src/views/record/__tests__/fetch-from.test.ts dosyasıdır. atonota/corecore deposunda PR 406 main dalına birleşti. Birleşme commit'i 375f92d6 kodudur. Testi dev/tests/test_ai_layer_static_rules.py dosyasıdır. İki kalem Sürüyor durumunda kalır. Okunan 2 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-69 kalemi yeniden okundu. atonota/corecore-web deposunda PR 161 main dalına birleşti. Birleşme commit'i 640c04a3 kodudur. Kayıt formu artık bağlı kaydı okur ve kopyalanacak değerleri hesaplar. Form bu işlevi henüz çağırmaz. Testi src/views/record/__tests__/fetch-from.test.ts dosyasıdır. Dosya 17 test taşır. Kalem Sürüyor durumunda kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
