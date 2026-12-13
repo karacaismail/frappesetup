@@ -3,7 +3,7 @@
 ## Kapsam ve görev sahibi
 
 Bu not, hazırlık ortamında G-76 ve G-144 gereksinimlerini kapsar.
-Görev sahibi Hüseyin Cengiz'dir. Platform ekibi uygulamanın giriş testlerine destek verir.
+Görev sahibi DevOps sorumlusudur. Platform ekibi uygulamanın giriş testlerine destek verir.
 Keycloak, kullanıcıların oturum açmasını sağlayan servistir.
 
 ## Bağımlılıklar
@@ -11,7 +11,7 @@ Keycloak, kullanıcıların oturum açmasını sağlayan servistir.
 - [Hazırlık sunucusu](staging-server.md) çalışmalıdır.
 - Özel ağ ve sertifika hazır olmalıdır.
 - Ayrı konumdaki yedek deposu ve günlük sunucusu hazır olmalıdır.
-- Alan adı kaydı gerekiyorsa Hüseyin Cengiz kayıt bilgilerini hazırlar. Asistan Hüseyin GoDaddy kaydını uygular.
+- Alan adı kaydı gerekiyorsa DevOps sorumlusu kayıt bilgilerini hazırlar. Alan adı sorumlusu GoDaddy kaydını uygular.
 
 ## Adımlar
 
@@ -40,7 +40,7 @@ Keycloak, kullanıcıların oturum açmasını sağlayan servistir.
 
 ## Kabul ölçütü
 
-Hüseyin Cengiz iki sunucunun ve ikinci konumdaki yedeğin çalıştığını kaydeder.
+DevOps sorumlusu iki sunucunun ve ikinci konumdaki yedeğin çalıştığını kaydeder.
 Kullanıcı ve yönetici olayları günlük sunucusuna ulaşır.
 Açık internetten yönetim yolları 403 döner. Özel ağda yetkili yönetim çalışır.
 Giriş testleri izinli adresleri kabul eder. Kapalı yöntemleri ve kayıt dışı adresleri reddeder.

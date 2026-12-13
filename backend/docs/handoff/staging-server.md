@@ -3,11 +3,11 @@
 ## Kapsam ve görev sahibi
 
 Bu not 14. işi ve G-110 gereksinimini kapsar. 14. iş, denetim raporunun 5. bölümünde yer alır.
-Görev sahibi Hüseyin Cengiz'dir.
+Görev sahibi DevOps sorumlusudur.
 
 ## Bağımlılıklar
 
-- Hüseyin Cengiz, Hetzner sunucusuna ve özel ağa erişebilmelidir.
+- DevOps sorumlusu, Hetzner sunucusuna ve özel ağa erişebilmelidir.
 - Gerçek veri kullanılacaksa denetim raporundaki 13. iş önce bitmelidir.
 - Press denemesi bu sunucuyu kullanır. [Press devir notu](press-provisioning.md).
 
@@ -29,9 +29,9 @@ Geçiş sırası alpha, beta, rc ve prod olur.
 
 ## İlk kurulum
 
-Bu bölümün görev sahibi Hüseyin Cengiz'dir. Adımlar sunucuda henüz denenmedi.
+Bu bölümün görev sahibi DevOps sorumlusudur. Adımlar sunucuda henüz denenmedi.
 
-Bir ortamda ilk kez çalışan sürüm yoktur. Bu durumda `apply` betiği yalnız `ATONOTA_FIRST_INSTALL=1` ile çalışır. Jenkins bu değişkeni sunucuya geçirmez. Bu yüzden ilk kurulumu Hüseyin Cengiz sunucuda elle yapar.
+Bir ortamda ilk kez çalışan sürüm yoktur. Bu durumda `apply` betiği yalnız `ATONOTA_FIRST_INSTALL=1` ile çalışır. Jenkins bu değişkeni sunucuya geçirmez. Bu yüzden ilk kurulumu DevOps sorumlusu sunucuda elle yapar.
 
 Aşağıdaki örneklerde `<ortam>` ortamın adıdır. Örneğin `alpha` yazın. `<paket>` paketin kimliğidir. Örneğin `backend-1a2b3c4d5e6f-b1` yazın.
 
@@ -61,7 +61,7 @@ prod ve rc ilk kurulumda da sunucu dışı yedek ayarı ister. `offsite.env` dos
 
 ## Kabul ölçütü
 
-Hazırlık sunucusu deneme verisiyle çalışır. Hüseyin Cengiz servis ve erişim sonuçlarını kaydeder.
+Hazırlık sunucusu deneme verisiyle çalışır. DevOps sorumlusu servis ve erişim sonuçlarını kaydeder.
 G-110, ortam ayrımı ve ayrı çalışma kanıtları tamamlanınca kapanır.
 
 - [Proje kaydı](../../PROJECT-RECORD.md)
