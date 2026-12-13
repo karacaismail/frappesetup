@@ -195,6 +195,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-69 kalemi yeniden okundu. atonota/corecore-web deposunda PR 161 main dalına birleşti. Birleşme commit'i 640c04a3 kodudur. Kayıt formu artık bağlı kaydı okur ve kopyalanacak değerleri hesaplar. Form bu işlevi henüz çağırmaz. Testi src/views/record/__tests__/fetch-from.test.ts dosyasıdır. Dosya 17 test taşır. Kalem Sürüyor durumunda kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-37 kalemi yeniden okundu. atonota/corecore deposunda PR 412 main dalına birleşti. Birleşme commit'i f26325ff kodudur. Testi deploy/tests/test_restore_drill.py dosyasıdır. Geri yükleme denemesi artık şifreli işaretli yedek parçasını adından tanır. Deneme bu parçayı geri yüklemeden durur ve parçanın adını yazar. Dosyada 29 test vardır. Canlıya eş ortamda yedek alma ve geri yükleme testi eksiktir. G-37 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
