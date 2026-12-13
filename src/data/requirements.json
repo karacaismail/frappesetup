@@ -1112,7 +1112,7 @@
  {
   "id": "G-112",
   "title": "Sır yönetimi",
-  "detail": "Gizli değerler depoya yazılmaz. Press Site Config parola türünü, CI GitHub Actions secrets kullanır. Sunucuda age veya sops ortam dosyasını şifreler. identity-sync Keycloak istemci anahtarlarını üretip Press’e yazar. iyzico, model sağlayıcıları ve SMTP anahtarları 90 günde yenilenir. Erişim Tailscale veya özel ağla sınırlıdır. SSH sertifika yetkilisi erişimi doğrular. Commit öncesi ve CI gizli değer arar.",
+  "detail": "Gizli değerler depoya yazılmaz. Press Site Config parola türünü, CI GitHub Actions secrets kullanır. Sunucuda age veya sops ortam dosyasını şifreler. identity-sync Keycloak istemcisi açmaz. Keycloak yöneticisi kiracı istemcisini insan onaylı komutla açar. Yönetici istemci anahtarını site ayarına kaydeder. iyzico, model sağlayıcıları ve SMTP anahtarları 90 günde yenilenir. Erişim Tailscale veya özel ağla sınırlıdır. SSH sertifika yetkilisi erişimi doğrular. Commit öncesi ve CI gizli değer arar.",
   "rail": "Çapraz",
   "priority": "MUST",
   "phase": "P0",
