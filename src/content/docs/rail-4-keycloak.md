@@ -16,7 +16,7 @@ Keycloak; panel, Press, operasyon sitesi ve tüm kiracı siteleri için tek kiml
 | Operatör (sahibin personeli) | `platform-operator` grubu; realm rolleri `ops-admin`, `ops-billing`, `ops-support`, `ops-finance` | Press System User + Press Ops Billing / Support Agent rolleri; operasyon sitesi rolleri (SA-1, SA-2, SA-3) |
 | Panel | Ayrı istemci yok (K-25): panel host'u Press sitesidir ve `press` istemcisiyle oturum açar. K-25 önerisi seçilirse tarayıcıya belirteç verilmez. | Press girişini paylaşır. |
 | Press | `press` gizli anahtarlı istemcisidir. | Dönüş ucu `press_tr.api.auth.keycloak_callback` olur (G-12). |
-| Kiracı sitesi | `site-<kiracı>` gizli anahtarlı istemcisidir. identity-sync istemciyi ve hedef kapsamını açar. | Dönüş ucu `platform_core.api.auth.keycloak_callback` olur. Sistem kullanıcıyı `(iss, sub)` bağıyla bulur (G-44, G-120). |
+| Kiracı sitesi | `site-<kiracı>` gizli anahtarlı istemcisidir. Keycloak yöneticisi istemciyi ve hedef kapsamını insan onaylı komutla açar. identity-sync istemci açmaz. | Dönüş ucu `platform_core.api.auth.keycloak_callback` olur. Sistem kullanıcıyı `(iss, sub)` bağıyla bulur (G-44, G-120). |
 | Operasyon sitesi | `site-ops` (confidential) ve audience kapsamı (yalnız `ops-bff`'ye, varsayılan olmayan) | Frappe Social Login Key; yalnız `platform-operator` grubu girer (SA-3) |
 | Servisler | `agent-service`, `identity-sync`, `press-service` (service account) | Press OAuth Client + platform\_core `auth_hooks` (G-28, G-59); Hocuspocus Keycloak istemcisi kullanmaz, site biletini doğrular (SA-29, G-148) |
 | Operatör BFF'i | `ops-bff` (confidential; servis hesabı yok; standart akış + PKCE ve standart token exchange açık; dönüş ve back-channel logout adresleri yalnız `operator.` üzerinde tam adres) | Operatör başına Press API key (SA-1); hedef sitenin `auth_hooks`'u (G-59) |
@@ -146,7 +146,8 @@ Servis JWT'leri için JWKS 10 dakika önbelleklenir ve bilinmeyen `kid` görül�
 ## 4. Provizyon — identity-sync (G-81)
 
 - Kaynak: Keycloak Event Listener SPI (webhook eklentisi; eklenti seçimi doğrulanacak) + elle başlatılan admin event okuma yedeği (zamanlanmış iş yok, backend D-6 ve O-11); olaylar REGISTER, VERIFY\_EMAIL, UPDATE\_EMAIL, DELETE\_ACCOUNT, admin USER create/update/delete, `ORGANIZATION_MEMBERSHIP` (doğrulanacak).
-- Hedefler: `press_tr.api.identity.*` (Team/üyelik, `remove_team_member`), `platform_core.api.identity.provision` (Website User, `role_profiles`, `enabled`), Admin API ile `site-<kiracı>` client yaşam döngüsü ve secret'ın Site Config'e Password olarak yazımı (G-39, G-112).
+- Hedefler: `press_tr.api.identity.*` (Team/üyelik, `remove_team_member`), `platform_core.api.identity.provision` (Website User, `role_profiles`, `enabled`).
+- identity-sync Keycloak istemcisi açmaz. Keycloak yöneticisi `site-<kiracı>` istemcisini insan onaylı komutla açar. Yönetici istemci anahtarını site ayarına kaydeder (G-39, G-112).
 - E-posta değişikliği yalnızca identity-sync üzerinden `rename_doc('User')` ile uygulanır; Keycloak self-service e-posta alanı kapalıdır (G-57). Silme/devre dışı → tüm sitelerde `User.enabled=0` + Press üyeliği kaldırma (X-11).
 - Idempotent, yeniden denemeli, ölü-mektup kuyruğu, elle başlatılan mutabakat (Keycloak ↔ Press ↔ kiracı kullanıcı farkı raporu. Zamanlanmış iş yok, backend D-6).
 - Davet: `press_tr.api.team.invite` → Admin API kullanıcı/Organization üyeliği + `execute-actions-email` (UPDATE\_PASSWORD, CONFIGURE\_TOTP) + Press Team üyeliği + kiracı provizyonu (G-16, G-79).
