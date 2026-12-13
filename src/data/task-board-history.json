@@ -143,6 +143,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-47 kalemi yeniden okundu. atonota/corecore deposunda PR 390 main dalına birleşti. Birleşme commit'i 1b23bf45 kodudur. Testi apps/press_tr/tests/test_plans.py dosyasıdır. Günlük e-posta sayısı artık plan verisindedir. Başlangıç planı günde 500, Büyüme planı günde 2.000 e-posta gönderir. Kurumsal ve deneme planında sayı yazılmadı. SMTP yakalayıcıyla gönderim testi eksiktir. G-47 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-69 kalemi yeniden okundu. atonota/corecore-web deposunda PR 153 main dalına birleşti. Birleşme commit'i 722a5ad7 kodudur. Testi src/views/record/__tests__/number-format.test.tsx dosyasıdır. Panelde sayı alanı ondalık ayırıcıyı artık site ayarından alır. Türkiye ayarında alan 12,5 gösterir ve virgülü kabul eder. Binlik ayırıcı ve dosya yükleme eksiktir. G-69 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
