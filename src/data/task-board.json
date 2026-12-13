@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-89 kalemi yeniden okundu. atonota/corecore deposunda PR 384 main dalına birleşti. Birleşme commit'i 4070d810 kodudur. Testi dev/tests/test_gateway_quota_rules.py dosyasıdır. Kota kurallarının 15 testi artık her değişiklikte çalışır. Testler fiyatı, aylık bütçeyi, kullanıcı sınırını ve API sınırını denetler. Takım ve plan kotası eksiktir. G-89 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
+  "note": "13 Aralık 2026 Pazar günü G-47 kalemi yeniden okundu. atonota/corecore deposunda PR 390 main dalına birleşti. Birleşme commit'i 1b23bf45 kodudur. Testi apps/press_tr/tests/test_plans.py dosyasıdır. Günlük e-posta sayısı artık plan verisindedir. Başlangıç planı günde 500, Büyüme planı günde 2.000 e-posta gönderir. Kurumsal ve deneme planında sayı yazılmadı. SMTP yakalayıcıyla gönderim testi eksiktir. G-47 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
