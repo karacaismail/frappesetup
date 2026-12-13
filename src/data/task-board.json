@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-69 kalemi yeniden okundu. atonota/corecore-web deposunda PR 155 main dalına birleşti. Birleşme commit'i 0133db4e kodudur. Testi src/views/record/__tests__/attach-upload.test.tsx dosyasıdır. Dosya alanı artık seçilen dosyayı bağdaştırıcıyla yükler. Yükleme sürerken alan temizlenirse eski sonuç yazılmaz. Dosyada 7 test vardır. Sunucuya yükleyen gerçek bağdaştırıcı henüz yazılmadı. G-69 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
+  "note": "13 Aralık 2026 Pazar günü G-47 ve G-156 kalemleri yeniden okundu. atonota/corecore deposunda PR 400 ve PR 397 main dalına birleşti. PR 400 commit'i 76b571f4 kodudur. Gönderen adı ayarı eklendi. Testi apps/press_tr/tests/test_outbound_configuration.py dosyasıdır. PR 397 commit'i 4b23555d kodudur. Testi dev/tests/test_large_file_chunking.py dosyasıdır. Dosyadaki 15 test bölme kurallarını denetler. G-47 için SMTP yakalayıcıyla gönderim testi eksiktir. G-156 için Yazı tanıma aracı kurulu imajla parçalama testi eksiktir. İki kalem Sürüyor kalır. Okunan 2 birleşmeden 0'ı bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -85,7 +85,7 @@
    "SA-3",
    "G-178"
   ],
-  "mergesRead": 1,
+  "mergesRead": 2,
   "mergesWithoutRequirement": 0
  },
  "statuses": [
