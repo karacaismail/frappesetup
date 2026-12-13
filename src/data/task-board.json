@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-84 kalemi yeniden okundu. atonota/corecore deposunda PR 356 main dalına birleşti. Birleşme commit'i 3f960f43 kodudur. Testi apps/platform_core/platform_core/ai/tests/test_registry.py dosyasıdır. Araç kaydı artık sitede kurulu olmayan uygulamanın aracını listelemez. Yerleşik araçlar listede kalır. Üç yeni test yerelde çalıştırıldı ve geçti. CI bu testleri henüz çalıştırmaz. G-84 Sürüyor kalır. Okunan 1 birleşme G-84 kalemine bağlandı.",
+  "note": "13 Aralık 2026 Pazar günü G-69 kalemi yeniden okundu. atonota/corecore-web deposunda PR 141 main dalına birleşti. Birleşme commit'i 733f2a4d kodudur. Testleri src/views/record/__tests__ klasöründedir. Link araması artık alanın süzgecini arama isteğine koyar. Table MultiSelect araması da aynı süzgeci kullanır. PR 139 birleşmeden kapandı. Kalan parçalar ayrı dar işlerle açılıyor: belge türü, tarih ve saat seçicisi, bağlantı kilidi. G-69 Sürüyor kalır. Okunan 1 birleşme G-69 kalemine bağlandı.",
   "reviewed": [
    "G-155",
    "G-156",
