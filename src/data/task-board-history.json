@@ -203,6 +203,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-51 kalemi yeniden okundu. atonota/corecore deposunda PR 414 main dalına birleşti. Birleşme commit'i ecd8fa7c kodudur. Testi deploy/tests/test_remote.py dosyasıdır. Dağıtım betiği artık kiracı ortamında eşzamanlı PDF sınırını 2 olarak yazar. Web süreci bu ayardan sonra başlar. Dosyada 51 test vardır. Yazı tipi denetimi ve dış adres engeli eksiktir. G-51 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-71 kalemi yeniden okundu. atonota/corecore-web deposunda PR 164 main dalına birleşti. Birleşme commit'i 747e4805 kodudur. Testi src/views/record/__tests__/select-option-validation.test.ts dosyasıdır. Kayıt formu artık listede olmayan seçeneği kayıttan önce reddeder. Form boş değeri ve serbest metin alanını denetlemez. Dosyada 13 test vardır. Tablo satırı denetimi ve sunucu hatasını alana eşleme eksiktir. G-71 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
