@@ -171,6 +171,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-47 ve G-156 kalemleri yeniden okundu. atonota/corecore deposunda PR 400 ve PR 397 main dalına birleşti. PR 400 commit'i 76b571f4 kodudur. Gönderen adı ayarı eklendi. Testi apps/press_tr/tests/test_outbound_configuration.py dosyasıdır. PR 397 commit'i 4b23555d kodudur. Testi dev/tests/test_large_file_chunking.py dosyasıdır. Dosyadaki 15 test bölme kurallarını denetler. G-47 için SMTP yakalayıcıyla gönderim testi eksiktir. G-156 için Yazı tanıma aracı kurulu imajla parçalama testi eksiktir. İki kalem Sürüyor kalır. Okunan 2 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-18 kalemi yeniden okundu. atonota/corecore deposunda PR 402 main dalına birleşti. Birleşme commit'i cc8cb120 kodudur. Testi apps/platform_core/platform_core/identity/tests/test_support_session.py dosyasıdır. Destek oturumunun kiracı tarafını denetleyen 24 test artık CI'da çalışır. Testler site istemez. Gerçek siteyle destek oturumu denemesi eksiktir. G-18 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
