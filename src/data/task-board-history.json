@@ -155,6 +155,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-90 kalemi yeniden okundu. atonota/corecore deposunda PR 392 main dalına birleşti. Birleşme commit'i 6e4935c3 kodudur. Testi dev/tests/test_ai_bench_free.py dosyasıdır. İz saklama testleri artık CI'da çalışır. Yükleyici 8 yerine 22 test çalıştırır. Testler her iz kaydına 90 günlük süre verildiğini doğrular. Testler site istemez. Canlı ortamda saklama süresi denemesi eksiktir. G-90 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-51 kalemi yeniden okundu. atonota/corecore deposunda PR 394 main dalına birleşti. Birleşme commit'i 496a3cac kodudur. Testi dev/tests/test_turkey_setup_defaults.py dosyasıdır. Kurulum artık her sitede PDF üreticisini başsız tarayıcı yapar. Tarayıcı yolu ayara yazılmaz. Dosyadaki 24 test site istemez. Eşzamanlı PDF sınırı, yazı tipi denetimi ve dış adres engeli eksiktir. G-51 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
