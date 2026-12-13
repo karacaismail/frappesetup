@@ -187,6 +187,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-65 kalemi yeniden okundu. atonota/corecore deposunda PR 408 ve PR 411 main dalına birleşti. Birleşme commit'leri ffa2244a ve 3cb4901c kodlarıdır. Testi dev/tests/test_tr_localization_bench_free.py dosyasıdır. Kayıt testi düzeldi ve CI'a girdi. Vergi numarası uzunluğu ve yabancı adres kuralı artık testle denetlenir. Yükleyici artık 53 test çalıştırır. G-65 Sürüyor durumunda kalır. Gerçek siteyle kurulum denemesi ve e-belge alanları eksiktir. Okunan 2 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-69 ve G-85 kalemleri yeniden okundu. atonota/corecore-web deposunda PR 159 main dalına birleşti. Birleşme commit'i ead5137d kodudur. Kayıt formu artık bağlantı alanından kopyalanacak değerleri hesaplar. Testi src/views/record/__tests__/fetch-from.test.ts dosyasıdır. atonota/corecore deposunda PR 406 main dalına birleşti. Birleşme commit'i 375f92d6 kodudur. Testi dev/tests/test_ai_layer_static_rules.py dosyasıdır. İki kalem Sürüyor durumunda kalır. Okunan 2 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
