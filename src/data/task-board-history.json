@@ -179,6 +179,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-69 kalemi yeniden okundu. atonota/corecore-web deposunda PR 157 main dalına birleşti. Birleşme commit'i b2fe20b6 kodudur. Testi src/views/record/__tests__/adapter-upload.test.ts dosyasıdır. Kayıt formu artık dosyayı gerçek sunucu ucuna yükler ve dosya adresini alana yazar. 4 test bu yolu denetler. Dosya boyutu sınırı, ilerleme göstergesi ve tarayıcı testi eksiktir. G-69 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-65 kalemi yeniden okundu. atonota/corecore deposunda PR 404 main dalına birleşti. Birleşme commit'i 25cd23dc kodudur. Testi dev/tests/test_tr_localization_bench_free.py dosyasıdır. Türkiye yerelleştirme uygulamasının 46 testi artık CI'da çalışır. Testler site istemez. Uygulamanın kodu depoda vardır. Bu yüzden G-65 Başlamadı durumundan Sürüyor durumuna geçti. Gerçek siteyle kurulum denemesi ve e-belge alanları eksiktir. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
