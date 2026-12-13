@@ -1562,8 +1562,12 @@ test.describe('task board', () => {
       const order = board.liveCheckOrder.findIndex((step) => step.includes(id)) + 1;
       await expect(row.locator('td')).toHaveText([label, it.missingEvidence!, String(order)]);
     }
-    // Rows follow the alpha order: G-112 is first and G-156 is last.
-    await expect(region.locator('tbody th').first()).toHaveText('G-112');
+    // Rows follow the alpha order. A finished item leaves the table, so the first row is not fixed.
+    const shown = await region.locator('tbody th').allTextContents();
+    expect([...shown].sort()).toEqual(waiting.map(([id]) => id).sort());
+    const orders = shown.map((id) => board.liveCheckOrder.findIndex((step) => step.includes(id)) + 1);
+    expect(orders.every((order) => order > 0)).toBe(true);
+    expect(orders).toEqual([...orders].sort((a, b) => a - b));
     await expect(region.locator('tbody th').last()).toHaveText('G-156');
     await noHorizontalOverflow(page);
   });

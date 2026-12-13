@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-54 kalemi yeniden okundu. atonota/corecore deposunda PR 416 main dalına birleşti. Birleşme commit'i 48d41b14 kodudur. Testi deploy/tests/test_g54_release_audit.py dosyasıdır. Denetim betiği artık canlı sürüm grubu belgesini sabitlerle karşılaştırır. Betik eksik, farklı ve yinelenen sabiti ayrı ayrı yazar. Dosyada 28 test vardır. Betik canlı sunucuda henüz çalıştırılmadı. G-54 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
+  "note": "13 Aralık 2026 Pazar günü G-112 kalemi yeniden okundu. Canlıya eş ortam atonota/corecore deposunun 90fb147a commit'iyle açıldı. Ortamın 41 testi geçti. Sır dosyası testi deploy/parity/tests/test_secret_files.py dosyasıdır. Canlı deneme betiği deploy/live/secret_files.py bu ortamda 0 bulguyla PASS verdi. G-112 Bitti oldu. Kalem canlı deneme borcu taşır. Özel ağ, SSH sertifikası ve 90 günlük anahtar yenileme alpha ortamında denenecek. İstemci anahtarı cümlesi güncel sözleşmeyle çelişir ve sahibin kararını bekler. Bu güncellemede yeni birleşme okunmadı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -85,7 +85,7 @@
    "SA-3",
    "G-178"
   ],
-  "mergesRead": 1,
+  "mergesRead": 0,
   "mergesWithoutRequirement": 0
  },
  "statuses": [
@@ -1146,11 +1146,28 @@
   },
   "G-112": {
    "epic": "security",
-   "status": "in-progress",
-   "substatus": "code-no-test",
+   "status": "done",
    "level": "mvp",
+   "evidence": {
+    "commit": "e7f56f43",
+    "release": {
+     "pr": 252,
+     "commit": "46c6b1ce"
+    },
+    "tests": [
+     "deploy/parity/tests/test_secret_files.py",
+     "deploy/tests/test_live_secret_files.py"
+    ],
+    "repo": "atonota/corecore"
+   },
    "evidenceClass": "dagitim",
-   "missingEvidence": "Sırların canlıya eş ortamda dosyaya düşmediğini gösteren test eksiktir."
+   "liveCheck": {
+    "environment": "alpha",
+    "script": "atonota/corecore:deploy/live/secret_files.py",
+    "parityTest": "atonota/corecore:deploy/parity/tests/test_secret_files.py",
+    "order": 1,
+    "result": null
+   }
   },
   "G-113": {
    "epic": "resilience",
