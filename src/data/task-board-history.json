@@ -119,6 +119,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-90 kalemi yeniden okundu. atonota/corecore deposunda PR 373 main dalına birleşti. Birleşme commit'i 80318e29 kodudur. Testi dev/tests/test_ai_masking_golden.py dosyasıdır. Kişisel veriyi örten kodun 23 örnek testi artık her değişiklikte çalışır. Önce bu testler yalnız elle çalışıyordu. Yasal kayıtlar ve canlı sağlayıcı denemesi eksiktir. G-90 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-10 kalemi yeniden okundu. atonota/corecore deposunda PR 380 main dalına birleşti. Birleşme commit'i b77f5893 kodudur. Testi dev/tests/test_press_tr_bench_free.py dosyasıdır. Döviz kuru, ödeme bildirimi ve çekirdek koruması testleri artık her değişiklikte çalışır. Bu 72 test önce yalnız elle çalışıyordu. Fiyatın hangi para biriminde saklanacağı kararı açıktır. G-10 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
