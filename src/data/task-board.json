@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "13 Aralık 2026 Pazar günü G-112 kalemi yeniden okundu. Kanıt atonota/corecore deposunda PR 252 ile main dalına girdi. Birleşme commit'i 46c6b1ce kodudur. Canlıya eş ortamın 41 testi geçti. Sır dosyası testi deploy/parity/tests/test_secret_files.py dosyasıdır. Canlı deneme betiği deploy/live/secret_files.py bu ortamda 0 bulgu verdi. İstemci anahtarı cümlesi güncel sözleşmeyle çelişir ve proje sahibinin kararını bekler. Özel ağ, SSH sertifikası ve anahtar yenileme canlı sunucuda denenecek. G-112 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
+  "note": "13 Aralık 2026 Pazar günü G-112 kalemi yeniden okundu. Kanıt atonota/corecore deposunda PR 252 ile main dalına girdi. Birleşme commit'i 46c6b1ce kodudur. Canlıya eş ortamın 41 testi geçti. Sır dosyası testi deploy/parity/tests/test_secret_files.py dosyasıdır. Canlı deneme betiği deploy/live/secret_files.py bu ortamda 0 bulgu verdi. İstemci anahtarı cümlesi güncel sözleşmeye göre düzeltildi. Özel ağ, SSH sertifikası ve anahtar yenileme için canlı deneme betiği eksiktir. G-112 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -1150,7 +1150,7 @@
    "substatus": "code-no-test",
    "level": "mvp",
    "evidenceClass": "dagitim",
-   "missingEvidence": "Sır dosyası testi canlıya eş ortamda geçti. İstemci anahtarı cümlesi güncel sözleşmeyle çelişir ve proje sahibinin kararını bekler."
+   "missingEvidence": "Özel ağ, SSH sertifikası ve anahtar yenileme için canlı deneme betiği eksiktir."
   },
   "G-113": {
    "epic": "resilience",
