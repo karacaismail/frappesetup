@@ -95,6 +95,10 @@
   {
    "until": "2026-12-13",
    "note": "13 Aralık 2026 Pazar günü G-90 kalemi yeniden okundu. atonota/corecore deposunda PR 366 main dalına birleşti. Birleşme commit'i 31401f0d kodudur. Testi dev/tests/test_ai_bench_free.py dosyasıdır. Maskeleme sözlüğünün testi artık CI'da çalışır. Aynı dosya site istemeyen üç test dosyasını CI'a bağlar. Bu dosyalarda 8 test vardır. Kalemin site isteyen testleri CI'da çalışmaz. G-90 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-13",
+   "note": "13 Aralık 2026 Pazar günü G-69 kalemi yeniden okundu. atonota/corecore-web deposunda PR 145 main dalına birleşti. Birleşme commit'i 6685d67d kodudur. Testi src/views/record/__tests__/link-select.test.tsx dosyasıdır. Kayıt görünümü Dynamic Link alanını arka ucun gönderdiği link-select adıyla tanır. Arka ucun beş bileşen adını panel henüz tanımaz. Tarih seçici, sayı biçimi ve dosya yükleme de eksiktir. G-69 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
