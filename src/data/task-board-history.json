@@ -231,6 +231,10 @@
   {
    "until": "2026-12-14",
    "note": "14 Aralık 2026 Pazartesi günü G-37 kalemi yeniden okundu. atonota/corecore deposunda PR 421 main dalına birleşti. Birleşme commit'i 4e734426 kodudur. Testi deploy/tests/test_remote.py dosyasıdır. Sunucudaki geri yükleme betiği şifreli yedek dosyasını adından bulur. Betik her dosyayı SHA256SUMS listesiyle karşılaştırır. Dosyada 65 test vardır. Şifreli yedekle geri yükleme canlıya eş ortamda henüz denenmedi. G-37 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-14",
+   "note": "14 Aralık 2026 Pazartesi günü G-127 kalemi yeniden okundu. atonota/corecore deposunda PR 431 main dalına birleşti. Birleşme commit'i aaafc327 kodudur. Testi apps/platform_core/platform_core/test_subscription.py dosyasıdır. Dosyadaki 29 test artık her değişiklikte koşar. Testler beş durumu ve askı ile salt okunur arasındaki geçişi dener. Askıda yazma 403 ile reddedilir. Dışa aktarma açık kalır. G-127 Bitti oldu. Testte 403 kodu yerine konan bir hata sınıfından gelir. Kanca listesine bağlanma testte denenmez. Satılan hiçbir uygulama kapıyı henüz çağırmaz. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
