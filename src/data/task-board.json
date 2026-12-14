@@ -42,7 +42,7 @@
    "pr": 63,
    "commit": "80189d0f"
   },
-  "note": "14 Aralık 2026 Pazartesi günü G-37 kalemi yeniden okundu. atonota/corecore deposunda PR 421 main dalına birleşti. Birleşme commit'i 4e734426 kodudur. Testi deploy/tests/test_remote.py dosyasıdır. Sunucudaki geri yükleme betiği şifreli yedek dosyasını adından bulur. Betik her dosyayı SHA256SUMS listesiyle karşılaştırır. Dosyada 65 test vardır. Şifreli yedekle geri yükleme canlıya eş ortamda henüz denenmedi. G-37 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
+  "note": "14 Aralık 2026 Pazartesi günü G-127 kalemi yeniden okundu. atonota/corecore deposunda PR 431 main dalına birleşti. Birleşme commit'i aaafc327 kodudur. Testi apps/platform_core/platform_core/test_subscription.py dosyasıdır. Dosyada 29 test vardır. Bu testler artık her değişiklikte koşar. Testler beş durumu ayrı ayrı karşılaştırır. Testler askı ile salt okunur arasındaki geçişi iki yönde dener. Her geçişte eski karar önbellekte kalır. Kanca çalışınca yeni karar gelir. Askıdaki uygulamaya yazma 403 koduyla reddedilir ve iş çalışmaz. Dışa aktarma askıda ve salt okunur durumda açık kalır. G-127 Bitti oldu. Testte 403 kodu, çerçevenin hata sınıfının yerine konan sınıftan gelir. meta_changed işlevinin kanca listesine bağlanması testte denenmez. Satılan hiçbir uygulama kapıyı henüz çağırmaz. Okunan 1 birleşmeden 0'ı bağsız sayıldı.",
   "reviewed": [
    "G-155",
    "G-156",
@@ -83,7 +83,8 @@
    "G-97",
    "G-146",
    "SA-3",
-   "G-178"
+   "G-178",
+   "G-127"
   ],
   "mergesRead": 1,
   "mergesWithoutRequirement": 0
@@ -1243,8 +1244,21 @@
   },
   "G-127": {
    "epic": "app-framework",
-   "status": "not-started",
-   "level": "mvp"
+   "status": "done",
+   "level": "mvp",
+   "evidence": {
+    "commit": "7f6f21cc",
+    "release": {
+     "pr": 431,
+     "commit": "aaafc327"
+    },
+    "tests": [
+     "apps/platform_core/platform_core/test_subscription.py",
+     "dev/tests/test_ai_bench_free.py"
+    ],
+    "repo": "atonota/corecore"
+   },
+   "evidenceClass": "kod"
   },
   "G-128": {
    "epic": "delivery",
