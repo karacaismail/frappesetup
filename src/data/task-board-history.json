@@ -239,6 +239,10 @@
   {
    "until": "2026-12-14",
    "note": "14 Aralık 2026 Pazartesi günü G-41 kalemi yeniden okundu. atonota/corecore deposunda PR 435 main dalına birleşti. Birleşme commit'i 9327cbe9 kodudur. Testi deploy/parity/tests/test_turkey_defaults.py dosyasıdır. Dosyadaki 5 test canlıya eş ortamda geçti. Göç ve sihirbaz kancası sihirbazın bozduğu dört alanı düzeltir. İkinci koşu kaydı değiştirmez. Kod site dilini yazmaz. Okuyan deneme aynı ortamda PASS verdi. G-41 Bitti oldu. Alpha ortamındaki canlı deneme borcu açıktır. Yeni sitenin dilini kurulum sihirbazı yazar, bu iş G-42 kalemindedir. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
+  },
+  {
+   "until": "2026-12-15",
+   "note": "14 Aralık 2026 Pazartesi günü G-40 kalemi yeniden okundu. atonota/corecore deposunda PR 437 main dalına birleşti. Birleşme commit'i 93248b8f kodudur. Testi dev/tests/test_development_access_guard.py dosyasıdır. Dosyada 9 test vardır. Yönetici sistem konsoluna ikinci API yolundan ulaşabiliyordu. Bu açık canlıya eş ortamda ölçüldü. Ret kodu artık bu yolu ve konsolu adlandıran istek değerini reddeder. Şablon işleyen bir yol açık kalır. Canlıya eş ortam eski kodu çalıştırır. Gerçek site testi o ortamda henüz koşmadı. G-40 Sürüyor kalır. Okunan 1 birleşmeden 0'ı bağsız sayıldı."
   }
  ]
 }
