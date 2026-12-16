@@ -1300,7 +1300,7 @@ Geliştirici olarak sürüm, davranış ve lisans iddialarının kaynağını bi
 |---|---|---|---|
 | YA7.1 | Her iddia deftere kaynak, sürüm, doğrulama türü ve tarihle yazılır. | Her defter kaydında iddia, kaynak, sürüm, doğrulama türü ve tarih doludur. | G-128 |
 | YA7.2 | Defter hareketli dalı tek başına kanıt saymaz. | Yalnız `master` ya da `develop` dalına dayanan kayıt sayısı 0'dır. | G-128 |
-| YA7.3 | Belgedeki “(doğrulandı)” işaretleri defter kaydına bağlanır. | Yeni eklenen her doğrulanmış iddianın defterde karşılığı vardır. | G-128 |
+| YA7.3 | Belgedeki doğrulandı işaretleri defter kaydına bağlanır. | Defter kaydı olmayan doğrulandı işareti yayın hattını durdurur. | G-128 |
 | YA7.4 | Sürüm değişince ilgili defter kayıtları yeniden doğrulanır. | İlgili kayıtların tarihi sürüm değişikliğinden sonradır. | G-128 |
 
 ### YA yeteneğinden ayrılan parçalar
