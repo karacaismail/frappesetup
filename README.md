@@ -43,7 +43,7 @@ Bu depo yalnız belge sitesini tutar. Kod iki ayrı depodadır.
 
 ```
 src/
-  content/docs/            31 bölüm (frontmatter: title, nav, order)
+  content/docs/            32 bölüm (frontmatter: title, nav, order)
   data/requirements.json   gereksinimlerin tek kaynağı (id, title, detail, rail, priority, phase, source, owner)
   data/phases.json         P0–P7 faz hedefi, çıkış ölçütü, sahip, önkoşul (`after`)
   data/sections.ts         bölüm grubu, ikon, özet
