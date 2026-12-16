@@ -1528,5 +1528,37 @@ test.describe('content consistency', () => {
     expect(docs.find((d) => d.slug === 'yol-haritasi')!.text).toContain('MVP düzeyinde 76 kalem kalır.');
     expect(board.levels.find((l) => l.id === 'mvp')!.rule).toContain('57 kalemi MVP dışına aldı');
   });
+  test('the MVP task page splits every MVP item into small tasks (16 December 2026)', () => {
+    // The page lists capabilities, stories and tasks. Each task names the old requirement it came from.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const page = docs.find((d) => d.slug === 'mvp-gorevleri');
+    expect(page, 'mvp-gorevleri page').toBeTruthy();
+    const rows = [...page!.text.matchAll(/^\| ([A-Z]{1,2}\d+\.\d+) \| (.+?) \| (.+?) \| (.+?) \|$/gm)];
+    const numbers = rows.map((r) => r[1]);
+    expect(new Set(numbers).size, 'task numbers are unique').toBe(numbers.length);
+    const stories = new Set([...page!.text.matchAll(/^### Hikâye ([A-Z]{1,2}\d+):/gm)].map((m) => m[1]));
+    const capabilities = new Set([...page!.text.matchAll(/^## Yetenek ([A-Z]{1,2}):/gm)].map((m) => m[1]));
+    for (const n of numbers) expect(stories.has(n.split('.')[0]), `${n} has a story`).toBe(true);
+    for (const s of stories) expect(capabilities.has(s.replace(/\d+$/, '')), `${s} has a capability`).toBe(true);
+    // The summary sentence states the same counts as the tables.
+    expect(page!.text).toContain(`Sayfada ${capabilities.size} yetenek, ${stories.size} hikâye ve ${numbers.length} görev vardır.`);
+    const mvp = new Set(Object.entries(board.items).filter(([, it]) => it.level === 'mvp').map(([id]) => id));
+    const used = new Set<string>();
+    for (const [, n, job, accept, old] of rows) {
+      expect(job.trim().endsWith('.'), `${n} job is a full sentence`).toBe(true);
+      expect(accept.trim().endsWith('.'), `${n} acceptance is a full sentence`).toBe(true);
+      if (old.trim() === 'yeni') continue;
+      const oldIds = old.match(/(?:G|SA)-\d+/g) ?? [];
+      expect(oldIds.length, `${n} names an old item`).toBeGreaterThan(0);
+      for (const id of oldIds) {
+        expect(mvp.has(id), `${n}: ${id} is an MVP level item`).toBe(true);
+        used.add(id);
+      }
+    }
+    // Every MVP level item is split into at least one task.
+    expect([...mvp].filter((id) => !used.has(id)), 'MVP items without a task').toEqual([]);
+    // The page names no sector product in a task.
+    const banned = /bordro|izin talebi|fatura|müşteri adayı|HRMS|CRM/i;
+    expect(rows.filter((r) => banned.test(`${r[2]} ${r[3]}`)).map((r) => r[1]), 'tasks naming a sector product').toEqual([]);
+  });
 });
-

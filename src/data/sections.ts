@@ -83,6 +83,7 @@ export const SECTIONS: Record<string, SectionMeta> = {
   'admin-shell': { group: 'Teslim', icon: 'sidebar', summary: 'Her SaaS admin shell için olmazsa olmazlar.' },
   'app-cercevesi': { group: 'Teslim', icon: 'apps', summary: 'Satılan her app için çerçeve şablonu.' },
   'yol-haritasi': { group: 'Teslim', icon: 'map', summary: 'P0–P7 fazları, kapılar ve ilk dikey dilim.' },
+  'mvp-gorevleri': { group: 'Teslim', icon: 'map', summary: 'MVP yetenekleri, hikâyeler ve küçük görevler.' },
   'atonota-login': {
     group: 'Teslim',
     icon: 'key',

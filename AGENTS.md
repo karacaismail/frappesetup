@@ -96,7 +96,8 @@ Bu bölüm proje sahibinin 16 Aralık 2026 Çarşamba günkü kararıdır. MVP, 
 - Tanımın tamamı `src/content/docs/yol-haritasi.md` dosyasındaki “Yeni MVP tanımı” bölümündedir.
 - Görev panosunda `mvp` düzeyinde 76 kalem kalır. Karar 57 kalemi `post-mvp` düzeyinin istisna listesine aldı. `tests/consistency.spec.ts` bu listeyi denetler.
 - Faz tablosu ve gereksinim listesi bu karara henüz uymaz. Bu iki yer ayrı işlerde güncellenir.
-- Yeni iş seçerken yol haritasındaki 13 yeteneği esas alın.
+- MVP'nin küçük görevleri `src/content/docs/mvp-gorevleri.md` dosyasındadır. Yeni iş seçerken bu listeyi esas alın.
+- Bu listeye sektöre özel iş, Keycloak bağlantısı, yapay zekâ katmanı ya da ödeme işi yazmayın. `tests/consistency.spec.ts` listeyi denetler.
 
 ## Depo düzeni: yalnız belge (AJA-5308, AJA-5341)
 

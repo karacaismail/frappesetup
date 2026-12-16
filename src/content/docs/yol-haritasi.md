@@ -121,7 +121,7 @@ Karar aşağıdaki yerlere henüz işlenmedi. Bu yerler ayrı işlerde güncelle
 - Faz tablosu ve `phases.json` eski sekiz fazı gösterir.
 - Görev panosu yeni düzeyi gösterir. Kalemlerin durumu ise henüz yeniden okunmadı.
 - Gereksinim listesi sektöre özel kalemleri de taşır. Örnekler G-65 ve G-108 kalemleridir.
-- Görevler küçük parçalara bölünecek. Her yeni görevin tek sahibi, tek sonucu ve tek kabul ölçütü olur.
+- Görevler küçük parçalara bölündü. Liste [MVP görevleri](/frappesetup/mvp-gorevleri/) sayfasındadır. Görev panosu bu listeye henüz geçmedi.
 
 ## MVP kapsamı ve backend durumu
 
@@ -139,6 +139,8 @@ Backend proje kaydı 23 Kasım 2026 Pazartesi günü MVP kapsamını şöyle çi
 Canlıya çıkışın önündeki engeller [Rail 6](/frappesetup/rail-6-operasyon/#canlıya-çıkışın-önündeki-engeller) sayfasındadır.
 
 ## İlk dikey dilim: İzin talebi (Leave Application)
+
+Bu bölüm eski tanıma aittir. Yeni MVP tanımı sektöre özel bir uygulama kullanmaz. Yeni tanım nötr bir örnek uygulama kullanır. Bu bölüm tarihsel kayıt olarak durur.
 
 P1 çıkışında bir HR ekranı tüm katmanlardan uçtan uca geçer. AI ve destek adımları **beta ortamında prototiptir**: kendi kabul satırları vardır ve P3/P6'daki tam teslimlerin yerine geçmez.
 
