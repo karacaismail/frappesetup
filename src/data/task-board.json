@@ -187,7 +187,7 @@
   {
    "id": "mvp",
    "label": "MVP",
-   "rule": "P0, P1, P3 ve P4 kalemleri MVP olur. MVP ilk kullanılabilir sürümdür.",
+   "rule": "P0, P1, P3 ve P4 kalemleri MVP olur. MVP ilk kullanılabilir sürümdür. Proje sahibinin 16 Aralık 2026 Çarşamba günkü kararı 57 kalemi MVP dışına aldı. Bu kalemler MVP sonrası düzeyinin istisna listesindedir. MVP düzeyinde 76 kalem kalır.",
    "phases": [
     "P0",
     "P1",
@@ -198,7 +198,7 @@
   {
    "id": "post-mvp",
    "label": "MVP sonrası",
-   "rule": "P2 ve P7 kalemleri MVP sonrası olur. MVP kararına göre ödeme katmanı MVP'ye girmez. K-61 kararına göre {{PRODUCT_NAME}} MVP sonrasıdır. P4'teki kendi kendine deneme ve etkinleştirme kalemleri de MVP sonrasıdır.",
+   "rule": "P2 ve P7 kalemleri MVP sonrası olur. MVP kararına göre ödeme katmanı MVP'ye girmez. K-61 kararına göre {{PRODUCT_NAME}} MVP sonrasıdır. P4'teki kendi kendine deneme ve etkinleştirme kalemleri de MVP sonrasıdır. Proje sahibi 16 Aralık 2026 Çarşamba günü MVP'yi yeniden tanımladı. Bu karara göre yapay zekâ katmanı, Keycloak bağlantısı, yardım ve tur kalemleri MVP sonrasıdır. Sektöre özel kalemler de MVP düzeyinden çıkar. Örnekler G-65 ve G-108 kalemleridir.",
    "phases": [
     "P2",
     "P7"
@@ -208,7 +208,64 @@
     "G-30",
     "G-31",
     "G-95",
-    "SA-16"
+    "SA-16",
+    "G-10",
+    "G-12",
+    "G-13",
+    "G-15",
+    "G-27",
+    "G-28",
+    "G-35",
+    "G-44",
+    "G-51",
+    "G-58",
+    "G-59",
+    "G-65",
+    "G-72",
+    "G-76",
+    "G-77",
+    "G-78",
+    "G-80",
+    "G-81",
+    "G-82",
+    "G-83",
+    "G-84",
+    "G-85",
+    "G-86",
+    "G-87",
+    "G-88",
+    "G-89",
+    "G-90",
+    "G-91",
+    "G-92",
+    "G-100",
+    "G-105",
+    "G-106",
+    "G-108",
+    "G-120",
+    "G-130",
+    "G-131",
+    "G-137",
+    "G-138",
+    "G-139",
+    "G-140",
+    "G-141",
+    "G-144",
+    "G-148",
+    "G-149",
+    "G-151",
+    "G-152",
+    "G-153",
+    "SA-1",
+    "SA-3",
+    "SA-15",
+    "SA-39",
+    "G-155",
+    "G-156",
+    "G-168",
+    "G-169",
+    "G-170",
+    "G-178"
    ]
   },
   {
@@ -394,7 +451,7 @@
    "epic": "billing",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-11": {
    "epic": "press-ext",
@@ -415,7 +472,7 @@
   "G-12": {
    "epic": "identity",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "36afb874",
     "release": {
@@ -433,7 +490,7 @@
    "epic": "identity",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidenceClass": "dagitim",
    "missingEvidence": "Canlıya eş ortamda TLS’li alan adında çerez ve anlık olay testi eksiktir."
   },
@@ -445,7 +502,7 @@
   "G-15": {
    "epic": "press-ext",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-16": {
    "epic": "press-ext",
@@ -508,12 +565,12 @@
   "G-27": {
    "epic": "ai",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-28": {
    "epic": "ai",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-29": {
    "epic": "app-framework",
@@ -548,7 +605,7 @@
   "G-35": {
    "epic": "app-framework",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-36": {
    "epic": "resilience",
@@ -637,7 +694,7 @@
   "G-44": {
    "epic": "identity",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "36afb874",
     "release": {
@@ -705,7 +762,7 @@
    "epic": "tenant-config",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-52": {
    "epic": "compliance",
@@ -758,7 +815,7 @@
   "G-58": {
    "epic": "identity",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "36afb874",
     "release": {
@@ -775,7 +832,7 @@
    "epic": "ai",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-60": {
    "epic": "access",
@@ -844,7 +901,7 @@
   "G-65": {
    "epic": "tenant-config",
    "status": "in-progress",
-   "level": "mvp",
+   "level": "post-mvp",
    "substatus": "code-no-test"
   },
   "G-66": {
@@ -886,7 +943,7 @@
   "G-72": {
    "epic": "panel-core",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-73": {
    "epic": "panel-core",
@@ -910,18 +967,18 @@
    "epic": "identity",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-77": {
    "epic": "identity",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-78": {
    "epic": "identity",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "36afb874",
     "release": {
@@ -945,12 +1002,12 @@
    "epic": "identity",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-81": {
    "epic": "identity",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "b9c07e62",
     "release": {
@@ -967,30 +1024,30 @@
    "epic": "ai",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-83": {
    "epic": "ai",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-84": {
    "epic": "ai",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-85": {
    "epic": "ai",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-86": {
    "epic": "ai",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "36afb874",
     "release": {
@@ -1007,35 +1064,35 @@
    "epic": "ai",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-88": {
    "epic": "ai",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-89": {
    "epic": "ai",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-90": {
    "epic": "ai",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-91": {
    "epic": "ai",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-92": {
    "epic": "ai",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-93": {
    "epic": "shell",
@@ -1080,7 +1137,7 @@
   "G-100": {
    "epic": "shell",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-101": {
    "epic": "shell",
@@ -1119,12 +1176,12 @@
    "epic": "app-framework",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-106": {
    "epic": "app-framework",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-107": {
    "epic": "app-framework",
@@ -1147,7 +1204,7 @@
    "epic": "app-framework",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-109": {
    "epic": "more-apps",
@@ -1217,7 +1274,7 @@
   "G-120": {
    "epic": "identity",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "36afb874",
     "release": {
@@ -1306,13 +1363,13 @@
   "G-130": {
    "epic": "shell",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-131": {
    "epic": "shell",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-132": {
    "epic": "panel-core",
@@ -1343,12 +1400,12 @@
   "G-137": {
    "epic": "help",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-138": {
    "epic": "help",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "1048bba7",
     "release": {
@@ -1364,17 +1421,17 @@
   "G-139": {
    "epic": "help",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-140": {
    "epic": "help",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-141": {
    "epic": "help",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-142": {
    "epic": "security",
@@ -1403,7 +1460,7 @@
    "epic": "identity",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-145": {
    "epic": "security",
@@ -1425,7 +1482,7 @@
   "G-148": {
    "epic": "identity",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "36afb874",
     "release": {
@@ -1442,7 +1499,7 @@
    "epic": "resilience",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-150": {
    "epic": "panel-core",
@@ -1453,18 +1510,18 @@
   "G-151": {
    "epic": "infra",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-152": {
    "epic": "identity",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-153": {
    "epic": "tenant-config",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-154": {
    "epic": "compliance",
@@ -1474,7 +1531,7 @@
   "SA-1": {
    "epic": "operator",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "SA-2": {
    "epic": "operator",
@@ -1485,7 +1542,7 @@
    "epic": "identity",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "SA-4": {
    "epic": "billing",
@@ -1546,7 +1603,7 @@
    "epic": "ai",
    "status": "in-progress",
    "substatus": "no-code",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "SA-16": {
    "epic": "app-framework",
@@ -1666,7 +1723,7 @@
   "SA-39": {
    "epic": "ai",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "SA-40": {
    "epic": "support",
@@ -1696,7 +1753,7 @@
   "G-155": {
    "epic": "ai",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "c9725c79",
     "release": {
@@ -1714,7 +1771,7 @@
    "epic": "ai",
    "status": "in-progress",
    "substatus": "code-no-test",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidenceClass": "dagitim",
    "missingEvidence": "Yazı tanıma aracı kurulu imajla parçalama testi eksiktir."
   },
@@ -1798,7 +1855,7 @@
   "G-168": {
    "epic": "access",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "de653610",
     "release": {
@@ -1815,7 +1872,7 @@
   "G-169": {
    "epic": "access",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "de653610",
     "release": {
@@ -1834,7 +1891,7 @@
   "G-170": {
    "epic": "access",
    "status": "done",
-   "level": "mvp",
+   "level": "post-mvp",
    "evidence": {
     "commit": "de653610",
     "release": {
@@ -1887,7 +1944,7 @@
   "G-178": {
    "epic": "security",
    "status": "not-started",
-   "level": "mvp"
+   "level": "post-mvp"
   },
   "G-179": {
    "epic": "login-product",

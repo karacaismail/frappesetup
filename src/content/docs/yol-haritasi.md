@@ -91,12 +91,35 @@ Yapay zekâ katmanı MVP sonrasında biter. MVP yalnız zemini hazırlar:
 
 Sektöre özel ürünler bu yol haritasında yer almaz. Örneğin HRMS TR kendi projesinde ilerler.
 
+### MVP düzeyinde kalan kalemler
+
+Eski MVP 133 kalemdi. Karar 57 kalemi MVP dışına aldı. MVP düzeyinde 76 kalem kalır. Görev panosu bu düzeyi gösterir.
+
+| Yetenek | Kalan kalemler |
+| --- | --- |
+| Altyapı ve ortamlar | G-1, G-2, G-3, G-4, G-6, G-50, G-54, G-55, G-110 |
+| Kiracı kurulumu ve ayrımı | G-7, G-8, G-11, G-38, G-39, G-42, G-56 |
+| Giriş, davet ve oturum | G-43, G-45, G-57, G-79, G-99, G-119 |
+| Kullanıcı ve yetki | G-16, G-18, G-53, G-60, G-61, G-62, G-98, G-121, SA-2 |
+| İşlem kaydı ve kişisel veri | G-52, G-64 |
+| Kiracı ayarları ve e-posta | G-17, G-41, G-47, G-73, G-97 |
+| Dosya güvenliği | G-48 |
+| Genel panel, liste ve form | G-63, G-66, G-67, G-68, G-69, G-70, G-71, G-74, G-75, G-93, G-94, G-123, G-132, G-150 |
+| Uygulama kurulumu | G-102, G-103, G-104, G-107, G-127 |
+| Plan ve kaynak sınırı | G-9 |
+| Güvenlik ve gizli bilgiler | G-40, G-112, G-142, G-143, G-145, G-146 |
+| Yedek ve geri dönüş | G-5, G-37, G-49, G-114 |
+| İzleme ve uyarı | G-36, G-113 |
+| Yayın ve kaynak takibi | G-14, G-111, G-118, G-126, G-128 |
+
+Kalan kalemlerin metni henüz daralmadı. Örneğin G-41 hâlâ Türkiye ayarlarını yazar. Örnek uygulama ve kiracıyı kapatma için kalem henüz yoktur.
+
 ### Henüz değişmeyen yerler
 
 Karar aşağıdaki yerlere henüz işlenmedi. Bu yerler ayrı işlerde güncellenir.
 
 - Faz tablosu ve `phases.json` eski sekiz fazı gösterir.
-- Görev panosu eski düzey kuralını gösterir. Eski kural P0, P1, P3 ve P4 kalemlerini MVP sayar.
+- Görev panosu yeni düzeyi gösterir. Kalemlerin durumu ise henüz yeniden okunmadı.
 - Gereksinim listesi sektöre özel kalemleri de taşır. Örnekler G-65 ve G-108 kalemleridir.
 - Görevler küçük parçalara bölünecek. Her yeni görevin tek sahibi, tek sonucu ve tek kabul ölçütü olur.
 
