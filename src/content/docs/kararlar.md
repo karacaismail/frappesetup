@@ -23,6 +23,8 @@ K3 notu olarak Hetzner'in AB içinde olması KVKK yurt dışı aktarım şartlar
 
 K1 ve K9 notu: Bu iki satır 23 Kasım 2026 Pazartesi günü backend proje kaydına göre güncellendi. Kayıt metafrappe/backend deposundaki `PROJECT-RECORD.md` dosyasındadır. D ile başlayan kimlikler proje sahibinin kararlarıdır. O ile başlayan kimlikler orkestratörün kararlarıdır. Proje sahibi bu kararları orkestratöre bıraktı.
 
+K7, K9 ve K10 notu: Proje sahibi 16 Aralık 2026 Çarşamba günü MVP'yi yeniden tanımladı. MVP, ürünün ilk kullanılabilir sürümüdür. Karar üç satırın MVP'deki uygulamasını değiştirir. K7 için MVP'de giriş Frappe'nin kendi kullanıcı hesabıyla olur. Keycloak bağlantısı MVP sonrasına kalır. K9 için yapay zekâ katmanı MVP sonrasında biter. MVP yalnız zemini hazırlar. K10 için platform sektöre özel bir ürünle tanımlanmaz. HRMS TR, CRM ve Webshop platformun yol haritasında yer almaz. Ayrıntı [yol haritasındaki yeni MVP tanımındadır](/frappesetup/yol-haritasi/#yeni-mvp-tanımı).
+
 ## Kapsam
 
 - **Kapsam içi:** Press'in self-host yapılandırması ve ticari katmanı (Rail 1), müşteri sitesi backend'inin yapılandırması ve platform çekirdek app'i (Rail 2), headless admin shell ve metadata motoru (Rail 3), Keycloak kimlik katmanı (Rail 4), AI katmanı (Rail 5), operasyon düzlemi (Rail 6), ürün sözleşmeleri (kalite kuralları, URL ve paylaşım, ölçüm, yardım ve tur), gereksinim çerçevesi, app şablonu ve yol haritası.
