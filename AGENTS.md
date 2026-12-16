@@ -83,6 +83,20 @@ Astro 7 + React 19 + Mantine 9 statik dokümantasyon sitesi; GitHub Pages'te `ht
 - Betiksiz masaüstü görünümünde AI bağlantıları adlandırılmış bir grupta kalır. Betiksiz telefonda “Doküman bölümlerini aç” bağlantısı ana sayfadaki bölüm listesine gider.
 - Renk şeması: `ColorSchemeScript defaultColorScheme="auto"` + `data-mantine-color-scheme`; koyu tema tokenları `global.css` içinde yeniden tanımlanır.
 
+## MVP tanımı
+
+Bu bölüm proje sahibinin 16 Aralık 2026 Çarşamba günkü kararıdır. MVP, ürünün ilk kullanılabilir sürümüdür.
+
+- corecore genel bir SaaS çerçevesidir. Çerçeve içerik türüne ve hedef kitleye bağlı değildir.
+- MVP'yi sektöre özel bir ürünle tanımlamayın. Örneğin HRMS, CRM ya da e-ticaret ile tanımlamayın.
+- MVP'yi nötr bir örnek uygulamayla kanıtlayın. Örnek uygulama uydurma kayıt türleri kullanır.
+- Kimlik ürünü bağlantısı MVP sonrasına kalır. MVP'de giriş Frappe'nin kendi kullanıcı hesabıyla olur.
+- Yapay zekâ katmanı MVP sonrasında biter. MVP yalnız zemini hazırlar.
+- Sektöre özel ürünler platformun yol haritasında yer almaz.
+- Tanımın tamamı `src/content/docs/yol-haritasi.md` dosyasındaki “Yeni MVP tanımı” bölümündedir.
+- Faz tablosu, görev panosu ve gereksinim listesi bu karara henüz uymaz. Bu üç yer ayrı işlerde güncellenir.
+- O işler bitene kadar panodaki `mvp` düzeyi eski kuralı gösterir. Yeni iş seçerken yol haritasındaki 13 yeteneği esas alın.
+
 ## Depo düzeni: yalnız belge (AJA-5308, AJA-5341)
 
 - Bu depo yalnız belge sitesini tutar. Kod iki ayrı depodadır.

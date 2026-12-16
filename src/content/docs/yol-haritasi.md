@@ -18,9 +18,91 @@ Hedef, çıkış ve sahip `phases.json`, gereksinim kimlikleri `requirements.jso
 
 <div data-embed="timeline"></div>
 
-P2 ticari katman, P1'deki Keycloak adımı bitince başlar. P2 operasyon sitesinin finans çekirdeğini (SA-17, SA-19, SA-35, SA-41) içerir. P3 AI ve P4 HRMS TR ilk dikey dilimden (P1 çıkışı) sonra paralel yürür. P6 operasyon düzlemi P2 tamamlanınca açılır. P5, ilk ödeyen müşteri kapısından sonra gelir. P7 {{PRODUCT_NAME}} ürünü MVP sonrasıdır. P7, P1 ve P2 bitince açılır. P1 Keycloak girişini kurar. {{PRODUCT_NAME}} ürününün Frappe katmanı corecore SDK hazır olduktan sonra yazılır (karar notu 0028, `metafrappe/backend:docs/decisions/0028-idp-pass-frappe-layer.md`). Keycloak tarafı bu sıraya bağlı değildir. corecore'un MVP girişi Keycloak ile sürer. 24 Kasım 2026 Salı günkü "önce kimlik ürünü bitsin, sonra MVP" sırası geçersizdir. P2 ücretli kullanım için tahsilatı kurar (K-61). Bu kapı P2 ve P4 çıkışına bağlıdır.
+P2 ticari katman, P1'deki Keycloak adımı bitince başlar. P2 operasyon sitesinin finans çekirdeğini (SA-17, SA-19, SA-35, SA-41) içerir. P3 AI ve P4 HRMS TR ilk dikey dilimden (P1 çıkışı) sonra paralel yürür. P6 operasyon düzlemi P2 tamamlanınca açılır. P5, ilk ödeyen müşteri kapısından sonra gelir. P7 {{PRODUCT_NAME}} ürünü MVP sonrasıdır. P7, P1 ve P2 bitince açılır. P1 Keycloak girişini kurar. {{PRODUCT_NAME}} ürününün Frappe katmanı corecore SDK hazır olduktan sonra yazılır (karar notu 0028, `metafrappe/backend:docs/decisions/0028-idp-pass-frappe-layer.md`). Keycloak tarafı bu sıraya bağlı değildir. Proje sahibi 16 Aralık 2026 Çarşamba günü MVP girişini değiştirdi. MVP girişi Frappe'nin kendi kullanıcı hesabıyla olur. Ayrıntı aşağıdaki yeni MVP tanımındadır. 24 Kasım 2026 Salı günkü "önce kimlik ürünü bitsin, sonra MVP" sırası geçersizdir. P2 ücretli kullanım için tahsilatı kurar (K-61). Bu kapı P2 ve P4 çıkışına bağlıdır.
+
+## Yeni MVP tanımı
+
+Proje sahibi 16 Aralık 2026 Çarşamba günü MVP'yi yeniden tanımladı. MVP, ürünün ilk kullanılabilir sürümüdür. Bu bölüm o kararı yazar.
+
+Bu bölüm aşağıdaki eski bölümlerle çelişirse bu bölüm geçerlidir. Eski bölümler pano yeniden kurulana kadar tarihsel kayıt olarak durur.
+
+### Dört karar
+
+1. corecore genel bir SaaS çerçevesidir. SaaS, internetten kullanılan yazılımdır.
+2. Çerçeve içerik türüne ve hedef kitleye bağlı değildir. Çerçevede CRM, HRMS ya da e-ticaret gibi bir yön olmaz.
+3. {{PRODUCT_NAME}} ayrı bir üründür. {{PRODUCT_NAME}} bağlantısı MVP sonrasına kalır.
+4. Yapay zekâ katmanı MVP sonrasında bitirilir.
+
+### MVP'nin 13 yeteneği
+
+Kiracı, ürünü kullanan müşteri şirkettir. Operatör, platformu işleten ekip üyesidir.
+
+1. **Kiracı açma ve ayırma.** Her kiracı kendi sitesini alır. Kiracılar birbirinin verisini göremez.
+2. **Giriş ve oturum.** Kullanıcı davetle hesap açar, giriş yapar ve parolasını değiştirir.
+3. **Kullanıcı, rol ve yetki.** Yönetici her kullanıcının göreceği kaydı belirler.
+4. **Genel liste ve form ekranı.** Ekran kayıt türünün tanımından kendiliğinden oluşur.
+5. **İşlem kaydı.** Sistem her önemli işlemi ve işlemi yapan kişiyi yazar.
+6. **Yedek ve geri yükleme.** Operatör siteyi yedekten geri getirir.
+7. **Güvenlik ve gizli bilgiler.** Şifreler ve anahtarlar korunur.
+8. **Yayın hattı ve ortamlar.** Kod test edilir, yayına çıkar ve gerekirse geri alınır.
+9. **İzleme ve uyarı.** Operatör bir arızayı müşteriden önce görür.
+10. **Kiracı ayarları ve e-posta.** Yönetici dili, saat dilimini ve markayı ayarlar.
+11. **Uygulama takma çerçevesi.** Yeni uygulama platform koduna dokunmadan kurulur.
+12. **Kişisel veri kuralları.** Kayıtlar belli süre saklanır ve silinir.
+13. **Kiracıyı kapatma.** Kiracı verisini dışarı alır. Operatör hesabı ve erişimi kapatır.
+
+Ödeme katmanı MVP dışında kalır (O-45). MVP'de yalnız plan kaydı ve kaynak sınırı bulunur.
+
+### MVP nasıl kanıtlanır
+
+MVP sektöre özel bir uygulamayla kanıtlanmaz. MVP nötr bir örnek uygulamayla kanıtlanır. Örnek uygulamada iki uydurma kayıt türü olur. Bir kayıt türü ötekine bağlanır.
+
+Aşağıdaki yedi ölçütün hepsi geçince MVP biter:
+
+1. Yeni uygulama platform kodu değişmeden kurulur.
+2. Yeni kayıt türü panel kodu değişmeden listede ve formda çalışır.
+3. İki kiracı birbirinin verisini göremez.
+4. Yetkisiz kullanıcı kaydı göremez, değiştiremez ve silemez.
+5. Sistem bu işlemleri kayda yazar.
+6. Operatör siteyi yedekten geri yükler ve önceki sürüme döner.
+7. Bütün yolculuk telefonda ve bilgisayarda çalışır.
+
+### MVP'de giriş
+
+MVP'de her kiracı kendi sitesinde Frappe'nin kendi kullanıcı hesabıyla giriş yapar. Keycloak girişi {{PRODUCT_NAME}} bağlantısıyla birlikte MVP sonrasına kalır. Biten Keycloak işleri silinmez. Bu işler o bağlantının parçası olur.
+
+### Yapay zekâ için MVP'de kalan hazırlık
+
+Yapay zekâ katmanı MVP sonrasında biter. MVP yalnız zemini hazırlar:
+
+- Her alanın açıklaması yazılı olur.
+- Her işlemin tanımı yazılı olur.
+- Her yetki kontrolü tek yerden geçer.
+- Her işlem kayda yazılır.
+
+### Yeni sıra
+
+1. Platform çekirdeği ve örnek uygulama. Bu adım MVP'dir.
+2. Yapay zekâ katmanı.
+3. {{PRODUCT_NAME}} bağlantısı.
+4. Ödeme ve abonelik.
+5. Ölçek ve hız.
+6. Kurumsal özellikler.
+
+Sektöre özel ürünler bu yol haritasında yer almaz. Örneğin HRMS TR kendi projesinde ilerler.
+
+### Henüz değişmeyen yerler
+
+Karar aşağıdaki yerlere henüz işlenmedi. Bu yerler ayrı işlerde güncellenir.
+
+- Faz tablosu ve `phases.json` eski sekiz fazı gösterir.
+- Görev panosu eski düzey kuralını gösterir. Eski kural P0, P1, P3 ve P4 kalemlerini MVP sayar.
+- Gereksinim listesi sektöre özel kalemleri de taşır. Örnekler G-65 ve G-108 kalemleridir.
+- Görevler küçük parçalara bölünecek. Her yeni görevin tek sahibi, tek sonucu ve tek kabul ölçütü olur.
 
 ## MVP kapsamı ve backend durumu
+
+Bu bölüm 23 Kasım 2026 Pazartesi günkü eski kapsamı yazar. Yukarıdaki yeni MVP tanımı bu bölümün önüne geçer.
 
 MVP, ürünün ilk kullanılabilir sürümüdür. Backend kodu MVP düzeyinde yazılıyor. Kod yalnız yerelde ve örnek veriyle denendi. Canlı sunucu henüz yoktur (E-10). Bu yüzden hiçbir faz canlıda çalışmıyor.
 
