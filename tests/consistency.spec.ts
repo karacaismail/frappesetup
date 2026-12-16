@@ -411,7 +411,7 @@ test.describe('content consistency', () => {
     expect.soft(boardHistory()).toContain('AJA-2202');
   });
 
-  test('G-178 white label rule follows G-177, is a P1 MVP item and names no vendor (AJA-5398)', () => {
+  test('G-178 white label rule follows G-177, is a P1 item after the MVP and names no vendor (AJA-5398)', () => {
     // Proje sahibi 1 Aralık 2026 Salı gecesi beyaz etiket kararını verdi. Kalem G-177 kalemini izler.
     // Yeni kalemler listenin sonuna eklenir (AJA-5814: G-179 bu kalemden sonra gelir).
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
@@ -420,7 +420,8 @@ test.describe('content consistency', () => {
     expect.soft(r.priority).toBe('MUST');
     expect.soft(r.phase).toBe('P1');
     expect.soft(r.rail).toBe('Çapraz');
-    expect.soft(board.items['G-178']).toEqual({ epic: 'security', status: 'not-started', level: 'mvp' });
+    // The 16 December 2026 decision moved this item after the MVP.
+    expect.soft(board.items['G-178']).toEqual({ epic: 'security', status: 'not-started', level: 'post-mvp' });
     expect.soft(board.audit.addedAfter).toContain('G-178');
     expect.soft(board.update.reviewed).toContain('G-178');
     // Kabul ölçütü: denetim derleme çıktısını tarar ve yasak adda derlemeyi durdurur.
@@ -1213,13 +1214,14 @@ test.describe('content consistency', () => {
     expect(p0exit).not.toMatch(/Press'e (sosyal )?giriş/);
   });
 
-  test('panel roles G-168, G-169 and G-170 are MVP items (AJA-827)', () => {
+  test('panel roles G-168, G-169 and G-170 are P1 items after the MVP (AJA-827)', () => {
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     for (const id of ['G-168', 'G-169', 'G-170']) {
       const r = reqs.find((x) => x.id === id)!;
       expect(r.priority, id).toBe('MUST');
       expect(r.phase, id).toBe('P1');
-      expect(board.items[id].level, id).toBe('mvp');
+      // The 16 December 2026 decision moved the reseller and panel role items after the MVP.
+      expect(board.items[id].level, id).toBe('post-mvp');
     }
     for (const id of ['G-169', 'G-170']) {
       const d = reqs.find((x) => x.id === id)!.detail;
@@ -1503,4 +1505,28 @@ test.describe('content consistency', () => {
     for (const r of reqs) scan(r.id, `${r.title} ${r.detail}`);
     expect(offenders).toEqual([]);
   });
+  test('the 16 December 2026 decision leaves 76 items at the MVP level', () => {
+    // The project owner redefined the MVP on Wednesday 16 December 2026.
+    // corecore is a general SaaS framework. The AI layer, the Keycloak link and sector-specific items are outside the MVP.
+    const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
+    const kept = [
+      'G-1', 'G-2', 'G-3', 'G-4', 'G-5', 'G-6', 'G-7', 'G-8', 'G-9', 'G-11', 'G-14', 'G-16', 'G-17', 'G-18', 'G-36', 'G-37',
+      'G-38', 'G-39', 'G-40', 'G-41', 'G-42', 'G-43', 'G-45', 'G-47', 'G-48', 'G-49', 'G-50', 'G-52', 'G-53', 'G-54', 'G-55',
+      'G-56', 'G-57', 'G-60', 'G-61', 'G-62', 'G-63', 'G-64', 'G-66', 'G-67', 'G-68', 'G-69', 'G-70', 'G-71', 'G-73', 'G-74',
+      'G-75', 'G-79', 'G-93', 'G-94', 'G-97', 'G-98', 'G-99', 'G-102', 'G-103', 'G-104', 'G-107', 'G-110', 'G-111', 'G-112',
+      'G-113', 'G-114', 'G-118', 'G-119', 'G-121', 'G-123', 'G-126', 'G-127', 'G-128', 'G-132', 'G-142', 'G-143', 'G-145',
+      'G-146', 'G-150', 'SA-2',
+    ];
+    expect(kept).toHaveLength(76);
+    const mvp = Object.entries(board.items).filter(([, it]) => it.level === 'mvp').map(([id]) => id);
+    expect([...mvp].sort(), 'MVP düzeyindeki kalemler').toEqual([...kept].sort());
+    // Examples: AI, the Keycloak link, help and sector-specific items come after the MVP.
+    for (const id of ['G-84', 'G-12', 'G-137', 'G-108', 'G-65', 'G-10']) expect(board.items[id].level, id).toBe('post-mvp');
+    const postMvp = board.levels.find((l) => l.id === 'post-mvp')!;
+    expect(postMvp.rule).toContain('16 Aralık 2026 Çarşamba');
+    // The roadmap page records the decision and the board rule states the same count.
+    expect(docs.find((d) => d.slug === 'yol-haritasi')!.text).toContain('MVP düzeyinde 76 kalem kalır.');
+    expect(board.levels.find((l) => l.id === 'mvp')!.rule).toContain('57 kalemi MVP dışına aldı');
+  });
 });
+

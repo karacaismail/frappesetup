@@ -94,8 +94,9 @@ Bu bölüm proje sahibinin 16 Aralık 2026 Çarşamba günkü kararıdır. MVP, 
 - Yapay zekâ katmanı MVP sonrasında biter. MVP yalnız zemini hazırlar.
 - Sektöre özel ürünler platformun yol haritasında yer almaz.
 - Tanımın tamamı `src/content/docs/yol-haritasi.md` dosyasındaki “Yeni MVP tanımı” bölümündedir.
-- Faz tablosu, görev panosu ve gereksinim listesi bu karara henüz uymaz. Bu üç yer ayrı işlerde güncellenir.
-- O işler bitene kadar panodaki `mvp` düzeyi eski kuralı gösterir. Yeni iş seçerken yol haritasındaki 13 yeteneği esas alın.
+- Görev panosunda `mvp` düzeyinde 76 kalem kalır. Karar 57 kalemi `post-mvp` düzeyinin istisna listesine aldı. `tests/consistency.spec.ts` bu listeyi denetler.
+- Faz tablosu ve gereksinim listesi bu karara henüz uymaz. Bu iki yer ayrı işlerde güncellenir.
+- Yeni iş seçerken yol haritasındaki 13 yeteneği esas alın.
 
 ## Depo düzeni: yalnız belge (AJA-5308, AJA-5341)
 
