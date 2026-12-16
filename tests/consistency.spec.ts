@@ -420,7 +420,7 @@ test.describe('content consistency', () => {
     expect.soft(r.priority).toBe('MUST');
     expect.soft(r.phase).toBe('P1');
     expect.soft(r.rail).toBe('Çapraz');
-    // 16 Aralık 2026 kararı bu kalemi MVP sonrasına aldı.
+    // The 16 December 2026 decision moved this item after the MVP.
     expect.soft(board.items['G-178']).toEqual({ epic: 'security', status: 'not-started', level: 'post-mvp' });
     expect.soft(board.audit.addedAfter).toContain('G-178');
     expect.soft(board.update.reviewed).toContain('G-178');
@@ -1220,7 +1220,7 @@ test.describe('content consistency', () => {
       const r = reqs.find((x) => x.id === id)!;
       expect(r.priority, id).toBe('MUST');
       expect(r.phase, id).toBe('P1');
-      // 16 Aralık 2026 kararı bayi ve panel rolü kalemlerini MVP sonrasına aldı.
+      // The 16 December 2026 decision moved the reseller and panel role items after the MVP.
       expect(board.items[id].level, id).toBe('post-mvp');
     }
     for (const id of ['G-169', 'G-170']) {
@@ -1506,8 +1506,8 @@ test.describe('content consistency', () => {
     expect(offenders).toEqual([]);
   });
   test('the 16 December 2026 decision leaves 76 items at the MVP level', () => {
-    // Proje sahibi 16 Aralık 2026 Çarşamba günü MVP'yi yeniden tanımladı.
-    // corecore genel bir SaaS çerçevesidir. Yapay zekâ katmanı, Keycloak bağlantısı ve sektöre özel kalemler MVP dışındadır.
+    // The project owner redefined the MVP on Wednesday 16 December 2026.
+    // corecore is a general SaaS framework. The AI layer, the Keycloak link and sector-specific items are outside the MVP.
     const board: TaskBoard = JSON.parse(read('src/data/task-board.json'));
     const kept = [
       'G-1', 'G-2', 'G-3', 'G-4', 'G-5', 'G-6', 'G-7', 'G-8', 'G-9', 'G-11', 'G-14', 'G-16', 'G-17', 'G-18', 'G-36', 'G-37',
@@ -1520,11 +1520,11 @@ test.describe('content consistency', () => {
     expect(kept).toHaveLength(76);
     const mvp = Object.entries(board.items).filter(([, it]) => it.level === 'mvp').map(([id]) => id);
     expect([...mvp].sort(), 'MVP düzeyindeki kalemler').toEqual([...kept].sort());
-    // Örnekler: yapay zekâ, Keycloak bağlantısı, yardım ve sektöre özel kalemler MVP sonrasıdır.
+    // Examples: AI, the Keycloak link, help and sector-specific items come after the MVP.
     for (const id of ['G-84', 'G-12', 'G-137', 'G-108', 'G-65', 'G-10']) expect(board.items[id].level, id).toBe('post-mvp');
     const postMvp = board.levels.find((l) => l.id === 'post-mvp')!;
     expect(postMvp.rule).toContain('16 Aralık 2026 Çarşamba');
-    // Karar yol haritasında yazılıdır ve pano kuralı aynı sayıyı söyler.
+    // The roadmap page records the decision and the board rule states the same count.
     expect(docs.find((d) => d.slug === 'yol-haritasi')!.text).toContain('MVP düzeyinde 76 kalem kalır.');
     expect(board.levels.find((l) => l.id === 'mvp')!.rule).toContain('57 kalemi MVP dışına aldı');
   });
