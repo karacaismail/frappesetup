@@ -1,7 +1,7 @@
 ---
 import Site from '../../layouts/Site.astro';
 import { base, phases, names } from '../../data/plan';
-import { work, lookup, taskForm, repo, done, stop } from '../../data/forms';
+import { work, taskForm, done, stop } from '../../data/forms';
 
 export function getStaticPaths() {
   return work.map(entry => ({params:{id:entry.task.id}, props:{entry}}));
@@ -30,15 +30,13 @@ const parent = base + product.id + '/';
         <div><dt>Beklenen sonuç</dt><dd>{task.accept}</dd></div>
         <div><dt>Öncelik</dt><dd>{data.priority === 'high' ? 'Yüksek' : 'Orta'}</dd></div>
       </dl>
-      <h3>Önce gereken işler</h3>
-      {task.depends.length ? task.depends.map(id => (
-        <a class="jump" tabindex="0" href={base + 'tasks/' + id + '/'}>{id} {lookup.get(id)?.task.title}</a>
-      )) : <p>Başka bir görevi beklemeden başlayabilirsiniz.</p>}
+      <h3>Bağımsız deneme</h3>
+      <p>{task.fixture}</p>
     </section>
     <section>
       <h2>Nasıl yapılır?</h2>
-      <p>Önce bu dosyayı inceleyin.</p>
-      <a class="path" tabindex="0" href={repo + '/blob/main/' + task.file}>{task.file.replaceAll('/', '/\u200b')}</a>
+      <p>Yalnız <bdi>{task.repository}</bdi> deposunda çalışın. Önce bu dosyayı inceleyin.</p>
+      <a class="path" tabindex="0" href={'https://github.com/' + task.repository + '/blob/main/' + task.file}>{task.file}</a>
       <ol>{task.steps.map(step => <li>{step}</li>)}</ol>
       <h3>Kapsam dışında</h3><p>{task.exclude}</p>
       <h3>Risk</h3><p>{task.risk}</p>

@@ -5,38 +5,42 @@ type Task = Product['stages'][number]['tasks'][number];
 
 export const work = products.flatMap(product => product.stages.flatMap(stage =>
   stage.tasks.map(task => ({product, stage, task}))));
-export const lookup = new Map(work.map(entry => [entry.task.id, entry]));
-export const repo = 'https://github.com/atonota/corecore';
-export const delivery = {platform:'github', feature_flag:null, branch:'main', method:'pull_request'};
 export const done = [
-  'Önce mevcut davranışı deneme verisiyle sınayın.',
+  'Kendi deneme verinizi hazırlayın. Başka bir işi beklemeyin.',
+  'Önce mevcut davranışı sınayın. Eksik davranışın testini başarısız görün.',
   'İki ölçüt zaten sağlanıyorsa mevcut testleri gösterin.',
-  'Eksik davranış için önce başarısız testi kaydedin.',
   'Yalnız bu işi düzeltin ve aynı testleri tekrarlayın.',
+  'Gerçek bağlantıyı denemediyseniz sonucu ayrı belirtin.',
   'Değişiklik varsa tek PR açın. Test sonuçlarını ekleyin.',
 ];
-export const stop = 'Ön koşul eksikse veya işlem gerçek veriyi etkileyecekse durun. Engeli ve son test sonucunu bildirin.';
+export const stop = 'Gerçek veriye dokunmayın. Dış hizmet yoksa yerel örnek yanıt kullanın. Güvenli deneme kurulamıyorsa sonucu doğrulanmış saymayın.';
+const epicDone = [
+  'Bu dosya ürün planıdır. Uygulama için tek bir alt iş seçin.',
+  'Ürünün tamamı için PR açmayın.',
+  'Her alt işin iki ölçütünü ayrı doğrulayın.',
+];
 
-function envelope(data: object) {
+function envelope<T extends object>(data: T, completion = done) {
   return {
     form_id: 'plane_icebox_task_form', form_version: '0.1.0',
     target: {system:'plane', state:'icebox'},
     data: { project: null, severity:null, related_modules:[], planned_modules:[], related_doctypes:[],
-      screenshots:[], open_questions:[], delivery, ...data },
+      screenshots:[], open_questions:[], ...data },
     agent_instructions: {
       open_questions: 'Açık soruyu varsayımla yanıtlamayın. İlgili adımı durdurun ve eksik bilgiyi bildirin.',
-      stop, completion: done,
+      stop, completion,
     },
   };
 }
 
 function area(task: Task) {
+  if (task.repository.endsWith('-web')) return 'corecore-web';
   const [folder, name] = task.file.split('/');
   return folder === 'apps' || folder === 'identity' ? name : folder;
 }
 
 export function taskForm({product, stage, task}: typeof work[number]) {
-  const negative = {id: task.id + '-B', condition: task.counter, result: task.reject, verification: task.counter};
+  const negative = {id: task.id + '-B', condition: task.setup, result: task.reject, verification: task.counter};
   return envelope({
     task_title:task.title, task_type:null, epic_definition:null, sub_items:[],
     priority: ['poc','mvp'].includes(stage.id) ? 'high' : 'medium',
@@ -44,8 +48,8 @@ export function taskForm({product, stage, task}: typeof work[number]) {
     persona:[task.persona], problem_statement:[task.problem], user_stories:[task.story],
     current_state:task.setup, expected_result:task.accept, risks:[task.risk],
     test_scenarios:[task.test,task.counter], related_files:[task.file],
-    dependencies:task.depends.map(id => ({relation:'depends_on',plane_task_id:null,plane_task_url:null,
-      description:id + ' ' + lookup.get(id)!.task.title})),
+    dependencies:[], test_fixture:task.fixture,
+    delivery:{platform:'github', repository:task.repository, branch:'main', method:'pull_request',feature_flag:null},
     examples:[{kind:'normal', title:task.title, input:task.test, expected_output:task.accept},
       {kind:'edge_case',title:'Sınır kontrolü',input:task.counter,expected_output:task.reject}],
     local_id:task.id, product:product.id, phase:stage.id, prerequisite_ids:task.depends,
@@ -69,8 +73,12 @@ export function epicForm(product: Product) {
     risks:product.stages.map(s => s.tasks[0].risk),
     test_scenarios:tasks.map(t => t.test), related_files:[], dependencies:[],
     examples:[{kind:'normal', title:first.title, input:first.test, expected_output:first.accept}],
+    delivery:{platform:'github', branch:'main', method:null, feature_flag:null},
     rules:product.rules, stages:product.stages.map(s => ({id:s.id,goal:s.goal,items:s.tasks.map(t => t.id)})),
-    acceptance_criteria:tasks.map(t => ({id:t.id, condition:t.setup, result:t.accept, verification:t.test})),
-    definition_of_done:['Her alt işin iki kabul ölçütünü de doğrulayın.'],
-  });
+    acceptance_criteria:tasks.flatMap(t => [
+      {id:t.id + '-A',condition:t.setup,result:t.accept,verification:t.test},
+      {id:t.id + '-B',condition:t.setup,result:t.reject,verification:t.counter},
+    ]),
+    definition_of_done:epicDone,
+  }, epicDone);
 }

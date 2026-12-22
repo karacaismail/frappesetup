@@ -17,6 +17,8 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
   for (const product of products) {
     const form = JSON.parse(readFileSync('dist/forms/' + product.id + '.json','utf8'));
     assert.equal(form.data.task_type, 'epic');
+    assert.ok(form.agent_instructions.completion.includes('Ürünün tamamı için PR açmayın.'));
+    assert.equal(form.data.acceptance_criteria.length, form.data.sub_items.length * 2);
     const items = product.stages.flatMap(s => s.tasks);
     assert.deepEqual(form.data.sub_items, items.map(t => ({task:t.id + ' ' + t.title})));
     for (const task of items) {
@@ -30,16 +32,21 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
       assert.equal(data.task_title, task.title);
       assert.deepEqual(data.implementation_steps, task.steps);
       assert.equal(data.delivery.method, 'pull_request');
+      assert.equal(data.delivery.repository, task.repository);
+      assert.ok(['atonota/corecore','atonota/corecore-web'].includes(task.repository));
+      if (['CC-11','CC-12','CC-16','CC-19'].includes(task.id)) assert.equal(task.repository,'atonota/corecore-web');
       assert.deepEqual(data.prerequisite_ids, task.depends);
       assert.deepEqual(data.acceptance_criteria.map(c => c.result), [task.accept,task.reject]);
       assert.equal(data.examples[1].input,task.counter);
       assert.deepEqual(data.out_of_scope,[task.exclude]);
       assert.ok(data.risks.length && data.persona.length && data.user_stories.length);
       const brief = readFileSync('dist/tasks/' + task.id + '/index.html', 'utf8');
-      for (const text of [task.title, task.accept, task.reject, task.exclude, task.counter, ...task.steps]) {
+      for (const text of [task.file, task.title, task.accept, task.reject, task.exclude, task.counter, ...task.steps]) {
         assert.ok(brief.includes(text), task.id + ' ' + text);
       }
-      for (const id of task.depends) assert.ok(brief.includes('/tasks/' + id + '/'));
+      assert.deepEqual(data.dependencies, []);
+      assert.ok(brief.includes(task.fixture));
+      assert.ok(brief.includes('https://github.com/' + task.repository + '/blob/main/' + task.file));
     }
   }
   for (const path of paths) {
