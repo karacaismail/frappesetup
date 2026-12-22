@@ -7,6 +7,7 @@ const ids = new Set();
 for (const product of products) {
   test(product.id + ' bağımsız küçük işler', () => {
     assert.ok(product.rules.length >= 2);
+    const outcomes = new Set();
     for (const stage of product.stages) {
       for (const task of stage.tasks) {
         assert.match(task.id, product.id === 'idpass' ? /^ID-\d{2}$/ : /^CC-\d{2}$/);
@@ -18,6 +19,13 @@ for (const product of products) {
           assert.ok(task[key]?.trim(), task.id + ' ' + key);
         }
         assert.doesNotMatch(JSON.stringify(task).replace(task.id, ''), /(?:CC|ID)-\d{2}/);
+        assert.ok(!outcomes.has(task.accept), task.id);
+        outcomes.add(task.accept);
+        assert.notEqual(task.accept, task.reject);
+        assert.notEqual(task.test, task.counter);
+        assert.doesNotMatch(task.title, /ajan|görev panosu|teslim koşulu|denetim kapısı|dal aç|rapor yaz/i);
+        assert.ok(['atonota/corecore', 'atonota/corecore-web'].includes(task.repository));
+        assert.equal(task.file.startsWith('src/'), task.repository.endsWith('-web'));
         ids.add(task.id);
       }
     }

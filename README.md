@@ -2,10 +2,24 @@
 
 [Geliştirici görevlerini açın](https://karacaismail.github.io/frappesetup/).
 
-Bu plan iki ürünü kapsar. Her aşamada uygulama adımları ve kabul ölçütleri bulunur.
+Bu plan yalnız iki ürünü kapsar. Her ürünün kendi görevleri vardır. Her görev bir ihtiyacı, uygulama adımlarını ve iki kabul ölçütünü açıklar.
 
 - [corecore](https://karacaismail.github.io/frappesetup/corecore/) ile Frappe üzerinde SaaS uygulamaları geliştirin. Şirketler yazılımı internetten hizmet olarak kullanır.
 - [idpass](https://karacaismail.github.io/frappesetup/idpass/) ile Keycloak üzerinde ortak giriş hizmeti kurun.
+
+## Hangi ürün?
+
+Bir kullanıcı giriş yapabiliyor ama şirketin kayıtlarını göremiyorsa üyeliği ve izinleri corecore denetler.
+Kullanıcı kimliğini doğrulayamıyorsa giriş ve hesap kurtarma idpass kapsamındadır.
+İlk sürümde corecore kendi Frappe hesaplarını kullanır.
+
+| Aşama | corecore | idpass |
+| --- | --- | --- |
+| PoC (Proof of Concept — kavram kanıtı) | [Şirket verilerini ayırma](https://karacaismail.github.io/frappesetup/corecore/#poc) | [Giriş ve çıkış](https://karacaismail.github.io/frappesetup/idpass/#poc) |
+| MVP (Minimum Viable Product — ilk kullanılabilir sürüm) | [Kurulum, üyelik, izinler ve yedekler](https://karacaismail.github.io/frappesetup/corecore/#mvp) | [Kayıt, doğrulama ve hesap kurtarma](https://karacaismail.github.io/frappesetup/idpass/#mvp) |
+| Post-MVP (ilk sürüm sonrası) | [Planlar, ödeme ve ortak giriş](https://karacaismail.github.io/frappesetup/corecore/#post-mvp) | [Ortak oturum ve cihaz yönetimi](https://karacaismail.github.io/frappesetup/idpass/#post-mvp) |
+| Scale (ölçekleme) | [Şirket başına kapasite ve süreklilik](https://karacaismail.github.io/frappesetup/corecore/#scale) | [Yoğunluk ve kesintiler](https://karacaismail.github.io/frappesetup/idpass/#scale) |
+| Enterprise (kurumsal kullanım) | [Destek erişimi ve veri yaşam döngüsü](https://karacaismail.github.io/frappesetup/corecore/#enterprise) | [Kurumsal kimlik ve denetim](https://karacaismail.github.io/frappesetup/idpass/#enterprise) |
 
 ## Tek görevi geliştirme
 
@@ -20,16 +34,6 @@ Her aşamadan iş seçebilirsiniz. Aşamalar ürünün kapsamını gösterir. G�
 Örnek yanıt kullandıysanız gerçek bağlantıyı denenmiş saymayın.
 Ürün dosyası alt işleri listeler. Ajan tek seferde bir alt işi alır.
 Plane taslaklarında proje kimliği boştur. Site Plane hizmetine veri göndermez.
-
-## Aşamaların anlamı
-
-1. PoC aşamasında fikri iki deneme hesabıyla sınayın.
-2. MVP aşamasında ilk kullanılabilir sürümü hazırlayın.
-3. Post-MVP aşamasında iki ürünü bağlayın.
-4. Scale aşamasında artan kullanımı sınayın.
-5. Enterprise aşamasında kurumların erişim kurallarını uygulayın.
-
-corecore ilk sürümde Frappe hesabıyla çalışır. idpass kendi başına da kullanılabilir.
 
 ## Kaynaklar
 

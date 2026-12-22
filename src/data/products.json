@@ -59,7 +59,7 @@
             "depends": [],
             "persona": "Şirket verisinden sorumlu yönetici",
             "problem": "Kayıt adresi şirket dışına iletilebilir.",
-            "story": "Kayıtları yalnız şirketimle paylaşmak istiyorum.",
+            "story": "Şirketimin kayıtlarına yalnız yetkili ekip arkadaşlarımın erişmesini istiyorum.",
             "setup": "İki şirkette ayrı hesaplar ve aynı adlı koleksiyonlar vardır.",
             "steps": [
               "İlk şirkette benzersiz bir öğe oluşturun.",
@@ -83,7 +83,7 @@
         "tasks": [
           {
             "id": "CC-04",
-            "title": "Site kurulumunu tekilleştirin",
+            "title": "Aynı başvuruyla iki şirket sitesi açılmasını önleyin",
             "file": "contracts/idempotency.md",
             "depends": [],
             "persona": "Yeni şirketi açan operatör",
@@ -128,7 +128,7 @@
           },
           {
             "id": "CC-06",
-            "title": "Yerel girişte oturumu siteye bağlayın",
+            "title": "Frappe oturumunu giriş yapılan şirketle sınırlayın",
             "file": "apps/platform_core/platform_core/identity/session_policy.py",
             "depends": [],
             "persona": "Panele giriş yapan üye",
@@ -217,7 +217,7 @@
           },
           {
             "id": "CC-10",
-            "title": "Üyelik bitince erişimi kesin",
+            "title": "Üyeliği biten kişinin yalnız o şirkete erişimini kesin",
             "file": "apps/platform_core/platform_core/identity/enterprise_membership.py",
             "depends": [],
             "persona": "Ekipten ayrılan kişiyi yöneten yönetici",
@@ -349,6 +349,116 @@
             "counter": "Aynı eki okuma izni olmayan üyeyle isteyin.",
             "fixture": "Deneme dosyasını iki kullanıcıdan yalnız birine açın.",
             "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-32",
+            "title": "Bekleyen daveti iptal edin",
+            "file": "apps/press_tr/press_tr/press_identity/request_policy.py",
+            "depends": [],
+            "persona": "Şirket yöneticisi",
+            "problem": "Açılmamış bağlantı sonradan üyelik verebilir.",
+            "story": "Yanlış kişiye gönderdiğim daveti geri almak istiyorum.",
+            "setup": "Aynı şirkette iki bekleyen davet vardır.",
+            "steps": [
+              "Yöneticinin kendi şirketindeki daveti seçmesini sağlayın.",
+              "İptali kaydedip bağlantıyı geçersiz kılın."
+            ],
+            "exclude": "Mevcut üyeleri çıkarmayın.",
+            "risk": "Şirketin tüm davetleri kapanabilir.",
+            "test": "İlk daveti iptal edip bağlantısını açın.",
+            "accept": "Davet iptal edilmiş görünür ve üyelik açılmaz.",
+            "reject": "Diğer davet yanlışlıkla iptal olmaz ve tek üyelik açılır.",
+            "counter": "İkinci daveti doğru adresle kabul edin.",
+            "fixture": "Ayrı adresler için iki geçerli davet bağlantısı üretin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-33",
+            "title": "Şirketin son yöneticisini koruyun",
+            "file": "apps/platform_core/platform_core/identity/user_admin.py",
+            "depends": [],
+            "persona": "Şirket sahibi",
+            "problem": "Son yönetici yetkisini bırakırsa üyeleri kimse yönetemez.",
+            "story": "Yönetimi devrederken şirketin yöneticisiz kalmamasını istiyorum.",
+            "setup": "Şirkette iki etkin yönetici vardır.",
+            "steps": [
+              "Rol değişikliğinde kalan etkin yöneticileri sayın.",
+              "Son yöneticiyi kaldıran işlemi engelleyin."
+            ],
+            "exclude": "Yeni bir yönetici atamayın.",
+            "risk": "Pasif hesaplar etkin sayılabilir.",
+            "test": "İlk yöneticiyi normal üyeye dönüştürün.",
+            "accept": "İkinci yönetici üyeleri yönetmeye devam eder.",
+            "reject": "Son değişiklik reddedilir ve yönetici yetkisi korunur.",
+            "counter": "Kalan yöneticinin de yönetici rolünü kaldırmayı deneyin.",
+            "fixture": "Bir şirkete iki yönetici ve bir normal üye ekleyin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-34",
+            "title": "Aynı kayıttaki eşzamanlı değişiklikleri koruyun",
+            "file": "apps/platform_core/platform_core/api/collection.py",
+            "depends": [],
+            "persona": "Kayıt düzenleyen üye",
+            "problem": "Eski bir form son değişikliği ezebilir.",
+            "story": "Başkasının değişikliğini yanlışlıkla silmek istemiyorum.",
+            "setup": "İki üye aynı kaydı düzenleyebilir.",
+            "steps": [
+              "Kaydın son değişiklik bilgisini formla birlikte alın.",
+              "Kaydederken sunucudaki güncel sürümle karşılaştırın."
+            ],
+            "exclude": "Değişiklikleri otomatik birleştirmeyin.",
+            "risk": "Uyarı verilmeden veri kaybolabilir.",
+            "test": "İlk üyeyle başlığı değiştirip kaydedin.",
+            "accept": "Yeni başlık kaydedilir ve sürüm değişir.",
+            "reject": "İlk değişiklik korunur. İkinci üyeye güncel kaydı açması söylenir.",
+            "counter": "İkinci üyeyle eski formu kaydedin.",
+            "fixture": "İki ayrı oturumda aynı deneme kaydının ilk sürümünü açın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-35",
+            "title": "Özel dosyaları yalnız kaydı okuyabilen üyelere açın",
+            "file": "apps/platform_core/platform_core/access/rules.py",
+            "depends": [],
+            "persona": "Özel dosya paylaşan üye",
+            "problem": "Dosya bağlantısı kayıt izninden bağımsız çalışabilir.",
+            "story": "Kayda eklediğim dosyanın erişim kurallarını korumak istiyorum.",
+            "setup": "Bir kaydın özel eki vardır.",
+            "steps": [
+              "Özel dosyayı ilgili kayda bağlayın.",
+              "Her indirmede kayıt okuma iznini yeniden denetleyin."
+            ],
+            "exclude": "Herkese açık dosyaları değiştirmeyin.",
+            "risk": "Eski indirme bağlantısı erişim sağlayabilir.",
+            "test": "Kaydı okuyabilen üyeyle dosyayı indirin.",
+            "accept": "Üye doğru dosyanın içeriğini alır.",
+            "reject": "Dosya içeriği ve ön izlemesi gösterilmez.",
+            "counter": "Aynı bağlantıyı yetkisiz üyeyle açın.",
+            "fixture": "Tek ekli kayıt ve okuma izni farklı iki hesap hazırlayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-36",
+            "title": "Rol değişikliklerini geçmişe yazın",
+            "file": "apps/platform_core/platform_core/setup/audited_doctypes.py",
+            "depends": [],
+            "persona": "Erişimleri denetleyen yönetici",
+            "problem": "Yetkinin nasıl değiştiği sonradan anlaşılamaz.",
+            "story": "Kimin hangi yetkiyi ne zaman verdiğini görmek istiyorum.",
+            "setup": "Yönetici bir üyeye rol verebilir.",
+            "steps": [
+              "Eski ve yeni rolü işlemle birlikte kaydedin.",
+              "İşlemi yapanı, üyeyi ve zamanı ekleyin."
+            ],
+            "exclude": "Oturum anahtarlarını kaydetmeyin.",
+            "risk": "Gerçekleşmeyen bir yetki değişikliği kayda geçebilir.",
+            "test": "Üyeye düzenleme yetkisi verin.",
+            "accept": "Geçmişte doğru şirket, iki hesap, zaman ve rol değişikliği görünür.",
+            "reject": "İptal edilen işlem başarılı değişiklik olarak kaydedilmez.",
+            "counter": "Yeni bir rol seçin ve kaydetmeden iptal edin.",
+            "fixture": "Deneme şirketine bir yönetici ve salt okuma yetkili bir üye ekleyin.",
+            "repository": "atonota/corecore"
           }
         ]
       },
@@ -405,7 +515,7 @@
           },
           {
             "id": "CC-18",
-            "title": "Son üyelik yerini koruyun",
+            "title": "Son boş üyelik için iki davetin aynı anda kabulünü önleyin",
             "file": "apps/platform_core/platform_core/subscription.py",
             "depends": [],
             "persona": "Üye sınırına yaklaşan yönetici",
@@ -427,7 +537,7 @@
           },
           {
             "id": "CC-19",
-            "title": "Kalan üye sayısını gösterin",
+            "title": "Kaç kişiyi daha davet edebileceğinizi gösterin",
             "file": "src/modules/administration/Users.tsx",
             "depends": [],
             "persona": "Yeni üye davet eden yönetici",
@@ -513,6 +623,116 @@
             "counter": "Üyelik bulunmayan ikinci şirketi açın.",
             "fixture": "Test kimliği için A üyeliğini etkin, B üyeliğini kapalı tanımlayın.",
             "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-37",
+            "title": "Deneme süresi bitince plan haklarını güncelleyin",
+            "file": "apps/platform_core/platform_core/subscription.py",
+            "depends": [],
+            "persona": "Deneme planındaki yönetici",
+            "problem": "Süresi dolan haklar kullanılmaya devam edebilir.",
+            "story": "Ücretli özelliklerin ne zamana kadar açık olduğunu bilmek istiyorum.",
+            "setup": "Deneme planının bir bitiş anı vardır.",
+            "steps": [
+              "Plan hakkını işlem anında denetleyin.",
+              "Süre dolduğunda ücretli özelliği kapatın."
+            ],
+            "exclude": "Otomatik tahsilat başlatmayın.",
+            "risk": "Saat dilimi farkı erişimi erken kesebilir.",
+            "test": "Bitişten hemen önce deneme özelliğini kullanın.",
+            "accept": "İşlem izin verilen süre içinde tamamlanır.",
+            "reject": "Yeni işlem durur. Eski kayıtlar silinmez ve plan seçimi açık kalır.",
+            "counter": "Bitiş anında aynı işlemi yeniden deneyin.",
+            "fixture": "Sabit saatli iki şirket hazırlayın. Birinde deneme sürsün, diğerinde bitsin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-38",
+            "title": "Başarısız ödemeden sonra yeniden denemeye izin verin",
+            "file": "apps/press_tr/press_tr/api/billing.py",
+            "depends": [],
+            "persona": "Aboneliğini yenileyen müşteri",
+            "problem": "Başarısız ödeme, ödenmiş gibi görünebilir.",
+            "story": "Ödeme başarısız olursa aynı dönem için tekrar deneyebilmek istiyorum.",
+            "setup": "Önceki dönem hâlâ geçerlidir.",
+            "steps": [
+              "Başarısız denemeyi mevcut abonelikten ayrı kaydedin.",
+              "Başarılı denemeyi bekleyen dönemle eşleştirin."
+            ],
+            "exclude": "Gerçek karttan tahsilat yapmayın.",
+            "risk": "Hatalı işlem mevcut hakları silebilir.",
+            "test": "Başarısız yanıtın ardından geçerli ödemeyi işleyin.",
+            "accept": "Abonelik bir dönem uzar ve borç kapanır.",
+            "reject": "Yeni dönem açılmaz. Ödenmiş dönem kesilmez.",
+            "counter": "Yalnız başarısız yanıtı ayrı bir hesapta deneyin.",
+            "fixture": "Tek dönem için başarısız ve başarılı iki örnek ödeme yanıtı hazırlayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-39",
+            "title": "Daha küçük plana geçişte üye sınırını denetleyin",
+            "file": "apps/platform_core/platform_core/subscription.py",
+            "depends": [],
+            "persona": "Planını küçülten yönetici",
+            "problem": "Yeni plan mevcut ekibin tamamına yetmeyebilir.",
+            "story": "Hangi üyelerin kalacağına kendim karar vermek istiyorum.",
+            "setup": "Şirkette üç etkin üye vardır.",
+            "steps": [
+              "Hedef planın sınırıyla etkin üye sayısını karşılaştırın.",
+              "Sınır aşılıyorsa gereken azaltmayı gösterin."
+            ],
+            "exclude": "Ücret farkı hesaplamayın.",
+            "risk": "Sistem rastgele bir üyeyi çıkarabilir.",
+            "test": "Üye sayısını ikiye düşürüp yeni planı seçin.",
+            "accept": "İki üye korunur ve plan değişikliği kabul edilir.",
+            "reject": "Bir üyelik azaltılması istenir. Kimse otomatik çıkarılmaz.",
+            "counter": "Üç üye varken aynı planı seçin.",
+            "fixture": "Üç üyeli deneme şirketi için iki kişilik hedef plan tanımlayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-40",
+            "title": "Şirketin kendi faturasını indirmesini sağlayın",
+            "file": "apps/platform_core/platform_core/invoice_export.py",
+            "depends": [],
+            "persona": "Faturayı alan şirket yetkilisi",
+            "problem": "Fatura numarası tek başına şirketi doğrulamaz.",
+            "story": "Ödediğim dönemin faturasını indirmek istiyorum.",
+            "setup": "İki şirketin ayrı faturaları vardır.",
+            "steps": [
+              "Fatura sahibini ve indirme yetkisini doğrulayın.",
+              "Belgeyi yalnız yetkili şirkete gönderin."
+            ],
+            "exclude": "Fatura kesme sürecini değiştirmeyin.",
+            "risk": "Başka bir şirketin mali bilgisi açılabilir.",
+            "test": "Yetkiliyle kendi şirketinin faturasını indirin.",
+            "accept": "Belgedeki şirket, tutar ve dönem kaynak kayıtla eşleşir.",
+            "reject": "Belge ve fatura ayrıntıları verilmez.",
+            "counter": "İkinci şirketin fatura numarasıyla indirmeyi deneyin.",
+            "fixture": "Aynı döneme ait farklı şirket faturaları ve tek yetkili hazırlayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-41",
+            "title": "Yetki geçmişini üyeye göre süzün",
+            "file": "src/modules/administration/PermissionLog.tsx",
+            "depends": [],
+            "persona": "Şirket yöneticisi",
+            "problem": "Kalabalık ekiplerde ilgili değişiklik bulunamıyor.",
+            "story": "Bir üyenin izin geçmişini ayrı görmek istiyorum.",
+            "setup": "Geçmiş ekranına örnek kayıtlar sağlanır.",
+            "steps": [
+              "Üye seçimini kalıcı kullanıcı numarasına bağlayın.",
+              "Seçim değişince önceki sonuçları temizleyin."
+            ],
+            "exclude": "Sunucudaki kayıtları değiştirmeyin.",
+            "risk": "Benzer adlar yanlış geçmişi gösterebilir.",
+            "test": "İlk üyeyi seçip listelenen değişiklikleri okuyun.",
+            "accept": "Yalnız seçilen üyenin eski ve yeni rolleri görünür.",
+            "reject": "Eski üyenin satırları kalmaz. Boş durum açıklanır.",
+            "counter": "Geçmişi boş bir üyeye geçin.",
+            "fixture": "Benzer isimli iki üyenin rol değişikliklerini ayrı numaralarla hazırlayın.",
+            "repository": "atonota/corecore-web"
           }
         ]
       },
@@ -568,7 +788,7 @@
           },
           {
             "id": "CC-25",
-            "title": "Şirketin istek süresini ayrı ölçün",
+            "title": "Her şirketin yanıt süresini ayrı takip edin",
             "file": "apps/platform_core/platform_core/api/observability.py",
             "depends": [],
             "persona": "Hizmeti izleyen operatör",
@@ -608,6 +828,50 @@
             "reject": "Sınır aşılırsa deneme başarısızdır. Sınırı değiştirmeyin.",
             "counter": "Sınırın üstündeki deneme ölçümünü değerlendirin.",
             "fixture": "Yerel ölçüm sınırını 100 milisaniye seçin. 80 ve 120 milisaniyeyi ayrı sınayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-42",
+            "title": "Yoğun istekleri şirket bazında sınırlayın",
+            "file": "apps/platform_core/platform_core/api/observability.py",
+            "depends": [],
+            "persona": "Paylaşılan hizmeti kullanan şirket",
+            "problem": "Tek bir şirket ortak istek kapasitesini tüketebilir.",
+            "story": "Başka bir şirketin yoğunluğunda çalışmaya devam etmek istiyorum.",
+            "setup": "İki şirket aynı hizmeti kullanır.",
+            "steps": [
+              "İstekleri doğrulanmış şirket bilgisiyle sayın.",
+              "Sınır aşılınca yeniden deneme süresini bildirin."
+            ],
+            "exclude": "Toplu işlem kuyruğunu değiştirmeyin.",
+            "risk": "Ortak sayaç tüm şirketleri durdurabilir.",
+            "test": "İlk şirketten aynı aralıkta dört istek gönderin.",
+            "accept": "İlk üç istek işlenir. Dördüncü isteğe bekleme süresi döner.",
+            "reject": "İkinci şirketin isteği ilk şirket yüzünden reddedilmez.",
+            "counter": "Aynı anda ikinci şirketin ilk isteğini gönderin.",
+            "fixture": "Her şirkete ayrı sayaç ve üç istekli bir deneme sınırı tanımlayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-43",
+            "title": "Başarısız yedeklemede son sağlam kopyayı koruyun",
+            "file": "deploy/backup_export.py",
+            "depends": [],
+            "persona": "Veri sürekliliğinden sorumlu yönetici",
+            "problem": "Eksik arşiv sağlam yedeğin yerine geçebilir.",
+            "story": "Yeni yedek yarım kaldığında önceki kopyayı kullanmak istiyorum.",
+            "setup": "Bir tamamlanmış yedek vardır.",
+            "steps": [
+              "Yeni arşivi ayrı bir konuma yazın.",
+              "Bütünlük doğrulanınca son başarılı yedek olarak işaretleyin."
+            ],
+            "exclude": "Yedeklerin saklama süresini değiştirmeyin.",
+            "risk": "Yarım dosya başarılı yedek sayılabilir.",
+            "test": "Tam arşiv oluşturup son yedeği açın.",
+            "accept": "Yeni arşiv okunur ve doğru kayıt sayısını içerir.",
+            "reject": "Son sağlam kopya değişmez. Eksik arşiv kullanıma sunulmaz.",
+            "counter": "Bir sonraki arşivin yazımını yarıda durdurun.",
+            "fixture": "Yerel deneme deposuna bir sağlam arşiv ve kesilebilir bir yazıcı ekleyin.",
             "repository": "atonota/corecore"
           }
         ]
@@ -727,6 +991,51 @@
             "reject": "Kapalı kurumun eski bağlantısı kayıt içeriği göstermez.",
             "counter": "Kapalı kurumun eski bağlantısını yeniden açın.",
             "fixture": "Aynı örnek paylaşım isteğini açık ve kapalı kurumla deneyin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-44",
+            "title": "Süresi dolan destek iznini kendiliğinden sonlandırın",
+            "file": "apps/platform_core/platform_core/identity/support_access.py",
+            "depends": [],
+            "persona": "Kurum yöneticisi",
+            "problem": "Açık destek oturumu izin süresini aşabilir.",
+            "story": "Destek iznini kapatmayı unutsam da erişimin bitmesini istiyorum.",
+            "setup": "Desteğe süreli ve tek kayıtlık izin verilmiştir.",
+            "steps": [
+              "Her istekte izin bitiş anını kontrol edin.",
+              "Süresi dolan erişimi kapatıp nedenini kaydedin."
+            ],
+            "exclude": "Kurumun kendi üyeliklerini kapatmayın.",
+            "risk": "Süre yalnız ilk girişte denetlenebilir.",
+            "test": "İznin dokuzuncu dakikasında onaylı kaydı açın.",
+            "accept": "Görevli yalnız onaylı kaydı okuyabilir.",
+            "reject": "Açık oturum erişemez. Geçmişte süre sonu görünür.",
+            "counter": "Saati tam bitiş anına ilerletip aynı kaydı açın.",
+            "fixture": "Kontrollü deneme saatiyle on dakikalık bir destek izni hazırlayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-45",
+            "title": "Saklama süresi dolan onaylı kayıtları temizleyin",
+            "file": "apps/press_tr/press_tr/press_identity/deletion.py",
+            "depends": [],
+            "persona": "Veri sorumlusu",
+            "problem": "Erken silme saklanması gereken verileri yok edebilir.",
+            "story": "Yalnız silinmesi onaylanan kurum kayıtlarını temizlemek istiyorum.",
+            "setup": "Kapanmış kurumların farklı saklama kararları vardır.",
+            "steps": [
+              "Kurumun silme onayını ve saklama süresini doğrulayın.",
+              "Korunan veriyi dışarıda bırakın.",
+              "İşlenen kayıt sayısını denetim geçmişine ekleyin."
+            ],
+            "exclude": "Saklama sürelerini kendiniz belirlemeyin.",
+            "risk": "Koruma kararı gözden kaçabilir.",
+            "test": "Onaylı deneme alanında süresi dolan kaydı temizleyin.",
+            "accept": "Yalnız izin verilen kayıt kaldırılır ve sayı bir olur.",
+            "reject": "İki kayıt da korunur. Diğer şirketlere dokunulmaz.",
+            "counter": "Bekleyen ve koruma altındaki kayıtları aynı denemeye katın.",
+            "fixture": "Yalnız örnek kayıtlarla süresi dolmuş, bekleyen ve korunan üç alan oluşturun.",
             "repository": "atonota/corecore"
           }
         ]
@@ -1004,6 +1313,117 @@
             "counter": "Kısıtlama sırasında iki deneme hesabıyla giriş deneyin.",
             "fixture": "Denemede eşiği üç yapın. Süreyi deneme saatiyle ilerletin.",
             "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-27",
+            "title": "Doğrulama e-postasını yeniden gönderin",
+            "file": "identity/keycloak/realm/platform-realm.json",
+            "depends": [],
+            "persona": "Kayıt olan kullanıcı",
+            "problem": "Ulaşmayan ileti kaydı yarım bırakır.",
+            "story": "İlk ileti gelmezse yeni bir doğrulama bağlantısı almak istiyorum.",
+            "setup": "Hesap henüz doğrulanmamıştır.",
+            "steps": [
+              "Doğrulanmamış hesaba yeniden gönderme seçeneği sunun.",
+              "Tekrarlanan istekler arasına bekleme süresi koyun."
+            ],
+            "exclude": "Hesabın adresini değiştirmeyin.",
+            "risk": "Arka arkaya çok sayıda ileti gönderilebilir.",
+            "test": "Bekleme süresinden sonra yeni bağlantı isteyin.",
+            "accept": "Kayıtlı adrese bir ileti gelir. Yeni bağlantı hesabı doğrular.",
+            "reject": "İkinci ileti oluşmaz. Kalan süre gösterilir.",
+            "counter": "Bekleme süresi içinde tekrar gönderin.",
+            "fixture": "Yerel posta kutusunda ilk iletisi kaybolmuş bir hesap hazırlayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-28",
+            "title": "E-posta değişikliğinde yeni adresi doğrulayın",
+            "file": "identity/keycloak/tests/test_account_recovery.py",
+            "depends": [],
+            "persona": "Adresini değiştiren kullanıcı",
+            "problem": "Yanlış yazılan adres hesabın kaybına yol açabilir.",
+            "story": "Yeni e-postamı doğrulayana kadar eski adresimle giriş yapmak istiyorum.",
+            "setup": "Hesabın doğrulanmış bir adresi vardır.",
+            "steps": [
+              "Değişiklik için kullanıcının kimliğini yeniden doğrulayın.",
+              "Yeni adresi doğrulanana kadar beklemede tutun.",
+              "Değişikliği önceki adrese bildirin."
+            ],
+            "exclude": "Uygulama üyeliklerini taşımayın.",
+            "risk": "Eski adres doğrulama öncesinde devre dışı kalabilir.",
+            "test": "Yeni kutudaki geçerli bağlantıyı açın.",
+            "accept": "Hesap numarası değişmeden yeni adres geçerli olur. Eski kutuya bildirim gider.",
+            "reject": "Son doğrulanmış adres değişmez.",
+            "counter": "Süresi dolmuş bağlantıyla ikinci bir adresi onaylamayı deneyin.",
+            "fixture": "İki yerel posta kutusu ve doğrulanmış bir deneme hesabı oluşturun.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-29",
+            "title": "Hareketsiz kalan oturumu kapatın",
+            "file": "identity/keycloak/tests/test_session_lifetimes.py",
+            "depends": [],
+            "persona": "Ortak bilgisayar kullanan kişi",
+            "problem": "Açık kalan ekranı sonraki kullanıcı kullanabilir.",
+            "story": "Uzun süre işlem yapmadığımda hesabımın kapanmasını istiyorum.",
+            "setup": "Deneme hesabında hareketsizlik sınırı tanımlıdır.",
+            "steps": [
+              "Keycloak oturumunun hareketsizlik sınırını uygulayın.",
+              "Süre dolunca korunan işlem için yeniden giriş isteyin."
+            ],
+            "exclude": "Maksimum toplam oturum süresini değiştirmeyin.",
+            "risk": "Arka plan yenilemeleri boş oturumu açık tutabilir.",
+            "test": "İlk oturumda dördüncü dakikada işlem yapın.",
+            "accept": "Etkin oturum altıncı dakikada çalışmaya devam eder.",
+            "reject": "Yeni doğrulama olmadan oturum yenilenemez.",
+            "counter": "Diğer oturumu süreyi aşana kadar boş bırakın.",
+            "fixture": "Beş dakika sınırıyla iki oturum ve kontrollü deneme saati oluşturun.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-30",
+            "title": "Doğrulama uygulamasını ilk kez bağlayın",
+            "file": "identity/keycloak/tests/test_second_factor.py",
+            "depends": [],
+            "persona": "Hesabını korumak isteyen üye",
+            "problem": "Kurulum tamamlanmadan yöntem etkinleşirse giriş yapılamaz.",
+            "story": "Telefonumdaki doğrulama uygulamasını hesabıma eklemek istiyorum.",
+            "setup": "Üyenin ikinci doğrulama yöntemi yoktur.",
+            "steps": [
+              "Keycloak hesap ekranında kurulum seçeneğini gösterin.",
+              "İlk geçerli koddan sonra yöntemi etkinleştirin."
+            ],
+            "exclude": "Kurtarma kodlarını yeniden üretmeyin.",
+            "risk": "Doğrulanmamış telefon tek giriş yolu olabilir.",
+            "test": "Uygulamayı bağlayıp üretilen geçerli kodu girin.",
+            "accept": "Yöntem hesapta görünür ve sonraki girişte kullanılabilir.",
+            "reject": "Yarım kurulum hesaba yeni yöntem eklemez.",
+            "counter": "Başka bir denemede kurulum doğrulanmadan ekranı kapatın.",
+            "fixture": "Yeni bir üye ve sadece denemede kullanılan doğrulama uygulaması hazırlayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-31",
+            "title": "Hatalı girişte hesap bilgisini gizleyin",
+            "file": "identity/keycloak/tests/test_live_keycloak.py",
+            "depends": [],
+            "persona": "Giriş yapan kullanıcı",
+            "problem": "Farklı hata mesajları kayıtlı adresleri açığa çıkarabilir.",
+            "story": "Giriş başarısız olduğunda ne yapabileceğimi anlamak istiyorum.",
+            "setup": "Giriş ekranında parola ile giriş açıktır.",
+            "steps": [
+              "Başarısız girişlerde aynı açıklamayı gösterin.",
+              "Parolayı temizleyin ve kurtarma seçeneğini görünür tutun."
+            ],
+            "exclude": "Parola yenileme iletisi göndermeyin.",
+            "risk": "Ayrıntılı hata metni hesap varlığını gösterebilir.",
+            "test": "Kayıtlı adrese yanlış parola girin.",
+            "accept": "Oturum açılmaz. Tekrar deneme ve parola yenileme seçenekleri görünür.",
+            "reject": "Yanıt hesabın mevcut olup olmadığını açıklamaz.",
+            "counter": "Aynı hatayı kayıtsız adresle karşılaştırın.",
+            "fixture": "Bir kayıtlı ve bir kayıtsız deneme adresiyle aynı yanlış parolayı kullanın.",
+            "repository": "atonota/corecore"
           }
         ]
       },
@@ -1123,6 +1543,72 @@
             "counter": "Tek yöntemli hesabın bağlantısını kaldırmayı deneyin.",
             "fixture": "Hesaplardan birine iki, diğerine tek giriş yöntemi verin.",
             "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-32",
+            "title": "Bağlı cihazları ve açık oturumları gösterin",
+            "file": "identity/keycloak/tests/test_logout_scope.py",
+            "depends": [],
+            "persona": "Birden çok cihaz kullanan kişi",
+            "problem": "Unutulan bir oturum fark edilmeyebilir.",
+            "story": "Hangi cihazlarda oturumumun açık olduğunu görmek istiyorum.",
+            "setup": "Hesap yönetimi ekranına erişim vardır.",
+            "steps": [
+              "Keycloak hesap ekranında etkin oturumları listeleyin.",
+              "Mevcut oturumu işaretleyin ve son etkinliği gösterin."
+            ],
+            "exclude": "Ham oturum anahtarı göstermeyin.",
+            "risk": "Hesap değiştiğinde eski liste ekranda kalabilir.",
+            "test": "İlk hesaptan oturum listesini açın.",
+            "accept": "İki etkin oturum görünür. Mevcut cihaz ayırt edilir.",
+            "reject": "İlk hesabın cihazları ve oturum bilgileri görünmez.",
+            "counter": "İkinci hesaba geçip listeyi yeniden açın.",
+            "fixture": "Aynı hesaba iki farklı tarayıcıdan, diğer hesaba üçüncü tarayıcıdan girin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-33",
+            "title": "Kaybolan cihazın oturumunu uzaktan kapatın",
+            "file": "identity/keycloak/tests/test_logout_scope.py",
+            "depends": [],
+            "persona": "Telefonunu kaybeden kişi",
+            "problem": "Kullanıcı kayıp cihazda çıkış yapamaz.",
+            "story": "Bilgisayarımdan yalnız kayıp telefonumdaki erişimi kesmek istiyorum.",
+            "setup": "Aynı hesabın iki etkin oturumu vardır.",
+            "steps": [
+              "Seçilen oturumun hesap sahibini doğrulayın.",
+              "Yalnız seçilen cihazdaki oturumu sonlandırın."
+            ],
+            "exclude": "Parola değişikliğini zorunlu tutmayın.",
+            "risk": "Tüm oturumlar yanlışlıkla kapanabilir.",
+            "test": "Bilgisayardan telefonun oturumunu kapatın.",
+            "accept": "Telefon tekrar giriş ister. Bilgisayarın oturumu sürer.",
+            "reject": "Diğer hesaptaki oturum olduğu gibi kalır.",
+            "counter": "Farklı hesaba ait bir oturumu seçmeyi deneyin.",
+            "fixture": "Bilgisayar ve telefon için ayrı deneme oturumları oluşturun.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-34",
+            "title": "Geçiş anahtarıyla giriş yapın",
+            "file": "identity/keycloak/tests/test_admin_strong_key.py",
+            "depends": [],
+            "persona": "Parolasız giriş isteyen kullanıcı",
+            "problem": "Her girişte parola yazmak kullanıcıyı yavaşlatır.",
+            "story": "Cihazımda kayıtlı geçiş anahtarıyla oturum açmak istiyorum.",
+            "setup": "Keycloak deneme alanında geçiş anahtarı desteği açıktır.",
+            "steps": [
+              "Keycloak üzerinden geçiş anahtarını hesaba kaydedin.",
+              "Giriş ekranında cihaz doğrulamasını başlatın."
+            ],
+            "exclude": "Özel anahtarı uygulama sunucusuna taşımayın.",
+            "risk": "İptal edilen giriş başarılı sayılabilir.",
+            "test": "Kayıtlı cihazda kullanıcı doğrulamasını onaylayın.",
+            "accept": "Doğru hesap için tek oturum açılır.",
+            "reject": "Oturum açılmaz. Başka bir kayıtlı yöntem seçilebilir.",
+            "counter": "Cihaz doğrulamasını tamamlamadan iptal edin.",
+            "fixture": "Deneme hesabına yalnız bu test için sanal bir doğrulayıcı bağlayın.",
+            "repository": "atonota/corecore"
           }
         ]
       },
@@ -1133,7 +1619,7 @@
         "tasks": [
           {
             "id": "ID-17",
-            "title": "İkinci deneme sunucusunu kümeye bağlayın",
+            "title": "İki Keycloak sunucusunu birlikte çalıştırın",
             "file": "deploy/compose/stack.yaml",
             "depends": [],
             "persona": "Giriş trafiğini yöneten operatör",
@@ -1155,7 +1641,7 @@
           },
           {
             "id": "ID-18",
-            "title": "Hazır olmayan sunucuya trafik göndermeyin",
+            "title": "Giriş isteklerini yalnız hazır sunuculara yönlendirin",
             "file": "deploy/compose/Caddyfile",
             "depends": [],
             "persona": "Giriş hizmetini izleyen operatör",
@@ -1218,6 +1704,50 @@
             "reject": "İkinci uygulamadaki başarılı giriş hata sayılmaz.",
             "counter": "İkinci uygulamada geçerli bir hesapla giriş yapın.",
             "fixture": "Ölçüm kaynağına A için bir hata, B için bir başarı ekleyin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-35",
+            "title": "Yoğun giriş sırasında yanıt süresini ölçün",
+            "file": "identity/keycloak/tests/test_live_keycloak.py",
+            "depends": [],
+            "persona": "Giriş hizmetini yöneten ekip",
+            "problem": "Sadece hata sayısı yavaş girişleri göstermez.",
+            "story": "Yoğun saatte girişin yavaşlayıp yavaşlamadığını görmek istiyorum.",
+            "setup": "Yalıtılmış bir deneme ortamı vardır.",
+            "steps": [
+              "Giriş başlangıcıyla uygulamaya dönüş arasındaki süreyi ölçün.",
+              "Başarılı, başarısız ve zaman aşımına uğrayan girişleri ayırın."
+            ],
+            "exclude": "Canlı hizmete yük göndermeyin.",
+            "risk": "Tamamlanmayan istekler ölçümü olduğundan iyi gösterebilir.",
+            "test": "Yüz denemenin doksan beşini belirlenen sürede tamamlayın.",
+            "accept": "Rapor yüz girişin doksan beşinin hedefi karşıladığını gösterir.",
+            "reject": "Zaman aşımı sonuçları kaybolmaz veya başarılı sayılmaz.",
+            "counter": "Beş yavaş yanıtı zaman aşımına dönüştürün.",
+            "fixture": "Yerel denemede yüz girişin doksan beşini hızlı, beşini yavaş yanıtlayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-36",
+            "title": "Sunucu değişince kapalı oturumu kapalı tutun",
+            "file": "identity/keycloak/tests/test_session_lifetimes.py",
+            "depends": [],
+            "persona": "Paylaşılan cihazdan çıkış yapan kişi",
+            "problem": "Geciken eşitleme kapalı oturumu geçerli gösterebilir.",
+            "story": "Sunucu değiştiğinde eski oturumumun yeniden açılmamasını istiyorum.",
+            "setup": "İki giriş sunucusu aynı deneme alanına bağlıdır.",
+            "steps": [
+              "İlk sunucuda oturumu kapatın.",
+              "İkinci sunucuda aynı oturumun yenilenmesini denetleyin."
+            ],
+            "exclude": "Yeni sunucu eklemeyin.",
+            "risk": "Eski oturum bilgisi yanlış erişim sağlayabilir.",
+            "test": "Çıkıştan sonra isteği ikinci sunucuya yönlendirin.",
+            "accept": "Kapatılan oturum yenilenmez ve yeni giriş istenir.",
+            "reject": "İlgisiz oturum yanlışlıkla kapatılmaz.",
+            "counter": "Diğer etkin oturumla aynı sunucuda yenileme yapın.",
+            "fixture": "İki sunucu üzerinde bir etkin ve bir kapatılacak oturum hazırlayın.",
             "repository": "atonota/corecore"
           }
         ]
@@ -1318,7 +1848,7 @@
           },
           {
             "id": "ID-25",
-            "title": "Yanıtsız çıkış bildirimini beklemede tutun",
+            "title": "Çıkışa yanıt vermeyen uygulamaları gösterin",
             "file": "identity/identity_sync/identity_sync/store.py",
             "depends": [],
             "persona": "Kapatma sonucunu izleyen kurum sorumlusu",
@@ -1359,6 +1889,50 @@
             "reject": "Başarılı hedef tekrar bildirim almaz.",
             "counter": "Başarılı hedefin aldığı bildirim sayısını tekrar ölçün.",
             "fixture": "Kayıt deposunda bir onaylı, bir bekleyen hedef hazırlayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-37",
+            "title": "İkinci doğrulamayı kurumun kuralına bağlayın",
+            "file": "identity/keycloak/tests/test_second_factor.py",
+            "depends": [],
+            "persona": "Kurumun kimlik yöneticisi",
+            "problem": "Varsayılan ayar kurumun giriş şartlarını karşılamayabilir.",
+            "story": "Kurumumun tüm çalışanlarından ek doğrulama isteyebilmek istiyorum.",
+            "setup": "İki kurumun doğrulama kuralları farklıdır.",
+            "steps": [
+              "Kuralı doğrulanmış kurumla eşleştirin.",
+              "Gerekli doğrulama tamamlanmadan uygulama oturumu açmayın."
+            ],
+            "exclude": "Yönetici güvenlik şartlarını azaltmayın.",
+            "risk": "Bir kurumun kuralı tüm müşterilere uygulanabilir.",
+            "test": "Ek doğrulama isteyen kurumun üyesiyle giriş yapın.",
+            "accept": "Parola tek başına yetmez. Ek doğrulamadan sonra giriş tamamlanır.",
+            "reject": "İlk kurumun şartı ikinci kuruma taşınmaz. Mevcut korumalar sürer.",
+            "counter": "İkinci kurumun üyesiyle giriş yapın.",
+            "fixture": "Aynı uygulamada iki kuruma ait normal üyeler ve ayrı politikalar tanımlayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-38",
+            "title": "Kurumun giriş geçmişini gizli bilgilerden arındırın",
+            "file": "identity/keycloak/tests/test_event_listener.py",
+            "depends": [],
+            "persona": "Kurum denetçisi",
+            "problem": "Giriş kayıtları başka kurumun veya kişinin gizli bilgilerini taşıyabilir.",
+            "story": "Başarılı ve başarısız girişleri kurumum için incelemek istiyorum.",
+            "setup": "İki kurumun örnek giriş olayları vardır.",
+            "steps": [
+              "Kurum, zaman, uygulama ve sonucu kaydedin.",
+              "Yalnız kurum denetçisine ilgili olayları gösterin."
+            ],
+            "exclude": "Gerçek kişilerin günlüklerini kullanmayın.",
+            "risk": "Ham olay içeriği gizli bilgi taşıyabilir.",
+            "test": "İlk kurumun giriş geçmişini açın.",
+            "accept": "İlgili başarılı ve başarısız olayların zamanı ve uygulaması görünür.",
+            "reject": "Diğer kurum, parola, doğrulama kodu ve oturum anahtarı görünmez.",
+            "counter": "Çıktıyı diğer kurum ve yapay gizli değerler açısından inceleyin.",
+            "fixture": "İki kuruma ait başarılı ve başarısız olaylara ayırt edilebilir yapay değerler ekleyin.",
             "repository": "atonota/corecore"
           }
         ]
