@@ -123,8 +123,9 @@ EMPLOYEE_PERSONAL_CHILD_FIELDS = {
 EMPLOYEE_PERSONAL_CHILD_TYPES = tuple(EMPLOYEE_PERSONAL_CHILD_FIELDS)
 
 # Types that get HRMS TR custom permission rows next to their standard ones.
-# "Leave Type" gets "select" so a leave role can search the link field of a leave application.
-PRESERVED_PERMISSION_DOCTYPES = ("Employee", "Leave Type")
+# "Leave Type" and "Letter Head" get "select" so a leave role can search these link fields of a
+# leave application (AJA-449, AJA-466).
+PRESERVED_PERMISSION_DOCTYPES = ("Employee", "Leave Type", "Letter Head")
 
 
 def preserve_employee_permissions():

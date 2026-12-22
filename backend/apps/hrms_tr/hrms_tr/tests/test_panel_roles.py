@@ -43,6 +43,8 @@ REST = "/api/v2/document/"
 FAKE_LOGIN_TEXT = "Sahte-Parola-947-izin!"
 COMPANY = "HRT Panel Role Company"
 LEAVE_TYPE = "HRT Panel Role Leave"
+# A link target of the leave form that the roles search but never open (AJA-466).
+LETTER_HEAD = "HRT Panel Role Letter Head"
 HOLIDAY_LIST = "HRT Panel Role Holidays"
 # The name of a leave that lives on another tenant's site.
 FOREIGN_LEAVE = "baska-kiraci-izin-947"
@@ -167,6 +169,10 @@ class PanelRoleLeaveCase(IntegrationTestCase):
 		if not frappe.db.exists("Leave Type", LEAVE_TYPE):
 			# Leave without pay: HRMS does not ask for an allocation.
 			frappe.get_doc(doctype="Leave Type", leave_type_name=LEAVE_TYPE, is_lwp=1).insert()
+		if not frappe.db.exists("Letter Head", LETTER_HEAD):
+			frappe.get_doc(
+				doctype="Letter Head", letter_head_name=LETTER_HEAD, source="HTML", content="<p>Synthetic</p>"
+			).insert()
 
 	@classmethod
 	def insert_leave(cls, index: int) -> str:
@@ -318,6 +324,21 @@ class PanelRoleLeaveCase(IntegrationTestCase):
 		self.assertEqual(response.status_code, 200, response.data[:300])
 		values = {row["value"] for row in response.json["message"]}
 		self.assertIn(self.employee, values)
+
+	def test_holder_selects_the_letter_head_of_a_leave(self):
+		body = {"doctype": "Letter Head", "txt": LETTER_HEAD, "reference_doctype": DOCTYPE}
+		response = self.send(self.login(), "POST", SEARCH_LINK, body=body)
+
+		self.assertEqual(response.status_code, 200, response.data[:300])
+		values = {row["value"] for row in response.json["message"]}
+		self.assertIn(LETTER_HEAD, values)
+
+	def test_holder_cannot_open_a_letter_head(self):
+		# "select" lists the name in a link search. The record itself stays closed.
+		response = self.send(self.login(), "GET", REST + f"Letter Head/{LETTER_HEAD}")
+
+		self.assertEqual(response.status_code, 403, response.data[:300])
+		self.assertNotIn(b"Synthetic", response.data)
 
 	def test_personal_employee_fields_are_above_level_0_on_the_site(self):
 		meta = frappe.get_meta("Employee")

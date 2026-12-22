@@ -106,6 +106,13 @@ class RoleFixtureTest(unittest.TestCase):
 class LinkSearchPermissionTest(unittest.TestCase):
 	"""A role that fills in a leave application can search its "Leave Type" link field."""
 
+	# Link targets of the leave application form that the leave roles search (AJA-466).
+	# "Letter Head" is open in the panel record form. HRMS gives its own portal role only "select" too.
+	# Left out on purpose: "Employee" and "User" lists would show every person of the site, so the
+	# panel takes the employee and the approver from `hrms_tr.api`. A "Salary Slip" list would show
+	# pay records. "Company" and "Department" are read only: HRMS fetches them from the employee.
+	SEARCHED_DOCTYPES = ("Leave Type", "Letter Head")
+
 	ROLES = frozenset(
 		{
 			"HRT Employee",
@@ -126,6 +133,22 @@ class LinkSearchPermissionTest(unittest.TestCase):
 				# "select" lists names in a link search. It does not open the record.
 				self.assertEqual({key for key, value in row.items() if value == 1}, {"select"})
 
+	def test_every_leave_role_can_select_letter_heads_only(self):
+		# System Manager reads letter heads through the standard rows of Frappe.
+		rows = [row for row in fixture("05_custom_docperm.json") if row["parent"] == "Letter Head"]
+		self.assertEqual({row["role"] for row in rows}, self.ROLES - {"System Manager"})
+		for row in rows:
+			with self.subTest(role=row["role"]):
+				self.assertEqual(row["permlevel"], 0)
+				self.assertEqual({key for key, value in row.items() if value == 1}, {"select"})
+
+	def test_no_select_row_on_person_or_pay_records(self):
+		closed = {"Employee", "User", "Salary Slip"}
+		for row in fixture("05_custom_docperm.json"):
+			if row["parent"] in closed:
+				with self.subTest(doctype=row["parent"], role=row["role"]):
+					self.assertFalse(row.get("select"))
+
 	def test_install_and_migrate_keep_standard_leave_type_permissions(self):
 		# Frappe ignores the standard rows once a custom row exists, so the copy must come first.
 		for step in (setup.check_install, setup.before_migrate):
@@ -144,8 +167,8 @@ class LinkSearchPermissionTest(unittest.TestCase):
 					step()
 				fake.throw.assert_not_called()
 				copied = [call.args[0] for call in copy.call_args_list]
-				self.assertIn("Leave Type", copied)
-				self.assertIn("Employee", copied)
+				for doctype in (*self.SEARCHED_DOCTYPES, "Employee"):
+					self.assertIn(doctype, copied)
 
 
 class AccessGateTest(unittest.TestCase):
