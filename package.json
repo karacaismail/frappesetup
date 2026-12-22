@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "npm run test:brand && npm run test:ayrim && npm run test:comments",
+    "prebuild": "npm run test:brand && npm run test:ayrim && npm run test:comments && npm run test:plan",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
@@ -20,23 +20,13 @@
     "test:rules": "node --test tests/agent-rules.test.mjs",
     "lint:comments": "node scripts/check-comment-language.mjs",
     "test:comments": "node --test tests/comment-language.test.mjs && python3 -I -m unittest discover -s tests -p test_turkish_comments.py",
-    "hooks:comments": "node scripts/install-comment-hook.mjs"
+    "hooks:comments": "node scripts/install-comment-hook.mjs",
+    "test:plan": "node --test tests/plan.test.mjs"
   },
   "dependencies": {
-    "@astrojs/react": "^7.0.1",
     "@astrojs/sitemap": "^3.7.4",
     "@fontsource-variable/outfit": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
-    "@mantine/code-highlight": "^9.7.1",
-    "@mantine/core": "^9.7.1",
-    "@mantine/hooks": "^9.7.1",
-    "@tabler/icons-react": "^3.49.0",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "astro": "^7.4.7",
-    "mermaid": "^12.2.0",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "astro": "^7.4.7"
   },
   "allowScripts": {
     "esbuild": true
@@ -44,11 +34,9 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.64.0",
-    "postcss-preset-mantine": "^1.18.0",
-    "postcss-simple-vars": "^7.0.1",
     "typescript": "6.0.3"
   },
-  "description": "Frappe Headless SaaS — mimari karar çerçevesi ve yol haritası (Astro + Mantine, GitHub Pages)",
+  "description": "Frappe ile SaaS geliştirme planı. corecore ve idpass için geliştirici görevleri.",
   "license": "MIT",
   "repository": {
     "type": "git",

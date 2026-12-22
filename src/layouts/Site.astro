@@ -1,86 +1,39 @@
 ---
-import '@mantine/core/styles.css';
 import '@fontsource-variable/outfit/index.css';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/600.css';
 import '../styles/global.css';
-import { ColorSchemeScript } from '@mantine/core';
-import { getCollection } from 'astro:content';
-import Shell, { type Heading } from '../components/Shell.tsx';
-import { SECTIONS } from '../data/sections';
-import requirements from '../data/requirements.json';
-import { AS_OF, REPO_URL, SITE_TITLE, fillBrand } from '../data/site';
+import { base, products } from '../data/plan';
 
-interface Props {
-  title: string;
-  description?: string;
-  current: string;
-  headings?: Heading[];
-}
-
-const {
-  title,
-  description = `Frappe Headless SaaS — Press, ERPNext v16, Keycloak, headless React panel, AI katmanı ve operasyon düzlemi için mimari karar çerçevesi, ${requirements.length} numaralı gereksinim ve yol haritası.`,
-  current,
-  headings = [],
-} = Astro.props;
-
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
-const nav = [
-  { href: `${BASE}/`, label: 'Genel bakış', order: 0, group: '', icon: 'home' },
-  ...docs.map((d) => ({
-    href: `${BASE}/${d.id}/`,
-    label: fillBrand(d.data.nav),
-    order: d.data.order,
-    group: SECTIONS[d.id]?.group ?? '',
-    icon: SECTIONS[d.id]?.icon ?? 'file',
-  })),
-];
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+interface Props { product?: string; description: string }
+const { product, description } = Astro.props;
+const title = product ? product + ' görevleri' : 'Geliştirici görevleri';
 ---
-
 <!doctype html>
-<html lang="tr" dir="ltr">
+<html lang="tr">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · {SITE_TITLE}</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
-    <meta name="robots" content="noindex, nofollow" />
-    <link rel="canonical" href={canonical} />
-    <meta property="og:title" content={`${title} · ${SITE_TITLE}`} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content="tr_TR" />
-    <meta name="theme-color" content="#077c6a" />
-    <link rel="icon" href={`${BASE}/favicon.svg`} type="image/svg+xml" />
-    <link rel="sitemap" href={`${BASE}/sitemap-index.xml`} />
-    <ColorSchemeScript defaultColorScheme="auto" />
-    <noscript>
-      <style is:inline>
-        #site-nav .nav-wrapper { display: none; }
-        #site-nav .nav-wrapper-panel[hidden] { display: block; }
-      </style>
-    </noscript>
-    <slot name="head" />
+    <link rel="icon" href={base + 'favicon.svg'} />
+    <title>{title} | frappesetup</title>
+    <script is:inline>
+      const root = document.documentElement;
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Tab') root.dataset.keyboard = 'true';
+      });
+      function pointerMode() { delete root.dataset.keyboard; }
+      document.addEventListener('pointerdown', pointerMode);
+      document.addEventListener('touchstart', pointerMode, {passive: true});
+    </script>
   </head>
   <body>
-    <Shell
-      client:load
-      nav={nav}
-      current={current}
-      homeHref={`${BASE}/`}
-      repoUrl={REPO_URL}
-      headings={headings}
-      asOf={AS_OF}
-    >
-      <noscript>
-        <a class="footer-link mantine-hidden-from-md" href={`${BASE}/#sections-h`}>Doküman bölümlerini aç</a>
-      </noscript>
-      <slot />
-    </Shell>
+    <header>
+      <nav aria-label="Ürünler" class="wrap top">
+        <a tabindex="0" href={base} class="wordmark" aria-label="frappesetup"><span aria-hidden="true">F</span>frappesetup</a>
+        <div class="switch">
+          {products.map(({id}) => <a tabindex="0" href={base + id + '/'} aria-current={product === id ? 'page' : undefined}>{id}</a>)}
+        </div>
+      </nav>
+    </header>
+    <main class="wrap"><slot /></main>
   </body>
 </html>

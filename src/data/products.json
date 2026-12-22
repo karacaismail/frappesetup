@@ -1,0 +1,328 @@
+[
+  {
+    "id": "corecore",
+    "summary": "Frappe ile SaaS uygulamaları için ortak bir temel kurun. Şirketler yazılımı internetten hizmet olarak kullansın.",
+    "stages": [
+      {
+        "id": "poc",
+        "title": "İki şirketin verisini ayırın",
+        "goal": "Aynı uygulamayı iki şirkette çalıştırın. Her şirket yalnız kendi kayıtlarını görsün.",
+        "tasks": [
+          {
+            "title": "Örnek uygulamayı kurun",
+            "steps": [
+              "Frappe 16 üzerinde iki ayrı site açın.",
+              "Her site için ayrı bir veritabanı kullanın.",
+              "“Koleksiyon” ve “Öğe” adlı iki kayıt türü oluşturun.",
+              "Her öğeyi bir koleksiyona bağlayın.",
+              "Uygulamayı iki siteye de kurun."
+            ],
+            "accept": "İki şirket aynı adla farklı koleksiyonlar açabilir. Bir şirketteki değişiklik diğerini etkilemez."
+          },
+          {
+            "title": "Şirketler arasındaki erişimi sınayın",
+            "steps": [
+              "Her sitede bir Frappe hesabı açın.",
+              "İlk şirketin hesabıyla bir öğe kaydedin.",
+              "İkinci şirketin hesabıyla aynı öğeyi arayın.",
+              "Kaydın adresini doğrudan açmayı da deneyin."
+            ],
+            "accept": "İkinci şirket ilk şirketin öğesini bulamaz, okuyamaz veya değiştiremez."
+          }
+        ]
+      },
+      {
+        "id": "mvp",
+        "title": "İlk şirketi sisteme alın",
+        "goal": "Şirket yöneticisi ekibini davet etsin. Üyeler, Frappe hesabıyla panele girip yetkilerine göre çalışsın.",
+        "tasks": [
+          {
+            "title": "Şirketin sitesini tek işlemle açın",
+            "steps": [
+              "Site kurulumunu Frappe sitelerini yöneten Press üzerinden başlatın.",
+              "Kurulum isteğine benzersiz bir numara verin.",
+              "Örnek uygulamayı kurun ve ilk yöneticiyi davet edin.",
+              "Kurulum yarıda kalırsa aynı istekle devam edin."
+            ],
+            "accept": "Aynı isteği iki kez gönderince tek site ve tek yönetici hesabı oluşur."
+          },
+          {
+            "title": "Üye davetini ve yetkileri bağlayın",
+            "steps": [
+              "Yöneticiye e-posta ile üye davet etme yetkisi verin.",
+              "Daveti tek şirkete bağlayın ve bir kez kullandırın.",
+              "Okuma ve düzenleme yetkilerini ayırın.",
+              "Sunucuda her işlem için üyeliği ve yetkiyi denetleyin."
+            ],
+            "accept": "Okuyucu kaydı görür. Sunucu, okuyucunun doğrudan gönderdiği değişikliği reddeder. Yönetici üyeliği kaldırınca erişim kesilir."
+          },
+          {
+            "title": "Liste ve kayıt ekranlarını hazırlayın",
+            "steps": [
+              "Koleksiyonları müşteri panelinde listeleyin.",
+              "Üyelere öğe arama ve görüntüleme olanağı verin.",
+              "Düzenleme yetkisi olanlara kayıt formunu açın.",
+              "Eksik alanları formda gösterin ve girilen bilgileri koruyun."
+            ],
+            "accept": "Yetkili üye yeni öğeyi kaydeder. Sayfayı yenileyince aynı öğeyi bulur ve düzenleyebilir."
+          },
+          {
+            "title": "Yedekten geri dönüşü deneyin",
+            "steps": [
+              "Şirketin veritabanını ve dosyalarını birlikte yedekleyin.",
+              "Yedeği şifreleyin ve anahtarı ayrı saklayın.",
+              "Yedeği boş bir deneme sitesine geri yükleyin.",
+              "Kayıtları, dosyaları ve üye yetkilerini karşılaştırın."
+            ],
+            "accept": "Deneme sitesinde aynı kayıtlar açılır. Yetkisiz üye dosyayı indiremez. Asıl site değişmez."
+          }
+        ]
+      },
+      {
+        "id": "post-mvp",
+        "title": "Aboneliği ve ortak girişi ekleyin",
+        "goal": "Müşteri kendi planını seçsin. Uygulama kullanım sınırlarını ve şirket üyeliğini birlikte denetlesin.",
+        "tasks": [
+          {
+            "title": "Planı ve kullanım sınırını uygulayın",
+            "steps": [
+              "Press üzerinde her planın üye sınırını tanımlayın.",
+              "Şirketin kullandığı ve kalan üye sayısını gösterin.",
+              "Son boş yer için iki daveti birlikte onaylayın."
+            ],
+            "accept": "Yalnız bir üyelik açılır. Yönetici sınırı ve planı değiştirme yolunu görür."
+          },
+          {
+            "title": "Ödemeyi aboneliğe bağlayın",
+            "steps": [
+              "Ödeme bildirimini sağlayıcının doğrulama yöntemiyle denetleyin.",
+              "Doğrulanan işlemi şirket ve abonelikle eşleştirin.",
+              "Ödeme numarasını tek kez işleyin.",
+              "Dönem sonunda iptal seçeneği sunun."
+            ],
+            "accept": "Aynı ödeme iki kez bildirilse bile abonelik bir dönem uzar. İptalden sonra yeni dönem başlamaz."
+          },
+          {
+            "title": "idpass ile girişi açın",
+            "steps": [
+              "Önce idpass uygulamasının MVP adımlarını tamamlayın.",
+              "Şirket yöneticisine ortak girişi açma seçeneği verin.",
+              "Doğrulanmış kimliği sağlayıcı ve kullanıcı numarasıyla eşleştirin.",
+              "Site üyeliğini ve rolleri yine corecore içinde denetleyin."
+            ],
+            "accept": "Üye, idpass ile kendi şirketine girer. Aynı e-posta adresi başka bir şirkete erişim sağlamaz."
+          }
+        ]
+      },
+      {
+        "id": "scale",
+        "title": "Yoğun kullanımda hizmeti koruyun",
+        "goal": "Bir şirketin yoğun işlemleri diğer şirketlerin çalışmasını engellemesin.",
+        "tasks": [
+          {
+            "title": "Uzun işlemleri sıraya alın",
+            "steps": [
+              "Toplu dosya aktarımını şirket bazında sıraya alın.",
+              "Her şirkete aynı anda çalışabilecek işlem sınırı koyun.",
+              "İşlem kesilirse son başarılı kayıttan devam edin."
+            ],
+            "accept": "Bir şirket aktarım yaparken diğeri kayıt açabilir. Yeniden başlayan aktarım aynı öğeyi iki kez yazmaz."
+          },
+          {
+            "title": "Yükü şirket bazında izleyin",
+            "steps": [
+              "İstek süresini, bekleyen işleri ve hataları şirket bazında ölçün.",
+              "Deneme öncesinde kabul edilecek yanıt süresini belirleyin.",
+              "İlk şirkette yükü artırın ve ikinci şirketi ölçün."
+            ],
+            "accept": "İkinci şirketin yanıt süresi belirlenen sınırda kalır. Operatör gecikmenin hangi şirkette başladığını görür."
+          }
+        ]
+      },
+      {
+        "id": "enterprise",
+        "title": "Kurumun verisini ve erişimi yönetin",
+        "goal": "Kurum yöneticisi destek erişimine karar versin. Kurum, verisini alıp hizmetten ayrılabilsin.",
+        "tasks": [
+          {
+            "title": "Destek erişimini onaya bağlayın",
+            "steps": [
+              "Destek talebine gerekçeyi, kapsamı ve bitiş zamanını yazın.",
+              "Kurum yöneticisi onaylayınca yalnız istenen erişimi açın.",
+              "İşlemi yapan kişiyi ve değişen kaydı saklayın.",
+              "Yöneticiye erişimi hemen iptal etme olanağı verin."
+            ],
+            "accept": "Onay yoksa destek görevlisi verilere ulaşamaz. İptalden veya süre bitiminden sonra açık oturum da erişemez."
+          },
+          {
+            "title": "Şirketin verilerini teslim edin",
+            "steps": [
+              "Kurum yöneticisi için kayıtları ve dosyaları dışarı aktarın.",
+              "Teslim dosyasındaki kayıt sayılarını kaynakla karşılaştırın.",
+              "Kapatma onayıyla yeni girişleri ve açık oturumları durdurun.",
+              "Saklama süresi dolmadan verileri silmeyin."
+            ],
+            "accept": "Teslim dosyasında yalnız ilgili kurumun verileri bulunur. Hesap kapanınca mevcut bağlantılarla da erişim sağlanamaz."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "idpass",
+    "summary": "Keycloak ile birden fazla uygulamada çalışan ortak bir giriş hizmeti kurun.",
+    "stages": [
+      {
+        "id": "poc",
+        "title": "Giriş ve çıkışı çalıştırın",
+        "goal": "Kullanıcı Keycloak ekranında giriş yapsın. Girişten sonra deneme uygulamasına dönsün.",
+        "tasks": [
+          {
+            "title": "Deneme uygulamasını bağlayın",
+            "steps": [
+              "Keycloak üzerinde ayrı bir deneme alanı açın.",
+              "Uygulamayı bu alana kaydedin.",
+              "Yalnız uygulamanın tam dönüş adresine izin verin.",
+              "Kimlik doğrulamak için OpenID Connect yöntemini seçin.",
+              "Yetkilendirme kodunu PKCE ile koruyun."
+            ],
+            "accept": "Kullanıcı doğru parolayla uygulamaya döner. Keycloak kayıtsız bir adrese dönüş isteğini reddeder."
+          },
+          {
+            "title": "Oturumu açın ve kapatın",
+            "steps": [
+              "Giriş sonucunu uygulamanın kimlik kitaplığıyla doğrulayın.",
+              "Kullanıcıyı doğrulayan sunucuyu ve kalıcı kullanıcı numarasını kaydedin.",
+              "Çıkışta uygulama ve Keycloak oturumlarını kapatın.",
+              "Tarayıcıdan korunan sayfayı yeniden açın."
+            ],
+            "accept": "Hatalı girişte oturum açılmaz. Çıkıştan sonra korunan sayfa yeniden giriş ister."
+          }
+        ]
+      },
+      {
+        "id": "mvp",
+        "title": "Hesap açmayı ve kurtarmayı tamamlayın",
+        "goal": "Kullanıcı hesabını doğrulasın. Parolasını unutursa kendi başına yeniden giriş yapabilsin.",
+        "tasks": [
+          {
+            "title": "E-posta adresini doğrulayın",
+            "steps": [
+              "Keycloak üzerinde hesap kaydını ve e-posta doğrulamasını açın.",
+              "Kullanıcıya tek kullanımlık doğrulama bağlantısı gönderin.",
+              "Doğrulama bitene kadar uygulama erişimini kapalı tutun."
+            ],
+            "accept": "Kullanıcı doğrulamadan önce uygulamaya giremez. İlk doğrulama başarılı olur. Aynı bağlantı ikinci kez çalışmaz."
+          },
+          {
+            "title": "Parola yenilemeyi ekleyin",
+            "steps": [
+              "Giriş ekranına “Parolamı unuttum” bağlantısı ekleyin.",
+              "Her başvuruya aynı yanıtı gösterin.",
+              "Kayıtlı adrese süreli ve tek kullanımlık bağlantı gönderin.",
+              "Yeni parola kaydedilince eski oturumları kapatın."
+            ],
+            "accept": "Eski parola, kullanılmış bağlantı ve eski oturum erişim sağlamaz. Kullanıcı yeni parolayla giriş yapar."
+          },
+          {
+            "title": "İkinci doğrulama adımını açın",
+            "steps": [
+              "Keycloak ile doğrulama uygulamasının ürettiği kodu eşleştirin.",
+              "Yönetici hesaplarında ikinci adımı zorunlu tutun.",
+              "Kullanıcıya tek kullanımlık kurtarma kodları verin.",
+              "Art arda hatalı girişleri sınırlayın."
+            ],
+            "accept": "Yönetici yalnız parolayla giremez. Kurtarma kodu bir kez çalışır. Hatalı kodla oturum açılmaz."
+          }
+        ]
+      },
+      {
+        "id": "post-mvp",
+        "title": "Tek girişle iki uygulamayı açın",
+        "goal": "Kullanıcı ikinci uygulamaya yeniden parola yazmadan girsin. Her uygulama kendi yetkisini denetlesin.",
+        "tasks": [
+          {
+            "title": "İkinci uygulamayı kaydedin",
+            "steps": [
+              "Her uygulamaya ayrı kimlik ve dönüş adresi verin.",
+              "İki uygulamayı aynı Keycloak alanına bağlayın.",
+              "Her uygulamanın kendi üyelik kaydını denetlemesini sağlayın."
+            ],
+            "accept": "İki uygulamanın üyesi bir kez giriş yapar. Yalnız ilk uygulamanın üyesi ikinci uygulamanın içeriğini göremez."
+          },
+          {
+            "title": "Tüm uygulamalardan çıkışı ekleyin",
+            "steps": [
+              "Keycloak çıkış bildirimlerini iki uygulamaya da bağlayın.",
+              "Her uygulamada bildirimi doğrulayın ve ilgili oturumu sonlandırın.",
+              "Kullanıcıya açık oturumlarını gösterin."
+            ],
+            "accept": "Kullanıcı tüm oturumları kapatınca iki uygulama da yeniden giriş ister. Başka kullanıcıların oturumları açık kalır."
+          },
+          {
+            "title": "Dış hesabı güvenle bağlayın",
+            "steps": [
+              "Keycloak üzerinden bir dış giriş sağlayıcısı tanımlayın.",
+              "Hesapları bağlamadan önce mevcut kullanıcıyı yeniden doğrulayın.",
+              "Hesap bağlantısını kaldırma seçeneği sunun."
+            ],
+            "accept": "Aynı e-posta adresine sahip iki hesap kendiliğinden birleşmez. Kullanıcı doğrulamadan sonra iki yöntemle de aynı hesaba ulaşır."
+          }
+        ]
+      },
+      {
+        "id": "scale",
+        "title": "Kesintide oturumları koruyun",
+        "goal": "Bir giriş sunucusu durduğunda diğer sunucu istekleri karşılasın.",
+        "tasks": [
+          {
+            "title": "Giriş yükünü paylaşın",
+            "steps": [
+              "İki Keycloak sunucusunu ortak bir kümede çalıştırın.",
+              "İstekleri yalnız hazır sunuculara dağıtın.",
+              "Açık bir oturum varken deneme sunucularından birini durdurun."
+            ],
+            "accept": "Mevcut kullanıcı oturumunu sürdürebilir. Yeni kullanıcı çalışan sunucu üzerinden giriş yapabilir."
+          },
+          {
+            "title": "Giriş sorunlarını ayırın",
+            "steps": [
+              "Giriş süresini ve hata sayısını uygulama bazında ölçün.",
+              "Parolaları ve oturum anahtarlarını kayıtlara yazmayın.",
+              "Bir uygulamada hatalı girişleri artırın.",
+              "Aynı sırada diğer uygulamada geçerli bir hesapla girin."
+            ],
+            "accept": "Operatör hatanın hangi uygulamada arttığını görür. Diğer uygulama geçerli girişleri kabul eder."
+          }
+        ]
+      },
+      {
+        "id": "enterprise",
+        "title": "Kurumun giriş sistemini bağlayın",
+        "goal": "Kurum kendi çalışanlarını yönetsin. Bir çalışan ayrıldığında bağlı uygulamalardaki erişimi de sona ersin.",
+        "tasks": [
+          {
+            "title": "Kurum hesabıyla girişi açın",
+            "steps": [
+              "Kurumun kimlik sağlayıcısını Keycloak üzerine ekleyin.",
+              "Sağlayıcıyı yalnız ilgili kurum için etkinleştirin.",
+              "Kurumun onayladığı grupları uygulama rolleriyle eşleştirin.",
+              "Tanımsız gruplara yetki vermeyin."
+            ],
+            "accept": "Çalışan kurum hesabıyla yalnız izin verilen uygulamaya girer. Başka bir kurumun yöneticisi bu bağlantıyı değiştiremez."
+          },
+          {
+            "title": "Ayrılan çalışanın erişimini kesin",
+            "steps": [
+              "Kurumdan gelen hesap kapatma bildirimini doğrulayın.",
+              "İlgili hesabı kapatın ve tüm oturumlarını sonlandırın.",
+              "Bağlı uygulamalara çıkış bildirimi gönderin.",
+              "Başarısız bildirimleri gösterin ve yeniden göndermeye izin verin."
+            ],
+            "accept": "Kapatılan hesap yeniden giriş yapamaz. Bağlı uygulamalar eski oturumları reddeder. Yönetici işlem sonucunu görebilir."
+          }
+        ]
+      }
+    ]
+  }
+]

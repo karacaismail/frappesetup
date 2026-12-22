@@ -2,7 +2,7 @@
 /**
  * Marka ayarı kopya kapısı (AJA-5308).
  *
- * Sitenin `brand.env` dosyası bir kopyadır. Kaynak, metafrappe/backend deposunun `main`
+ * Sitenin `brand.env` dosyası bir kopyadır. Kaynak, atonota/corecore deposunun `main`
  * dalındaki `brand.env` dosyasıdır. Kapı iki dosyayı bayt bayt karşılaştırır.
  * Dosyalar farklıysa kapı 1 ile çıkar.
  *
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-export const SOURCE_URL = 'https://raw.githubusercontent.com/metafrappe/backend/main/brand.env';
+export const SOURCE_URL = 'https://raw.githubusercontent.com/atonota/corecore/main/brand.env';
 export const COPY_PATH = resolve(root, 'brand.env');
 
 const TIMEOUT_MS = 30_000;

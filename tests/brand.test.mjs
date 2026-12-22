@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { satteri } from '@astrojs/markdown-satteri';
 import { parseBrand, fillBrand, fillBrandData } from '../src/lib/brand.mjs';
 import { readBrand } from '../src/lib/brand-file.mjs';
-import { brandPlaceholders } from '../src/lib/satteri-brand.mjs';
 
 const brand = { PRODUCT_NAME: 'Örnek & Güven <Giriş>', BRAND_DOMAIN: 'example.test', IDENTITY_DOMAIN: 'idp.example' };
 const platform = `# Public branding\nPRODUCT_NAME=${brand.PRODUCT_NAME}\nBRAND_DOMAIN=${brand.BRAND_DOMAIN}\n`;
@@ -65,40 +62,6 @@ test('fills nested JSON data without changing ids, types or the input', () => {
   assert.equal(input[0].title, '{{PRODUCT_NAME}}');
 });
 
-test('Sätteri fills text, headings, links, inline code and highlighted code safely', async () => {
-  const renderer = await satteri({ hastPlugins: [brandPlaceholders(brand)] }).createRenderer({
-    syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid'] },
-  });
-  const source = [
-    '## {{PRODUCT_NAME}}', '',
-    '[{{PRODUCT_NAME}}](https://login.{{IDENTITY_DOMAIN}} "{{PRODUCT_NAME}}")', '',
-    '`{{PRODUCT_NAME}}`', '',
-    '```json', '{ "name": "{{PRODUCT_NAME}}", "host": "{{BRAND_DOMAIN}}", "api": "api.{{IDENTITY_DOMAIN}}" }', '```', '',
-    '```mermaid', 'flowchart LR', 'A["{{PRODUCT_NAME}}"]', '```',
-  ].join('\n');
-  const result = await renderer.render(source);
-  assert.doesNotMatch(result.code, /\{\{(?:PRODUCT_NAME|BRAND_DOMAIN|IDENTITY_DOMAIN)\}\}|%7B%7B/i);
-  assert.match(result.code, /https:\/\/login\.idp\.example/);
-  assert.match(result.code, /api\.idp\.example/);
-  assert.match(result.code, /Örnek &amp; Güven &lt;Giriş&gt;/);
-  // Angle brackets are valid inside a quoted HTML attribute. Text stays escaped.
-  assert.doesNotMatch(result.code.replace(/title="[^"]*"/g, ''), /<Giriş>/);
-  assert.equal(result.metadata.headings[0].text, brand.PRODUCT_NAME);
-});
-
-test('fills placeholders split across Shiki tokens without removing highlighting', async () => {
-  const renderer = await satteri({ hastPlugins: [brandPlaceholders(brand)] }).createRenderer({ syntaxHighlight: { type: 'shiki' } });
-  for (const [language, code, expected] of [
-    ['js', 'const host = {{BRAND_DOMAIN}};', 'const host = example.test;'],
-    ['sh', 'HOST={{BRAND_DOMAIN}}', 'HOST=example.test'],
-    ['sh', 'ISSUER=https://login.{{IDENTITY_DOMAIN}}/realms/platform', 'ISSUER=https://login.idp.example/realms/platform'],
-  ]) {
-    const result = await renderer.render(`\`\`\`${language}\n${code}\n\`\`\``);
-    assert.ok(result.code.includes('<span'), 'syntax highlighting remains');
-    assert.equal(result.code.replace(/<[^>]*>/g, '').trim(), expected);
-  }
-});
-
 test('site files no longer use the retired api.login address', () => {
   const root = fileURLToPath(new URL('../', import.meta.url));
   let hits = '';
@@ -108,15 +71,4 @@ test('site files no longer use the retired api.login address', () => {
     if (error.status !== 1) throw error; // 1 means no match.
   }
   assert.equal(hits, '');
-});
-
-test('G-158 and G-159 describe the identity addresses and keep their ids', () => {
-  const requirements = JSON.parse(readFileSync(new URL('../src/data/requirements.json', import.meta.url), 'utf8'));
-  const byId = Object.fromEntries(requirements.map(item => [item.id, item]));
-  const g158 = JSON.stringify(byId['G-158']);
-  for (const address of ['login.{{IDENTITY_DOMAIN}}', 'api.{{IDENTITY_DOMAIN}}', 'login.<ortam>.{{IDENTITY_DOMAIN}}', 'api.<ortam>.{{IDENTITY_DOMAIN}}']) {
-    assert.ok(g158.includes(address), `G-158: ${address}`);
-  }
-  assert.ok(JSON.stringify(byId['G-159']).includes('login.{{IDENTITY_DOMAIN}}'), 'G-159 return address');
-  assert.doesNotMatch(g158 + JSON.stringify(byId['G-159']), /login\.\{\{BRAND_DOMAIN\}\}/);
 });

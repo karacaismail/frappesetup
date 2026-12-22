@@ -26,9 +26,6 @@ const CODE = new Set(['.mjs', '.js', '.cjs', '.ts', '.tsx', '.astro', '.py', '.y
 const ALLOWED = [
   { file: '.github/workflows/ci.yml', line: 'run: rm -rf backend packages/press-ai', reason: 'CI klasörleri siler ve siteyi onlarsız dener.' },
   { file: '.github/workflows/deploy.yml', line: 'run: rm -rf backend packages/press-ai', reason: 'CI klasörleri siler ve siteyi onlarsız dener.' },
-  { file: 'tests/consistency.spec.ts', line: "expect(evidencePathProblems('X', 'backend/apps/a/test_x.py')).toHaveLength(1);", reason: 'Test eski yolun reddedildiğini dener.' },
-  { file: 'tests/consistency.spec.ts', line: "expect.soft(boardHistory()).toContain('backend/brand.env');", reason: 'Geçmiş not o günkü yolu yazar.' },
-  { file: 'tests/consistency.spec.ts', line: "expect.soft(boardHistory()).toContain('backend/brand-exclusions.txt');", reason: 'Geçmiş not o günkü yolu yazar.' },
 ];
 const allowed = (file, line) => ALLOWED.some((a) => a.file === file && a.line === line.trim());
 
@@ -89,20 +86,12 @@ test('eski kod klasörleri depoda yoktur', () => {
   assert.deepEqual(files.slice(0, 5), [], `Depoda ${files.length} eski dosya var`);
 });
 
-// Belgeler yeni depoya bağlantı verir. Yol `metafrappe/backend:<yol>` ya da GitHub adresi olur.
-// Tarihsel kayıtlar o günkü commit'e bağlı yolu korur. Bu dosyalar taranmaz.
-const HISTORICAL = new Set([
-  'src/content/docs/izlenebilirlik.md',
-]);
 const DOC_PATTERN = new RegExp(`(?<![\\w.:/-])(?:${BACKEND}|${PRESS_AI}|${STANDARDS})`);
-// Satır commit kodunu yazıyorsa o günkü yol tarihsel kayıttır. Örnek: K-31 satırı.
-const COMMIT_ROW = /`c1fd2c6` kaydında/;
 
 /** @param {string} text */
 export function oldDocPaths(text) {
   const hits = [];
   text.split('\n').forEach((line, i) => {
-    if (COMMIT_ROW.test(line)) return;
     if (DOC_PATTERN.test(line.replace(REPO_NAME, ''))) hits.push(`${i + 1}: ${line.trim().slice(0, 160)}`);
   });
   return hits;
@@ -118,9 +107,9 @@ test('belge kalıbı eski yolu bulur, yeni depo yolunu geçer', () => {
 });
 
 test('belgeler eski kod klasörlerine yol vermez', () => {
-  const out = execFileSync('git', ['ls-files', '-z', '--', 'src/content/docs', 'README.md', 'AGENTS.md'], { cwd: ROOT, encoding: 'utf8' });
-  const files = out.split('\0').filter((f) => f && !HISTORICAL.has(f));
-  assert.ok(files.length > 10, `taranan belge sayısı az: ${files.length}`);
+  const out = execFileSync('git', ['ls-files', '-z', '--', '*.md', 'src/data/products.json'], { cwd: ROOT, encoding: 'utf8' });
+  const files = out.split('\0').filter(Boolean);
+  for (const path of ['AGENTS.md', 'CLAUDE.md', 'README.md', 'src/data/products.json']) assert.ok(files.includes(path));
   const hits = [];
   for (const f of files) for (const h of oldDocPaths(readFileSync(join(ROOT, f), 'utf8'))) hits.push(`${f}:${h}`);
   assert.deepEqual(hits, [], `Belgeler eski yolu yazıyor:\n${hits.join('\n')}`);

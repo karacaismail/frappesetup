@@ -1,0 +1,54 @@
+---
+import Site from '../layouts/Site.astro';
+import { products, phases, names, base } from '../data/plan';
+import { parseBrand } from '../lib/brand.mjs';
+import settings from '../../brand.env?raw';
+
+export function getStaticPaths() {
+  return products.map(product => ({ params: { product: product.id }, props: { product } }));
+}
+
+const { product } = Astro.props;
+const { id, stages, summary } = product;
+const brand = parseBrand(settings);
+const isCore = id === 'corecore';
+---
+<Site product={id} description={summary}>
+  <article id={id}>
+    <div class="intro">
+      <a tabindex="0" class="back" href={base + '#' + id}>Tüm görevler</a>
+      <h1>{id}</h1>
+      <p>{summary}</p>
+    </div>
+    <div class="guide">
+      <nav aria-label="Aşamalar">
+        {stages.map(stage => <a tabindex="0" href={'#' + stage.id}>{phases[stage.id]}</a>)}
+      </nav>
+      <div>
+        {stages.map(stage => (
+          <section id={stage.id} aria-labelledby={stage.id + '-heading'}>
+            <p class="stage-name">{phases[stage.id]} <span>{names[stage.id]}</span></p>
+            <h2 id={stage.id + '-heading'}><a tabindex="0" href={'#' + stage.id}>{stage.title}</a></h2>
+            <p>{stage.goal}</p>
+            {stage.tasks.map(task => (
+              <div class="task">
+                <h3>{task.title}</h3>
+                <ol>{task.steps.map(step => <li>{step}</li>)}</ol>
+                <p class="accept"><strong>Kabul ölçütü</strong>{task.accept}</p>
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+    <footer>
+      <h2>Geliştirici kaynakları</h2>
+      {isCore ? (
+        <p><a tabindex="0" href="https://github.com/atonota/corecore">corecore deposu</a> <a tabindex="0" href="https://docs.frappe.io/framework/user/en/basics/sites">Frappe siteleri</a></p>
+      ) : (
+        <p><a tabindex="0" href="https://github.com/atonota/corecore/tree/main/identity">Kimlik kodu</a> <a tabindex="0" href="https://www.keycloak.org/docs/latest/server_admin/">Keycloak yönetimi</a></p>
+      )}
+      <p>{isCore ? 'Ürün adresi' : 'Giriş adresi'} <bdi>{isCore ? brand.BRAND_DOMAIN : 'login.' + brand.IDENTITY_DOMAIN}</bdi></p>
+    </footer>
+  </article>
+</Site>

@@ -126,17 +126,17 @@ class Gate(unittest.TestCase):
 
     def test_new_turkish_comment_in_a_copied_file_fails_the_gate(self):
         """Example from the acceptance criteria: add one Turkish comment to a real file."""
-        real = ROOT / "scripts" / "find-overflow.mjs"
+        real = ROOT / "scripts" / "brand-copy-gate.mjs"
         with tempfile.TemporaryDirectory() as tmp:
-            target = Path(tmp) / "scripts" / "find-overflow.mjs"
+            target = Path(tmp) / "scripts" / "brand-copy-gate.mjs"
             target.parent.mkdir()
             shutil.copyfile(real, target)
-            before = tc.count_by_folder(tc.scan(Path(tmp), ["scripts/find-overflow.mjs"]))
+            before = tc.count_by_folder(tc.scan(Path(tmp), ["scripts/brand-copy-gate.mjs"]))
             baseline = {"folders": dict(before)}
             self.assertEqual(tc.compare(before, baseline), [])
             with target.open("a", encoding="utf-8") as handle:
                 handle.write("// Yeni bir Türkçe yorum\n")
-            after = tc.count_by_folder(tc.scan(Path(tmp), ["scripts/find-overflow.mjs"]))
+            after = tc.count_by_folder(tc.scan(Path(tmp), ["scripts/brand-copy-gate.mjs"]))
             self.assertEqual(after["scripts"], before.get("scripts", 0) + 1)
             self.assertNotEqual(tc.compare(after, baseline), [])
 
@@ -150,15 +150,15 @@ class Gate(unittest.TestCase):
         self.assertTrue(tc.counts_as_turkish("/* Author: Müller lang-ok: */"))
         self.assertTrue(tc.counts_as_turkish('// Shows the "Değer" label'))
 
-        real = ROOT / "scripts" / "find-overflow.mjs"
+        real = ROOT / "scripts" / "brand-copy-gate.mjs"
         with tempfile.TemporaryDirectory() as tmp:
-            target = Path(tmp) / "scripts" / "find-overflow.mjs"
+            target = Path(tmp) / "scripts" / "brand-copy-gate.mjs"
             target.parent.mkdir()
             shutil.copyfile(real, target)
-            before = tc.count_by_folder(tc.scan(Path(tmp), ["scripts/find-overflow.mjs"]))
+            before = tc.count_by_folder(tc.scan(Path(tmp), ["scripts/brand-copy-gate.mjs"]))
             with target.open("a", encoding="utf-8") as handle:
                 handle.write("// Uses the `Değer` field.\n// Author: Müller. lang-ok: German surname\n")
-            after = tc.count_by_folder(tc.scan(Path(tmp), ["scripts/find-overflow.mjs"]))
+            after = tc.count_by_folder(tc.scan(Path(tmp), ["scripts/brand-copy-gate.mjs"]))
             self.assertEqual(after.get("scripts", 0), before.get("scripts", 0))
 
     def test_comment_language_fixtures_are_excluded_but_other_tests_still_count(self):

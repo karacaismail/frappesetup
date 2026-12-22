@@ -64,20 +64,16 @@ jobs:
       # Site backend kodunu okumaz (AJA-5308). İki klasör silinir; derleme ve testler onlarsız koşar.
       - name: Backend klasörlerini kaldır
         run: rm -rf backend packages/press-ai
-      # press-ai ve backend testleri metafrappe/backend deposunun CI'ında koşar (AJA-5308).
-      # G-128: denetim Markdown'ı sitenin ayrıştırıcısıyla (Sätteri) çözer; node ve npm ci gerekir (AJA-4692).
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      # brand.env, metafrappe/backend main dalındaki dosyanın kopyasıdır. Kaynak alınamazsa adım düşer.
-      - name: Marka ayarı metafrappe/backend ile aynı mı
-        run: node scripts/brand-copy-gate.mjs
-      - name: source ledger gate (G-128 check + unittest)
+      - name: Check product plan and shared brand settings
         run: |
-          python3 -I scripts/source_ledger.py
-          python3 -I -m unittest discover -s scripts -p 'test_source_ledger.py'
+          node scripts/brand-copy-gate.mjs
+          npm run test:plan
+          npx tsc --noEmit
 
   dist:
     if: ${{ !inputs.visual_baseline }}
@@ -130,7 +126,7 @@ jobs:
           name: dist
           path: dist/
       - uses: ./.github/actions/playwright-browsers
-      - name: Marka ayarı ve diyagram kontrolü
+      - name: Ürün adresleri ve yayın denetimi
         if: matrix.shard == 1
         run: npm run test:brand-build
       - name: Ajan kuralı kontrolü (AGENTS.md ve CLAUDE.md)

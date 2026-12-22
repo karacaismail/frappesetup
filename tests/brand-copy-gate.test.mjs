@@ -14,8 +14,8 @@ const copy = (text) => {
 };
 const answer = (body, status = 200) => async () => new Response(body, { status });
 
-test('kaynak metafrappe/backend main dalındaki brand.env dosyasıdır', () => {
-  assert.equal(SOURCE_URL, 'https://raw.githubusercontent.com/metafrappe/backend/main/brand.env');
+test('kaynak atonota/corecore main dalındaki brand.env dosyasıdır', () => {
+  assert.equal(SOURCE_URL, 'https://raw.githubusercontent.com/atonota/corecore/main/brand.env');
   assert.match(COPY_PATH, /[/\\]brand\.env$/);
 });
 
