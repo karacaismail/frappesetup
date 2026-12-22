@@ -54,12 +54,12 @@
           },
           {
             "id": "CC-03",
-            "title": "Başka şirketin kayıtlarına erişimi engelleyin",
+            "title": "Başka şirketin kaydını engelleyin",
             "file": "apps/platform_core/platform_core/access/tests/test_record_rule.py",
             "depends": [],
             "persona": "Şirket verisinden sorumlu yönetici",
             "problem": "Kayıt adresi şirket dışına iletilebilir.",
-            "story": "Kayıtları yalnız şirketimle paylaşmak istiyorum.",
+            "story": "Şirketimin kayıtlarına yalnız yetkili ekip arkadaşlarımın erişmesini istiyorum.",
             "setup": "İki şirkette ayrı hesaplar ve aynı adlı koleksiyonlar vardır.",
             "steps": [
               "İlk şirkette benzersiz bir öğe oluşturun.",
