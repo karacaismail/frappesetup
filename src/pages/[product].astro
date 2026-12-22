@@ -50,6 +50,9 @@ const isCore = id === 'corecore';
     </div>
     <footer>
       <h2>Geliştirici kaynakları</h2>
+      <p><a tabindex="0" href={base + 'forms/' + id + '-gorevler.json'} download>
+        {id} görevlerini tek dosyada indir ({stages.reduce((count, s) => count + s.tasks.length, 0)} görev)
+      </a></p>
       {isCore ? (
         <p><a tabindex="0" href="https://github.com/atonota/corecore">corecore deposu</a> <a tabindex="0" href="https://docs.frappe.io/framework/user/en/basics/sites">Frappe siteleri</a></p>
       ) : (
