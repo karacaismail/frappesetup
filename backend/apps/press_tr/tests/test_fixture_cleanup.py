@@ -57,11 +57,13 @@ class FixtureCleanupTest(unittest.TestCase):
 					entry = "press_tr.fixture_cleanup.disable_cloud_defaults"
 					self.assertEqual(hooks.after_migrate.count(entry), 1)
 					# The cleanup joins the existing hook list and keeps the reviewer role step.
-					self.assertIn("press_tr.press_identity.recovery.ensure_reviewer_role", hooks.after_migrate)
-					module, separator, function = entry.rpartition(".")
+					self.assertIn(
+						"press_tr.press_identity.recovery.ensure_reviewer_role", hooks.after_migrate
+					)
+					module, function = entry.rsplit(".", 1)
 					cleanup = getattr(importlib.import_module(module), function)
-					for attempt in range(2):
-						cleanup()
+					for repeated_cleanup in (cleanup, cleanup):
+						repeated_cleanup()
 						self.assertEqual(plans, dict.fromkeys(fixture_names, 0) | {"local-plan": 1})
 						self.assertEqual(jobs, {SIGNUP_METHOD: 1, "press.other_job": 0})
 

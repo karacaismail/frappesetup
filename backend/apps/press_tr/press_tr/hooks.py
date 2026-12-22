@@ -86,7 +86,12 @@ required_apps = ["press"]
 # AJA-421: the setup step opens the "Recovery Reviewer" role only when it is missing.
 # The role is not a fixture: Frappe rewrites every fixture on each migrate (AJA-857).
 after_install = ["press_tr.press_identity.recovery.ensure_reviewer_role"]
-after_migrate = ["press_tr.press_identity.recovery.ensure_reviewer_role"]
+# G-8 (AJA-33): Press loads its fixtures first, then the cleanup closes the upstream
+# Frappe Cloud site plans and the old signup job. No scheduled job is used.
+after_migrate = [
+	"press_tr.press_identity.recovery.ensure_reviewer_role",
+	"press_tr.fixture_cleanup.disable_cloud_defaults",
+]
 
 # Uninstallation
 # ------------
