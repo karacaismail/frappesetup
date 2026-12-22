@@ -19,13 +19,11 @@ const isCore = id === 'corecore';
       <a tabindex="0" class="back" href={base + '#' + id}>Tüm görevler</a>
       <h1>{id}</h1>
       <p>{summary}</p>
-      <p class="hint">Her iş bağımsızdır. Tek iş için tek değişiklik isteği (PR) açın.</p>
     </div>
     <div class="guide">
       <nav aria-label="Aşamalar">
         {stages.map(stage => <a tabindex="0" href={'#' + stage.id}>{phases[stage.id]}</a>)}
-        <a tabindex="0" href="#rules">Ürün kuralları</a>
-        <a tabindex="0" href={base + 'forms/' + id + '.json'} download>Ürün JSON dosyası</a>
+        <a tabindex="0" href={base + 'forms/' + id + '.json'} download>Ürün verisini indir</a>
       </nav>
       <div>
         {stages.map(stage => (
@@ -33,23 +31,15 @@ const isCore = id === 'corecore';
             <p class="stage-name">{phases[stage.id]} <span>{names[stage.id]}</span></p>
             <h2 id={stage.id + '-heading'}><a tabindex="0" href={'#' + stage.id}>{stage.title}</a></h2>
             <p>{stage.goal}</p>
-            <ol class="items">
-              {stage.tasks.map(task => (
-                <li><a tabindex="0" href={base + 'tasks/' + task.id + '/'}>
-                  <span class="phase">{task.id}</span><span>{task.title}</span>
-                </a></li>
-              ))}
-            </ol>
+            <ol>{stage.steps.map(step => <li>{step}</li>)}</ol>
+            <p class="accept"><strong>Kabul ölçütü</strong>{stage.accept}</p>
+            <p class="accept"><strong>Sınır denemesi</strong>{stage.reject}</p>
           </section>
         ))}
-        <aside id="rules">
-          <h2>Ürün kuralları</h2>
-          <ul>{product.rules.map(rule => <li>{rule}</li>)}</ul>
-        </aside>
       </div>
     </div>
     <footer>
-      <h2>Geliştirici kaynakları</h2>
+      <h2>Kaynaklar</h2>
       {isCore ? (
         <p><a tabindex="0" href="https://github.com/atonota/corecore">corecore deposu</a> <a tabindex="0" href="https://docs.frappe.io/framework/user/en/basics/sites">Frappe siteleri</a></p>
       ) : (

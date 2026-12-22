@@ -6,15 +6,9 @@ Bu depo yalnız iki ürünün geliştirici görevlerini yayımlar.
 ## Görev kaynağı
 
 - Görevleri yalnız `src/data/products.json` dosyasında tutun.
-- Her üründe beş aşama gösterin. Aşamalar çalışma sırasını belirlemez.
-- Görevlerin birbirini beklemesine izin vermeyin.
-- Her işe ayrı deneme verisi ve iki kontrol yazın.
-- Her görevi tek depoda ve tek PR ile sınırlayın.
-- Gerçek hizmeti ve örnek yanıtı ayrı raporlayın.
-- PoC ilk denemedir. MVP ilk kullanılabilir sürümdür.
-- Post-MVP ilk sürümden sonra gelir.
-- Scale artan kullanımı kapsar. Enterprise kurum ihtiyaçlarını karşılar.
-- Her işe tek sonuç, sıralı adımlar ve kabul ölçütü yazın.
+- Yalnız corecore ve idpass birer görevdir. Alt görev oluşturmayın.
+- Her görevde PoC, MVP, Post-MVP, Scale ve Enterprise aşamalarını birlikte tutun.
+- Her aşamaya bir amaç, kısa adımlar, kabul ölçütü ve sınır denemesi yazın.
 - Görev metnini yalın Türkçe yazın.
 - Ajan talimatlarını ve durum raporlarını göreve çevirmeyin.
 - SaaS çerçevesini bir sektörle sınırlamayın.

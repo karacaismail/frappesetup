@@ -117,10 +117,10 @@ article, section { scroll-margin-top: var(--gap); min-width: 0; }
 .stage-name span { margin-inline-start: var(--pad); color: var(--muted); font-weight: 450; }
 .guide h2 a { color: var(--ink); font-weight: 700; }
 section + section { margin-top: var(--between); padding-top: var(--block); }
-.brief ol { padding-left: min(var(--block), 12vw); margin-block: var(--pad); }
-.brief li + li { margin-top: var(--tiny); }
-.brief li::marker, strong { font-weight: 650; color: var(--accent); }
-.accept { padding: var(--pad) var(--row-pad); border-radius: var(--corner); background: var(--wash); color: var(--ink); }
+.guide ol { padding-left: min(var(--block), 12vw); margin-block: var(--pad); }
+.guide li + li { margin-top: var(--tiny); }
+.guide li::marker, strong { font-weight: 650; color: var(--accent); }
+.accept { margin-top: var(--pad); padding: var(--pad) var(--row-pad); border-radius: var(--corner); background: var(--wash); color: var(--ink); }
 .accept strong { display: block; }
 footer { padding-block: var(--between) max(var(--between), env(safe-area-inset-bottom)); }
 footer h2 { font-size: var(--subhead); }
@@ -146,33 +146,3 @@ dd { color: var(--muted); }
   .guide h2 a:hover, .wordmark:hover { color: var(--accent); }
 }
 a:active, .road a:active, .switch a:active, .guide nav a:active { background: var(--pressed); color: var(--ink); }
-
-.hint { margin-top: var(--pad); }
-.items { padding: 0; list-style: none; margin-top: var(--gap); }
-.items a {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--pad);
-  align-items: baseline;
-  min-height: var(--hit);
-  padding-block: var(--pad);
-  color: var(--ink);
-  line-height: 1.4;
-}
-.items a:active, .jump:active { background: var(--pressed); }
-@media (hover: hover) {
-  .items a:hover { background: var(--hover); }
-}
-#rules { margin-top: var(--between); }
-#rules ul { padding-inline-start: var(--block); }
-#rules li + li { margin-top: var(--pad); }
-.brief { max-width: var(--reading); margin: auto; }
-.links { display: flex; flex-wrap: wrap; gap: 0 var(--gap); margin-block: var(--gap) var(--block); }
-.brief h1 { font-size: var(--heading); }
-.brief h2 { font-size: var(--subhead); }
-.brief h3 { font-size: var(--body); margin-block: var(--block) var(--tiny); }
-.brief section { margin-top: var(--block); padding: 0; }
-.brief dl { display: grid; gap: var(--pad); font-size: var(--body); }
-.brief .accept { margin-top: var(--pad); }
-.path, .jump { display: flex; width: fit-content; max-width: 100%; overflow-wrap: anywhere; }
-.path { font-family: monospace; font-size: var(--small); }

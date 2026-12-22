@@ -3,9 +3,9 @@ import '@fontsource-variable/outfit/index.css';
 import '../styles/global.css';
 import { base, products } from '../data/plan';
 
-interface Props { product?: string; description: string; heading?: string }
+interface Props { product?: string; description: string }
 const { product, description } = Astro.props;
-const title = Astro.props.heading ?? (product ? product + ' görevleri' : 'Geliştirici görevleri');
+const title = product ? product + ' görevi' : 'Geliştirici görevleri';
 ---
 <!doctype html>
 <html lang="tr">

@@ -28,7 +28,7 @@ export default defineConfig({
   workers: CI_KOSUSU ? undefined : 4,
   // CI'da parçalı koşu (PW_BLOB=1): her parça blob raporu yazar, toplayıcı iş tek HTML rapora birleştirir.
   reporter: process.env.CI
-    ? [['github'], process.env.PW_BLOB ? ['blob'] : ['html', { open: 'never' }]]
+    ? [['list'], ['github'], process.env.PW_BLOB ? ['blob'] : ['html', { open: 'never' }]]
     : [['list']],
   timeout: 45_000,
   expect: {

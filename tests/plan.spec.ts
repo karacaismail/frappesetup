@@ -14,17 +14,14 @@ test('320 | iki ürün ve beş aşama @touch', async ({ page }) => {
     await expect(page.locator('main section')).toHaveCount(5);
     await expect(page.locator('#mvp h2')).toBeInViewport();
     await expect(page.locator('#mvp ol').first()).toBeVisible();
-    await page.locator('#mvp ol a').first().click();
-    await expect(page.getByRole('heading', {name:'Kapsam dışında'})).toBeVisible();
-    await expect(page.getByRole('heading', {name:'Nasıl yapılır?'})).toBeVisible();
-    await expect(page.getByRole('heading', {name:'Kabul ölçütleri'})).toBeVisible();
-    const json = page.getByRole('link', {name:'JSON dosyası'});
-    const path = await json.getAttribute('href');
+    await expect(page.locator('#mvp .accept')).toHaveCount(2);
+    await expect(page.locator('a[href*="/tasks/"]')).toHaveCount(0);
+    const path = await page.getByRole('link', {name:'Ürün verisini indir'}).getAttribute('href');
     const response = await page.request.get(new URL(path!, page.url()).href);
     expect(response.ok()).toBeTruthy();
-    const form = await response.json();
-    expect(form.data.task_title).toEqual(await page.locator('h1').textContent());
-    expect(form.data.tags).toContain(product);
-    await page.getByRole('link',{name:'Tüm görevler'}).click();
+    const data = await response.json();
+    expect(data.id).toEqual(product);
+    expect(data.stages).toHaveLength(5);
+    await page.getByRole('link', {name:'Tüm görevler'}).click();
   }
 });

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { gzipSync } from 'node:zlib';
 
-const paths = ['./', 'corecore/', 'idpass/', 'tasks/CC-08/', 'tasks/ID-25/'];
+const paths = ['./', 'corecore/', 'idpass/'];
 const sizes = [320, 360, 375, 390, 511, 512, 513, 740, 768, 863, 864, 865, 1024, 1366];
 
 for (const path of paths) {

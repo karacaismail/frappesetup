@@ -8,31 +8,26 @@ const stages = ['poc','mvp','post-mvp','scale','enterprise'];
 
 test('yalnız iki ürün ve tek görev kaynağı bulunur', () => {
   assert.deepEqual(products.map(product => product.id), ['corecore','idpass']);
-  assert.deepEqual(readdirSync('src/data').sort(), ['forms.ts','plan.ts','products.json']);
-  assert.deepEqual(readdirSync('src/pages').sort(), ['[product].astro','forms','index.astro','tasks']);
+  assert.deepEqual(readdirSync('src/data').sort(), ['plan.ts','products.json']);
+  assert.deepEqual(readdirSync('src/pages').sort(), ['[product].astro','forms','index.astro']);
   for (const path of ['src/content/docs','apps','Propr_setup']) {
     assert.equal(existsSync(path), false, path);
   }
 });
 
 for (const product of products) {
-  test(product.id + ' aşamalarında uygulama ve kabul ölçütü bulunur', () => {
+  test(product.id + ' tek görevdir ve beş aşaması vardır', () => {
+    assert.deepEqual(Object.keys(product).sort(), ['id', 'stages', 'summary']);
+    assert.ok(product.summary.trim());
     assert.deepEqual(product.stages.map(s => s.id), stages);
-    const titles = new Set();
     for (const stage of product.stages) {
-      assert.ok(stage.goal.trim() && stage.title.trim());
-      assert.ok(stage.tasks.length);
-      for (const task of stage.tasks) {
-        assert.ok(task.title.trim() && !titles.has(task.title), task.title);
-        titles.add(task.title);
-        assert.ok(task.steps.length >= 2);
-        for (const step of task.steps) {
-          assert.match(step, /\.$/);
-          assert.ok(step.split(/\s+/).length <= 10, step);
-        }
-        assert.ok(task.accept.trim() && task.accept !== task.title);
-        assert.doesNotMatch(JSON.stringify(task), /AJA-\d|\b(?:G|SA)-\d|ProPR|AGENTS\.md|CI\/CD|commit|pull request|\bHRMS\b/i);
+      assert.deepEqual(Object.keys(stage).sort(), ['accept','goal','id','reject','steps','title']);
+      for (const value of [stage.title, stage.goal, stage.accept, stage.reject, ...stage.steps]) {
+        assert.ok(value.trim());
       }
+      assert.ok(stage.steps.length >= 2 && stage.steps.length <= 4);
+      assert.notEqual(stage.accept, stage.reject);
+      assert.doesNotMatch(JSON.stringify(stage), /(?:CC|ID|AJA|G|SA)-\d|ProPR|AGENTS\.md|CI\/CD|commit|pull request|\bPR\b|ajan talimat|Plane|\bHRMS\b/i);
     }
   });
 }
