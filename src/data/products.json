@@ -47,7 +47,7 @@
           "Toplu işlemleri şirket başına sınırlayın. Yarım kalan aktarımı son başarılı kayıttan sürdürün.",
           "Her şirketin yanıt süresini ve işlem kuyruğunu ayrı ölçün."
         ],
-        "accept": "Bir şirketin aktarımı sırasında diğerinin 100 deneme isteğinden en az 95’i iki saniye içinde yanıtlanır.",
+        "accept": "Bir şirket toplu aktarım yaparken diğer şirketin 100 deneme isteğinden en az 95’i testten önce belirlenen süre içinde yanıtlanır.",
         "reject": "Aktarım ortasında çalışan süreç durdurulup yeniden başlatıldığında hiçbir kayıt atlanmaz veya iki kez eklenmez."
       },
       {
