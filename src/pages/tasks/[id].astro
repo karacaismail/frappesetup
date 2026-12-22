@@ -1,7 +1,7 @@
 ---
 import Site from '../../layouts/Site.astro';
 import { base, phases, names } from '../../data/plan';
-import { work, taskForm, done, stop } from '../../data/forms';
+import { work, taskForm } from '../../data/forms';
 
 export function getStaticPaths() {
   return work.map(entry => ({params:{id:entry.task.id}, props:{entry}}));
@@ -36,7 +36,7 @@ const parent = base + product.id + '/';
     </section>
     <section>
       <h2>Nasıl yapılır?</h2>
-      <p>Yalnız <bdi>{task.repository}</bdi> deposunda çalışın. Önce bu dosyayı inceleyin.</p>
+      <p>Başlangıç dosyası <bdi>{task.repository}</bdi> deposunda yer alır.</p>
       <a class="path" tabindex="0" href={'https://github.com/' + task.repository + '/blob/main/' + task.file}>{task.file}</a>
       <ol>{task.steps.map(step => <li>{step}</li>)}</ol>
       <h3>Kapsam dışında</h3><p>{task.exclude}</p>
@@ -52,9 +52,7 @@ const parent = base + product.id + '/';
       <p class="accept"><strong>Beklenen sonuç</strong>{task.reject}</p>
     </section>
     <section>
-      <h2>Teslim koşulları</h2>
-      <ol>{done.map(item => <li>{item}</li>)}</ol>
-      <p>{stop}</p>
+      <h2>İlgili bağlantılar</h2>
       <a tabindex="0" href={parent + '#rules'}>Ürün kuralları</a>
       <footer>
         <a tabindex="0" href={parent + '#' + stage.id}>Aşamadaki diğer işler</a>
