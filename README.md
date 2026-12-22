@@ -21,6 +21,17 @@ Kullanıcı kimliğini doğrulayamıyorsa giriş ve hesap kurtarma idpass kapsam
 | Scale (ölçekleme) | [Şirket başına kapasite ve süreklilik](https://karacaismail.github.io/frappesetup/corecore/#scale) | [Yoğunluk ve kesintiler](https://karacaismail.github.io/frappesetup/idpass/#scale) |
 | Enterprise (kurumsal kullanım) | [Destek erişimi ve veri yaşam döngüsü](https://karacaismail.github.io/frappesetup/corecore/#enterprise) | [Kurumsal kimlik ve denetim](https://karacaismail.github.io/frappesetup/idpass/#enterprise) |
 
+## Görev dosyaları
+
+JSON (JavaScript Object Notation — yapılandırılmış veri biçimi) dosyalarını ürün sayfasından indirin.
+
+- [corecore görevleri](https://karacaismail.github.io/frappesetup/forms/corecore-gorevler.json)
+- [idpass görevleri](https://karacaismail.github.io/frappesetup/forms/idpass-gorevler.json)
+
+Toplu dosya, ayrı görev formlarından oluşan bir listedir. Ajan için tek bir form seçin.
+Ürün formu beş aşamayı ve alt işlerin kimliklerini içerir.
+Başlangıç dosyası mevcut kodu bulmanıza yardım eder. Önerilen test dosyası her iş için ayrıdır.
+
 ## Tek görevi geliştirme
 
 Her aşamadan iş seçebilirsiniz. Aşamalar ürünün kapsamını gösterir. Görevler birbirini beklemez.
@@ -29,7 +40,7 @@ Her aşamadan iş seçebilirsiniz. Aşamalar ürünün kapsamını gösterir. G�
 2. Belirtilen depoda ayrı bir dal açın.
 3. Göreve özel deneme verisini hazırlayın.
 4. Beklenen davranışı ve sınır durumunu ayrı sınayın.
-5. Tek değişiklik isteği (PR) açın. Sonuçları ekleyin.
+5. Tek PR (Pull Request — değişiklik isteği) açın. Sonuçları ekleyin.
 
 Örnek yanıt kullandıysanız gerçek bağlantıyı denenmiş saymayın.
 Ürün dosyası alt işleri listeler. Ajan tek seferde bir alt işi alır.

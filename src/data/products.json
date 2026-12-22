@@ -38,18 +38,18 @@
             "persona": "Kayıtları düzenleyen şirket üyesi",
             "problem": "Bağsız öğenin hangi koleksiyona ait olduğu bilinmez.",
             "story": "Öğeyi seçtiğim koleksiyonda bulmak istiyorum.",
-            "setup": "İki deneme sitesi aynı uygulamayı çalıştırır.",
+            "setup": "Tek deneme sitesinde iki ayrı koleksiyon vardır.",
             "steps": [
               "“Koleksiyon” ve “Öğe” kayıt türlerini örnek uygulamada tanımlayın.",
               "Her öğe için geçerli bir koleksiyon isteyin."
             ],
             "exclude": "Sektöre özgü alan eklemeyin.",
             "risk": "Silinen koleksiyona bağlı öğe açıkta kalabilir.",
-            "test": "Bir koleksiyona bir öğe kaydedip listeyi açın.",
-            "accept": "Liste yeni öğeyi seçilen koleksiyonda gösterir.",
+            "test": "Ö1 öğesini kaydedip iki koleksiyonu da açın.",
+            "accept": "Ö1 yalnız K1 listesinde görünür.",
             "reject": "Olmayan koleksiyona kayıt reddedilir.",
             "counter": "Var olmayan bir koleksiyon numarası gönderin.",
-            "fixture": "Deneme verisine K1 koleksiyonunu ve ona bağlı Ö1 öğesini ekleyin.",
+            "fixture": "Aynı sitede K1 ve K2 oluşturun. Yeni Ö1 öğesi için K1 seçin.",
             "repository": "atonota/corecore"
           },
           {
@@ -168,6 +168,29 @@
             "reject": "İlk cihazın eski oturumu kayıt okuyamaz.",
             "counter": "Çıkıştan önceki oturumu yeniden kullanın.",
             "fixture": "Aynı üye için O1 ve O2 deneme oturumları açın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-48",
+            "title": "Şirket davetini e-postayla gönderin",
+            "file": "apps/press_tr/press_tr/templates/emails/invite_team_member.html",
+            "depends": [],
+            "persona": "Ekibine yeni üye çağıran şirket yöneticisi",
+            "problem": "Davet edilen kişi hangi şirkete katılacağını bilmiyor.",
+            "story": "Seçtiğim adrese şirket adı ve davet bağlantısı gitsin.",
+            "setup": "Yönetici deneme şirketinde davet gönderme yetkisine sahiptir.",
+            "steps": [
+              "Davet yetkisini ilgili şirkette denetleyin.",
+              "Şirket adını ve geçici bağlantıyı iletiye ekleyin.",
+              "İletiyi yalnız davet adresine gönderin."
+            ],
+            "exclude": "Üyelik açmayın. Gerçek e-posta göndermeyin.",
+            "risk": "Yanlış şirkete ait davet bağlantısı gönderilebilir.",
+            "test": "Yönetici olarak hedef adresi girin ve yerel posta kutusunu açın.",
+            "accept": "Hedef kutuda doğru şirket adı ve bağlantıyla tek ileti vardır.",
+            "reject": "İstek reddedilir ve yeni ileti oluşmaz.",
+            "counter": "Aynı işlemi sıradan üye olarak deneyin.",
+            "fixture": "Yerel posta kutusu, örnek davet bağlantısı ve farklı izinlere sahip iki hesap kullanın.",
             "repository": "atonota/corecore"
           },
           {
@@ -928,7 +951,7 @@
           },
           {
             "id": "CC-29",
-            "title": "Kurum verisini dışarı aktarın",
+            "title": "Kurumun kayıtlarını ve eklerini tek pakete alın",
             "file": "apps/platform_core/platform_core/api/collection.py",
             "depends": [],
             "persona": "Verisini teslim alan kurum yöneticisi",
@@ -937,16 +960,38 @@
             "setup": "İki kurumda benzer dosya adları vardır.",
             "steps": [
               "Kayıtları ve ekleri kurum kimliğiyle seçin.",
-              "İçerik listesini ve kayıt sayılarını teslim paketine ekleyin.",
-              "İndirme yetkisini isteği yapan yöneticiyle sınırlandırın."
+              "İçerik listesini ve kayıt sayılarını pakete ekleyin."
             ],
-            "exclude": "İç yedeği müşteriye teslim etmeyin.",
+            "exclude": "İndirme bağlantısı üretmeyin. İç yedeği müşteriye vermeyin.",
             "risk": "Teslim dosyasına başka kurumun eki karışabilir.",
             "test": "Paketin kayıt ve dosya sayılarını kaynakla karşılaştırın.",
             "accept": "Teslim paketi yalnız istenen kurumun tüm kayıtlarını ve eklerini içerir.",
-            "reject": "Başka kurumun yöneticisi paketi indiremez.",
-            "counter": "Diğer kurumun yöneticisiyle paketi indirmeyi deneyin.",
+            "reject": "A paketinde B kurumunun dosyası ve dosya bilgisi bulunmaz.",
+            "counter": "A ve B kurumlarına aynı adla farklı içerikte dosya ekleyin.",
             "fixture": "İki şirkete aynı adlı farklı ekler verin. Yalnız A paketini isteyin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-46",
+            "title": "Veri paketini yalnız isteği yapan yöneticiye açın",
+            "file": "apps/platform_core/platform_core/access/rules.py",
+            "depends": [],
+            "persona": "Verisini indiren kurum yöneticisi",
+            "problem": "İletilen bir bağlantı başka kişilere kurum verisini açabilir.",
+            "story": "Hazırlanan paketi yalnız kendi hesabımdan indirmek istiyorum.",
+            "setup": "Örnek paket bir kuruma ve bir talep sahibine aittir.",
+            "steps": [
+              "Oturumdaki kişinin kurumunu ve yöneticilik yetkisini denetleyin.",
+              "Paket sahibini oturumdaki kişiyle karşılaştırın.",
+              "Dosyayı yalnız tüm koşullar sağlanırsa sunun."
+            ],
+            "exclude": "Paket üretmeyin. Kalıcı açık bağlantı oluşturmayın.",
+            "risk": "Yalnız kurum denetimi yapmak başka yöneticilere erişim verebilir.",
+            "test": "Paketi isteyen yöneticiyle indirme bağlantısını açın.",
+            "accept": "Talep sahibi beklenen deneme dosyasını indirir.",
+            "reject": "Her iki istek de dosya içeriği dönmeden reddedilir.",
+            "counter": "Aynı kurumun diğer yöneticisiyle ve farklı kurumdan bağlantıyı açın.",
+            "fixture": "Bir örnek dosya, A kurumundan iki yönetici ve B kurumundan bir yönetici tanımlayın.",
             "repository": "atonota/corecore"
           },
           {
@@ -1026,16 +1071,38 @@
             "setup": "Kapanmış kurumların farklı saklama kararları vardır.",
             "steps": [
               "Kurumun silme onayını ve saklama süresini doğrulayın.",
-              "Korunan veriyi dışarıda bırakın.",
-              "İşlenen kayıt sayısını denetim geçmişine ekleyin."
+              "Koruma altındaki kayıtları işlemden çıkarın.",
+              "Yalnız uygun kayıtları deneme alanından kaldırın."
             ],
-            "exclude": "Saklama sürelerini kendiniz belirlemeyin.",
+            "exclude": "Saklama süresini değiştirmeyin. Gerçek veriye dokunmayın.",
             "risk": "Koruma kararı gözden kaçabilir.",
             "test": "Onaylı deneme alanında süresi dolan kaydı temizleyin.",
-            "accept": "Yalnız izin verilen kayıt kaldırılır ve sayı bir olur.",
+            "accept": "Yalnız süresi dolmuş ve onaylı kayıt kaldırılır.",
             "reject": "İki kayıt da korunur. Diğer şirketlere dokunulmaz.",
             "counter": "Bekleyen ve koruma altındaki kayıtları aynı denemeye katın.",
             "fixture": "Yalnız örnek kayıtlarla süresi dolmuş, bekleyen ve korunan üç alan oluşturun.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-47",
+            "title": "Silinen kayıt sayısını kurum geçmişine yazın",
+            "file": "apps/press_tr/press_tr/press_identity/deletion.py",
+            "depends": [],
+            "persona": "Kurumun veri sorumlusu",
+            "problem": "Temizleme işleminin kapsamı sonradan anlaşılamıyor.",
+            "story": "İçeriği görmeden kaç kaydın kaldırıldığını doğrulamak istiyorum.",
+            "setup": "Örnek sonuçta işlem numarası, kurum, zaman ve silinen kayıt sayısı bulunur.",
+            "steps": [
+              "Sonuçtan yalnız işlem numarası, kurum, zaman ve sayıyı alın.",
+              "Aynı işlem numarasını bir kez kaydedin."
+            ],
+            "exclude": "Silme işlemi başlatmayın. Kaydın içeriğini saklamayın.",
+            "risk": "Yinelenen bildirim toplam sayıyı artırabilir.",
+            "test": "Üç kayıt silindiğini belirten örnek sonucu işleyin.",
+            "accept": "Kurum geçmişinde sayı üçtür. Kayıt içerikleri görünmez.",
+            "reject": "Geçmişte tek satır kalır. Toplam üçtür.",
+            "counter": "Aynı sonucu ikinci kez gönderin.",
+            "fixture": "Yerel olay kaynağından T1 numaralı tek işlem için iki özdeş sonuç üretin.",
             "repository": "atonota/corecore"
           }
         ]
@@ -1047,7 +1114,9 @@
       "MVP boyunca yerel Frappe hesabını kullanın.",
       "Ödemeyi ve idpass bağlantısını Post-MVP aşamasında ekleyin.",
       "Frappe ve Press kaynaklarını değiştirmeden kendi uygulamanızı genişletin."
-    ]
+    ],
+    "context": "Bir şirket uygulamayı kendi Frappe sitesinde kullanır. Aynı kişi birden fazla şirkete üye olabilir.",
+    "outcome": "Her şirket kendi kayıtlarını, üyelerini ve aboneliğini yönetir. Diğer şirketlerin verileri ayrı kalır."
   },
   {
     "id": "idpass",
@@ -1155,6 +1224,28 @@
         "title": "Kayıt ve parola yenilemeyi açın",
         "goal": "Kullanıcı hesabını doğrulasın. Parolasını unutursa kendi başına yeniden giriş yapabilsin.",
         "tasks": [
+          {
+            "id": "ID-40",
+            "title": "Yeni kullanıcı için tek hesap açın",
+            "file": "identity/keycloak/themes/identity/login/register.ftl",
+            "depends": [],
+            "persona": "İlk kez kayıt olan kullanıcı",
+            "problem": "Tekrarlanan kayıt isteği aynı kişi için iki hesap oluşturabilir.",
+            "story": "E-posta adresimle bir kez kayıt olmak istiyorum.",
+            "setup": "Kayıt özelliği açık deneme alanında henüz kullanıcı yoktur.",
+            "steps": [
+              "Keycloak kayıt ekranında gerekli hesap alanlarını gösterin.",
+              "Aynı adres için yinelenen hesap oluşturmayı önleyin."
+            ],
+            "exclude": "Hesabı doğrulanmış işaretlemeyin. Şirket üyeliği oluşturmayın.",
+            "risk": "Yanıt mevcut bir hesabı ifşa edebilir.",
+            "test": "Yeni bir deneme adresiyle geçerli kayıt formunu gönderin.",
+            "accept": "Tek bir doğrulanmamış hesap oluşur.",
+            "reject": "İkinci hesap oluşmaz ve mevcut hesabın ayrıntıları paylaşılmaz.",
+            "counter": "Aynı adresle formu yeniden gönderin.",
+            "fixture": "Kayıt için boş bir Keycloak deneme alanı ve yerel posta alıcısı hazırlayın.",
+            "repository": "atonota/corecore"
+          },
           {
             "id": "ID-05",
             "title": "Yeni hesabı e-posta ile doğrulayın",
@@ -1347,16 +1438,37 @@
             "setup": "Hesabın doğrulanmış bir adresi vardır.",
             "steps": [
               "Değişiklik için kullanıcının kimliğini yeniden doğrulayın.",
-              "Yeni adresi doğrulanana kadar beklemede tutun.",
-              "Değişikliği önceki adrese bildirin."
+              "Yeni adresi doğrulanana kadar beklemede tutun."
             ],
             "exclude": "Uygulama üyeliklerini taşımayın.",
             "risk": "Eski adres doğrulama öncesinde devre dışı kalabilir.",
             "test": "Yeni kutudaki geçerli bağlantıyı açın.",
-            "accept": "Hesap numarası değişmeden yeni adres geçerli olur. Eski kutuya bildirim gider.",
+            "accept": "Hesap numarası değişmeden yeni adres geçerli olur.",
             "reject": "Son doğrulanmış adres değişmez.",
             "counter": "Süresi dolmuş bağlantıyla ikinci bir adresi onaylamayı deneyin.",
             "fixture": "İki yerel posta kutusu ve doğrulanmış bir deneme hesabı oluşturun.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-39",
+            "title": "Adres değişikliğini eski e-postaya bildirin",
+            "file": "identity/keycloak/tests/test_email_locale.py",
+            "depends": [],
+            "persona": "Hesap sahibi",
+            "problem": "Kullanıcı bilgisi dışında yapılan adres değişikliğini fark etmeyebilir.",
+            "story": "Adresim değişince eski posta kutuma uyarı gelsin.",
+            "setup": "Deneme hesabında önceki adres ve değişikliğin sonucu biliniyor.",
+            "steps": [
+              "Yalnız tamamlanmış adres değişikliği olayını dinleyin.",
+              "Önceki adrese bağlantısız bir güvenlik bildirimi gönderin."
+            ],
+            "exclude": "Hesap bilgilerini değiştirmeyin. Yeni adresi iletiye yazmayın.",
+            "risk": "Bekleyen istekler gereksiz uyarılara yol açabilir.",
+            "test": "Tamamlanmış örnek olayı işleyin.",
+            "accept": "Eski kutuya tek uyarı gider. İletide yeni adres veya doğrulama kodu yoktur.",
+            "reject": "Bekleyen istek için uyarı gönderilmez.",
+            "counter": "Beklemede kalan farklı bir istek gönderin.",
+            "fixture": "İki yerel posta kutusu ve işlem durumu farklı iki adres değişikliği olayı hazırlayın.",
             "repository": "atonota/corecore"
           },
           {
@@ -1452,7 +1564,7 @@
             "accept": "İkinci uygulama kullanıcıdan yeniden parola istemez.",
             "reject": "İkinci uygulamada üyeliği olmayan kişi içeriği göremez.",
             "counter": "İkinci uygulamada üyeliği olmayan hesabı deneyin.",
-            "fixture": "İki yerel uygulama oluşturun. Bir üyeyi yalnız ilk uygulamaya ekleyin.",
+            "fixture": "İki yerel uygulama tanımlayın. Bir hesabı ikisine, diğerini yalnız ilkine ekleyin.",
             "repository": "atonota/corecore"
           },
           {
@@ -1677,11 +1789,11 @@
             ],
             "exclude": "Üretimde kesinti denemesi yapmayın.",
             "risk": "Oturum bilgisi yalnız ilk örnekte kalabilir.",
-            "test": "Korunan sayfayı yenileyin ve başka bir hesapla girin.",
-            "accept": "Açık oturum sürer. Yeni giriş de başarılı olur.",
-            "reject": "Önceden kapatılan oturum tekrar açılamaz.",
-            "counter": "Önceden kapatılan oturumla sayfayı yeniden isteyin.",
-            "fixture": "Yalnız bu denemeye ait iki sunucu kullanın. İki örnek oturum açın.",
+            "test": "Açık oturumla korunan sayfayı diğer sunucuda yenileyin.",
+            "accept": "Aynı kullanıcı yeniden parola girmeden sayfayı açar.",
+            "reject": "Yeni tarayıcı sayfaya erişmeden önce giriş yapmak zorundadır.",
+            "counter": "Oturum bilgisi taşımayan yeni bir tarayıcıyla aynı sayfayı açın.",
+            "fixture": "Yerel olarak iki Keycloak örneğini aynı geçici kümeye bağlayın. Tek oturum açın.",
             "repository": "atonota/corecore"
           },
           {
@@ -1747,7 +1859,7 @@
             "accept": "Kapatılan oturum yenilenmez ve yeni giriş istenir.",
             "reject": "İlgisiz oturum yanlışlıkla kapatılmaz.",
             "counter": "Diğer etkin oturumla aynı sunucuda yenileme yapın.",
-            "fixture": "İki sunucu üzerinde bir etkin ve bir kapatılacak oturum hazırlayın.",
+            "fixture": "İki yerel Keycloak örneğini geçici bir kümede başlatın. Ayrı iki oturum açın.",
             "repository": "atonota/corecore"
           }
         ]
@@ -1782,24 +1894,45 @@
           {
             "id": "ID-22",
             "title": "Kurum gruplarını rollere bağlayın",
-            "file": "apps/platform_core/platform_core/identity/enterprise_membership.py",
+            "file": "identity/keycloak/realm/platform-realm.json",
             "depends": [],
             "persona": "Çalışan rollerini yöneten kurum sorumlusu",
             "problem": "Kurumsal grup adı tek başına uygulama yetkisini belirlemez.",
             "story": "Onayladığım gruba belirli bir rol vermek istiyorum.",
             "setup": "Deneme kurumunda iki grup ve bir izinli eşleme vardır.",
             "steps": [
-              "Kurumun onayladığı grup ve rol çiftlerini kaydedin.",
-              "Yalnız doğrulanmış grup bilgisini kullanın.",
-              "Üyelik yenilenince kaldırılan rolleri geri alın."
+              "Keycloak üzerinde onaylanan grup ve rol çiftini tanımlayın.",
+              "Uygulamaya yalnız eşleşen rol bilgisini iletin."
             ],
-            "exclude": "Grup adından yönetici yetkisi türetmeyin.",
-            "risk": "Gruptan ayrılan çalışanın yetkisi kalabilir.",
+            "exclude": "Uygulamanın kayıt izinlerini değiştirmeyin. Grup adından yetki türetmeyin.",
+            "risk": "Benzer ad taşıyan grup yanlış rol alabilir.",
             "test": "Çalışanı izinli gruba ekleyip üyeliği yenileyin.",
             "accept": "Çalışan yalnız gruba bağlı rolü alır.",
-            "reject": "Tanımsız grup yetki almaz. Gruptan ayrılan rolünü kaybeder.",
-            "counter": "Çalışanı tanımsız bir gruba taşıyıp üyeliği yenileyin.",
+            "reject": "Tanımsız grup için rol iletilmez.",
+            "counter": "Eşlemesi olmayan gruptaki başka bir çalışanla giriş yapın.",
             "fixture": "Deneme kurumunda tek grup yalnız okuma yetkisi versin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "ID-41",
+            "title": "Gruptan ayrılan çalışanın grup rolünü kaldırın",
+            "file": "identity/keycloak/realm/platform-realm.json",
+            "depends": [],
+            "persona": "Kurum kimlik yöneticisi",
+            "problem": "Çalışan ayrıldığı grubun rolünü taşımayı sürdürebilir.",
+            "story": "Grup üyeliği sona erdiğinde o gruptan gelen rolün kaldırılmasını istiyorum.",
+            "setup": "Deneme hesabı bir rolü gruptan, ayrı bir rolü doğrudan alır.",
+            "steps": [
+              "Üyelik kaynağında çalışanı gruptan çıkarın.",
+              "Yeni girişte iletilen rolleri kaynağına göre süzün."
+            ],
+            "exclude": "Hesabı kapatmayın. Uygulama içi izinleri değiştirmeyin.",
+            "risk": "Bağımsız verilen roller yanlışlıkla silinebilir.",
+            "test": "Grup üyeliği sona erdikten sonra yeniden giriş yapın.",
+            "accept": "Yeni giriş yanıtında gruptan gelen rol bulunmaz.",
+            "reject": "Doğrudan verilen rol kaybolmaz.",
+            "counter": "Aynı yanıtta doğrudan atanmış diğer rolü arayın.",
+            "fixture": "Yalıtılmış bir gruba okuma rolü, deneme kullanıcısına ayrıca raporlama rolü verin.",
             "repository": "atonota/corecore"
           },
           {
@@ -1944,6 +2077,8 @@
       "Giriş ile uygulama yetkisini ayrı denetleyin.",
       "Günlüklere parola, doğrulama kodu veya oturum anahtarı yazmayın.",
       "Keycloak kaynaklarını değiştirmeden ayarları ve eklentileri kullanın."
-    ]
+    ],
+    "context": "Bir kişi birden fazla uygulamaya ve kuruma erişebilir. Her uygulama kendi erişim kararını verir.",
+    "outcome": "Kullanıcı Keycloak üzerinden kimliğini doğrular, hesabını kurtarır ve cihazlarındaki oturumları yönetir."
   }
 ]

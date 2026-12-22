@@ -28,3 +28,16 @@ test('320 | iki ürün ve beş aşama @touch', async ({ page }) => {
     await page.getByRole('link',{name:'Tüm görevler'}).click();
   }
 });
+
+test('320 | toplu dosyada yalnız seçilen ürünün işleri yer alır', async ({ page }) => {
+  for (const product of ['corecore','idpass']) {
+    await page.goto(product + '/');
+    const link = page.getByRole('link', {name: /görevlerini tek dosyada indir/});
+    const href = await link.getAttribute('href');
+    const response = await page.request.get(new URL(href!, page.url()).href);
+    expect(response.ok()).toBeTruthy();
+    const forms = await response.json();
+    expect(forms.map((f: {data:{local_id:string}}) => f.data.local_id))
+      .toEqual(await page.locator('ol.items .phase').allTextContents());
+  }
+});

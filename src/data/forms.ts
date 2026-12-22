@@ -40,8 +40,27 @@ function area(task: Task) {
   return folder === 'apps' || folder === 'identity' ? name : folder;
 }
 
+function suggestedTest(task: Task) {
+  const id = task.id.toLowerCase();
+  const parts = task.file.split('/');
+  if (task.repository.endsWith('-web')) {
+    return parts.slice(0, -1).join('/') + '/' + id + '.test.tsx';
+  }
+  const [root, app] = parts;
+  const folder = root === 'apps' && app === 'platform_core'
+    ? parts.slice(0, 3).join('/')
+    : ['apps','identity'].includes(root) ? root + '/' + app : root;
+  return folder + '/tests/test_' + id.replace('-', '_') + '.py';
+}
+
+function criteria(task: Task) {
+  return [
+    {id:task.id + '-A', condition:task.setup, result:task.accept, verification:task.test},
+    {id:task.id + '-B', condition:task.fixture, result:task.reject, verification:task.counter},
+  ];
+}
+
 export function taskForm({product, stage, task}: typeof work[number]) {
-  const negative = {id: task.id + '-B', condition: task.setup, result: task.reject, verification: task.counter};
   return envelope({
     task_title:task.title, task_type:null, epic_definition:null, sub_items:[],
     priority: ['poc','mvp'].includes(stage.id) ? 'high' : 'medium',
@@ -49,37 +68,36 @@ export function taskForm({product, stage, task}: typeof work[number]) {
     persona:[task.persona], problem_statement:[task.problem], user_stories:[task.story],
     current_state:task.setup, expected_result:task.accept, risks:[task.risk],
     test_scenarios:[task.test,task.counter], related_files:[task.file],
-    dependencies:[], test_fixture:task.fixture,
+    dependencies:[], test_fixture:task.fixture, suggested_test_file:suggestedTest(task),
     delivery:{platform:'github', repository:task.repository, source_branch:'task/' + task.id.toLowerCase(), branch:'main', method:'pull_request',feature_flag:null},
     examples:[{kind:'normal', title:task.title, input:task.test, expected_output:task.accept},
       {kind:'edge_case',title:'Sınır kontrolü',input:task.counter,expected_output:task.reject}],
     local_id:task.id, product:product.id, phase:stage.id, prerequisite_ids:task.depends,
     implementation_steps:task.steps, out_of_scope:[task.exclude], rules:product.rules,
-    acceptance_criteria:[{id:task.id + '-A', condition:task.setup, result:task.accept, verification:task.test},negative],
+    acceptance_criteria:criteria(task),
     definition_of_done:done,
   });
 }
 
 export function epicForm(product: Product) {
   const tasks = product.stages.flatMap(stage => stage.tasks);
-  const first = tasks[0];
+  const unique = (values: string[]) => [...new Set(values)];
   return envelope({
     task_title:product.id, task_type:'epic', epic_definition:product.summary,
     sub_items:tasks.map(task => ({task:task.id + ' ' + task.title})), priority:'high',
-    tags:[product.id], related_modules:[...new Set(tasks.map(area))],
-    persona:[...new Set(product.stages.map(s => s.tasks[0].persona))],
-    problem_statement:product.stages.map(s => s.tasks[0].problem),
-    user_stories:product.stages.map(s => s.tasks[0].story),
-    current_state:first.setup, expected_result:product.summary,
-    risks:product.stages.map(s => s.tasks[0].risk),
-    test_scenarios:tasks.map(t => t.test), related_files:[], dependencies:[],
-    examples:[{kind:'normal', title:first.title, input:first.test, expected_output:first.accept}],
+    tags:[product.id], related_modules:unique(tasks.map(area)),
+    persona:unique(tasks.map(t => t.persona)),
+    problem_statement:unique(tasks.map(t => t.problem)),
+    user_stories:unique(tasks.map(t => t.story)),
+    current_state:product.context, expected_result:product.outcome,
+    risks:unique(tasks.map(t => t.risk)),
+    test_scenarios:tasks.flatMap(t => [t.test,t.counter]),
+    related_files:unique(tasks.map(t => t.file)), dependencies:[],
+    examples:product.stages.map(({tasks:[t]}) =>
+      ({kind:'normal', title:t.title, input:t.test, expected_output:t.accept})),
     delivery:{platform:'github', branch:'main', method:null, feature_flag:null},
     rules:product.rules, stages:product.stages.map(s => ({id:s.id,goal:s.goal,items:s.tasks.map(t => t.id)})),
-    acceptance_criteria:tasks.flatMap(t => [
-      {id:t.id + '-A',condition:t.setup,result:t.accept,verification:t.test},
-      {id:t.id + '-B',condition:t.setup,result:t.reject,verification:t.counter},
-    ]),
+    acceptance_criteria:tasks.flatMap(criteria),
     definition_of_done:epicDone,
   }, epicDone);
 }

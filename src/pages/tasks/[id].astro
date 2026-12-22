@@ -32,7 +32,7 @@ const parent = base + product.id + '/';
       </dl>
       <h3>Bağımsız deneme</h3>
       <p>{task.fixture}</p>
-      <p>Bu iş için önerilen dal <bdi>{data.delivery.source_branch}</bdi> adını taşır. Ayrı bir test dosyası kullanın.</p>
+      <p>Eksik bir dış hizmeti yerel örnek yanıtla temsil edin. Gerçek bağlantıyı ayrıca sınamadıysanız bunu belirtin.</p>
     </section>
     <section>
       <h2>Nasıl yapılır?</h2>
@@ -52,7 +52,11 @@ const parent = base + product.id + '/';
       <p class="accept"><strong>Beklenen sonuç</strong>{task.reject}</p>
     </section>
     <section>
-      <h2>İlgili bağlantılar</h2>
+      <h2>Nasıl teslim edilir?</h2>
+      <p>Önerilen dal adı <bdi>{data.delivery.source_branch}</bdi>. Yeni bir test gerekiyorsa bu göreve özel dosya açın.</p>
+      <bdi class="path">{data.suggested_test_file}</bdi>
+      <p>Önce iki ölçütü de mevcut sürümde sınayın. İkisi de geçiyorsa sonuçları paylaşın. Değişiklik gerekiyorsa yalnız bu işi kapsayan tek bir değişiklik isteği açın ve iki testin sonuçlarını ekleyin.</p>
+      <h3>İlgili bağlantılar</h3>
       <a tabindex="0" href={parent + '#rules'}>Ürün kuralları</a>
       <footer>
         <a tabindex="0" href={parent + '#' + stage.id}>Aşamadaki diğer işler</a>
