@@ -1,0 +1,66 @@
+---
+import Site from '../../layouts/Site.astro';
+import { base, phases, names } from '../../data/plan';
+import { work, lookup, taskForm, repo, done, stop } from '../../data/forms';
+
+export function getStaticPaths() {
+  return work.map(entry => ({params:{id:entry.task.id}, props:{entry}}));
+}
+const {entry} = Astro.props;
+const {product, stage, task} = entry;
+const data = taskForm(entry).data;
+const parent = base + product.id + '/';
+---
+<Site product={product.id} heading={task.id + ' ' + task.title} description={task.problem}>
+  <article id={product.id} class="brief">
+    <nav class="links" aria-label="Görev yolu">
+      <a tabindex="0" href={base}>Tüm görevler</a>
+      <a tabindex="0" href={parent + '#' + stage.id}>{product.id} {phases[stage.id]}</a>
+      <a tabindex="0" href={base + 'forms/' + task.id + '.json'} download>JSON dosyası</a>
+    </nav>
+    <p class="stage-name">{task.id}<span>{names[stage.id]}</span></p>
+    <h1>{task.title}</h1>
+    <p>{task.story}</p>
+    <section>
+      <h2>Görev özeti</h2>
+      <dl>
+        <div><dt>Kullanıcı</dt><dd>{task.persona}</dd></div>
+        <div><dt>Sorun</dt><dd>{task.problem}</dd></div>
+        <div><dt>Başlangıç durumu</dt><dd>{task.setup}</dd></div>
+        <div><dt>Beklenen sonuç</dt><dd>{task.accept}</dd></div>
+        <div><dt>Öncelik</dt><dd>{data.priority === 'high' ? 'Yüksek' : 'Orta'}</dd></div>
+      </dl>
+      <h3>Önce gereken işler</h3>
+      {task.depends.length ? task.depends.map(id => (
+        <a class="jump" tabindex="0" href={base + 'tasks/' + id + '/'}>{id} {lookup.get(id)?.task.title}</a>
+      )) : <p>Başka bir görevi beklemeden başlayabilirsiniz.</p>}
+    </section>
+    <section>
+      <h2>Nasıl yapılır?</h2>
+      <p>Önce bu dosyayı inceleyin.</p>
+      <a class="path" tabindex="0" href={repo + '/blob/main/' + task.file}>{task.file.replaceAll('/', '/\u200b')}</a>
+      <ol>{task.steps.map(step => <li>{step}</li>)}</ol>
+      <h3>Kapsam dışında</h3><p>{task.exclude}</p>
+      <h3>Risk</h3><p>{task.risk}</p>
+    </section>
+    <section>
+      <h2>Kabul ölçütleri</h2>
+      <h3>{task.id}-A. Beklenen davranış</h3>
+      <p>{task.test}</p>
+      <p class="accept"><strong>Beklenen sonuç</strong>{task.accept}</p>
+      <h3>{task.id}-B. Sınır kontrolü</h3>
+      <p>{task.counter}</p>
+      <p class="accept"><strong>Beklenen sonuç</strong>{task.reject}</p>
+    </section>
+    <section>
+      <h2>Teslim koşulları</h2>
+      <ol>{done.map(item => <li>{item}</li>)}</ol>
+      <p>{stop}</p>
+      <a tabindex="0" href={parent + '#rules'}>Ürün kuralları</a>
+      <footer>
+        <a tabindex="0" href={parent + '#' + stage.id}>Aşamadaki diğer işler</a>
+        <p>JSON dosyası Plane için bir taslaktır. Proje kimliği boş bırakıldı.</p>
+      </footer>
+    </section>
+  </article>
+</Site>

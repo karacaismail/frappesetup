@@ -6,9 +6,42 @@ import { readBrand } from '../src/lib/brand-file.mjs';
 
 const brand = readBrand(new URL('../', import.meta.url));
 
-test('yayında yalnız ana sayfa ve iki ürün sayfası yer alır', () => {
+test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () => {
   const paths = readdirSync('dist', { recursive: true }).filter(path => path.endsWith('.html')).sort();
-  assert.deepEqual(paths, ['corecore/index.html', 'idpass/index.html', 'index.html']);
+  const products = JSON.parse(readFileSync('src/data/products.json', 'utf8'));
+  const tasks = products.flatMap(p => p.stages.flatMap(s => s.tasks));
+  const taskPages = tasks.map(t => 'tasks/' + t.id + '/index.html');
+  assert.deepEqual(paths, ['corecore/index.html', 'idpass/index.html', 'index.html', ...taskPages].sort());
+  const forms = readdirSync('dist/forms').sort();
+  assert.deepEqual(forms, [...tasks, ...products].map(item => item.id + '.json').sort());
+  for (const product of products) {
+    const form = JSON.parse(readFileSync('dist/forms/' + product.id + '.json','utf8'));
+    assert.equal(form.data.task_type, 'epic');
+    const items = product.stages.flatMap(s => s.tasks);
+    assert.deepEqual(form.data.sub_items, items.map(t => ({task:t.id + ' ' + t.title})));
+    for (const task of items) {
+      const form = JSON.parse(readFileSync('dist/forms/' + task.id + '.json','utf8'));
+      const {data} = form;
+      assert.equal(form.form_id, 'plane_icebox_task_form');
+      assert.equal(form.form_version, '0.1.0');
+      assert.deepEqual(form.target, {system:'plane',state:'icebox'});
+      assert.equal(data.project, null);
+      assert.equal(data.task_type, null);
+      assert.equal(data.task_title, task.title);
+      assert.deepEqual(data.implementation_steps, task.steps);
+      assert.equal(data.delivery.method, 'pull_request');
+      assert.deepEqual(data.prerequisite_ids, task.depends);
+      assert.deepEqual(data.acceptance_criteria.map(c => c.result), [task.accept,task.reject]);
+      assert.equal(data.examples[1].input,task.counter);
+      assert.deepEqual(data.out_of_scope,[task.exclude]);
+      assert.ok(data.risks.length && data.persona.length && data.user_stories.length);
+      const brief = readFileSync('dist/tasks/' + task.id + '/index.html', 'utf8');
+      for (const text of [task.title, task.accept, task.reject, task.exclude, task.counter, ...task.steps]) {
+        assert.ok(brief.includes(text), task.id + ' ' + text);
+      }
+      for (const id of task.depends) assert.ok(brief.includes('/tasks/' + id + '/'));
+    }
+  }
   for (const path of paths) {
     const html = readFileSync(join('dist', path), 'utf8');
     assert.doesNotMatch(html, /\{\{|AJA-\d|\bG-\d|SA-\d|(?:src|href)="\/(?!frappesetup\/)/);

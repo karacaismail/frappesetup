@@ -6,6 +6,7 @@ for (const [name, path, width, height, scheme] of [
   ['home-320-light', './', 320, 640, 'light'],
   ['home-1366-light', './', 1366, 900, 'light'],
   ['corecore-390-dark', 'corecore/', 390, 844, 'dark'],
+  ['task-320-light', 'tasks/CC-08/', 320, 740, 'light'],
   ['idpass-1366-light', 'idpass/', 1366, 900, 'light'],
 ] as const) {
   test(name, async ({ page }) => {

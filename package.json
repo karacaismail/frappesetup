@@ -21,7 +21,7 @@
     "lint:comments": "node scripts/check-comment-language.mjs",
     "test:comments": "node --test tests/comment-language.test.mjs && python3 -I -m unittest discover -s tests -p test_turkish_comments.py",
     "hooks:comments": "node scripts/install-comment-hook.mjs",
-    "test:plan": "node --test tests/plan.test.mjs"
+    "test:plan": "node --test tests/plan.test.mjs tests/forms.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
