@@ -46,6 +46,11 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
       }
       assert.deepEqual(data.dependencies, []);
       assert.ok(brief.includes(task.fixture));
+      assert.equal(data.test_fixture, task.fixture);
+      const scope = 'task/' + task.id.toLowerCase();
+      assert.equal(data.delivery.source_branch, scope);
+      assert.ok(brief.includes(scope));
+      assert.ok(form.agent_instructions.completion.some(step => step.includes('ortak deneme verisi')));
       assert.ok(brief.includes('https://github.com/' + task.repository + '/blob/main/' + task.file));
     }
   }

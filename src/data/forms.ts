@@ -6,7 +6,8 @@ type Task = Product['stages'][number]['tasks'][number];
 export const work = products.flatMap(product => product.stages.flatMap(stage =>
   stage.tasks.map(task => ({product, stage, task}))));
 export const done = [
-  'Kendi deneme verinizi hazırlayın. Başka bir işi beklemeyin.',
+  'Başka bir işi beklemeyin. Görevler arasında ortak deneme verisi kullanmayın.',
+  'Her denemeye ayrı alan açın. Yalnız kendi verinizi temizleyin.',
   'Önce mevcut davranışı sınayın. Eksik davranışın testini başarısız görün.',
   'İki ölçüt zaten sağlanıyorsa mevcut testleri gösterin.',
   'Yalnız bu işi düzeltin ve aynı testleri tekrarlayın.',
@@ -49,7 +50,7 @@ export function taskForm({product, stage, task}: typeof work[number]) {
     current_state:task.setup, expected_result:task.accept, risks:[task.risk],
     test_scenarios:[task.test,task.counter], related_files:[task.file],
     dependencies:[], test_fixture:task.fixture,
-    delivery:{platform:'github', repository:task.repository, branch:'main', method:'pull_request',feature_flag:null},
+    delivery:{platform:'github', repository:task.repository, source_branch:'task/' + task.id.toLowerCase(), branch:'main', method:'pull_request',feature_flag:null},
     examples:[{kind:'normal', title:task.title, input:task.test, expected_output:task.accept},
       {kind:'edge_case',title:'Sınır kontrolü',input:task.counter,expected_output:task.reject}],
     local_id:task.id, product:product.id, phase:stage.id, prerequisite_ids:task.depends,

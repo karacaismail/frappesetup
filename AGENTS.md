@@ -6,7 +6,11 @@ Bu depo yalnız iki ürünün geliştirici görevlerini yayımlar.
 ## Görev kaynağı
 
 - Görevleri yalnız `src/data/products.json` dosyasında tutun.
-- Her ürün aynı sırayla beş aşamadan geçer.
+- Her üründe beş aşama gösterin. Aşamalar çalışma sırasını belirlemez.
+- Görevlerin birbirini beklemesine izin vermeyin.
+- Her işe ayrı deneme verisi ve iki kontrol yazın.
+- Her görevi tek depoda ve tek PR ile sınırlayın.
+- Gerçek hizmeti ve örnek yanıtı ayrı raporlayın.
 - PoC ilk denemedir. MVP ilk kullanılabilir sürümdür.
 - Post-MVP ilk sürümden sonra gelir.
 - Scale artan kullanımı kapsar. Enterprise kurum ihtiyaçlarını karşılar.
@@ -16,7 +20,8 @@ Bu depo yalnız iki ürünün geliştirici görevlerini yayımlar.
 - SaaS çerçevesini bir sektörle sınırlamayın.
 - İlk sürümde Frappe hesabını kullanın.
 - Ödemeyi ve idpass bağlantısını sonraya bırakın.
-- Ürün kodunu [corecore deposunda](https://github.com/atonota/corecore) tutun.
+- Sunucu kodunu [corecore deposunda](https://github.com/atonota/corecore) tutun.
+- Panel kodunu [corecore-web deposunda](https://github.com/atonota/corecore-web) tutun.
 - Ürün adresleri için `brand.env` kopyasını kullanın.
 - Uygulamanın çalışma ayarlarını belge sitesinden değiştirmeyin.
 
@@ -48,7 +53,7 @@ Bu depo yalnız iki ürünün geliştirici görevlerini yayımlar.
 - Testler Chromium ve WebKit kullanır. Gerçek cihaz sonuçlarını ayrı bildirin.
 - Görsel karşılaştırma Linux üzerinde çalışır. Yeni görüntüleri bağımsız incelemeden geçirin.
 - Her sayfanın sıkıştırılmış HTML boyutu 25 KiB altında kalsın.
-- Yazı tipleri 200 KB, stiller 70 KB, betikler 100 KB sınırını aşmasın.
+- Yazı tipleri 200 KB sınırını aşmasın. Stiller 70 KB altında kalsın. Betikler 100 KB sınırını aşmasın.
 
 ## Teslim ve Git
 
