@@ -1,19 +1,5 @@
 #!/usr/bin/env node
-/**
- * Marka ayarı kopya kapısı (AJA-5308).
- *
- * Sitenin `brand.env` dosyası bir kopyadır. Kaynak, atonota/corecore deposunun `main`
- * dalındaki `brand.env` dosyasıdır. Kapı iki dosyayı bayt bayt karşılaştırır.
- * Dosyalar farklıysa kapı 1 ile çıkar.
- *
- * Kaynak alınamazsa da kapı 1 ile çıkar. Ağ hatası "aynı" sayılmaz.
- * Kapı metafrappe/frontend deposundaki kural kopyası kapısıyla aynı yöntemi kullanır.
- *
- * Kopyayı güncellemek için kaynağı indirin ve dosyanın üstüne yazın:
- *   curl -fsSL <SOURCE_URL> -o brand.env
- *
- * Kullanım: node scripts/brand-copy-gate.mjs [--copy <dosya>] [--source-url <adres>]
- */
+/** Compare public settings with the canonical copy. Fail on network errors. */
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

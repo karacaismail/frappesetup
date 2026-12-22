@@ -115,3 +115,29 @@ test('200% yazı boyutu', async ({page}) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   }
 });
+
+for (const javaScriptEnabled of [false, true]) {
+  test('320 | etkin ürün odağı, betik ' + javaScriptEnabled, async ({browser, baseURL}) => {
+    const context = await browser.newContext({javaScriptEnabled, viewport: {width: 320, height: 568}});
+    try {
+      const page = await context.newPage();
+      for (const colorScheme of ['light','dark'] as const) {
+        await page.emulateMedia({colorScheme});
+        await page.goto(new URL('corecore/', baseURL).href);
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
+        const current = page.locator('a[aria-current]');
+        await expect(current).toBeFocused();
+        await expect(current).toHaveCSS('text-decoration-line', 'underline');
+        await expect(current).toHaveCSS('outline-style', 'none');
+        const colors = await current.evaluate(a => {
+          const style = getComputedStyle(a);
+          return [style.color, style.textDecorationColor];
+        });
+        expect(colors[0]).toBe(colors[1]);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+}

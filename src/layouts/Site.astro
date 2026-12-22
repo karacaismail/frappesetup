@@ -17,6 +17,7 @@ const title = product ? product + ' görevleri' : 'Geliştirici görevleri';
     <title>{title} | frappesetup</title>
     <script is:inline>
       const root = document.documentElement;
+      root.dataset.inputReady = 'true';
       document.addEventListener('keydown', event => {
         if (event.key === 'Tab') root.dataset.keyboard = 'true';
       });

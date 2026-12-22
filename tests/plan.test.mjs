@@ -49,6 +49,11 @@ test('ilk sürümde yerel giriş vardır, ücret ve ortak giriş sonraki aşamad
 });
 
 test('etkileşimler ortak hareket ayarını kullanır', () => {
+  const files = readdirSync('src', { recursive: true });
+  assert.deepEqual(files.filter(file => file.endsWith('.css')), ['styles/global.css']);
+  for (const file of files.filter(file => file.endsWith('.astro'))) {
+    assert.doesNotMatch(read('src/' + file), /<style\b|\sstyle\s*=|\.animate\(/i, file);
+  }
   const css = read('src/styles/global.css');
   assert.match(css, /--ease: cubic-bezier\(\.65, 0, \.35, 1\)/);
   assert.doesNotMatch(css, /box-shadow:|border-(?:left|right|top|bottom):|animation:|transition-(?:duration|timing-function):/);

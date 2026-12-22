@@ -87,10 +87,12 @@
             "title": "Planı ve kullanım sınırını uygulayın",
             "steps": [
               "Press üzerinde her planın üye sınırını tanımlayın.",
+              "Yöneticiye plan seçme ve değiştirme ekranı sunun.",
               "Şirketin kullandığı ve kalan üye sayısını gösterin.",
+              "Üyeliği açarken son boş yeri aynı işlemde ayırın.",
               "Son boş yer için iki daveti birlikte onaylayın."
             ],
-            "accept": "Yalnız bir üyelik açılır. Yönetici sınırı ve planı değiştirme yolunu görür."
+            "accept": "Plan değişince yeni sınır uygulanır. Son boş yer için yalnız bir üyelik açılır."
           },
           {
             "title": "Ödemeyi aboneliğe bağlayın",
@@ -184,7 +186,7 @@
               "Uygulamayı bu alana kaydedin.",
               "Yalnız uygulamanın tam dönüş adresine izin verin.",
               "Kimlik doğrulamak için OpenID Connect yöntemini seçin.",
-              "Yetkilendirme kodunu PKCE ile koruyun."
+              "Yetki kodunu giriş isteğine bağlayan PKCE yöntemini kullanın."
             ],
             "accept": "Kullanıcı doğru parolayla uygulamaya döner. Keycloak kayıtsız bir adrese dönüş isteğini reddeder."
           },
@@ -202,7 +204,7 @@
       },
       {
         "id": "mvp",
-        "title": "Hesap açmayı ve kurtarmayı tamamlayın",
+        "title": "Kayıt ve parola yenilemeyi açın",
         "goal": "Kullanıcı hesabını doğrulasın. Parolasını unutursa kendi başına yeniden giriş yapabilsin.",
         "tasks": [
           {
@@ -317,9 +319,10 @@
               "Kurumdan gelen hesap kapatma bildirimini doğrulayın.",
               "İlgili hesabı kapatın ve tüm oturumlarını sonlandırın.",
               "Bağlı uygulamalara çıkış bildirimi gönderin.",
-              "Başarısız bildirimleri gösterin ve yeniden göndermeye izin verin."
+              "Başarısız bildirimleri gösterin ve yeniden göndermeye izin verin.",
+              "Uygulama yanıt vermezse işlemi tamamlanmış göstermeyin."
             ],
-            "accept": "Kapatılan hesap yeniden giriş yapamaz. Bağlı uygulamalar eski oturumları reddeder. Yönetici işlem sonucunu görebilir."
+            "accept": "Kapatılan hesap yeniden giriş yapamaz. Bildirimi almayan uygulama listede bekler. Bildirim ulaşınca uygulama eski oturumu reddeder."
           }
         ]
       }

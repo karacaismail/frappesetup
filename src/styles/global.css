@@ -61,12 +61,12 @@ a {
   transition: color var(--motion), background-color var(--motion);
 }
 a:focus { outline: none; }
-:root[data-keyboard] a:focus-visible {
-  text-decoration: underline var(--focus) var(--focus-line);
+:root:is([data-keyboard], :not([data-input-ready])) a:focus-visible {
+  text-decoration: underline var(--line-color, var(--focus)) var(--focus-line);
   text-underline-offset: .22em;
 }
 @media (forced-colors: active) {
-  :root[data-keyboard] a:focus-visible { outline: 2px solid CanvasText; text-decoration: none; }
+  :root:is([data-keyboard], :not([data-input-ready])) a:focus-visible { outline: 2px solid CanvasText; text-decoration: none; }
 }
 header { background: var(--wash); }
 .top, .switch, .guide nav, footer p {
@@ -80,7 +80,7 @@ header { background: var(--wash); }
 .wordmark span { display: grid; place-items: center; width: var(--icon); height: var(--icon); background: var(--logo); color: var(--logo-text); border-radius: var(--corner); }
 .switch { gap: var(--tiny); }
 .switch a, .guide nav a { padding-inline: var(--tiny); border-radius: var(--corner); }
-.switch a[aria-current] { background: var(--accent); color: var(--paper); }
+.switch a[aria-current] { --line-color: currentColor; background: var(--accent); color: var(--paper); }
 .intro { margin-block: var(--between) var(--block); }
 .intro:has(.back) { margin-top: var(--gap); }
 .back { margin-bottom: var(--pad); }
