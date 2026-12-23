@@ -70,8 +70,6 @@ CC kimlikli görevi atonota/corecore, ID kimlikli görevi atonota/idpass çalı�
 
 ### Ortak bitti tanımı: test ortamını kapatma ve paralel test sınırı
 
-Kural A Takımı, B Takımı ve SAFe ekibi için ortaktır. Kural 27 Kasım 2026 Cuma günü yazıldı. Kaynak işler AJA-1799, AJA-1807 ve AJA-1804 kayıtlarıdır.
-
 Bu kuralın bir nedeni var. 27 Kasım 2026 Cuma günü Mac aşırı yüklendi. Yük ortalaması 450 oldu. Makinede 18 işlemci var. 70 eski test kapsayıcısı açık kalmıştı. 40'tan fazla test tarayıcısı aynı anda açıktı.
 
 #### Kural 1: İş bitince kendi ortamınızı kapatın
@@ -126,8 +124,6 @@ Yerel Playwright işçi sayısı 4 olur. CI'daki işçi sayısı değişmez.
 Kilidi atlatmayın. Kilit dosyasını elle silmeyin.
 
 #### Yerelde hızlı test, tam matris GitHub CI'da
-
-Bu kural 28 Kasım 2026 Cumartesi günü eklendi. Kaynak iş AJA-2153 kaydıdır.
 
 Yerelde yalnız hızlı testleri koşun. Hızlı testler şunlardır:
 
