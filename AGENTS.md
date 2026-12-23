@@ -27,7 +27,12 @@ CC kimlikli görevi atonota/corecore, ID kimlikli görevi atonota/idpass çalı�
 - Üretken arayüz yalnız izinli bileşenleri seçer. Kullanıcı onay vermeden kayda yazmayın.
 - Sektörel yazılımlara yalnız modül bağlantı noktası sağlayın.
 - Sunucuyu [corecore deposunda](https://github.com/atonota/corecore) tutun.
-- Kimliği [idpass deposunda](https://github.com/atonota/idpass) tutun. Frappe bağımlılığı eklemeyin.
+- Kimliği [idpass deposunda](https://github.com/atonota/idpass) tutun. Keycloak kimliği doğrular. Frappe bağlantısını ayrı tutun.
+- İlk girişten itibaren corecore yalnız idpass kimliğini kabul eder.
+- Dil, bölge ve para birimini bağımsız tutun.
+- Her görevi doğrudan ürün deposunda geliştirin. İş kuyruğu gerekmez.
+- Görev için `feat/` ile başlayan ayrı dal kullanın.
+- Geliştirme ve Plane formlarını aynı görevden üretin.
 - Ürün adresleri için `brand.env` kopyasını kullanın.
 - Uygulamanın çalışma ayarlarını belge sitesinden değiştirmeyin.
 

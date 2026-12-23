@@ -8,7 +8,9 @@ export const work = products.flatMap(product => product.stages.flatMap(stage =>
 export const done = [
   'Ürün deposunda çalışın. Yalnız görev, durum, plan veya belge güncelleyerek işi kapatmayın.',
   'Başlangıç dosyası referanstır. Eksik dış hizmeti testte aynı imzalı yerel bir nesneyle temsil edin.',
-  'Ortak dosya yerine göreve özel bir sınıf veya bağımsız işleyici kullanın.',
+  'Mevcut giriş noktasını koruyun. Yeni davranışı ayrı bir sınıfta veya işlevde sınayın.',
+  'Örnek komutu yeni test dosyası için kullanın. Mevcut testi kendi yoluyla çalıştırın.',
+  'Komuttaki örnek site adını kendi deneme sitenizle değiştirin.',
   'Başka bir işi beklemeyin. Görevler arasında ortak deneme verisi kullanmayın.',
   'Her denemeye ayrı alan açın. Yalnız kendi verinizi temizleyin.',
   'Önce mevcut davranışı sınayın. Eksik davranışın testini başarısız görün.',
@@ -55,10 +57,26 @@ function suggestedTest(task: Task) {
   return folder + '/tests/test_' + id.replace('-', '_') + '.py';
 }
 
+function verification(task: Task) {
+  const path = suggestedTest(task);
+  if (task.repository === 'atonota/idpass') return 'node --test ' + path;
+  if (path.startsWith('apps/platform_core/')) {
+    return 'bench --site alpha.test run-tests --module ' +
+      path.slice('apps/platform_core/'.length, -3).replaceAll('/', '.');
+  }
+  const last = path.lastIndexOf('/');
+  return 'python3.14 -B -m unittest discover -s ' + path.slice(0,last) + ' -p ' + path.slice(last+1);
+}
+
+function input(scenario: string) {
+  const literal = /^“([^”]+)” (?:örneğiyle işlemi çalıştırın|durumunu ayrı olarak sınayın)\.$/.exec(scenario);
+  return literal?.[1] ?? scenario;
+}
+
 function criteria(task: Task) {
   return [
-    {id:task.id + '-A', condition:task.setup, result:task.accept, verification:task.test},
-    {id:task.id + '-B', condition:task.fixture, result:task.reject, verification:task.counter},
+    {id:task.id + '-A', condition:input(task.test), result:task.accept, verification:task.test},
+    {id:task.id + '-B', condition:input(task.counter), result:task.reject, verification:task.counter},
   ];
 }
 
@@ -71,9 +89,10 @@ export function taskForm({product, stage, task}: typeof work[number]) {
     current_state:task.setup, expected_result:task.accept, risks:[task.risk],
     test_scenarios:[task.test,task.counter], related_files:[task.file],
     dependencies:[], test_fixture:task.fixture, suggested_test_file:suggestedTest(task),
-    delivery:{platform:'github', repository:task.repository, source_branch:'task/' + task.id.toLowerCase(), branch:'main', method:'pull_request',feature_flag:null},
-    examples:[{kind:'normal', title:task.title, input:task.test, expected_output:task.accept},
-      {kind:'edge_case',title:'Sınır kontrolü',input:task.counter,expected_output:task.reject}],
+    verification_command:verification(task),
+    delivery:{platform:'github', repository:task.repository, source_branch:'feat/' + task.id.toLowerCase(), branch:'main', method:'pull_request',feature_flag:null},
+    examples:[{kind:'normal', title:task.title, input:input(task.test), expected_output:task.accept},
+      {kind:'edge_case',title:'Sınır kontrolü',input:input(task.counter),expected_output:task.reject}],
     local_id:task.id, product:product.id, phase:stage.id, prerequisite_ids:task.depends,
     implementation_steps:task.steps, out_of_scope:[task.exclude], rules:product.rules,
     acceptance_criteria:criteria(task),

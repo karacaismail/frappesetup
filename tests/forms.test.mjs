@@ -27,7 +27,11 @@ for (const product of products) {
         assert.ok(task.area);
         if (product.id === 'idpass') {
           assert.equal(task.repository, 'atonota/idpass');
-          assert.doesNotMatch(JSON.stringify(task), /frappe|corecore|platform_core|press_tr/i);
+          assert.doesNotMatch(JSON.stringify(task), /corecore|platform_core|press_tr/i);
+          if (/frappe/i.test(JSON.stringify(task))) {
+            assert.equal(task.area, 'Frappe bağlantısı');
+            assert.equal(task.file, 'frappe.mjs');
+          }
         } else {
           assert.equal(task.repository, 'atonota/corecore');
           assert.doesNotMatch(task.file, /hrms|\/hr\/|ecommerce|\/crm\//);

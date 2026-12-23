@@ -1,12 +1,12 @@
 [
   {
     "id": "corecore",
-    "summary": "Frappe ile SaaS uygulamaları için ortak bir temel kurun. Şirketler yazılımı internetten hizmet olarak kullansın.",
+    "summary": "Frappe üzerinde SaaS uygulamaları için ortak bir geliştirme kiti kurun. Şirketler idpass ile giriş yapsın.",
     "stages": [
       {
         "id": "poc",
         "title": "İki şirketin verisini ayırın",
-        "goal": "Aynı uygulamayı iki şirkette çalıştırın. Her şirket yalnız kendi kayıtlarını görsün.",
+        "goal": "İki şirket için idpass ile giriş yapın. Her şirket yalnız kendi kayıtlarını görsün.",
         "tasks": [
           {
             "id": "CC-01",
@@ -57,7 +57,7 @@
           {
             "id": "CC-03",
             "title": "Başka şirketin kaydını engelleyin",
-            "file": "apps/platform_core/platform_core/access/tests/test_record_rule.py",
+            "file": "apps/platform_core/platform_core/access/rules.py",
             "depends": [],
             "persona": "Şirket verisinden sorumlu yönetici",
             "problem": "Kayıt adresi şirket dışına iletilebilir.",
@@ -385,42 +385,65 @@
             "area": "Türkiye ve dil",
             "problem": "Yanlış yerel biçim aynı değerin farklı yorumlanmasına yol açabilir.",
             "story": "Türkçe sayı biçimini okumak istiyorum.",
-            "setup": "Deneme girdisi “1.234,50 değeri”.",
+            "setup": "Deneme girdisi “1.234,50”.",
             "steps": [
               "Ondalık ve grup işaretlerini ayırın.",
               "Değeri kesin ondalık sayıya dönüştürün."
             ],
             "exclude": "Mevzuat veya muhasebe kuralı tanımlamayın.",
             "risk": "Özellikle “1,2,3 metni” durumunu kontrol edin.",
-            "test": "“1.234,50 değeri” örneğiyle işlemi çalıştırın.",
+            "test": "“1.234,50” örneğiyle işlemi çalıştırın.",
             "accept": "Sayısal değer 1234,50 olur.",
             "counter": "“1,2,3 metni” durumunu ayrı olarak sınayın.",
             "reject": "Belirsiz değer reddedilir.",
-            "fixture": "“cc-155” için ayrı bir deneme alanı açın. “1.234,50 değeri” ve “1,2,3 metni” örneklerini birbirinden yalıtın.",
+            "fixture": "“cc-155” için ayrı bir deneme alanı açın. “1.234,50” ve “1,2,3 metni” örneklerini birbirinden yalıtın.",
             "repository": "atonota/corecore"
           },
           {
             "id": "CC-198",
-            "title": "Kimlik sağlayıcısını bir arayüzle bağlayın",
-            "file": "apps/platform_core/platform_core/identity/session_policy.py",
+            "title": "idpass giriş yanıtını doğrulayın",
+            "file": "apps/platform_core/platform_core/identity/sign_in.py",
             "depends": [],
             "persona": "Kurum erişim sorumlusu",
-            "area": "Erişim ve süreklilik",
-            "problem": "Eski erişim kararı kullanıcıya fazladan yetki verebilir.",
-            "story": "Kimlik sağlayıcısını bir arayüzle bağlamak istiyorum.",
-            "setup": "Deneme girdisi “yerel örnek sağlayıcının doğrulanmış hesabı”.",
+            "area": "idpass ile giriş",
+            "problem": "Başka uygulamanın giriş yanıtı kabul edilebilir.",
+            "story": "Giriş yanıtının yalnız doğru uygulamada kullanılmasını istiyorum.",
+            "setup": "Deneme istemcisinin idpass adresi ve uygulama kimliği bellidir.",
             "steps": [
-              "Doğrulanmış kimlik nesnesi alın.",
-              "Site üyeliğini yerel kayıtla çözün."
+              "Mevcut doğrulayıcıya beklenen idpass adresini ve hedefi verin.",
+              "Yalnız doğrulanmış yanıttan kullanıcı numarasını döndürün."
             ],
-            "exclude": "Kimlik sağlayıcısının parola veya kayıt ekranını oluşturmayın.",
-            "risk": "Özellikle “doğrulanmamış yanıt” durumunu kontrol edin.",
-            "test": "“yerel örnek sağlayıcının doğrulanmış hesabı” örneğiyle işlemi çalıştırın.",
-            "accept": "Doğru şirkette uygulama oturumu açılır.",
-            "counter": "“doğrulanmamış yanıt” durumunu ayrı olarak sınayın.",
-            "reject": "Uygulama oturumu açılmaz.",
-            "fixture": "“cc-198” için ayrı bir deneme alanı açın. “yerel örnek sağlayıcının doğrulanmış hesabı” ve “doğrulanmamış yanıt” örneklerini birbirinden yalıtın.",
+            "exclude": "Üyelik oluşturmayın. Parola almayın.",
+            "risk": "Yanlış hedefe verilen yanıt oturum açabilir.",
+            "test": "Kayıtlı idpass adresinden doğru hedefe yanıt verin.",
+            "accept": "Doğrulanan idpass kullanıcı numarası döner.",
+            "counter": "Aynı doğrulayıcıya farklı hedefli yanıt verin.",
+            "reject": "Başka hedefe verilen yanıt kimlik üretmez.",
+            "fixture": "Doğrulayıcıyı yerel anahtarlarla sınayın. A ve B hedeflerine ayrı deneme yanıtları üretin.",
             "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-21",
+            "title": "idpass hesabını üyelikle eşleştirin",
+            "file": "apps/platform_core/platform_core/identity/login_accounts.py",
+            "depends": [],
+            "persona": "Ortak giriş kullanan üye",
+            "problem": "Aynı e-posta iki farklı kimliğe ait olabilir.",
+            "story": "Onayladığım giriş hesabıyla kendi şirketime girmek istiyorum.",
+            "setup": "Deneme üyesi için doğrulanmış bir idpass yanıtı vardır.",
+            "steps": [
+              "idpass yanıtındaki veren adresini ve kullanıcı numarasını okuyun.",
+              "İki değeri birlikte tek üyeliğe bağlayın."
+            ],
+            "exclude": "E-posta eşleşmesiyle hesapları birleştirmeyin.",
+            "risk": "Yanlış eşleşme başka bir üyeye erişim verir.",
+            "test": "Eşleştirilen hesabın kimlik kaydını kontrol edin.",
+            "accept": "Tek kimlik tek bir yerel hesapla eşleşir.",
+            "reject": "Aynı e-postayı kullanan farklı kimlik kendiliğinden bağlanmaz.",
+            "counter": "Aynı e-posta ile ikinci idpass numarasını deneyin.",
+            "fixture": "Deneme üyesine aynı e-postayla iki farklı idpass numarası verin.",
+            "repository": "atonota/corecore",
+            "area": "idpass ile giriş"
           },
           {
             "id": "CC-206",
@@ -444,6 +467,52 @@
             "reject": "Geçersiz tür reddedilir ve hiçbir bileşen dönmez.",
             "fixture": "Yalıtılmış örnek belge 206 için başlık alanını açın. Mali bilgileri kapalı tutun.",
             "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-209",
+            "title": "Kullanıcı dilini şirket ülkesinden ayırın",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Birden çok ülkede çalışan şirket yöneticisi",
+            "area": "Küreselleştirme",
+            "problem": "Dil değişince şirketin para birimi kaybolabilir.",
+            "story": "Beklentim şu. Dil İngilizce olur ve para birimi TRY kalır.",
+            "setup": "Türkiye sitesinde İngilizce seçin.",
+            "steps": [
+              "Dil ve ülkeyi ayrı ayarlardan alın.",
+              "Bölgesel varsayılanları yalnız eksik alanlara uygulayın."
+            ],
+            "exclude": "Dilden ülke veya vergi kuralı çıkarmayın.",
+            "risk": "Dil değişince şirketin para birimi kaybolabilir.",
+            "test": "Türkiye sitesinde İngilizce seçin.",
+            "accept": "Dil İngilizce olur ve para birimi TRY kalır.",
+            "counter": "Aynı sitede dili Türkçeye çevirin.",
+            "reject": "Ülke ve kayıtlı tutarlar değişmez.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Türkiye sitesinde İngilizce seçin. Aynı sitede dili Türkçeye çevirin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-210",
+            "title": "Dil etiketindeki yazı sistemini koruyun",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Farklı dilleri destekleyen modül geliştiricisi",
+            "area": "Uluslararasılaştırma",
+            "problem": "Aynı dil iki alfabe kullanabilir.",
+            "story": "Beklentim şu. Sırpça için Latin alfabesi seçilir.",
+            "setup": "sr-Latn-RS etiketini çözün.",
+            "steps": [
+              "Dil etiketini standart kitaplıkla doğrulayın.",
+              "Dil, yazı sistemi ve bölgeyi ayrı okuyun."
+            ],
+            "exclude": "Metni başka alfabeye çevirmeyin.",
+            "risk": "Aynı dil iki alfabe kullanabilir.",
+            "test": "sr-Latn-RS etiketini çözün.",
+            "accept": "Sırpça için Latin alfabesi seçilir.",
+            "counter": "sr-Cyrl-RS etiketini çözün.",
+            "reject": "Kiril alfabesi Latin alfabesine dönüşmez.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. sr-Latn-RS etiketini çözün. sr-Cyrl-RS etiketini çözün.",
+            "repository": "atonota/corecore"
           }
         ]
       },
@@ -455,7 +524,7 @@
           {
             "id": "CC-04",
             "title": "Aynı başvuruyla iki şirket sitesi açılmasını önleyin",
-            "file": "contracts/idempotency.md",
+            "file": "apps/platform_core/platform_core/idempotency/core.py",
             "depends": [],
             "persona": "Yeni şirketi açan operatör",
             "problem": "Kesilen bağlantı aynı kurulumun tekrarlanmasına yol açabilir.",
@@ -486,7 +555,7 @@
             "story": "Hazır siteme yönetici olarak girmek istiyorum.",
             "setup": "Kurulum tamamlanmış ve site sahibi doğrulanmıştır.",
             "steps": [
-              "İlk Frappe hesabını kurulumdaki şirketle eşleştirin.",
+              "Doğrulanmış idpass sahibini kurulumdaki şirketle eşleştirin.",
               "Yönetici rolünü yalnız bu sitede verin."
             ],
             "exclude": "Platform yöneticisi yetkisi vermeyin.",
@@ -509,7 +578,7 @@
             "story": "Yalnız kendi şirketimin verisine erişmek istiyorum.",
             "setup": "İlk sitede eşleşmiş kullanıcı ve doğrulanmış kimlik vardır.",
             "steps": [
-              "Doğrulanmış kimliği ilgili site üyeliğine bağlayın.",
+              "idpass kimliğini ilgili site üyeliğine bağlayın.",
               "Oturumun ait olduğu siteyi her istekte denetleyin."
             ],
             "exclude": "Kimlik doğrulama ekranı veya ayrı parola deposu eklemeyin.",
@@ -525,7 +594,7 @@
           {
             "id": "CC-07",
             "title": "Çıkışta yerel oturumu kapatın",
-            "file": "apps/platform_core/platform_core/identity/tests/test_session_cleanup.py",
+            "file": "apps/platform_core/platform_core/identity/sign_out.py",
             "depends": [],
             "persona": "Ortak bilgisayarı kullanan üye",
             "problem": "Çıkıştan sonra eski oturum kullanılabilir.",
@@ -1592,18 +1661,18 @@
             "area": "Türkiye ve dil",
             "problem": "Yanlış yerel biçim aynı değerin farklı yorumlanmasına yol açabilir.",
             "story": "Türk lirasını doğru biçimde göstermek istiyorum.",
-            "setup": "Deneme girdisi “1250 lira ve beş kuruş”.",
+            "setup": "Deneme girdisi “1250,05 TRY”.",
             "steps": [
               "Para kodunu tutardan ayrı saklayın.",
               "Türkçe yerel biçimleyiciyi kullanın."
             ],
             "exclude": "Mevzuat veya muhasebe kuralı tanımlamayın.",
             "risk": "Özellikle “tanımsız para kodu” durumunu kontrol edin.",
-            "test": "“1250 lira ve beş kuruş” örneğiyle işlemi çalıştırın.",
+            "test": "“1250,05 TRY” örneğiyle işlemi çalıştırın.",
             "accept": "Kuruş iki haneyle gösterilir.",
             "counter": "“tanımsız para kodu” durumunu ayrı olarak sınayın.",
             "reject": "Tutar lira kabul edilmez.",
-            "fixture": "“cc-156” için ayrı bir deneme alanı açın. “1250 lira ve beş kuruş” ve “tanımsız para kodu” örneklerini birbirinden yalıtın.",
+            "fixture": "“cc-156” için ayrı bir deneme alanı açın. “1250,05 TRY” ve “tanımsız para kodu” örneklerini birbirinden yalıtın.",
             "repository": "atonota/corecore"
           },
           {
@@ -1615,18 +1684,18 @@
             "area": "Türkiye ve dil",
             "problem": "Yanlış yerel biçim aynı değerin farklı yorumlanmasına yol açabilir.",
             "story": "Türkiye saatini kullanıcıya göre göstermek istiyorum.",
-            "setup": "Deneme girdisi “1 Ocak 2027 evrensel saat 22.30”.",
+            "setup": "Deneme girdisi “2027-01-01T22:30Z”.",
             "steps": [
               "Zamanı ortak bir anda saklayın.",
               "Europe/Istanbul bölgesinde gösterin."
             ],
             "exclude": "Mevzuat veya muhasebe kuralı tanımlamayın.",
             "risk": "Özellikle “başka bölgeye geçiş” durumunu kontrol edin.",
-            "test": "“1 Ocak 2027 evrensel saat 22.30” örneğiyle işlemi çalıştırın.",
-            "accept": "İstanbul’da 2 Ocak 01.30 görünür.",
+            "test": "“2027-01-01T22:30Z” örneğiyle işlemi çalıştırın.",
+            "accept": "İstanbul’da 2 Ocak 2027 Cumartesi günü saat 01.30 görünür.",
             "counter": "“başka bölgeye geçiş” durumunu ayrı olarak sınayın.",
             "reject": "Saklanan an değişmez.",
-            "fixture": "“cc-157” için ayrı bir deneme alanı açın. “1 Ocak 2027 evrensel saat 22.30” ve “başka bölgeye geçiş” örneklerini birbirinden yalıtın.",
+            "fixture": "“cc-157” için ayrı bir deneme alanı açın. “2027-01-01T22:30Z” ve “başka bölgeye geçiş” örneklerini birbirinden yalıtın.",
             "repository": "atonota/corecore"
           },
           {
@@ -1661,18 +1730,18 @@
             "area": "Türkiye ve dil",
             "problem": "Yanlış yerel biçim aynı değerin farklı yorumlanmasına yol açabilir.",
             "story": "Eksik çeviriye okunabilir karşılık vermek istiyorum.",
-            "setup": "Deneme girdisi “Türkçe alan etiketi”.",
+            "setup": "Deneme girdisi “tr için Kaydet”.",
             "steps": [
               "Kullanıcı dilini şirket dilinden önce deneyin.",
               "Eksik ifadede kaynak başlığı gösterin."
             ],
             "exclude": "Mevzuat veya muhasebe kuralı tanımlamayın.",
             "risk": "Özellikle “çevirisi eksik etiket” durumunu kontrol edin.",
-            "test": "“Türkçe alan etiketi” örneğiyle işlemi çalıştırın.",
+            "test": "“tr için Kaydet” örneğiyle işlemi çalıştırın.",
             "accept": "Türkçe karşılık görünür.",
             "counter": "“çevirisi eksik etiket” durumunu ayrı olarak sınayın.",
             "reject": "Ham çeviri anahtarı görünmez.",
-            "fixture": "“cc-159” için ayrı bir deneme alanı açın. “Türkçe alan etiketi” ve “çevirisi eksik etiket” örneklerini birbirinden yalıtın.",
+            "fixture": "“cc-159” için ayrı bir deneme alanı açın. “tr için Kaydet” ve “çevirisi eksik etiket” örneklerini birbirinden yalıtın.",
             "repository": "atonota/corecore"
           },
           {
@@ -1684,18 +1753,18 @@
             "area": "Türkiye ve dil",
             "problem": "Yanlış yerel biçim aynı değerin farklı yorumlanmasına yol açabilir.",
             "story": "Türkçe tarih girişini doğrulamak istiyorum.",
-            "setup": "Deneme girdisi “29.02.2028 tarihi”.",
+            "setup": "Deneme girdisi “29.02.2028”.",
             "steps": [
               "Gün ay yıl sırasını uygulayın.",
               "Takvimdeki gerçek gün sayısını sınayın."
             ],
             "exclude": "Mevzuat veya muhasebe kuralı tanımlamayın.",
             "risk": "Özellikle “29.02.2027 tarihi” durumunu kontrol edin.",
-            "test": "“29.02.2028 tarihi” örneğiyle işlemi çalıştırın.",
+            "test": "“29.02.2028” örneğiyle işlemi çalıştırın.",
             "accept": "Artık gün kabul edilir.",
             "counter": "“29.02.2027 tarihi” durumunu ayrı olarak sınayın.",
             "reject": "Mart ayına kendiliğinden geçilmez.",
-            "fixture": "“cc-160” için ayrı bir deneme alanı açın. “29.02.2028 tarihi” ve “29.02.2027 tarihi” örneklerini birbirinden yalıtın.",
+            "fixture": "“cc-160” için ayrı bir deneme alanı açın. “29.02.2028” ve “29.02.2027 tarihi” örneklerini birbirinden yalıtın.",
             "repository": "atonota/corecore"
           },
           {
@@ -1953,14 +2022,14 @@
           },
           {
             "id": "CC-199",
-            "title": "Uygulama çıkış bildirimini doğrulayın",
-            "file": "apps/platform_core/platform_core/identity/keycloak_session.py",
+            "title": "idpass çıkış bildirimini doğrulayın",
+            "file": "apps/platform_core/platform_core/identity/sign_out.py",
             "depends": [],
             "persona": "Kurum erişim sorumlusu",
-            "area": "Erişim ve süreklilik",
-            "problem": "Eski erişim kararı kullanıcıya fazladan yetki verebilir.",
+            "area": "idpass ile giriş",
+            "problem": "Başka bir uygulama bu sitedeki oturumu kapatabilir.",
             "story": "Uygulama çıkış bildirimini doğrulamak istiyorum.",
-            "setup": "Deneme girdisi “bir oturumu hedefleyen geçerli ileti”.",
+            "setup": "Deneme oturumunun idpass numarası bilinir.",
             "steps": [
               "Hedef ve kaynağı mevcut kitaplıkla sınayın.",
               "Eşleşen yerel oturumu sonlandırın."
@@ -1973,6 +2042,29 @@
             "reject": "İlgisiz oturum açık kalır.",
             "fixture": "“cc-199” için ayrı bir deneme alanı açın. “bir oturumu hedefleyen geçerli ileti” ve “başka uygulamanın bildirimi” örneklerini birbirinden yalıtın.",
             "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-22",
+            "title": "idpass kullanıcısının şirket üyeliğini sınayın",
+            "file": "apps/platform_core/platform_core/identity/enterprise_membership.py",
+            "depends": [],
+            "persona": "Birden çok şirkette çalışan üye",
+            "problem": "Ortak hesap her şirketin üyesi olmayabilir.",
+            "story": "Yalnız üyesi olduğum şirkete girmek istiyorum.",
+            "setup": "idpass kullanıcısının yalnız ilk şirkette etkin üyeliği bulunur.",
+            "steps": [
+              "Doğrulanan idpass kimliğini hedef sitede arayın.",
+              "Yalnız etkin üyeye erişim verin."
+            ],
+            "exclude": "Giriş sırasında yeni üyelik oluşturmayın.",
+            "risk": "Kimlik doğrulaması tek başına yetki sanılabilir.",
+            "test": "Bağlı hesapla ilk şirkete giriş yapın.",
+            "accept": "İlk şirketin üyelik denetimi başarılı olur.",
+            "reject": "Aynı kimlikle ikinci şirkette oturum açılamaz.",
+            "counter": "Üyelik bulunmayan ikinci şirketi açın.",
+            "fixture": "Test kimliği için A üyeliğini etkin, B üyeliğini kapalı tanımlayın.",
+            "repository": "atonota/corecore",
+            "area": "idpass ile giriş"
           },
           {
             "id": "CC-200",
@@ -2065,12 +2157,265 @@
             "reject": "Boş şema döner ve model çağrılmaz.",
             "fixture": "Yalıtılmış örnek belge 208 için başlık alanını açın. Mali bilgileri kapalı tutun.",
             "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-211",
+            "title": "Kullanıcıya önce kendi dilini sunun",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Birden çok ülkede çalışan şirket yöneticisi",
+            "area": "Küreselleştirme",
+            "problem": "Kişisel seçim site ayarında kaybolabilir.",
+            "story": "Beklentim şu. Yalnız bu üye İngilizce içerik alır.",
+            "setup": "Türkçe sitede İngilizce seçen üyeyi açın.",
+            "steps": [
+              "Etkin dilleri site ayarından alın.",
+              "Önce kullanıcıyı sonra site tercihini deneyin."
+            ],
+            "exclude": "Ziyaretçi ayarını değiştirmeyin.",
+            "risk": "Kişisel seçim site ayarında kaybolabilir.",
+            "test": "Türkçe sitede İngilizce seçen üyeyi açın.",
+            "accept": "Yalnız bu üye İngilizce içerik alır.",
+            "counter": "Üyenin seçtiği dili sitede kapatın.",
+            "reject": "Kullanıcı site diline döner.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Türkçe sitede İngilizce seçen üyeyi açın. Üyenin seçtiği dili sitede kapatın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-219",
+            "title": "Tutarın ondalık basamaklarını paraya göre belirleyin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Birden çok ülkede çalışan şirket yöneticisi",
+            "area": "Küreselleştirme",
+            "problem": "Her para birimi iki basamak kullanmaz.",
+            "story": "Beklentim şu. Yen tutarı ondalık hanesiz görünür.",
+            "setup": "Türkçe görünümde 125 JPY biçimleyin.",
+            "steps": [
+              "Para kodunun basamak sayısını bölge verisinden okuyun.",
+              "Yalnız gösterim kopyasını biçimleyin."
+            ],
+            "exclude": "Kur dönüşümü yapmayın.",
+            "risk": "Her para birimi iki basamak kullanmaz.",
+            "test": "Türkçe görünümde 125 JPY biçimleyin.",
+            "accept": "Yen tutarı ondalık hanesiz görünür.",
+            "counter": "Aynı görünümde 1,234 KWD biçimleyin.",
+            "reject": "Üçüncü basamak kaybolmaz.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Türkçe görünümde 125 JPY biçimleyin. Aynı görünümde 1,234 KWD biçimleyin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-212",
+            "title": "Çift yönlü metinde kayıt kodunu ayırın",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Farklı dilleri destekleyen modül geliştiricisi",
+            "area": "Uluslararasılaştırma",
+            "problem": "Sağdan sola metinde kodun sırası bozulabilir.",
+            "story": "Beklentim şu. Metin sağdan başlar ve TR-12 sırasını korur.",
+            "setup": "Arapça açıklamaya TR-12 kodunu yerleştirin.",
+            "steps": [
+              "Metnin yönünü dil verisinden okuyun.",
+              "Değişken değeri iki yönlü yazı kurallarıyla yalıtın."
+            ],
+            "exclude": "Ekran veya tema oluşturmayın.",
+            "risk": "Sağdan sola metinde kodun sırası bozulabilir.",
+            "test": "Arapça açıklamaya TR-12 kodunu yerleştirin.",
+            "accept": "Metin sağdan başlar ve TR-12 sırasını korur.",
+            "counter": "Aynı kodu Türkçe açıklamaya yerleştirin.",
+            "reject": "Türkçe açıklama sağa dönmez.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Arapça açıklamaya TR-12 kodunu yerleştirin. Aynı kodu Türkçe açıklamaya yerleştirin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-213",
+            "title": "Adet için doğru çoğul metnini seçin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Farklı dilleri destekleyen modül geliştiricisi",
+            "area": "Uluslararasılaştırma",
+            "problem": "Tekil metin bazı sayılarda yanlış görünür.",
+            "story": "Beklentim şu. Metin “1 file” olur.",
+            "setup": "İngilizce dilinde 1 dosyayı biçimleyin.",
+            "steps": [
+              "Çoğul sınıfını dil kitaplığından alın.",
+              "Sayıyı seçilen iletiye yerleştirin."
+            ],
+            "exclude": "Her dile tek çoğul kuralı uygulamayın.",
+            "risk": "Tekil metin bazı sayılarda yanlış görünür.",
+            "test": "İngilizce dilinde 1 dosyayı biçimleyin.",
+            "accept": "Metin “1 file” olur.",
+            "counter": "İngilizce dilinde 0 dosyayı biçimleyin.",
+            "reject": "Metin “0 files” olur.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. İngilizce dilinde 1 dosyayı biçimleyin. İngilizce dilinde 0 dosyayı biçimleyin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-214",
+            "title": "Birleşik harflerle aynı kaydı bulun",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Farklı dilleri destekleyen modül geliştiricisi",
+            "area": "Uluslararasılaştırma",
+            "problem": "Tek harfin iki yazımı aramada ayrışabilir.",
+            "story": "Beklentim şu. İki yazım aynı kaydı bulur.",
+            "setup": "é harfini e ve birleşen aksanla arayın.",
+            "steps": [
+              "Karşılaştırma anahtarına Unicode NFC normalleştirmesi uygulayın.",
+              "Özgün metni gösterim için saklayın."
+            ],
+            "exclude": "Veritabanındaki özgün değeri değiştirmeyin.",
+            "risk": "Tek harfin iki yazımı aramada ayrışabilir.",
+            "test": "é harfini e ve birleşen aksanla arayın.",
+            "accept": "İki yazım aynı kaydı bulur.",
+            "counter": "Aksansız e harfini birebir arayın.",
+            "reject": "Aksanlı kayıt tam eşleşme sayılmaz.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. é harfini e ve birleşen aksanla arayın. Aksansız e harfini birebir arayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-229",
+            "title": "Erişilebilir adı içerik diliyle eşleştirin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Farklı dilleri destekleyen modül geliştiricisi",
+            "area": "Uluslararasılaştırma",
+            "problem": "Ekran okuyucu alanı yanlış dilde seslendirebilir.",
+            "story": "Beklentim şu. Kaydet etiketi tr dil koduyla döner.",
+            "setup": "Türkçe kaydet düğmesinin açıklamasını alın.",
+            "steps": [
+              "Etiketi gerçek çeviri dilinden okuyun.",
+              "Etiketle birlikte dil bilgisini döndürün."
+            ],
+            "exclude": "Ekran okuyucu geliştirmeyin.",
+            "risk": "Ekran okuyucu alanı yanlış dilde seslendirebilir.",
+            "test": "Türkçe kaydet düğmesinin açıklamasını alın.",
+            "accept": "Kaydet etiketi tr dil koduyla döner.",
+            "counter": "Türkçe karşılığı kaldırıp İngilizce metni kullanın.",
+            "reject": "Save etiketi Türkçe olarak işaretlenmez.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Türkçe kaydet düğmesinin açıklamasını alın. Türkçe karşılığı kaldırıp İngilizce metni kullanın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-215",
+            "title": "Listeyi Türk alfabesine göre sıralayın",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Bölgesel ayarları kullanan şirket üyesi",
+            "area": "Yerelleştirme",
+            "problem": "Harf koduna göre sıralama Türkçe dizini bozar.",
+            "story": "Beklentim şu. Hatay, Isparta ve İzmir sırası oluşur.",
+            "setup": "İzmir, Isparta ve Hatay listesini sıralayın.",
+            "steps": [
+              "Karşılaştırıcıyı Türkçe bölge ayarıyla oluşturun.",
+              "Eşitlik durumunda kayıt numarasıyla sıralayın."
+            ],
+            "exclude": "Veritabanının genel sıralamasını değiştirmeyin.",
+            "risk": "Harf koduna göre sıralama Türkçe dizini bozar.",
+            "test": "İzmir, Isparta ve Hatay listesini sıralayın.",
+            "accept": "Hatay, Isparta ve İzmir sırası oluşur.",
+            "counter": "Aynı isimle iki kayıt ekleyin.",
+            "reject": "İki kayıt da numara sırasıyla korunur.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. İzmir, Isparta ve Hatay listesini sıralayın. Aynı isimle iki kayıt ekleyin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-216",
+            "title": "Haftanın ilk gününü ayardan alın",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Bölgesel ayarları kullanan şirket üyesi",
+            "area": "Yerelleştirme",
+            "problem": "Haftalık görünüm yanlış günde başlayabilir.",
+            "story": "Beklentim şu. Hafta pazartesi başlar.",
+            "setup": "Türkiye takvimini tercih vermeden açın.",
+            "steps": [
+              "Bölge varsayılanını takvim kaynağından alın.",
+              "Geçerli fw tercihini önce uygulayın."
+            ],
+            "exclude": "Tatil günü eklemeyin.",
+            "risk": "Haftalık görünüm yanlış günde başlayabilir.",
+            "test": "Türkiye takvimini tercih vermeden açın.",
+            "accept": "Hafta pazartesi başlar.",
+            "counter": "fw değeri sun olan takvimi açın.",
+            "reject": "Yalnız bu takvimde ilk gün pazar olur.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Türkiye takvimini tercih vermeden açın. fw değeri sun olan takvimi açın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-217",
+            "title": "Saat düzenini kullanıcı tercihinden okuyun",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Bölgesel ayarları kullanan şirket üyesi",
+            "area": "Yerelleştirme",
+            "problem": "Öğleden sonraki saat sabah gibi okunabilir.",
+            "story": "Beklentim şu. Saat 1.05 olarak öğleden sonra işaretiyle sunulur.",
+            "setup": "İngilizce dilinde 13.05 için h12 seçin.",
+            "steps": [
+              "Saat düzenini hc ayarından alın.",
+              "Yerel saati seçilen düzende biçimleyin."
+            ],
+            "exclude": "Saat dilimini değiştirmeyin.",
+            "risk": "Öğleden sonraki saat sabah gibi okunabilir.",
+            "test": "İngilizce dilinde 13.05 için h12 seçin.",
+            "accept": "Saat 1.05 olarak öğleden sonra işaretiyle sunulur.",
+            "counter": "Aynı an için h23 seçin.",
+            "reject": "Saat 13.05 olur ve öğleden sonra işareti kalkar.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. İngilizce dilinde 13.05 için h12 seçin. Aynı an için h23 seçin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-232",
+            "title": "Aynı sözcüğü bağlamına göre çevirin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Uygulama metinlerini yöneten çevirmen",
+            "area": "Çeviri",
+            "problem": "Tek sözcük düğmede ve durumda farklı anlam taşıyabilir.",
+            "story": "Beklentim şu. Düğme için Aç döner.",
+            "setup": "Open sözcüğünü eylem olarak çevirin.",
+            "steps": [
+              "Metin anahtarına kullanım bağlamını ekleyin.",
+              "Frappe çevirisini aynı bağlamla çağırın."
+            ],
+            "exclude": "Kaynak anahtarını değiştirmeyin.",
+            "risk": "Tek sözcük düğmede ve durumda farklı anlam taşıyabilir.",
+            "test": "Open sözcüğünü eylem olarak çevirin.",
+            "accept": "Düğme için Aç döner.",
+            "counter": "Open sözcüğünü durum olarak çevirin.",
+            "reject": "Durum için Açık döner.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Open sözcüğünü eylem olarak çevirin. Open sözcüğünü durum olarak çevirin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-233",
+            "title": "Çeviri sırasında değişkenleri koruyun",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Uygulama metinlerini yöneten çevirmen",
+            "area": "Çeviri",
+            "problem": "Eksik yer tutucu iletiden tutarı silebilir.",
+            "story": "Beklentim şu. İki değişkeni de koruyan çeviri kabul edilir.",
+            "setup": "{ad} ile {tutar} sırasını değiştirin.",
+            "steps": [
+              "Kaynak ve hedef metindeki değişkenleri ayrıştırın.",
+              "Ad ve tekrar sayılarını karşılaştırın."
+            ],
+            "exclude": "Metin içinde kod çalıştırmayın.",
+            "risk": "Eksik yer tutucu iletiden tutarı silebilir.",
+            "test": "{ad} ile {tutar} sırasını değiştirin.",
+            "accept": "İki değişkeni de koruyan çeviri kabul edilir.",
+            "counter": "Hedef metinden {tutar} değişkenini çıkarın.",
+            "reject": "Eksik değişken adıyla hata döner.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. {ad} ile {tutar} sırasını değiştirin. Hedef metinden {tutar} değişkenini çıkarın.",
+            "repository": "atonota/corecore"
           }
         ]
       },
       {
         "id": "post-mvp",
-        "title": "Aboneliği ve ortak girişi ekleyin",
+        "title": "Aboneliği ve ödemeyi ekleyin",
         "goal": "Paketleri, bağlantıları ve üretken arayüzleri şirketin ihtiyaçlarına göre genişletin.",
         "tasks": [
           {
@@ -2140,52 +2485,6 @@
             "reject": "Dönem bitince yeni borç veya ek dönem oluşmaz.",
             "counter": "Dönem sonrasındaki borç ve hak kayıtlarını karşılaştırın.",
             "fixture": "Deneme saatini sabitleyin. Bitişe bir dakika kala iptal isteği oluşturun.",
-            "repository": "atonota/corecore",
-            "area": "Şirket ve uygulama"
-          },
-          {
-            "id": "CC-21",
-            "title": "idpass hesabını üyelikle eşleştirin",
-            "file": "apps/platform_core/platform_core/identity/login_accounts.py",
-            "depends": [],
-            "persona": "Ortak giriş kullanan üye",
-            "problem": "Aynı e-posta iki farklı kimliğe ait olabilir.",
-            "story": "Onayladığım giriş hesabıyla kendi şirketime girmek istiyorum.",
-            "setup": "Şirket ortak girişi açmıştır. Kullanıcı yerel hesabını doğrulamıştır.",
-            "steps": [
-              "Mevcut giriş kitaplığıyla idpass yanıtını doğrulayın.",
-              "Sağlayıcı adresini ve kalıcı kullanıcı numarasını birlikte bağlayın."
-            ],
-            "exclude": "E-posta eşleşmesiyle hesapları birleştirmeyin.",
-            "risk": "Yanlış eşleşme başka bir üyeye erişim verir.",
-            "test": "Eşleştirilen hesabın kimlik kaydını kontrol edin.",
-            "accept": "Tek kimlik tek bir yerel hesapla eşleşir.",
-            "reject": "Aynı e-postayı kullanan farklı kimlik kendiliğinden bağlanmaz.",
-            "counter": "Aynı e-posta ile farklı sağlayıcıdan giriş deneyin.",
-            "fixture": "Deneme sağlayıcısından aynı e-postayla iki farklı kimlik döndürün.",
-            "repository": "atonota/corecore",
-            "area": "Şirket ve uygulama"
-          },
-          {
-            "id": "CC-22",
-            "title": "Ortak girişte şirket üyeliğini sınayın",
-            "file": "apps/platform_core/platform_core/identity/enterprise_membership.py",
-            "depends": [],
-            "persona": "Birden çok şirkette çalışan üye",
-            "problem": "Ortak hesap her şirketin üyesi olmayabilir.",
-            "story": "Yalnız üyesi olduğum şirkete girmek istiyorum.",
-            "setup": "Bir ortak kimlik yalnız ilk şirkette bağlıdır.",
-            "steps": [
-              "Doğrulanan kimliğin hedef site üyeliğini arayın.",
-              "Yalnız etkin üyelik için oturum açın."
-            ],
-            "exclude": "Giriş sırasında yeni üyelik oluşturmayın.",
-            "risk": "Kimlik doğrulaması tek başına yetki sanılabilir.",
-            "test": "Bağlı hesapla ilk şirkete giriş yapın.",
-            "accept": "İlk şirketin üyelik denetimi başarılı olur.",
-            "reject": "Aynı kimlikle ikinci şirkette oturum açılamaz.",
-            "counter": "Üyelik bulunmayan ikinci şirketi açın.",
-            "fixture": "Test kimliği için A üyeliğini etkin, B üyeliğini kapalı tanımlayın.",
             "repository": "atonota/corecore",
             "area": "Şirket ve uygulama"
           },
@@ -2681,18 +2980,18 @@
             "area": "Türkiye ve dil",
             "problem": "Yanlış yerel biçim aynı değerin farklı yorumlanmasına yol açabilir.",
             "story": "İl ve ilçe seçimini ilişkilendirmek istiyorum.",
-            "setup": "Deneme girdisi “İstanbul için Kadıköy”.",
+            "setup": "Deneme girdisi “İstanbul ve Kadıköy”.",
             "steps": [
               "Yerel adres sözlüğünü sağlayıcıdan okuyun.",
               "İl değişince ilgili ilçeleri yükleyin."
             ],
             "exclude": "Mevzuat veya muhasebe kuralı tanımlamayın.",
             "risk": "Özellikle “il Ankara olarak değiştiğinde” durumunu kontrol edin.",
-            "test": "“İstanbul için Kadıköy” örneğiyle işlemi çalıştırın.",
+            "test": "“İstanbul ve Kadıköy” örneğiyle işlemi çalıştırın.",
             "accept": "İlçe seçilebilir.",
             "counter": "“il Ankara olarak değiştiğinde” durumunu ayrı olarak sınayın.",
             "reject": "Eski ilçe korunmaz.",
-            "fixture": "“cc-161” için ayrı bir deneme alanı açın. “İstanbul için Kadıköy” ve “il Ankara olarak değiştiğinde” örneklerini birbirinden yalıtın.",
+            "fixture": "“cc-161” için ayrı bir deneme alanı açın. “İstanbul ve Kadıköy” ve “il Ankara olarak değiştiğinde” örneklerini birbirinden yalıtın.",
             "repository": "atonota/corecore"
           },
           {
@@ -2704,18 +3003,18 @@
             "area": "Türkiye ve dil",
             "problem": "Yanlış yerel biçim aynı değerin farklı yorumlanmasına yol açabilir.",
             "story": "Türkiye telefon numarasını standartlaştırmak istiyorum.",
-            "setup": "Deneme girdisi “geçerli yapay yerel cep numarası”.",
+            "setup": "Deneme girdisi “0532 000 00 00”.",
             "steps": [
               "Bölge ayarını numara ayrıştırıcısına verin.",
               "Gösterimden ayrı standart değer üretin."
             ],
-            "exclude": "Mevzuat veya muhasebe kuralı tanımlamayın.",
+            "exclude": "Arama yapmayın. Mesaj göndermeyin.",
             "risk": "Özellikle “eksik hane” durumunu kontrol edin.",
-            "test": "“geçerli yapay yerel cep numarası” örneğiyle işlemi çalıştırın.",
-            "accept": "Numara +90 ile saklanır.",
+            "test": "“0532 000 00 00” örneğiyle işlemi çalıştırın.",
+            "accept": "Gösterim için +905320000000 döner.",
             "counter": "“eksik hane” durumunu ayrı olarak sınayın.",
             "reject": "Numaraya uydurma hane eklenmez.",
-            "fixture": "“cc-162” için ayrı bir deneme alanı açın. “geçerli yapay yerel cep numarası” ve “eksik hane” örneklerini birbirinden yalıtın.",
+            "fixture": "“cc-162” için ayrı bir deneme alanı açın. “0532 000 00 00” ve “eksik hane” örneklerini birbirinden yalıtın.",
             "repository": "atonota/corecore"
           },
           {
@@ -2727,18 +3026,18 @@
             "area": "Türkiye ve dil",
             "problem": "Yanlış yerel biçim aynı değerin farklı yorumlanmasına yol açabilir.",
             "story": "Yabancı para tutarını kaynakla birlikte saklamak istiyorum.",
-            "setup": "Deneme girdisi “tarihli örnek kur”.",
+            "setup": "Deneme girdisi “TRY için deneme kuru 35,50”.",
             "steps": [
               "Kur sağlayıcısını nesne olarak alın.",
               "Tarih ve kaynak bilgisini koruyun."
             ],
             "exclude": "Mevzuat veya muhasebe kuralı tanımlamayın.",
             "risk": "Özellikle “tatil gününde eksik kur” durumunu kontrol edin.",
-            "test": "“tarihli örnek kur” örneğiyle işlemi çalıştırın.",
+            "test": "“TRY için deneme kuru 35,50” örneğiyle işlemi çalıştırın.",
             "accept": "Hesap aynı kurla tekrarlanabilir.",
             "counter": "“tatil gününde eksik kur” durumunu ayrı olarak sınayın.",
             "reject": "Sessizce bugünün kuru uygulanmaz.",
-            "fixture": "“cc-163” için ayrı bir deneme alanı açın. “tarihli örnek kur” ve “tatil gününde eksik kur” örneklerini birbirinden yalıtın.",
+            "fixture": "“cc-163” için ayrı bir deneme alanı açın. “TRY için deneme kuru 35,50” ve “tatil gününde eksik kur” örneklerini birbirinden yalıtın.",
             "repository": "atonota/corecore"
           },
           {
@@ -3016,6 +3315,351 @@
             "reject": "Dosya açıldığında metin çalıştırılmaz.",
             "fixture": "“cc-194” için ayrı bir deneme alanı açın. “normal sayı ve başlık” ve “eşittir ile başlayan metin” örneklerini birbirinden yalıtın.",
             "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-218",
+            "title": "Saat geçişinde belirsiz yerel zamanı ayırın",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Farklı dilleri destekleyen modül geliştiricisi",
+            "area": "Uluslararasılaştırma",
+            "problem": "Geri alınan saatte aynı dakika iki kez oluşur.",
+            "story": "Beklentim şu. Evrensel saat 01.30 olur.",
+            "setup": "Europe/Berlin için 2025-10-26T02:30+01:00 değerini çözün.",
+            "steps": [
+              "Bölge verisinden geçerli anları bulun.",
+              "İki seçenek varsa saat farkını zorunlu tutun."
+            ],
+            "exclude": "Sabit saat farkı yazmayın.",
+            "risk": "Geri alınan saatte aynı dakika iki kez oluşur.",
+            "test": "Europe/Berlin için 2025-10-26T02:30+01:00 değerini çözün.",
+            "accept": "Evrensel saat 01.30 olur.",
+            "counter": "Aynı yerel saati fark vermeden gönderin.",
+            "reject": "Sistem iki olasılıktan birini kendiliğinden seçmez.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Europe/Berlin için 2025-10-26T02:30+01:00 değerini çözün. Aynı yerel saati fark vermeden gönderin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-228",
+            "title": "Yazı sistemi için uygun yazı tipini seçin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Farklı dilleri destekleyen modül geliştiricisi",
+            "area": "Uluslararasılaştırma",
+            "problem": "Eksik harfler yazdırılan metinde kutuya dönüşebilir.",
+            "story": "Beklentim şu. İki harf için ana yazı tipi seçilir.",
+            "setup": "Ş ve İ destekleyen yazı tipini sınayın.",
+            "steps": [
+              "Kayıtlı yazı tiplerinin karakter kapsamını okuyun.",
+              "Eksik karakter varsa uygun yedek kaydı seçin."
+            ],
+            "exclude": "Yeni yazı tipi indirmeyin.",
+            "risk": "Eksik harfler yazdırılan metinde kutuya dönüşebilir.",
+            "test": "Ş ve İ destekleyen yazı tipini sınayın.",
+            "accept": "İki harf için ana yazı tipi seçilir.",
+            "counter": "Arapça karakteri yalnız yedek tipte tanımlayın.",
+            "reject": "Arapça metin için yedek yazı tipi döner.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Ş ve İ destekleyen yazı tipini sınayın. Arapça karakteri yalnız yedek tipte tanımlayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-220",
+            "title": "Ölçü sistemini metin dilinden ayırın",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Bölgesel ayarları kullanan şirket üyesi",
+            "area": "Yerelleştirme",
+            "problem": "Dil değişince kullanıcının ölçü tercihi bozulabilir.",
+            "story": "Beklentim şu. Sonuç 1 kilometre olur.",
+            "setup": "İngilizce ve metrik ayarda 1000 metreyi kilometreye çevirin.",
+            "steps": [
+              "Ölçü sistemini ms ayarından okuyun.",
+              "Hedef birimi mu tercihinden alın."
+            ],
+            "exclude": "Kaynak ölçüyü yeniden kaydetmeyin.",
+            "risk": "Dil değişince kullanıcının ölçü tercihi bozulabilir.",
+            "test": "İngilizce ve metrik ayarda 1000 metreyi kilometreye çevirin.",
+            "accept": "Sonuç 1 kilometre olur.",
+            "counter": "Uzunluk için kilogram isteyin.",
+            "reject": "Uyumsuz birim reddedilir.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. İngilizce ve metrik ayarda 1000 metreyi kilometreye çevirin. Uzunluk için kilogram isteyin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-221",
+            "title": "Kişi adının gösterim sırasını belirleyin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Bölgesel ayarları kullanan şirket üyesi",
+            "area": "Yerelleştirme",
+            "problem": "Soyadı ilk gelen adlar hatalı okunabilir.",
+            "story": "Beklentim şu. Gösterim “Kaya Ada” olur.",
+            "setup": "Soyadı önce gelen şablona Ada ve Kaya verin.",
+            "steps": [
+              "Ad parçalarını ayrı alın.",
+              "Bölgenin ad şablonuna yalnız dolu parçaları yerleştirin."
+            ],
+            "exclude": "Tek metinden soyadı tahmin etmeyin.",
+            "risk": "Soyadı ilk gelen adlar hatalı okunabilir.",
+            "test": "Soyadı önce gelen şablona Ada ve Kaya verin.",
+            "accept": "Gösterim “Kaya Ada” olur.",
+            "counter": "Soyadı olmadan Ada adını verin.",
+            "reject": "Yalnız Ada görünür.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Soyadı önce gelen şablona Ada ve Kaya verin. Soyadı olmadan Ada adını verin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-222",
+            "title": "Posta adresini ülke şablonuyla yazın",
+            "file": "apps/tr_localization/tr_localization/address.py",
+            "depends": [],
+            "persona": "Bölgesel ayarları kullanan şirket üyesi",
+            "area": "Yerelleştirme",
+            "problem": "Eksik adres satırı çıktıda boşluk bırakabilir.",
+            "story": "Beklentim şu. Posta kodu şehirden önce yazılır.",
+            "setup": "Türkiye şablonuna 34000 ve İstanbul verin.",
+            "steps": [
+              "Adres ülkesinin satır şablonunu seçin.",
+              "Boş satır ve ayraçları atın."
+            ],
+            "exclude": "Harita hizmetine istek göndermeyin.",
+            "risk": "Eksik adres satırı çıktıda boşluk bırakabilir.",
+            "test": "Türkiye şablonuna 34000 ve İstanbul verin.",
+            "accept": "Posta kodu şehirden önce yazılır.",
+            "counter": "Aynı adresi kod olmadan yazdırın.",
+            "reject": "Şehirden önce boş ayraç görünmez.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Türkiye şablonuna 34000 ve İstanbul verin. Aynı adresi kod olmadan yazdırın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-226",
+            "title": "İş gününü şirket takviminden bulun",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Bölgesel ayarları kullanan şirket üyesi",
+            "area": "Yerelleştirme",
+            "problem": "Şirketlerin tatil günleri birbirinden farklı olabilir.",
+            "story": "Beklentim şu. Seçilen salı iş günü sayılmaz.",
+            "setup": "Deneme takviminde bir salıyı tatil yapın.",
+            "steps": [
+              "Şirketin hafta ve tatil listesini alın.",
+              "Yerel tarihte iki listeyi birlikte denetleyin."
+            ],
+            "exclude": "Resmî tarihleri kod içine yazmayın.",
+            "risk": "Şirketlerin tatil günleri birbirinden farklı olabilir.",
+            "test": "Deneme takviminde bir salıyı tatil yapın.",
+            "accept": "Seçilen salı iş günü sayılmaz.",
+            "counter": "İkinci şirkette aynı salıyı çalışma günü yapın.",
+            "reject": "İlk şirketin tatili ikinci şirkete geçmez.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Deneme takviminde bir salıyı tatil yapın. İkinci şirkette aynı salıyı çalışma günü yapın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-227",
+            "title": "Bölgeye uygun görsel açıklamasını seçin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Bölgesel ayarları kullanan şirket üyesi",
+            "area": "Yerelleştirme",
+            "problem": "Renkler ve simgeler farklı anlamlar taşıyabilir.",
+            "story": "Beklentim şu. Simgeyle birlikte Türkçe anlam döner.",
+            "setup": "Türkiye için onay simgesinin yerel kaydını sorgulayın.",
+            "steps": [
+              "Bölgeyle eşleşen simge ve renk kaydını bulun.",
+              "Anlamı daima metinle birlikte döndürün."
+            ],
+            "exclude": "Uygulama ekranı tasarlamayın.",
+            "risk": "Renkler ve simgeler farklı anlamlar taşıyabilir.",
+            "test": "Türkiye için onay simgesinin yerel kaydını sorgulayın.",
+            "accept": "Simgeyle birlikte Türkçe anlam döner.",
+            "counter": "Yerel renk ve simge kaydını kaldırın.",
+            "reject": "Varsayılan simgeyle anlam metni korunur.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Türkiye için onay simgesinin yerel kaydını sorgulayın. Yerel renk ve simge kaydını kaldırın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-223",
+            "title": "Vergi ve belge eklentisini ülkeye göre seçin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Birden çok ülkede çalışan şirket yöneticisi",
+            "area": "Küreselleştirme",
+            "problem": "Bir ülkenin belge kuralı başka ülkede çalışabilir.",
+            "story": "Beklentim şu. Türkiye şirketi kendi sağlayıcısını bulur.",
+            "setup": "TR için örnek elektronik fatura sağlayıcısı kaydedin.",
+            "steps": [
+              "Şirketin ülke kodunu okuyun.",
+              "Kayıtlı belge sağlayıcısını ülke koduyla bulun."
+            ],
+            "exclude": "Vergi hesaplamayın. Fatura düzenlemeyin.",
+            "risk": "Bir ülkenin belge kuralı başka ülkede çalışabilir.",
+            "test": "TR için örnek elektronik fatura sağlayıcısı kaydedin.",
+            "accept": "Türkiye şirketi kendi sağlayıcısını bulur.",
+            "counter": "Eklentisiz ülkeyle aynı sorguyu çalıştırın.",
+            "reject": "Türkiye sağlayıcısı başka ülkede çalışmaz.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. TR için örnek elektronik fatura sağlayıcısı kaydedin. Eklentisiz ülkeyle aynı sorguyu çalıştırın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-225",
+            "title": "Ödeme seçeneklerini ülke ve para birimine göre süzün",
+            "file": "apps/press_tr/press_tr/api/billing.py",
+            "depends": [],
+            "persona": "Birden çok ülkede çalışan şirket yöneticisi",
+            "area": "Küreselleştirme",
+            "problem": "Desteklenmeyen ödeme seçeneği kullanıcıyı yarıda bırakabilir.",
+            "story": "Beklentim şu. Uygun yöntem bir kez listelenir.",
+            "setup": "TR ve TRY destekleyen yöntemi TRY ile sorgulayın.",
+            "steps": [
+              "Şirket ülkesini ve işlem parasını birlikte alın.",
+              "İki koşulu sağlayan kayıtlı yöntemleri döndürün."
+            ],
+            "exclude": "Ödeme başlatmayın.",
+            "risk": "Desteklenmeyen ödeme seçeneği kullanıcıyı yarıda bırakabilir.",
+            "test": "TR ve TRY destekleyen yöntemi TRY ile sorgulayın.",
+            "accept": "Uygun yöntem bir kez listelenir.",
+            "counter": "Yalnız TRY destekleyen yöntemi EUR ile sorgulayın.",
+            "reject": "Uyumsuz yöntem listede görünmez.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. TR ve TRY destekleyen yöntemi TRY ile sorgulayın. Yalnız TRY destekleyen yöntemi EUR ile sorgulayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-239",
+            "title": "Bölgeye göre takvim seçin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Birden çok ülkede çalışan şirket yöneticisi",
+            "area": "Küreselleştirme",
+            "problem": "Görünen takvim kayıtlı tarihi değiştirebilir.",
+            "story": "Beklentim şu. Gösterilen yıl 2568 olur.",
+            "setup": "Budist takviminde 2025 yılını gösterin.",
+            "steps": [
+              "Desteklenen takvimi kullanıcı ayarından seçin.",
+              "Görüntüyü tarih kitaplığıyla üretin."
+            ],
+            "exclude": "Kayıtların tarihini topluca çevirmeyin.",
+            "risk": "Görünen takvim kayıtlı tarihi değiştirebilir.",
+            "test": "Budist takviminde 2025 yılını gösterin.",
+            "accept": "Gösterilen yıl 2568 olur.",
+            "counter": "Aynı kaydı Gregoryen takviminde okuyun.",
+            "reject": "Kayıtlı yıl 2025 kalır.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Budist takviminde 2025 yılını gösterin. Aynı kaydı Gregoryen takviminde okuyun.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-240",
+            "title": "Bölge tercihini yalnız biçime uygulayın",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Birden çok ülkede çalışan şirket yöneticisi",
+            "area": "Küreselleştirme",
+            "problem": "Geçici bölge tercihi şirket ülkesini değiştirebilir.",
+            "story": "Beklentim şu. Görüntü ABD tarih sırasını kullanır.",
+            "setup": "en-GB-u-rg-uszzzz etiketinde tarihi biçimleyin.",
+            "steps": [
+              "Dil etiketindeki rg değerini doğrulayın.",
+              "Bölge tercihini yalnız biçimleyiciye iletin."
+            ],
+            "exclude": "Para birimi veya yönetim bölgesi atamayın.",
+            "risk": "Geçici bölge tercihi şirket ülkesini değiştirebilir.",
+            "test": "en-GB-u-rg-uszzzz etiketinde tarihi biçimleyin.",
+            "accept": "Görüntü ABD tarih sırasını kullanır.",
+            "counter": "Aynı istekte şirket ülkesini okuyun.",
+            "reject": "Şirketin kayıtlı ülkesi değişmez.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. en-GB-u-rg-uszzzz etiketinde tarihi biçimleyin. Aynı istekte şirket ülkesini okuyun.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-230",
+            "title": "Bildirim dilini alıcıya göre seçin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Uygulama metinlerini yöneten çevirmen",
+            "area": "Çeviri",
+            "problem": "Göndericinin dili tüm alıcılara yayılabilir.",
+            "story": "Beklentim şu. Her alıcı kendi dilindeki başlığı görür.",
+            "setup": "Aynı bildirimi iki farklı dilde önizleyin.",
+            "steps": [
+              "Her alıcının dilini ayrı çözün.",
+              "Yerel e-posta şablonunu gönderim öncesinde üretin."
+            ],
+            "exclude": "Gerçek e-posta göndermeyin.",
+            "risk": "Göndericinin dili tüm alıcılara yayılabilir.",
+            "test": "Aynı bildirimi iki farklı dilde önizleyin.",
+            "accept": "Her alıcı kendi dilindeki başlığı görür.",
+            "counter": "İkinci alıcının dilini kaldırın.",
+            "reject": "İlk alıcının dili ikinciye taşınmaz.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Aynı bildirimi iki farklı dilde önizleyin. İkinci alıcının dilini kaldırın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-231",
+            "title": "Yardım bağlantısının dilini seçin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Uygulama metinlerini yöneten çevirmen",
+            "area": "Çeviri",
+            "problem": "Kullanıcı okuyamadığı bir yardım sayfasına gidebilir.",
+            "story": "Beklentim şu. Kayıtlı Türkçe yardım yolu döner.",
+            "setup": "Giriş konusunun Türkçe yolunu sorgulayın.",
+            "steps": [
+              "Yardım konusunu sabit kimliğiyle bulun.",
+              "Önce içerik dilini sonra varsayılan dili deneyin."
+            ],
+            "exclude": "Destek uygulaması kurmayın.",
+            "risk": "Kullanıcı okuyamadığı bir yardım sayfasına gidebilir.",
+            "test": "Giriş konusunun Türkçe yolunu sorgulayın.",
+            "accept": "Kayıtlı Türkçe yardım yolu döner.",
+            "counter": "Türkçe sayfası olmayan konuyu sorgulayın.",
+            "reject": "Aynı konunun varsayılan yolu döner.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Giriş konusunun Türkçe yolunu sorgulayın. Türkçe sayfası olmayan konuyu sorgulayın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-234",
+            "title": "Terimin onaylı çevirisini önerin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Uygulama metinlerini yöneten çevirmen",
+            "area": "Çeviri",
+            "problem": "Aynı kavram farklı adlarla gösterilebilir.",
+            "story": "Beklentim şu. Kayıtlı terim yazara önerilir.",
+            "setup": "Türkçe sözlükte site için onaylı terimi okuyun.",
+            "steps": [
+              "Terim kaydını dil ve modülle bulun.",
+              "Yalnız onaylı karşılığı önerin."
+            ],
+            "exclude": "Kullanıcı metnini otomatik değiştirmeyin.",
+            "risk": "Aynı kavram farklı adlarla gösterilebilir.",
+            "test": "Türkçe sözlükte site için onaylı terimi okuyun.",
+            "accept": "Kayıtlı terim yazara önerilir.",
+            "counter": "Aynı terimi taslak olarak işaretleyin.",
+            "reject": "Taslak kullanıcı metnine yansımaz.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Türkçe sözlükte site için onaylı terimi okuyun. Aynı terimi taslak olarak işaretleyin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-235",
+            "title": "Çeviri dosyasındaki çakışmayı bildirin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Uygulama metinlerini yöneten çevirmen",
+            "area": "Çeviri",
+            "problem": "Aynı anahtarın son satırı öncekini silebilir.",
+            "story": "Beklentim şu. İki bağımsız çeviri korunur.",
+            "setup": "Aynı metni iki ayrı bağlamda içe alın.",
+            "steps": [
+              "Dosyayı yazmadan önce dil ve bağlamla ayrıştırın.",
+              "Aynı anahtardaki farklı değerleri bildirin."
+            ],
+            "exclude": "Sitedeki diğer dilleri silmeyin.",
+            "risk": "Aynı anahtarın son satırı öncekini silebilir.",
+            "test": "Aynı metni iki ayrı bağlamda içe alın.",
+            "accept": "İki bağımsız çeviri korunur.",
+            "counter": "Tek bağlama iki farklı çeviri koyun.",
+            "reject": "Çakışan satırlar bildirilir ve kayıt değişmez.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Aynı metni iki ayrı bağlamda içe alın. Tek bağlama iki farklı çeviri koyun.",
+            "repository": "atonota/corecore"
           }
         ]
       },
@@ -3050,7 +3694,7 @@
           {
             "id": "CC-24",
             "title": "Yarım aktarımı kaldığı yerden sürdürün",
-            "file": "apps/platform_core/platform_core/idempotency/tests/test_bulk.py",
+            "file": "apps/platform_core/platform_core/idempotency/bulk.py",
             "depends": [],
             "persona": "Kesilen aktarımı yeniden başlatan üye",
             "problem": "Tekrar işlenen satırlar aynı kayıtları çoğaltabilir.",
@@ -3096,24 +3740,24 @@
           },
           {
             "id": "CC-26",
-            "title": "Yük altında ikinci şirketin yanıtını sınayın",
-            "file": "deploy/tests/test_operations_monitoring.py",
+            "title": "Şirketler arası yavaşlamayı ölçen işlevi ekleyin",
+            "file": "apps/platform_core/platform_core/shell/measure_performance.py",
             "depends": [],
             "persona": "Hizmet kalitesini sınayan geliştirici",
             "problem": "Yük artışı diğer müşterileri yavaşlatabilir.",
             "story": "Bir şirketin yükünün diğerini etkileyip etkilemediğini ölçmek istiyorum.",
             "setup": "İki deneme şirketi için aynı ölçüm yöntemi kullanılır.",
             "steps": [
-              "İlk şirkette deneme aktarımını başlatın.",
-              "İkinci şirketin aynı sorgusunu yük öncesinde ve sırasında ölçün."
+              "Aynı sorgunun yük öncesi ve sırasındaki sürelerini alın.",
+              "Değişimi verilen sınırla karşılaştırın."
             ],
             "exclude": "Müşteri sistemine yük göndermeyin.",
             "risk": "Karşılaştırılan sorgular farklı olursa ölçüm yanıltır.",
-            "test": "Aynı veriyle ölçüm yapıp sonucu sınırla karşılaştırın.",
-            "accept": "İkinci şirketin yanıtı belirlenen sınırda kalır.",
-            "reject": "Sınır aşılırsa deneme başarısızdır. Sınırı değiştirmeyin.",
-            "counter": "Sınırın üstündeki deneme ölçümünü değerlendirin.",
-            "fixture": "Yerel ölçüm sınırını 100 milisaniye seçin. 80 ve 120 milisaniyeyi ayrı sınayın.",
+            "test": "Süre 100 milisaniyeden 110 milisaniyeye çıksın.",
+            "accept": "Yüzde 10 artış sınır içinde görünür.",
+            "reject": "Yüzde 30 artış için sınır aşımı bildirilir.",
+            "counter": "İkinci süreyi 130 milisaniye yapın.",
+            "fixture": "Yerel ölçüm girdileri için 100 ve 110 milisaniye kullanın. Sınırı yüzde 20 seçin.",
             "repository": "atonota/corecore",
             "area": "Şirket ve uygulama"
           },
@@ -3460,6 +4104,52 @@
             "counter": "“eksik bütünlük kontrolü” durumunu ayrı olarak sınayın.",
             "reject": "Erken başarı bildirilmez.",
             "fixture": "“cc-202” için ayrı bir deneme alanı açın. “beş dakika hedefinde dört dakika” ve “eksik bütünlük kontrolü” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-236",
+            "title": "Çeviri önbelleğini şirkete göre ayırın",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Uygulama metinlerini yöneten çevirmen",
+            "area": "Çeviri",
+            "problem": "Bir şirketin özel terimi diğer şirkette görünebilir.",
+            "story": "Beklentim şu. Her site kendi önbelleğinden farklı karşılık alır.",
+            "setup": "İki sitede aynı terime farklı Türkçe karşılık verin.",
+            "steps": [
+              "Anahtara site, dil, sürüm ve bağlamı ekleyin.",
+              "Yalnız ilgili önbellek kaydını yenileyin."
+            ],
+            "exclude": "Tüm önbelleği temizlemeyin.",
+            "risk": "Bir şirketin özel terimi diğer şirkette görünebilir.",
+            "test": "İki sitede aynı terime farklı Türkçe karşılık verin.",
+            "accept": "Her site kendi önbelleğinden farklı karşılık alır.",
+            "counter": "İlk sitede terimin sürümünü değiştirin.",
+            "reject": "İkinci site önceki karşılığını korur.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. İki sitede aynı terime farklı Türkçe karşılık verin. İlk sitede terimin sürümünü değiştirin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-238",
+            "title": "Eksik çevirileri ayrı dosyaya çıkarın",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Uygulama metinlerini yöneten çevirmen",
+            "area": "Çeviri",
+            "problem": "Yeni iletiler çeviri sırasında atlanabilir.",
+            "story": "Beklentim şu. Çıktıda yalnız eksik satır bulunur.",
+            "setup": "Üç kaynaktan birini çevirisiz bırakın.",
+            "steps": [
+              "Kaynak ve hedef kayıtlarını bağlamla karşılaştırın.",
+              "Eksik satırları sıralı çeviri dosyasına yazın."
+            ],
+            "exclude": "Çeviri dosyasını kendiliğinden yüklemeyin.",
+            "risk": "Yeni iletiler çeviri sırasında atlanabilir.",
+            "test": "Üç kaynaktan birini çevirisiz bırakın.",
+            "accept": "Çıktıda yalnız eksik satır bulunur.",
+            "counter": "Aynı kaynağı iki kez tarayın.",
+            "reject": "Aynı satır çıktıda tekrarlanmaz.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Üç kaynaktan birini çevirisiz bırakın. Aynı kaynağı iki kez tarayın.",
             "repository": "atonota/corecore"
           }
         ]
@@ -3849,18 +4539,18 @@
             "area": "Türkiye ve dil",
             "problem": "Yanlış yerel biçim aynı değerin farklı yorumlanmasına yol açabilir.",
             "story": "Kimlik bilgisini görünümde maskelemek istiyorum.",
-            "setup": "Deneme girdisi “yapay kimlik değeri”.",
+            "setup": "Deneme girdisi “12345678901”.",
             "steps": [
               "Alan duyarlılığını politika üzerinden okuyun.",
               "İzinli son haneleri gösterin."
             ],
             "exclude": "Mevzuat veya muhasebe kuralı tanımlamayın.",
             "risk": "Özellikle “listeyi dosyaya aktarma” durumunu kontrol edin.",
-            "test": "“yapay kimlik değeri” örneğiyle işlemi çalıştırın.",
-            "accept": "Kısıtlı rol yalnız son iki haneyi görür.",
+            "test": "“12345678901” örneğiyle işlemi çalıştırın.",
+            "accept": "Kısıtlı kullanıcı yalnız son iki haneyi, yani 01 değerini görür.",
             "counter": "“listeyi dosyaya aktarma” durumunu ayrı olarak sınayın.",
             "reject": "Ham kimlik çıktıya girmez.",
-            "fixture": "“cc-164” için ayrı bir deneme alanı açın. “yapay kimlik değeri” ve “listeyi dosyaya aktarma” örneklerini birbirinden yalıtın.",
+            "fixture": "“cc-164” için ayrı bir deneme alanı açın. “12345678901” ve “listeyi dosyaya aktarma” örneklerini birbirinden yalıtın.",
             "repository": "atonota/corecore"
           },
           {
@@ -4000,6 +4690,52 @@
             "reject": "Ağ kuralı aşılamaz.",
             "fixture": "“cc-205” için ayrı bir deneme alanı açın. “izinli deneme ağı” ve “dış ağdan sahte başlık” örneklerini birbirinden yalıtın.",
             "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-224",
+            "title": "Onay metninin dilini ve sürümünü eşleştirin",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Birden çok ülkede çalışan şirket yöneticisi",
+            "area": "Küreselleştirme",
+            "problem": "Kullanıcının okumadığı bir metin onaylanabilir.",
+            "story": "Beklentim şu. Kayıt Türkçe ikinci sürümü gösterir.",
+            "setup": "Türkçe ikinci sürüme aynı sürümle onay verin.",
+            "steps": [
+              "Metni bölge, dil ve sürümle okuyun.",
+              "Onayı gösterilen sürümle karşılaştırın."
+            ],
+            "exclude": "Hukuki metin yazmayın.",
+            "risk": "Kullanıcının okumadığı bir metin onaylanabilir.",
+            "test": "Türkçe ikinci sürüme aynı sürümle onay verin.",
+            "accept": "Kayıt Türkçe ikinci sürümü gösterir.",
+            "counter": "Eski sürümden gelen onayı deneyin.",
+            "reject": "Yeni metin onaylanmış sayılmaz.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Türkçe ikinci sürüme aynı sürümle onay verin. Eski sürümden gelen onayı deneyin.",
+            "repository": "atonota/corecore"
+          },
+          {
+            "id": "CC-237",
+            "title": "Gözden geçirilen çeviri sürümünü yayımlayın",
+            "file": "apps/platform_core/platform_core/shell/session_locale.py",
+            "depends": [],
+            "persona": "Uygulama metinlerini yöneten çevirmen",
+            "area": "Çeviri",
+            "problem": "Taslak metin onaylanmadan müşteriye ulaşabilir.",
+            "story": "Beklentim şu. Okuma işlemi ikinci sürümü döndürür.",
+            "setup": "Yetkili kullanıcı onaylanan ikinci sürümü seçsin.",
+            "steps": [
+              "Sürüm için yetki ve onay kaydını okuyun.",
+              "Yalnız onaylı sürümü etkinleştirin."
+            ],
+            "exclude": "Siteyi yeniden başlatmayın.",
+            "risk": "Taslak metin onaylanmadan müşteriye ulaşabilir.",
+            "test": "Yetkili kullanıcı onaylanan ikinci sürümü seçsin.",
+            "accept": "Okuma işlemi ikinci sürümü döndürür.",
+            "counter": "Aynı kullanıcı onaysız üçüncü sürümü seçsin.",
+            "reject": "İkinci sürüm etkin kalır.",
+            "fixture": "Yalnız bu test için yerel bir ayar kümesi oluşturun. Yetkili kullanıcı onaylanan ikinci sürümü seçsin. Aynı kullanıcı onaysız üçüncü sürümü seçsin.",
+            "repository": "atonota/corecore"
           }
         ]
       }
@@ -4013,17 +4749,18 @@
       "GenUI (Generative User Interface, üretken kullanıcı arayüzü) için sunucu yalnız kayıtlı bileşenlerin doğrulanmış şemasını döndürür.",
       "Yapay zekâ önerilerini kullanıcı onaylasın. Model yokken temel alan şemasını döndürün.",
       "Türkçe biçimleri ve Türkiye bölge ayarlarını koruyun. Muhasebe ve vergi işlemlerini eklentiye bırakın.",
-      "Kimliği idpass veya uyumlu bir sağlayıcı doğrular. Site üyeliği ve kayıt izinleri corecore sorumluluğundadır.",
+      "GILT dört alanı kapsar. Küreselleştirme, uluslararasılaştırma, yerelleştirme ve çeviriyi birlikte destekleyin. Dil ve ülkeyi ayrı seçin.",
+      "İlk girişten itibaren kimliği yalnız idpass doğrular. Şirket üyeliğini ve kayıt izinlerini corecore denetler.",
       "Her şirketin Frappe sitesini ve veritabanını ayrı tutun.",
       "Yetkiyi sunucuda şirket, kullanıcı ve kayıt üzerinden denetleyin.",
       "Frappe ve Press kaynaklarını değiştirmeden kendi uygulamanızı genişletin."
     ],
     "context": "Frappe 16 üzerinde çalışan bir SaaS (Software as a Service, hizmet olarak yazılım) geliştirme kiti.",
-    "outcome": "Her şirkete bağımsız modüller sunan, Türkiye yerelleştirmeli, alan düzeyinde yapay zekâ destekli SDK (Software Development Kit, yazılım geliştirme kiti)."
+    "outcome": "Frappe tabanlı geliştirme kiti, idpass ile giriş ve şirketlere özel modüller sunar. Türkiye ayarları ve çok dilli kullanım desteklenir."
   },
   {
     "id": "idpass",
-    "summary": "Keycloak ile birden fazla uygulamada çalışan ortak bir giriş hizmeti kurun.",
+    "summary": "Keycloak ile ortak giriş sağlayın. Frappe ayarlarını kullanın. Her uygulama kendi ekranını seçsin.",
     "stages": [
       {
         "id": "poc",
@@ -4123,6 +4860,53 @@
             "fixture": "İki deneme tarayıcısı açın. Yalnız ilk cihazın oturumunu kapatın.",
             "repository": "atonota/idpass",
             "area": "Bağımsız arayüz"
+          },
+          {
+            "id": "ID-134",
+            "title": "Frappe dilini giriş ve kayda taşıyın",
+            "area": "Frappe bağlantısı",
+            "file": "frappe.mjs",
+            "depends": [],
+            "persona": "Giriş ekranını uygulamasına bağlayan geliştirici",
+            "problem": "Uygulama dili giriş ekranına geçmeyebilir.",
+            "story": "Girişte uygulama dilimi korumak istiyorum.",
+            "setup": "Frappe başlangıç bilgisi dil tercihi içerebilir.",
+            "steps": [
+              "fromFrappe içinde yalnız boot.lang değerini okuyun.",
+              "Alt çizgiyi kısa çizgiye dönüştürün.",
+              "Dil seçimini mevcut istemciye bırakın."
+            ],
+            "exclude": "Başlangıç verisinden kimlik veya dönüş adresi almayın.",
+            "risk": "İstemci ayarı doğrulanmış kullanıcı gibi yorumlanabilir.",
+            "test": "boot.lang değerini en_GB yapın.",
+            "accept": "Giriş ve kayıt isteklerine en gönderilir.",
+            "counter": "Dil vermeden sahte bir yönetici adı iletin.",
+            "reject": "Dil seçimi Keycloak’a kalır. Oturum açılmaz.",
+            "fixture": "İki isteği kaydeden yerel bir istemci kullanın. Dönüş adresini ayrı verin.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-137",
+            "title": "Başlangıçta doğru Keycloak alanını yükleyin",
+            "area": "Keycloak kurulumu",
+            "file": "Dockerfile",
+            "depends": [],
+            "persona": "Giriş ekranını uygulamasına bağlayan geliştirici",
+            "problem": "Dosya adı ile alan adı ayrışırsa giriş adresi açılmaz.",
+            "story": "Deneme sunucusu açılınca giriş adresinin hazır olmasını istiyorum.",
+            "setup": "Kayıt içermeyen geçici bir kimlik sunucusu vardır.",
+            "steps": [
+              "Alan adını keycloak.json içinden okuyun.",
+              "İçe aktarma dosyasına aynı adla -realm.json ekini verin."
+            ],
+            "exclude": "Canlı alanı silmeyin. Mevcut kullanıcıları değiştirmeyin.",
+            "risk": "Önceki kurulum kayıtları eksik içe aktarmayı gizleyebilir.",
+            "test": "Boş depoyla idpass-local alanını başlatın.",
+            "accept": "Alan tanım adresi 200 döndürür.",
+            "counter": "Dosya adında farklı bir alan kullanın.",
+            "reject": "Ad karşılaştırması uyumsuz dosyayı reddeder.",
+            "fixture": "Geçici klasörde iki ayrı dosya adıyla aynı alanı sınayın.",
+            "repository": "atonota/idpass"
           }
         ]
       },
@@ -5422,6 +6206,52 @@
             "counter": "“onaylanmamış e-posta” durumunu ayrı olarak sınayın.",
             "reject": "E-posta uygulamaya verilmez.",
             "fixture": "“id-96” için ayrı bir deneme alanı açın. “ad ve isteğe bağlı e-posta” ve “onaylanmamış e-posta” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-135",
+            "title": "Frappe çıkışı için yerel oturumu temizleyin",
+            "area": "Frappe bağlantısı",
+            "file": "frappe.mjs",
+            "depends": [],
+            "persona": "Giriş ekranını uygulamasına bağlayan geliştirici",
+            "problem": "Kimlik oturumu kapansa da uygulama açık kalabilir.",
+            "story": "Çıkış yaptığım sekmede hesabımın açık kalmamasını istiyorum.",
+            "setup": "İstemci doğrulanmış çıkış olayını yayımlar.",
+            "steps": [
+              "Uygulamadan yerel çıkış işlevini alın.",
+              "Doğrulanmış çıkışta bu işlevi bir kez çağırın."
+            ],
+            "exclude": "Tarayıcıdan başka kullanıcıların oturumlarını kapatmayın.",
+            "risk": "Tekrarlı olay ikinci çıkış isteği doğurabilir.",
+            "test": "Bir etkin oturum için çıkış olayı yayınlayın.",
+            "accept": "Verilen yerel çıkış işlevi bir kez çalışır.",
+            "counter": "Aynı çıkış olayını yeniden gönderin.",
+            "reject": "Aynı oturum için ikinci çağrı yapılmaz.",
+            "fixture": "Oturum olayını ve çağrı sayacını yerel nesnelerle sağlayın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-136",
+            "title": "Frappe giriş hatasını sayfaya iletin",
+            "area": "Frappe bağlantısı",
+            "file": "frappe.mjs",
+            "depends": [],
+            "persona": "Giriş ekranını uygulamasına bağlayan geliştirici",
+            "problem": "Bağlantı kesildiğinde kullanıcı neden giriş yapamadığını göremeyebilir.",
+            "story": "Giriş başarısız olursa yeniden deneme seçeneği göstermek istiyorum.",
+            "setup": "İstemcinin durumunu dinleyen bir sayfa vardır.",
+            "steps": [
+              "Hata durumunu kayıtlı uygulama işlevine iletin.",
+              "Sayfa kapanınca yalnız bu dinleyiciyi kaldırın."
+            ],
+            "exclude": "Hata içeriğine parola veya oturum bilgisi eklemeyin.",
+            "risk": "Kapalı sayfa yeni giriş olaylarını işlemeye devam edebilir.",
+            "test": "Bağlantı hatası veren yerel istemciyi başlatın.",
+            "accept": "Açık sayfa güvenli hata kodunu alır.",
+            "counter": "Sayfayı ayırıp aynı hatayı üretin.",
+            "reject": "Kapalı sayfanın dinleyicisi yeniden çağrılmaz.",
+            "fixture": "Bir deneme sayfası ve çağrı sayan bir hata dinleyicisi oluşturun.",
             "repository": "atonota/idpass"
           }
         ]
@@ -7133,7 +7963,8 @@
     "rules": [
       "idpass bağımsız çalışır. Headless UI (görsel tasarımdan bağımsız kullanıcı arayüzü) aynı giriş mantığını farklı istemcilere sunar.",
       "Modüler monolit içinde nesne yönelimli sınıflar kullanın. Arayüzü Keycloak bağlantısından ayırın.",
-      "Hesap ve oturum yönetimi için Frappe kurulumu gerekmez. Şirket paketleri ve kayıt izinleri uygulamaya aittir.",
+      "Frappe bağlantısını ayrı tutun. Frappe dil ve görünüm tercihlerini sağlar. Kullanıcıyı yalnız Keycloak doğrular.",
+      "Bağımsız istemci Frappe kurulmadan da çalışsın. Kayıt yetkilerini ilgili uygulama denetlesin.",
       "Giriş ve kayıt için Keycloak yönlendirmesini kullanın. Arayüz kitaplığı parola almaz.",
       "Parolayı yalnız Keycloak doğrulasın. Uygulamalarda ikinci kopya tutmayın.",
       "Kimliği sağlayıcı adresi ve kalıcı kullanıcı numarasıyla eşleştirin.",
@@ -7142,6 +7973,6 @@
       "Keycloak kaynaklarını değiştirmeden ayarları ve eklentileri kullanın."
     ],
     "context": "Uygulamalar giriş, kayıt ve hesap kurtarmayı Keycloak üzerinden yürütür.",
-    "outcome": "idpass bağımsız çalışır. Headless UI (görsel tasarımdan bağımsız kullanıcı arayüzü) aynı giriş mantığını farklı istemcilere sunar."
+    "outcome": "Keycloak giriş ve oturumları yönetir. Frappe bağlantısı ayrı çalışır. Ekrandan bağımsız istemci aynı davranışı farklı uygulamalara sunar."
   }
 ]

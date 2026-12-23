@@ -27,13 +27,20 @@ Model çalışmasa da form kullanılabilir. Kullanıcı onayından önce öneriy
 
 idpass, Keycloak ile giriş, kayıt ve hesap kurtarmayı yönetir.
 Headless UI (görsel tasarımdan bağımsız arayüz) uygulamanın kendi ekranını kullanmasını sağlar.
-Kimlik paketi Frappe kurulumu gerektirmez.
+Frappe bağlantısı giriş ve kayıt ekranlarına dil tercihini taşır.
+Kimliği yalnız Keycloak doğrular. Bağımsız istemci Frappe olmadan da çalışır.
+corecore ilk girişten itibaren idpass kullanır. Şirket erişimini corecore denetler.
+
+GILT dört alanı kapsar. Küreselleştirme, dil ile ülke kurallarını ayırır.
+Uluslararasılaştırma, kodun farklı yazı sistemleriyle çalışmasını sağlar.
+Yerelleştirme, ülkenin sayı ve tarih biçimlerini uygular.
+Çeviri, metni anlamına ve kullanıldığı yere göre sunar.
 
 | Aşama | corecore | idpass |
 | --- | --- | --- |
 | PoC (Proof of Concept, kavram kanıtı) | [Şirket verilerini ayırma](https://karacaismail.github.io/frappesetup/corecore/#poc) | [Giriş ve çıkış](https://karacaismail.github.io/frappesetup/idpass/#poc) |
 | MVP (Minimum Viable Product, ilk kullanılabilir sürüm) | [Kurulum, üyelik, izinler ve yedekler](https://karacaismail.github.io/frappesetup/corecore/#mvp) | [Kayıt, doğrulama ve hesap kurtarma](https://karacaismail.github.io/frappesetup/idpass/#mvp) |
-| Post-MVP (ilk sürüm sonrası) | [Planlar, ödeme ve ortak giriş](https://karacaismail.github.io/frappesetup/corecore/#post-mvp) | [Ortak oturum ve cihaz yönetimi](https://karacaismail.github.io/frappesetup/idpass/#post-mvp) |
+| Post-MVP (ilk sürüm sonrası) | [Planlar ve ödeme](https://karacaismail.github.io/frappesetup/corecore/#post-mvp) | [Ortak oturum ve cihaz yönetimi](https://karacaismail.github.io/frappesetup/idpass/#post-mvp) |
 | Scale (ölçekleme) | [Şirket başına kapasite ve süreklilik](https://karacaismail.github.io/frappesetup/corecore/#scale) | [Yoğunluk ve kesintiler](https://karacaismail.github.io/frappesetup/idpass/#scale) |
 | Enterprise (kurumsal kullanım) | [Destek erişimi ve veri yaşam döngüsü](https://karacaismail.github.io/frappesetup/corecore/#enterprise) | [Kurumsal kimlik ve denetim](https://karacaismail.github.io/frappesetup/idpass/#enterprise) |
 
@@ -43,6 +50,12 @@ JSON (JavaScript Object Notation, yapılandırılmış veri biçimi) dosyaların
 
 - [corecore görevleri](https://karacaismail.github.io/frappesetup/forms/corecore-gorevler.json)
 - [idpass görevleri](https://karacaismail.github.io/frappesetup/forms/idpass-gorevler.json)
+
+Plane ürün formlarını [corecore](https://karacaismail.github.io/frappesetup/plane/corecore.json) ve [idpass](https://karacaismail.github.io/frappesetup/plane/idpass.json) için ayrı indirin.
+Her alt görevin sayfasında Plane formu da bulunur.
+Plane formu `plane_icebox_task_form` sürüm `0.1.0` kullanır.
+Gerçek proje kimliğini içe aktarırken seçin. Örnek proje kullanılmaz.
+Doğrudan geliştirme için `forms` altındaki dosyayı kullanın. Plane kurulumu gerekmez.
 
 Toplu dosya, ayrı görev formlarından oluşan bir listedir. Ajan için tek bir form seçin.
 Ürün formu beş aşamayı ve alt işlerin kimliklerini içerir.

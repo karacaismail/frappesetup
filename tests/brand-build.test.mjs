@@ -70,7 +70,7 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
       assert.ok(product.id === 'idpass' ? task.repository === 'atonota/idpass' : task.repository === 'atonota/corecore');
       assert.deepEqual(data.prerequisite_ids, task.depends);
       assert.deepEqual(data.acceptance_criteria.map(c => c.result), [task.accept,task.reject]);
-      assert.equal(data.examples[1].input,task.counter);
+      assert.ok(task.counter.includes(data.examples[1].input));
       assert.deepEqual(data.out_of_scope,[task.exclude]);
       assert.ok(data.risks.length && data.persona.length && data.user_stories.length);
       const brief = readFileSync('dist/tasks/' + task.id + '/index.html', 'utf8');
@@ -81,7 +81,7 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
       assert.ok(brief.includes(task.fixture));
       assert.ok(brief.includes(data.suggested_test_file));
       assert.equal(data.test_fixture, task.fixture);
-      const scope = 'task/' + task.id.toLowerCase();
+      const scope = 'feat/' + task.id.toLowerCase();
       assert.equal(data.delivery.source_branch, scope);
       assert.ok(brief.includes(scope));
       assert.ok(form.agent_instructions.completion.some(step => step.includes('ortak deneme verisi')));
@@ -93,5 +93,33 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
     assert.doesNotMatch(html, /\{\{|AJA-\d|\bG-\d|SA-\d|(?:src|href)="\/(?!frappesetup\/)/);
     if (path.startsWith('idpass/')) assert.ok(html.includes('login.' + brand.IDENTITY_DOMAIN));
     if (path.startsWith('corecore/')) assert.ok(html.includes(brand.BRAND_DOMAIN));
+  }
+});
+
+test('Plane formları aynı iki ürünü ve bağımsız geliştirme adımlarını taşır', () => {
+  const products = JSON.parse(readFileSync('src/data/products.json','utf8'));
+  const ids = products.flatMap(p => [p.id, ...p.stages.flatMap(s => s.tasks.map(t => t.id))]);
+  assert.deepEqual(readdirSync('dist/plane').sort(),ids.map(id => id+'.json').sort());
+  const branches = new Set();
+  for (const id of ids) {
+    const load = dir => JSON.parse(readFileSync('dist/'+dir+'/'+id+'.json','utf8'));
+    const form = load('plane');
+    assert.equal(form.form_id,'plane_icebox_task_form');
+    assert.equal(form.form_version,'0.1.0');
+    assert.deepEqual(form.target,{system:'plane',state:'icebox'});
+    const {data} = load('forms');
+    const epic = data.task_type === 'epic';
+    assert.deepEqual(form.data,{...data,project:null,task_type:epic ? 'epic' : null});
+    const page = readFileSync('dist/'+(epic ? '' : 'tasks/')+id+'/index.html','utf8');
+    assert.ok(page.includes('/plane/'+id+'.json'), id);
+    if (epic) continue;
+    assert.deepEqual(data.sub_items, []);
+    assert.ok(!branches.has(data.delivery.source_branch));
+    branches.add(data.delivery.source_branch);
+    const testName = data.suggested_test_file.split('/').pop();
+    assert.ok(data.verification_command.includes(testName.replace(/\.py$/, '')), id);
+    assert.ok(page.includes(data.verification_command));
+    assert.notEqual(data.acceptance_criteria[0].condition,data.acceptance_criteria[1].condition);
+    assert.deepEqual(data.examples.map(e => e.input), data.acceptance_criteria.map(c => c.condition));
   }
 });

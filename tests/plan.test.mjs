@@ -9,7 +9,7 @@ const stages = ['poc','mvp','post-mvp','scale','enterprise'];
 test('yalnız iki ürün ve tek görev kaynağı bulunur', () => {
   assert.deepEqual(products.map(product => product.id), ['corecore','idpass']);
   assert.deepEqual(readdirSync('src/data').sort(), ['forms.ts','plan.ts','products.json']);
-  assert.deepEqual(readdirSync('src/pages').sort(), ['[product].astro','forms','index.astro','tasks']);
+  assert.deepEqual(readdirSync('src/pages').sort(), ['[product].astro','forms','index.astro','plane','tasks']);
   for (const path of ['src/content/docs','apps','Propr_setup']) {
     assert.equal(existsSync(path), false, path);
   }
@@ -64,5 +64,14 @@ test('etkileşimler ortak hareket ayarını kullanır', () => {
   assert.ok(transitions.length > 0);
   for (const [, properties] of transitions) {
     for (const value of properties.split(',')) assert.match(value, /^\s*[\w-]+ var\(--motion\)$/);
+  }
+});
+
+test('ilk giriş idpass kullanır ve yerelleştirme dört başlığı kapsar', () => {
+  const [core, identity] = products;
+  assert.ok(core.stages[0].tasks.some(t => t.title.includes('idpass')));
+  assert.ok(identity.stages[0].tasks.some(t => t.file === 'frappe.mjs'));
+  for (const area of ['Küreselleştirme','Uluslararasılaştırma','Yerelleştirme','Çeviri']) {
+    assert.ok(core.stages.some(s => s.tasks.some(t => t.area === area)), area);
   }
 });

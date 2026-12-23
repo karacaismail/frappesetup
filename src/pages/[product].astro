@@ -52,6 +52,8 @@ const isCore = id === 'corecore';
     </div>
     <footer>
       <h2>Geliştirici kaynakları</h2>
+      <p><a tabindex="0" href={base + 'plane/' + id + '.json'} download>Plane ürün formunu indir</a></p>
+      <p>Plane için proje kimliğini içe aktarırken seçin. Her alt işi kendi sayfasından indirin.</p>
       <p><a tabindex="0" href={base + 'forms/' + id + '-gorevler.json'} download>
         {id} görevlerini tek dosyada indir ({stages.reduce((count, s) => count + s.tasks.length, 0)} görev)
       </a></p>

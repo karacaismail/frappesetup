@@ -36,12 +36,9 @@ const parent = base + product.id + '/';
     </section>
     <section>
       <h2>Nasıl yapılır?</h2>
-      <p>{task.area} · <bdi>{task.repository}</bdi></p>
-      {product.id === 'idpass' ? (
-        <p><a tabindex="0" href="https://github.com/atonota/idpass">Bağımsız depo</a> için yerel başlangıç dosyası <bdi class="path">{task.file}</bdi></p>
-      ) : (
-        <a class="path" tabindex="0" href={'https://github.com/' + task.repository + '/blob/main/' + task.file}>{task.file}</a>
-      )}
+      <p>{task.area}</p><p><bdi>{task.repository}</bdi></p>
+      <p>Bu dosyadan başlayın. İlgisiz kodu değiştirmeyin.</p>
+      <a class="path" tabindex="0" href={'https://github.com/' + task.repository + '/blob/main/' + task.file}>{task.file}</a>
       <ol>{task.steps.map(step => <li>{step}</li>)}</ol>
       <h3>Kapsam dışında</h3><p>{task.exclude}</p>
       <h3>Risk</h3><p>{task.risk}</p>
@@ -60,7 +57,14 @@ const parent = base + product.id + '/';
       <p>Önerilen dal adı <bdi>{data.delivery.source_branch}</bdi>. Yeni bir test gerekiyorsa bu göreve özel dosya açın.</p>
       <bdi class="path">{data.suggested_test_file}</bdi>
       <p>Önce iki ölçütü de mevcut sürümde sınayın. İkisi de geçiyorsa çalışan kodu ve test sonuçlarını gösterin. Eksik davranışı ürün kodunda uygulayın. Tek değişiklik isteğine iki testin sonucunu ekleyin.</p>
+      <h3>Önerilen testi çalıştırma</h3>
+      <p>{data.verification_command.startsWith('bench')
+        ? 'Bench klasöründe çalışın. alpha.test yerine geçici sitenizin adını yazın.'
+        : 'Komutu ürün deposunun ana klasöründe çalıştırın.'} Mevcut bir testi kullanıyorsanız dosya adını uyarlayın.</p>
+      <code class="path">{data.verification_command}</code>
       <h3>İlgili bağlantılar</h3>
+      <p><a tabindex="0" href={base + 'plane/' + task.id + '.json'} download>Plane görev formunu indir</a></p>
+      <p>Plane içinde proje kimliğini seçin. Doğrudan geliştirme için üstteki JSON dosyasını kullanın.</p>
       <a tabindex="0" href={parent + '#rules'}>Ürün kuralları</a>
       <footer>
         <a tabindex="0" href={parent + '#' + stage.id}>Aşamadaki diğer işler</a>
