@@ -59,12 +59,12 @@ const parent = base + product.id + '/';
       <h2>Nasıl teslim edilir?</h2>
       <p>Önerilen dal adı <bdi>{data.delivery.source_branch}</bdi>. Yeni bir test gerekiyorsa bu göreve özel dosya açın.</p>
       <bdi class="path">{data.suggested_test_file}</bdi>
-      <p>Önce iki ölçütü de mevcut sürümde sınayın. İkisi de geçiyorsa sonuçları paylaşın. Değişiklik gerekiyorsa yalnız bu işi kapsayan tek bir değişiklik isteği açın ve iki testin sonuçlarını ekleyin.</p>
+      <p>Önce iki ölçütü de mevcut sürümde sınayın. İkisi de geçiyorsa çalışan kodu ve test sonuçlarını gösterin. Eksik davranışı ürün kodunda uygulayın. Tek değişiklik isteğine iki testin sonucunu ekleyin.</p>
       <h3>İlgili bağlantılar</h3>
       <a tabindex="0" href={parent + '#rules'}>Ürün kuralları</a>
       <footer>
         <a tabindex="0" href={parent + '#' + stage.id}>Aşamadaki diğer işler</a>
-        <p>JSON dosyası Plane için bir taslaktır. Proje kimliği boş bırakıldı.</p>
+        <p>Ürün kodunu ve testlerini {task.repository} deposunda geliştirin. Görev metnini değiştirmek teslim sayılmaz.</p>
       </footer>
     </section>
   </article>

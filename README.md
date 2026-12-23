@@ -53,19 +53,18 @@ Başlangıç dosyası mevcut kodu bulmanıza yardım eder. Önerilen test dosyas
 Her aşamadan iş seçebilirsiniz. Aşamalar ürünün kapsamını gösterir. Görevler birbirini beklemez.
 
 1. Görev sayfasını açın. İsterseniz JSON dosyasını indirin.
-2. Belirtilen depoda ayrı bir dal açın.
+2. Görevin delivery.repository alanında belirtilen ürün deposunda ayrı bir dal açın.
 3. Göreve özel deneme verisini hazırlayın.
-4. Beklenen davranışı ve sınır durumunu ayrı sınayın.
+4. Ürün kodunu yazın. Beklenen davranışı ve sınır durumunu ayrı sınayın.
 5. Tek PR (Pull Request, değişiklik isteği) açın. Sonuçları ekleyin.
 
 Örnek yanıt kullandıysanız gerçek bağlantıyı denenmiş saymayın.
 Ürün dosyası alt işleri listeler. Ajan tek seferde bir alt işi alır.
-Plane taslaklarında proje kimliği boştur. Site Plane hizmetine veri göndermez.
+Görev dosyası doğrudan ürün deposunda çalışacak geliştirme girdisidir. Ürün özeti yalnız dizindir. Site iş başlatmaz ve görev durumunu değiştirmez.
 
 ## Kaynaklar
 
 Sunucu kodu [corecore](https://github.com/atonota/corecore), kimlik paketi [idpass](https://github.com/atonota/idpass) deposuna aittir.
-Panel kodu [corecore-web deposunda](https://github.com/atonota/corecore-web) bulunur.
 Tek görev listesi [products.json](src/data/products.json) dosyasındadır.
 [Çalışma kuralları](AGENTS.md) ayrı tutulur.
 

@@ -6,13 +6,15 @@ type Task = Product['stages'][number]['tasks'][number];
 export const work = products.flatMap(product => product.stages.flatMap(stage =>
   stage.tasks.map(task => ({product, stage, task}))));
 export const done = [
-  'Başlangıç dosyasını örnek alın. Eksik hizmeti aynı imzalı yerel bir nesneyle sınayın.',
+  'Ürün deposunda çalışın. Yalnız görev, durum, plan veya belge güncelleyerek işi kapatmayın.',
+  'Başlangıç dosyası referanstır. Eksik dış hizmeti testte aynı imzalı yerel bir nesneyle temsil edin.',
   'Ortak dosya yerine göreve özel bir sınıf veya bağımsız işleyici kullanın.',
   'Başka bir işi beklemeyin. Görevler arasında ortak deneme verisi kullanmayın.',
   'Her denemeye ayrı alan açın. Yalnız kendi verinizi temizleyin.',
   'Önce mevcut davranışı sınayın. Eksik davranışın testini başarısız görün.',
-  'İki ölçüt zaten sağlanıyorsa mevcut testleri gösterin.',
-  'Yalnız bu işi düzeltin ve aynı testleri tekrarlayın.',
+  'İki ölçüt zaten sağlanıyorsa uygulama dosyasını ve çalıştırdığınız testleri kanıt gösterin.',
+  'Eksik davranışı gerçek ürün koduna bağlayın. İki kabul testini çalıştırın.',
+  'Yayın veya erişim engeli çıkarsa yerel kodu ve testleri koruyun. Doğrulanamayan adımı ayrıca bildirin.',
   'Gerçek bağlantıyı denemediyseniz sonucu ayrı belirtin.',
   'Değişiklik varsa tek PR açın. Test sonuçlarını ekleyin.',
 ];
@@ -23,14 +25,14 @@ const epicDone = [
   'Her alt işin iki ölçütünü ayrı doğrulayın.',
 ];
 
-function envelope<T extends object>(data: T, completion = done) {
+function envelope<T extends {delivery:{repository:string}}>(data: T, completion = done) {
   return {
-    form_id: 'plane_icebox_task_form', form_version: '0.1.0',
-    target: {system:'plane', state:'icebox'},
-    data: { project: null, severity:null, related_modules:[], planned_modules:[], related_doctypes:[],
+    form_id: completion === done ? 'product_implementation' : 'product_index', form_version: '1.0.0',
+    target: {system:'github', repository:data.delivery.repository, action:completion === done ? 'implement' : 'index'},
+    data: { project: data.delivery.repository, severity:null, related_modules:[], planned_modules:[], related_doctypes:[],
       screenshots:[], open_questions:[], ...data },
     agent_instructions: {
-      open_questions: 'Açık soruyu varsayımla yanıtlamayın. İlgili adımı durdurun ve eksik bilgiyi bildirin.',
+      open_questions: 'Teknik ayrıntıyı mevcut sözleşmeden çözün. Riskli adımı ayırın ve bağımsız kodu tamamlayın.',
       stop, completion,
     },
   };
@@ -38,7 +40,6 @@ function envelope<T extends object>(data: T, completion = done) {
 
 function area(task: Task) {
   if (task.repository === 'atonota/idpass') return task.area;
-  if (task.repository.endsWith('-web')) return 'corecore-web';
   const [folder, name] = task.file.split('/');
   return folder === 'apps' || folder === 'identity' ? name : folder;
 }
@@ -47,9 +48,6 @@ function suggestedTest(task: Task) {
   const id = task.id.toLowerCase();
   if (task.repository === 'atonota/idpass') return 'tests/' + id + '.test.mjs';
   const parts = task.file.split('/');
-  if (task.repository.endsWith('-web')) {
-    return parts.slice(0, -1).join('/') + '/' + id + '.test.tsx';
-  }
   const [root, app] = parts;
   const folder = root === 'apps' && app === 'platform_core'
     ? parts.slice(0, 3).join('/')
@@ -66,7 +64,7 @@ function criteria(task: Task) {
 
 export function taskForm({product, stage, task}: typeof work[number]) {
   return envelope({
-    task_title:task.title, task_type:null, epic_definition:null, sub_items:[],
+    task_title:task.title, task_type:'implementation', epic_definition:null, sub_items:[],
     priority: ['poc','mvp'].includes(stage.id) ? 'high' : 'medium',
     related_modules:[area(task)], tags:[product.id, stage.id, task.id, task.area],
     persona:[task.persona], problem_statement:[task.problem], user_stories:[task.story],
@@ -99,7 +97,7 @@ export function epicForm(product: Product) {
     related_files:unique(tasks.map(t => t.file)), dependencies:[],
     examples:product.stages.map(({tasks:[t]}) =>
       ({kind:'normal', title:t.title, input:t.test, expected_output:t.accept})),
-    delivery:{platform:'github', branch:'main', method:null, feature_flag:null},
+    delivery:{platform:'github', repository:tasks[0].repository, branch:'main', method:null, feature_flag:null},
     rules:product.rules, stages:product.stages.map(s => ({id:s.id,goal:s.goal,items:s.tasks.map(t => t.id)})),
     acceptance_criteria:tasks.flatMap(criteria),
     definition_of_done:epicDone,

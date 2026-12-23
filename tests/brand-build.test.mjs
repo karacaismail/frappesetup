@@ -19,6 +19,8 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
   for (const product of products) {
     const form = JSON.parse(readFileSync('dist/forms/' + product.id + '.json','utf8'));
     assert.equal(form.data.task_type, 'epic');
+    assert.equal(form.target.action,'index');
+    assert.equal(form.form_id,'product_index');
     assert.ok(form.agent_instructions.completion.includes('Ürünün tamamı için PR açmayın.'));
     assert.equal(form.data.acceptance_criteria.length, form.data.sub_items.length * 2);
     const items = product.stages.flatMap(s => s.tasks);
@@ -36,7 +38,7 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
         'user_stories','current_state','expected_result','risks','test_scenarios','related_files',
         'screenshots','dependencies','open_questions','examples','delivery',
       ]) assert.ok(Object.hasOwn(data, field), field);
-      assert.equal(data.project, null);
+      assert.equal(data.project, 'atonota/' + product.id);
       assert.deepEqual(data.dependencies, []);
       assert.deepEqual(data.open_questions, []);
       assert.ok(agent_instructions.open_questions.trim());
@@ -52,21 +54,20 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
       const {data} = form;
       assert.ok(!testFiles.has(data.suggested_test_file));
       testFiles.add(data.suggested_test_file);
-      assert.ok(data.suggested_test_file.endsWith(product.id === 'idpass' ? '.test.mjs' : task.repository.endsWith('-web') ? '.test.tsx' : '.py'));
+      assert.ok(data.suggested_test_file.endsWith(product.id === 'idpass' ? '.test.mjs' : '.py'));
       assert.deepEqual(data.test_scenarios, [task.test,task.counter]);
       assert.deepEqual(data.examples.map(e => e.expected_output), [task.accept,task.reject]);
       assert.deepEqual(data.acceptance_criteria.map(c => c.id), [task.id + '-A',task.id + '-B']);
-      assert.equal(form.form_id, 'plane_icebox_task_form');
-      assert.equal(form.form_version, '0.1.0');
-      assert.deepEqual(form.target, {system:'plane',state:'icebox'});
-      assert.equal(data.project, null);
-      assert.equal(data.task_type, null);
+      assert.equal(form.form_id, 'product_implementation');
+      assert.equal(form.form_version, '1.0.0');
+      assert.deepEqual(form.target, {system:'github',repository:task.repository,action:'implement'});
+      assert.equal(data.project, 'atonota/' + product.id);
+      assert.equal(data.task_type, 'implementation');
       assert.equal(data.task_title, task.title);
       assert.deepEqual(data.implementation_steps, task.steps);
       assert.equal(data.delivery.method, 'pull_request');
       assert.equal(data.delivery.repository, task.repository);
-      assert.ok(product.id === 'idpass' ? task.repository === 'atonota/idpass' : ['atonota/corecore','atonota/corecore-web'].includes(task.repository));
-      if (['CC-11','CC-12','CC-16','CC-19'].includes(task.id)) assert.equal(task.repository,'atonota/corecore-web');
+      assert.ok(product.id === 'idpass' ? task.repository === 'atonota/idpass' : task.repository === 'atonota/corecore');
       assert.deepEqual(data.prerequisite_ids, task.depends);
       assert.deepEqual(data.acceptance_criteria.map(c => c.result), [task.accept,task.reject]);
       assert.equal(data.examples[1].input,task.counter);
