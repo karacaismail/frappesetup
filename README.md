@@ -11,12 +11,12 @@ Bu plan yalnız iki ürünü kapsar. Her ürünün kendi görevleri vardır. Her
 
 Bir kullanıcı giriş yapabiliyor ama şirketin kayıtlarını göremiyorsa üyeliği ve izinleri corecore denetler.
 Kullanıcı kimliğini doğrulayamıyorsa giriş ve hesap kurtarma idpass kapsamındadır.
-Kimlik sağlayıcısı geliştirme sırasında yerel örnekle değiştirilebilir. Uygulama oturumu şirkete bağlıdır.
+Yalnız testte örnek bir idpass yanıtı kullanın. Uygulama oturumu şirkete bağlıdır.
 
 ## Ürün sınırları
 
 corecore, Frappe 16 tabanlı bir SDK (Software Development Kit, yazılım geliştirme kiti) sunar.
-OOP (Object-Oriented Programming, nesne yönelimli programlama) ile modülleri aynı uygulamada çalıştırın.
+OOP, nesne yönelimli programlama anlamına gelir. Modülleri aynı uygulamada çalıştırın.
 Her modülün açık arayüzünü kullanın. Bağlantıları kurucudan alın.
 Sektörel uygulamalar ayrı yüklenir. Çekirdekte yalnız takıp çıkarma altyapısı vardır.
 Türkçe ve Türkiye bölge ayarları korunur.
@@ -46,7 +46,7 @@ Yerelleştirme, ülkenin sayı ve tarih biçimlerini uygular.
 
 ## Görev dosyaları
 
-JSON (JavaScript Object Notation, yapılandırılmış veri biçimi) dosyalarını ürün sayfasından indirin.
+JSON yapılandırılmış bir veri biçimidir. Dosyaları ürün sayfasından indirin.
 
 - [corecore görevleri](https://karacaismail.github.io/frappesetup/forms/corecore-gorevler.json)
 - [idpass görevleri](https://karacaismail.github.io/frappesetup/forms/idpass-gorevler.json)

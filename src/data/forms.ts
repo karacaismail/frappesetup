@@ -48,6 +48,7 @@ function area(task: Task) {
 
 function suggestedTest(task: Task) {
   const id = task.id.toLowerCase();
+  if (task.id === 'ID-137') return 'tests/realm-import.test.mjs';
   if (task.repository === 'atonota/idpass') return 'tests/' + id + '.test.mjs';
   const parts = task.file.split('/');
   const [root, app] = parts;
@@ -69,7 +70,7 @@ function verification(task: Task) {
 }
 
 function input(scenario: string) {
-  const literal = /^“([^”]+)” (?:örneğiyle işlemi çalıştırın|durumunu ayrı olarak sınayın)\.$/.exec(scenario);
+  const literal = /^“([^”]+)” girdisiyle (?:yeniden )?sınayın\.$/.exec(scenario);
   return literal?.[1] ?? scenario;
 }
 

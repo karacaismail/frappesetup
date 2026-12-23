@@ -5,7 +5,14 @@ Bu depo yalnız iki ürünün geliştirici görevlerini yayımlar.
 
 ## Ürün işi geldiğinde
 
-CC kimlikli görevi atonota/corecore, ID kimlikli görevi atonota/idpass çalışma kopyasında uygulayın. Bu depo yalnız görevleri yayımlar. Uygulama işi sırasında burada görev, durum, belge veya site değişikliği yapmayın. Ürün deposunda o deponun kurallarını uygulayın. Aşağıdaki site kontrolleri yalnız bu sitenin dosyaları değiştiğinde geçerlidir.
+1. CC görevini `atonota/corecore` çalışma kopyasında açın.
+2. ID görevini `atonota/idpass` çalışma kopyasında açın.
+3. Ürün deposunun kurallarını uygulayın. İki örneği bağımsız sınayın.
+4. Eksik davranışı ürün kodunda tamamlayın. Aynı değişiklikte testini ekleyin.
+5. Davranış zaten varsa çalışan kodu ve testi gösterin.
+
+Görev metnini değiştirerek ürün işi kapatmayın.
+Aşağıdaki site denetimleri yalnız bu site için geçerlidir.
 
 ## Görev kaynağı
 
@@ -23,7 +30,7 @@ CC kimlikli görevi atonota/corecore, ID kimlikli görevi atonota/idpass çalı�
 - Ajan talimatlarını ve durum raporlarını göreve çevirmeyin.
 - SaaS çerçevesini bir sektörle sınırlamayın.
 - corecore bir yazılım geliştirme kitidir. Nesne yönelimli modüler monolit kullanın.
-- Türkiye yerelleştirmesini, model geçidini ve her alanın yapay zekâ izinlerini koruyun.
+- Türkiye yerelleştirmesini ve model geçidini koruyun. Her alanın yapay zekâ iznini denetleyin.
 - Üretken arayüz yalnız izinli bileşenleri seçer. Kullanıcı onay vermeden kayda yazmayın.
 - Sektörel yazılımlara yalnız modül bağlantı noktası sağlayın.
 - Sunucuyu [corecore deposunda](https://github.com/atonota/corecore) tutun.
@@ -73,84 +80,18 @@ CC kimlikli görevi atonota/corecore, ID kimlikli görevi atonota/idpass çalı�
 - Kod lisansını ve içerik lisansını koruyun.
 - Ana dalın yayın denetimleri geçince GitHub Pages siteyi yayımlar.
 
-### Ortak bitti tanımı: test ortamını kapatma ve paralel test sınırı
+### Yerel testler
 
-Kural A Takımı, B Takımı ve SAFe ekibi için ortaktır. Kural 27 Kasım 2026 Cuma günü yazıldı. Kaynak işler AJA-1799, AJA-1807 ve AJA-1804 kayıtlarıdır.
+Önce birim testlerini ve kod denetimlerini çalıştırın.
+Türleri denetleyin. Sonra `npm run test:e2e:hizli` çalıştırın.
+Hızlı tarayıcı testi Chromium ile 320 pikselde çalışır.
+GitHub tam tarayıcı testlerini her değişiklik isteğinde çalıştırır.
+Yerelde tam deneme gerekiyorsa gerekçeyi kaydedin.
+Ardından `npm run test:e2e` çalıştırın.
 
-Bu kuralın bir nedeni var. 27 Kasım 2026 Cuma günü Mac aşırı yüklendi. Yük ortalaması 450 oldu. Makinede 18 işlemci var. 70 eski test kapsayıcısı açık kalmıştı. 40'tan fazla test tarayıcısı aynı anda açıktı.
-
-#### Kural 1: İş bitince kendi ortamınızı kapatın
-
-Ajan bir işi "bitti" saymadan önce şu adımları yapar:
-
-1. Açtığınız `astro dev` sunucusunu kapatın. Komut `astro dev stop` olur.
-2. Açtığınız `astro preview` sürecini kapatın. Yalnız kendi başlattığınız süreci kapatın.
-3. Açtığınız `fs-dev-ortam-*` kapsayıcılarını kapatın. Adın sonundaki port sizin portunuz olmalıdır.
-4. Açtığınız `fs-e2e-*` kapsayıcılarını kapatın. Yalnız kendi işinizin ortamını kapatın.
-5. Kapsayıcının kapandığını `docker ps` ile denetleyin.
-6. İş kaydına kısa bir not yazın. Örnek: "Ortamlarım kapalı: fs-dev-ortam-43820."
-
-Veri birimlerini silmeyin. Kapatma ile silme ayrı işlerdir.
-
-#### Kural 2: Ortamı bilerek açık bırakırsanız nedenini yazın
-
-Bazen ortam bir sonraki iş için açık kalmalıdır. Bu durumda iki bilgiyi kendi iş kaydınıza yazın:
-
-- Ortamın tam adını yazın. Örnek: `fs-e2e-7150-8ceae9a08e8e3b85fd78`.
-- Açık kalma nedenini ve ortamı kimin kapatacağını yazın.
-
-Neden yazılmazsa iş "bitti" sayılmaz.
-
-#### Kural 3: Aynı anda en çok 2 ajan ağır test koşar
-
-Ağır test komutları ortak bir kilitle koşar. Kilidin 2 yeri vardır. Üçüncü ajan bir yer boşalana kadar bekler.
-
-Ağır testler şunlardır:
-
-- `npm run test:e2e` komutu ve her Playwright koşusu,
-- metafrappe/backend deposundaki `e2e` uçtan uca test yığını.
-
-Backend yığınının açılışı, testi ve kapanışı aynı kilidin içindedir. İki test türü aynı kilidi paylaşır. `metafrappe` deposu da ağır test koşarsa aynı kilidi kullanır.
-
-Kilit yöntemi şöyledir:
-
-1. Sarmalayıcı betik `scripts/agir-test` dosyasıdır. Betik kilidi alır ve sonra testi çalıştırır.
-2. Kilit klasörü `~$(id -un)/.cache/frappesetup-test-kilidi` olur. Betik klasörü kullanıcı adından bulur. Betik `HOME` değişkenine bakmaz. Bazı ajanlar ayrı `HOME` ile koşar.
-3. Klasörde iki dosya vardır: `yer-1` ve `yer-2`. Klasörün adı ve yer sayısı değişmez.
-4. Betik önce `yer-1` dosyasını dener. Bu yer doluysa `yer-2` dosyasını dener.
-5. Kilit macOS'taki `/usr/bin/lockf` aracıyla alınır. Komut `lockf -k -s -t 0` olur. Bu Mac'te `flock` aracı yoktur.
-6. İki yer de doluysa betik 10 ile 20 saniye bekler. Sonra yeniden dener. Beklerken ekrana "Test sırası bekleniyor" yazar.
-7. Kilidi alan betik `AGIR_TEST_YER` değişkenini koyar. Bu değişken varsa iç içe çağrı yeni kilit almaz.
-8. Test bitince kilidi işletim sistemi bırakır. Süreç çökse bile kilit kalmaz.
-9. GitHub CI işlerinde kilit atlanır. Betik bunu `GITHUB_ACTIONS=true` değerinden anlar. `CI` değişkeni kilidi atlatmaz.
-
-Doğrudan `npx playwright test` komutu yerelde hata verir. Yerelde her zaman `npm run test:e2e` komutunu kullanın.
-
-Yerel Playwright işçi sayısı 4 olur. CI'daki işçi sayısı değişmez.
-
-Kilidi atlatmayın. Kilit dosyasını elle silmeyin.
-
-#### Yerelde hızlı test, tam matris GitHub CI'da
-
-Bu kural 28 Kasım 2026 Cumartesi günü eklendi. Kaynak iş AJA-2153 kaydıdır.
-
-Yerelde yalnız hızlı testleri koşun. Hızlı testler şunlardır:
-
-- birim testleri,
-- lint,
-- tip denetimi,
-- tek bir Playwright projesi ve yalnız 320 px genişlik.
-
-Tam tarayıcı matrisi GitHub CI'da koşar. PR açılınca CI bu matrisi kendisi koşar.
-
-Yerelde tam matrisi yalnız gerekçe yazınca koşun. Gerekçeyi testten önce göreve yorum olarak yazın.
-
-Playwright testi ağır test kilidinden geçer. Aynı anda en çok 2 ajan Playwright koşar. Test bitince açtığınız ortamı kapatın.
-
-Hızlı Playwright komutu `npm run test:e2e:hizli` olur. Komut yalnız `chromium` projesinde adında 320 geçen testleri koşar.
-
-#### Sınırlar
-
-- Başka ajanın ortamını kapatmayın. Yalnız kendi açtığınız ortamı kapatın.
-- Temizlik için cron, rutin veya zamanlanmış iş kurmayın. Temizlik her işin son adımıdır.
-- Canlı sunucuya dokunmayın.
+Bütün tarayıcı denemeleri `scripts/agir-test` kilidini kullanır.
+Aynı anda en çok 2 ajan çalışır.
+Kilit dosyasını elle silmeyin. Kilidi atlatmayın.
+Test bitince yalnız kendi açtığınız ortamı kapatın.
+Açık kalan ortamın adını ve nedenini bildirin.
+Veri birimlerini silmeyin. Canlı sunucuya dokunmayın.
