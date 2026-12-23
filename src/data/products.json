@@ -7008,7 +7008,7 @@
             "persona": "Uygulamasını idpass ile bağlayan geliştirici",
             "problem": "Elle girilen uçlar farklı kimlik alanlarına gidebilir.",
             "story": "Tek sağlayıcı adresiyle güvenli bir bağlantı kurmak istiyorum.",
-            "setup": "Uygulamanın sabit issuer, clientId ve redirectUri değerleri hazırdır.",
+            "setup": "Deneme uygulamasında alan adresi sabittir.",
             "steps": [
               "Sabit sağlayıcı adresinden Keycloak keşif belgesini alın.",
               "Giriş, belirteç ve anahtar adreslerini kayıtlı alanla karşılaştırın.",
@@ -7020,7 +7020,7 @@
             "accept": "İstemci kod akışını S256 ile başlatır.",
             "reject": "Bağdaştırıcı oluşmadan bağlantı reddedilir.",
             "counter": "“başka alana ait token_endpoint” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “demo alanı ve S256 destekli belge” ve “başka alana ait token_endpoint” örneklerini hazırlayın.",
+            "fixture": "demo alanı için örnek keşif belgesi hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Geliştirici"
           },
@@ -7032,7 +7032,7 @@
             "persona": "Aylık giderini hesaplayan müşteri",
             "problem": "Müşteri büyüme maliyetini önceden bilemiyor.",
             "story": "Üye sayısı artınca ödeyeceğim tutarı görmek istiyorum.",
-            "setup": "Doğrulanmış aylık kullanıcı sayısı, marka seçimi ve bağlantı sayısı hazırdır.",
+            "setup": "Müşterinin kullanıcı sayısı, marka seçimi ve bağlantı sayısı biliniyor.",
             "steps": [
               "quoteMonthly işlevinde ilk 10.000 hesabı ücretsiz sayın.",
               "Ek hesapları 0,2 sentten toplayın. Toplamı sente yuvarlayın.",
@@ -7044,7 +7044,7 @@
             "accept": "Teklif 3.000, 1.900 ve 9.800 sentten toplam 14.700 sent çıkar.",
             "reject": "Teklif üretilmez. Negatif ve kesirli adetler reddedilir.",
             "counter": "“eksi bir bağlantı” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “25.000 hesap, marka ve iki bağlantı” ve “eksi bir bağlantı” örneklerini hazırlayın.",
+            "fixture": "İki bağlantılı markalı örnek müşteriyi kullanın.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -7056,7 +7056,7 @@
             "persona": "Uygulamasını idpass ile bağlayan geliştirici",
             "problem": "Geliştirici giriş düğmesini her uygulamada yeniden yazıyor.",
             "story": "Uygulamama tek düğmeyle giriş eklemek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Örnek istemci ve klavyede enter.",
+            "setup": "Örnek sayfada giriş işlemi hazırdır.",
             "steps": [
               "Var olan Idpass.login çağrısını erişilebilir düğmeye bağlayın.",
               "Bekleme sırasında ikinci çağrıyı önleyin."
@@ -7067,7 +7067,7 @@
             "accept": "Bir giriş başlar. Düğmenin erişilebilir adı idpass ile oturum aç olur.",
             "reject": "İkinci giriş başlamaz. Hata sonrası yeniden denenebilir.",
             "counter": "“giriş beklerken tekrar tıklama” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “örnek istemci ve klavyede Enter” ve “giriş beklerken tekrar tıklama” örneklerini hazırlayın.",
+            "fixture": "Yanıtı geciken bir giriş düğmesi hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Geliştirici"
           },
@@ -7079,7 +7079,7 @@
             "persona": "Uygulamalarını tek yerden yöneten hesap sahibi",
             "problem": "Kullanıcı aynı uygulamanın farklı cihazlarını karıştırıyor.",
             "story": "Bir uygulamayı hangi cihazlarda açtığımı bilmek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Aynı hesap, iki cihaz ve tek uygulama.",
+            "setup": "Bir hesap aynı uygulamayı farklı cihazlarda açmıştır.",
             "steps": [
               "Doğrulanmış kullanıcıya ait oturumları istemciye göre gruplayın.",
               "Her grupta cihazı ve son etkinliği gösterin."
@@ -7090,7 +7090,7 @@
             "accept": "Bir uygulama altında iki cihaz görünür.",
             "reject": "Diğer hesabın cihaz bilgisi listede yer almaz.",
             "counter": "“başka hesaba ait üçüncü cihaz” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “aynı hesap, iki cihaz ve tek uygulama” ve “başka hesaba ait üçüncü cihaz” örneklerini hazırlayın.",
+            "fixture": "İki hesap ve üç örnek cihaz tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Hesap"
           },
@@ -7102,7 +7102,7 @@
             "persona": "Frappe panelinden hizmetini yöneten uygulama sahibi",
             "problem": "İstemci başka bir kişiyi kurum sahibi gösterebilir.",
             "story": "Kurumumu kendi hesabımla oluşturmak istiyorum.",
-            "setup": "Frappe 16 deneme ortamında yalnız bu işin kayıtlarını oluşturun.",
+            "setup": "Kurum oluşturma izni olan iki kullanıcı vardır.",
             "steps": [
               "Frappe oturumundan sahibin kalıcı kimliğini alın.",
               "Kurum kaydını bu kimlikle oluşturun."
@@ -7113,7 +7113,7 @@
             "accept": "Ada kaydının sahibi A olur.",
             "reject": "B adına kayıt açılmaz.",
             "counter": "“gövde içinde B sahibi” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “A oturumu ve yeni Ada kurumu” ve “gövde içinde B sahibi” örneklerini hazırlayın.",
+            "fixture": "A ve B kullanıcılarını ayrı oturumlarda açın.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7125,7 +7125,7 @@
             "persona": "Frappe panelinden hizmetini yöneten uygulama sahibi",
             "problem": "Başka bir kurum adına uygulama açılabilir.",
             "story": "Şirketim için yeni bir istemci numarası almak istiyorum.",
-            "setup": "Frappe 16 deneme ortamında yalnız bu işin kayıtlarını oluşturun.",
+            "setup": "İki kurum aynı uygulama adını kullanabilir.",
             "steps": [
               "Frappe yazma iznini ve kurum üyeliğini doğrulayın.",
               "Benzersiz istemci adını sunucuda üretin."
@@ -7136,7 +7136,7 @@
             "accept": "Ada altında tek Portal kaydı ve genel istemci kimliği oluşur.",
             "reject": "Bora altında kayıt açılmaz.",
             "counter": "“aynı yöneticiyle Bora kurum numarası” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “Ada yöneticisi ve Portal adı” ve “aynı yöneticiyle Bora kurum numarası” örneklerini hazırlayın.",
+            "fixture": "Ada ve Bora için ayrı kurum kayıtları hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7159,7 +7159,7 @@
             "accept": "Yalnız tam adres kaydedilir.",
             "reject": "Kayıt reddedilir. Önceki adresler korunur.",
             "counter": "“https://*.example/geri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “https://ada.example/geri” ve “https://*.example/geri” örneklerini hazırlayın.",
+            "fixture": "Ada uygulamasına tek bir dönüş adresi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7171,7 +7171,7 @@
             "persona": "Frappe panelinden hizmetini yöneten uygulama sahibi",
             "problem": "Panelde açılan uygulama giriş sunucusunda bulunmayabilir.",
             "story": "Kaydettiğim uygulamayı ayrıca sunucuya girmeden kullanmak istiyorum.",
-            "setup": "Frappe 16 deneme ortamında yalnız bu işin kayıtlarını oluşturun.",
+            "setup": "Yönetici panelde uygulama açmıştır.",
             "steps": [
               "Frappe kaydını yönetim istemcisine sabit kimlikle gönderin.",
               "Aynı sürümü ikinci kez göndermeyi zararsız kılın."
@@ -7182,7 +7182,7 @@
             "accept": "Tek genel istemci ve yalnız kod akışı etkin kalır.",
             "reject": "Panel başarı göstermez. Kayıt yeniden denenebilir.",
             "counter": "“yönetim hizmetinden zaman aşımı” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “aynı portal sürümünü iki kez kaydetme” ve “yönetim hizmetinden zaman aşımı” örneklerini hazırlayın.",
+            "fixture": "Deneme sunucusunda Portal kaydını iki kez gönderin.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7194,7 +7194,7 @@
             "persona": "Frappe panelinden hizmetini yöneten uygulama sahibi",
             "problem": "Deneme anahtarı canlı uygulamaya erişebilir.",
             "story": "Deneme sırasında canlı kullanıcıları etkilemek istemiyorum.",
-            "setup": "Frappe 16 deneme ortamında yalnız bu işin kayıtlarını oluşturun.",
+            "setup": "Aynı uygulama iki ortamda çalışır.",
             "steps": [
               "Frappe uygulamasının ortamını sunucu kaydından okuyun.",
               "İstemciyi yalnız aynı kimlik alanında arayın."
@@ -7205,7 +7205,7 @@
             "accept": "Yalnız deneme bağlantısı döner.",
             "reject": "Canlı bağlantı reddedilir.",
             "counter": "“deneme anahtarı ve canlı uygulama” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “deneme anahtarı ve deneme uygulaması” ve “deneme anahtarı ve canlı uygulama” örneklerini hazırlayın.",
+            "fixture": "Deneme ve canlı ortam için ayrı örnek anahtarlar üretin.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7217,7 +7217,7 @@
             "persona": "Frappe panelinden hizmetini yöneten uygulama sahibi",
             "problem": "Kurum kapattığı giriş yolunu yeniden açabilir.",
             "story": "Kurumumda güvenli bir giriş yolunu açık tutmak istiyorum.",
-            "setup": "Frappe 16 deneme ortamında yalnız bu işin kayıtlarını oluşturun.",
+            "setup": "Kurum iki giriş yöntemi kullanır.",
             "steps": [
               "Frappe yönetici izni ile yöntemleri doğrulayın.",
               "Son kullanılabilir yöntemi koruyarak tercihleri kaydedin."
@@ -7228,7 +7228,7 @@
             "accept": "Geçiş anahtarı kullanılabilir kalır.",
             "reject": "Eski tercih korunur ve gerekçe gösterilir.",
             "counter": "“iki yöntemi birden kapatma” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “Google ve geçiş anahtarından yalnız Google kapalı” ve “iki yöntemi birden kapatma” örneklerini hazırlayın.",
+            "fixture": "Google ve geçiş anahtarını deneme kurumunda açın.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7240,7 +7240,7 @@
             "persona": "Frappe panelinden hizmetini yöneten uygulama sahibi",
             "problem": "Müşteri ücretsiz sınırına kalan kullanımı göremiyor.",
             "story": "Ücretsiz kaç kullanıcı hakkım kaldığını bilmek istiyorum.",
-            "setup": "Frappe 16 deneme ortamında yalnız bu işin kayıtlarını oluşturun.",
+            "setup": "Yönetici kullanım ekranını açmıştır.",
             "steps": [
               "Frappe oturumundaki kurumun aylık toplamını okuyun.",
               "Ücretsiz sınırdan kalan sayıyı sıfırla sınırlayın."
@@ -7251,7 +7251,7 @@
             "accept": "Panelde 1800 ücretsiz kullanıcı hakkı görünür.",
             "reject": "Bora toplamı açıklanmaz.",
             "counter": "“Ada oturumuyla Bora kullanımını sorgulama” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “Ada için 8200 kişi ve 10000 sınırı” ve “Ada oturumuyla Bora kullanımını sorgulama” örneklerini hazırlayın.",
+            "fixture": "Ada için 8200 örnek kullanıcı tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7263,7 +7263,7 @@
             "persona": "idpass maliyetini izleyen ürün yöneticisi",
             "problem": "Tek denemelik hesaplar ücret doğurabilir.",
             "story": "Bir kez deneyip ayrılan hesap için ücret ödemek istemiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Kayıttan tam 24 saat sonra başarılı dönüş.",
+            "setup": "Kayıt ve geri dönüş zamanları biliniyor.",
             "steps": [
               "Kayıttan en az 24 saat sonraki dönüşü kabul edin.",
               "Yalnız başarılı kullanıcı etkinliğini sayın."
@@ -7274,7 +7274,7 @@
             "accept": "Hesap o ay sayılabilir.",
             "reject": "Bu hareket ücretsiz kalır.",
             "counter": "“23 saat 59 dakika sonra başarılı dönüş” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “kayıttan tam 24 saat sonra başarılı dönüş” ve “23 saat 59 dakika sonra başarılı dönüş” örneklerini hazırlayın.",
+            "fixture": "Sabit saatle ilk günü ve ertesi günü sınayın.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -7286,7 +7286,7 @@
             "persona": "idpass maliyetini izleyen ürün yöneticisi",
             "problem": "Mobil ve web girişleri iki ücret doğurabilir.",
             "story": "Aynı kullanıcı için iki kez ücret ödemek istemiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Aynı müşteride mobil ve web girişi.",
+            "setup": "Aynı kişi iki uygulama kullanır.",
             "steps": [
               "Müşteri, UTC ayı ve iç hesap numarasını kullanın.",
               "Benzersiz kaydı tek veritabanı işlemiyle ekleyin."
@@ -7297,7 +7297,7 @@
             "accept": "Aylık toplam yalnız bir artar.",
             "reject": "İkinci müşteri kendi sayımını alır.",
             "counter": "“aynı hesabın başka müşterideki girişi” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “aynı müşteride mobil ve web girişi” ve “aynı hesabın başka müşterideki girişi” örneklerini hazırlayın.",
+            "fixture": "Tek hesapla web ve mobil giriş örnekleri oluşturun.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -7309,7 +7309,7 @@
             "persona": "idpass maliyetini izleyen ürün yöneticisi",
             "problem": "Başarısız denemeler müşterinin faturasını artırabilir.",
             "story": "Yalnız gerçek müşteri kullanımı için ödeme yapmak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Canlı ortamda doğrulanmış kullanıcı girişi.",
+            "setup": "Giriş hizmeti farklı türlerde olay kaydeder.",
             "steps": [
               "Sunucunun doğruladığı insan girişlerini kabul edin.",
               "Olay türlerini açık izin listesiyle ayırın."
@@ -7320,7 +7320,7 @@
             "accept": "Bir sayım adayı üretilir.",
             "reject": "Bu olaylar toplamı değiştirmez.",
             "counter": "“başarısız giriş, saldırı, yenileme ve deneme ortamı” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “canlı ortamda doğrulanmış kullanıcı girişi” ve “başarısız giriş, saldırı, yenileme ve deneme ortamı” örneklerini hazırlayın.",
+            "fixture": "Başarılı ve başarısız girişleri aynı deneme ayına ekleyin.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -7332,18 +7332,18 @@
             "persona": "idpass maliyetini izleyen ürün yöneticisi",
             "problem": "Beklenmedik trafik onaysız borç doğurabilir.",
             "story": "Onayladığım harcama sınırının korunmasını istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. 1000 sent bütçede 800 sent harcama ve 200 sent istek.",
+            "setup": "Müşteri aylık giderine üst sınır koymuştur.",
             "steps": [
               "Ücretli ek hizmet öncesi kalan bütçeyi atomik ayırın.",
               "Sınır aşılırsa yalnız yeni ücretli işlemi durdurun."
             ],
             "exclude": "Mevcut oturumu veya güvenlik işlemini engellemeyin.",
             "risk": "Eş zamanlı siparişler bütçeyi aşabilir.",
-            "test": "“1000 sent bütçede 800 sent harcama ve 200 sent istek” girdisiyle sınayın.",
+            "test": "“200 sent kalan bütçede 200 sentlik istek” girdisiyle sınayın.",
             "accept": "İstek kabul edilir. Kalan tutar sıfırdır.",
             "reject": "Yalnız biri ücret doğurur.",
             "counter": "“aynı anda iki adet 200 sent istek” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “1000 sent bütçede 800 sent harcama ve 200 sent istek” ve “aynı anda iki adet 200 sent istek” örneklerini hazırlayın.",
+            "fixture": "1000 sentlik hesapta 800 sentlik harcama tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -7355,7 +7355,7 @@
             "persona": "idpass maliyetini izleyen ürün yöneticisi",
             "problem": "Ücretsiz sınırı aşan uygulama aniden durabilir.",
             "story": "Ücretli kullanıma hazırlanmak için bir geçiş süresi istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Aşımdan 29 gün sonra yeniden giriş.",
+            "setup": "Müşteri ücretsiz sınırı ilk kez geçmiştir.",
             "steps": [
               "İlk aşım anını müşteriye bir kez kaydedin.",
               "Otuz gün boyunca aşım tutarını sıfır gösterin."
@@ -7366,7 +7366,7 @@
             "accept": "Ek kullanım ücretsiz kalır. İlk tarih değişmez.",
             "reject": "Borç oluşmaz. Panel açık onay ister.",
             "counter": "“30 gün dolmuş fakat onay yok” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “aşımdan 29 gün sonra yeniden giriş” ve “30 gün dolmuş fakat onay yok” örneklerini hazırlayın.",
+            "fixture": "Geçiş süresini sınamak için deneme saatini ilerletin.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -7378,7 +7378,7 @@
             "persona": "idpass maliyetini izleyen ürün yöneticisi",
             "problem": "Müşteri ilk faturayı geç fark edebilir.",
             "story": "Bütçemi sınır dolmadan ayarlamak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Yüzde 69 seviyesinden 91 seviyesine sıçrama.",
+            "setup": "Müşterinin kullanımı birden fazla eşiği geçebilir.",
             "steps": [
               "Aylık kullanımı yüzde 70, 90 ve 100 ile karşılaştırın.",
               "Her geçilen eşiği ayda bir kez bildirin."
@@ -7389,7 +7389,7 @@
             "accept": "70 ve 90 bildirimleri birer defa çıkar.",
             "reject": "Yeni bildirim oluşmaz.",
             "counter": "“aynı toplamı tekrar okuma” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “yüzde 69 seviyesinden 91 seviyesine sıçrama” ve “aynı toplamı tekrar okuma” örneklerini hazırlayın.",
+            "fixture": "100 hesaplık planda sayıyı 69’dan 91’e çıkarın.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -7401,7 +7401,7 @@
             "persona": "idpass maliyetini izleyen ürün yöneticisi",
             "problem": "Ücretsiz kayıt yanlışlıkla borç doğurabilir.",
             "story": "Ödeyeceğim tarifeyi kendim seçmek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Yönetici güncel fiyatı kabul ediyor.",
+            "setup": "Yönetici iki farklı tarife sürümü görmüştür.",
             "steps": [
               "Yetkili kişinin plan sürümünü ve onay anını saklayın.",
               "Yalnız gösterilen fiyat sürümünü etkinleştirin."
@@ -7412,7 +7412,7 @@
             "accept": "Aynı plana tek abonelik açılır.",
             "reject": "Yeni tarife başlamaz.",
             "counter": "“eski fiyat sürümüne onay” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “yönetici güncel fiyatı kabul ediyor” ve “eski fiyat sürümüne onay” örneklerini hazırlayın.",
+            "fixture": "Eski ve yeni fiyat için ayrı onay örnekleri hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -7424,7 +7424,7 @@
             "persona": "idpass maliyetini izleyen ürün yöneticisi",
             "problem": "Ay kapanışı iki kez çalışırsa tutar tekrarlanabilir.",
             "story": "Geçen ayın ücretlerini tek belgede görmek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Iki kez gelen aynı ay kapanışı.",
+            "setup": "Aylık dönem kapanmıştır.",
             "steps": [
               "Onaylı kullanım ve ek hizmetleri ayrı satırlara yazın.",
               "Müşteri ve ay için tek taslak saklayın."
@@ -7435,7 +7435,7 @@
             "accept": "Aynı fatura numarası ve toplam döner.",
             "reject": "Onaysız tutar faturaya girmez.",
             "counter": "“onaysız ek hizmet satırı” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “iki kez gelen aynı ay kapanışı” ve “onaysız ek hizmet satırı” örneklerini hazırlayın.",
+            "fixture": "Aynı kurumun aynı ayına iki kapanış isteği gönderin.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -7447,7 +7447,7 @@
             "persona": "idpass maliyetini izleyen ürün yöneticisi",
             "problem": "Geliştirici deneme öncesi ödeme bilgisi vermek istemiyor.",
             "story": "Ürünümü kart vermeden denemek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Kart bilgisi olmadan yeni proje.",
+            "setup": "Geliştirici daha önce ödeme yöntemi eklememiştir.",
             "steps": [
               "Yeni müşteri için ücretsiz planı varsayılan seçin.",
               "Giriş güvenliği ve geliştirme ortamını açık tutun."
@@ -7458,7 +7458,7 @@
             "accept": "Giriş, ikinci doğrulama ve deneme ortamı açılır.",
             "reject": "Yönetici onayı olmadan ek hizmet açılmaz.",
             "counter": "“istemciden ücretli özellik seçimi” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “kart bilgisi olmadan yeni proje” ve “istemciden ücretli özellik seçimi” örneklerini hazırlayın.",
+            "fixture": "Kartsız bir deneme müşterisi oluşturun.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -7470,7 +7470,7 @@
             "persona": "Uygulama erişimlerini kontrol eden hesap sahibi",
             "problem": "Kullanıcı hangi uygulamalara izin verdiğini göremiyor.",
             "story": "Hangi uygulamaya hangi bilgileri verdiğimi görmek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Iki izin ve bir iptal edilmiş bağlantı.",
+            "setup": "Hesap sahibi üç uygulamaya izin vermiştir.",
             "steps": [
               "Keycloak izinlerini oturum sahibinin kimliğiyle sorgulayın.",
               "Uygulama adını ve izin verilen alanları döndürün."
@@ -7481,7 +7481,7 @@
             "accept": "Yalnız iki etkin uygulama listelenir.",
             "reject": "Başkasının izinleri açıklanmaz.",
             "counter": "“başka hesap numarasıyla listeleme” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “iki izin ve bir iptal edilmiş bağlantı” ve “başka hesap numarasıyla listeleme” örneklerini hazırlayın.",
+            "fixture": "Üç uygulamadan birinin iznini geri alın.",
             "repository": "atonota/idpass",
             "area": "Hesap"
           },
@@ -7493,7 +7493,7 @@
             "persona": "Uygulama erişimlerini kontrol eden hesap sahibi",
             "problem": "Kullanıcı şüpheli girişi doğru cihazla eşleştiremiyor.",
             "story": "Şüpheli hareketin hangi cihazda olduğunu bulmak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Iki cihaz ve ikinci cihaza ait uyarı.",
+            "setup": "Hesap sahibinin iki cihazı vardır.",
             "steps": [
               "Hesap sahibinin uyarılarını mevcut cihaz görünümüyle eşleştirin.",
               "Tanınmayan cihazı listede açıkça belirtin."
@@ -7504,7 +7504,7 @@
             "accept": "Uyarı yalnız ikinci cihaz satırında görünür.",
             "reject": "Cihazlar görünür. Uyarılar için erişim hatası belirtilir.",
             "counter": "“uyarı hizmeti kapalı” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “iki cihaz ve ikinci cihaza ait uyarı” ve “uyarı hizmeti kapalı” örneklerini hazırlayın.",
+            "fixture": "İkinci cihaz için örnek güvenlik uyarısı hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Hesap"
           },
@@ -7516,7 +7516,7 @@
             "persona": "Uygulama erişimlerini kontrol eden hesap sahibi",
             "problem": "Kullanıcı hizmetten ayrılırken kendi kayıtlarını alamıyor.",
             "story": "Verilerimi kendi hesabımdan güvenle almak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Yeni doğrulanmış hesap ve iki izin.",
+            "setup": "Kullanıcı kendi verisini almak istemiştir.",
             "steps": [
               "Yeniden doğrulanan hesabın profilini ve izinlerini alın.",
               "Sadece onaylı alanlardan JSON üretin."
@@ -7527,7 +7527,7 @@
             "accept": "Dosyada kendi profili ve iki izin bulunur.",
             "reject": "Dosya üretilmez ve yeniden giriş istenir.",
             "counter": "“süresi geçmiş doğrulama” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “yeni doğrulanmış hesap ve iki izin” ve “süresi geçmiş doğrulama” örneklerini hazırlayın.",
+            "fixture": "Deneme profiline iki örnek izin bağlayın.",
             "repository": "atonota/idpass",
             "area": "Hesap"
           },
@@ -7539,7 +7539,7 @@
             "persona": "Uygulama erişimlerini kontrol eden hesap sahibi",
             "problem": "İlgisiz şirketler ortak kimlikten kullanıcıyı izleyebilir.",
             "story": "İki ayrı şirketin hesaplarımı izinsiz eşleştirmesini istemiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Ada uygulamasında aynı hesapla iki giriş.",
+            "setup": "İki bağımsız şirket idpass kullanıyor.",
             "steps": [
               "Keycloak pairwise subject eşlemesini müşteri alanına uygulayın.",
               "Aynı alandaki kararlı kullanıcı numarasını sınayın."
@@ -7550,7 +7550,7 @@
             "accept": "Aynı alanda aynı sub değeri döner.",
             "reject": "İki müşteri aynı sub değerini görmez.",
             "counter": "“aynı kişi ayrı Bora alanında” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “Ada uygulamasında aynı hesapla iki giriş” ve “aynı kişi ayrı Bora alanında” örneklerini hazırlayın.",
+            "fixture": "Tek kişiyi iki farklı şirket alanında sınayın.",
             "repository": "atonota/idpass",
             "area": "Hesap"
           },
@@ -7562,7 +7562,7 @@
             "persona": "Kendi uygulamasını idpass ile bağlayan geliştirici",
             "problem": "Depodaki paket dış projeden kolayca kullanılamıyor.",
             "story": "Yeni bir projede yerel paketi kurmak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Yerel paket ve uyumlu keycloak-js.",
+            "setup": "Deneme projesi paket kayıt deposuna bağlı değildir.",
             "steps": [
               "Paket içeriğini izin verilen çalışma dosyalarıyla sınırlayın.",
               "Yerel paketi temiz projede kurup giriş başlatın."
@@ -7573,7 +7573,7 @@
             "accept": "Dış proje kurulan paketten giriş başlatır.",
             "reject": "Kurulum veya başlatma açık bir uyum hatası verir.",
             "counter": "“uyumsuz ana sürüm” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “yerel paket ve uyumlu keycloak-js” ve “uyumsuz ana sürüm” örneklerini hazırlayın.",
+            "fixture": "Geçici dizinde boş bir JavaScript projesi açın.",
             "repository": "atonota/idpass",
             "area": "Geliştirici"
           },
@@ -7585,7 +7585,7 @@
             "persona": "Kendi uygulamasını idpass ile bağlayan geliştirici",
             "problem": "Geliştirici aynı bağlantı ayarlarını tekrar yazıyor.",
             "story": "Uygulama numaramı girerek bağlantıyı hazırlamak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Portal istemcisi ve kayıtlı web kökeni.",
+            "setup": "Hizmet, uygulamanın genel ayarlarını sunuyor.",
             "steps": [
               "Sabit hizmet adresinden uygulamanın genel ayarlarını okuyun.",
               "Kayıtlı alan adı eşleşince mevcut istemciyi başlatın."
@@ -7596,7 +7596,7 @@
             "accept": "Geliştirici yalnız clientId ile giriş başlatır.",
             "reject": "Tarayıcı girişe yönlenmez.",
             "counter": "“aynı clientId ve kayıt dışı köken” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “portal istemcisi ve kayıtlı web kökeni” ve “aynı clientId ve kayıt dışı köken” örneklerini hazırlayın.",
+            "fixture": "Portal numarası için tek bir site adresi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Geliştirici"
           },
@@ -7608,7 +7608,7 @@
             "persona": "Frappe panelinden hizmetini yöneten uygulama sahibi",
             "problem": "Geliştirici istemci ayarlarında hata yapabiliyor.",
             "story": "Projem için doğru örneği kopyalamak istiyorum.",
-            "setup": "Frappe 16 deneme ortamında yalnız bu işin kayıtlarını oluşturun.",
+            "setup": "Geliştirici panelde bir uygulama seçmiştir.",
             "steps": [
               "Frappe uygulama kaydından genel alanları okuyun.",
               "Seçilen ortamın bağlantı örneğini kopyalanabilir sunun."
@@ -7619,7 +7619,7 @@
             "accept": "Örnek doğru istemciyi ve kayıtlı dönüşü içerir.",
             "reject": "Bağlantı bilgisi gösterilmez.",
             "counter": "“yetkisiz kullanıcıyla örnek açma” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “Ada web uygulaması ve JavaScript seçimi” ve “yetkisiz kullanıcıyla örnek açma” örneklerini hazırlayın.",
+            "fixture": "Ada için yayınlanabilir örnek bağlantı bilgileri hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7631,7 +7631,7 @@
             "persona": "Kendi uygulamasını idpass ile bağlayan geliştirici",
             "problem": "Kullanıcı giriş hizmetini kimin sunduğunu bilmiyor.",
             "story": "Girişi hangi hizmetin sunduğunu görmek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Ücretsiz portal girişi.",
+            "setup": "Giriş ekranı marka tercihini sunucudan alır.",
             "steps": [
               "Sunucunun imzalı plan bilgisinden görünümü seçin.",
               "Ücretsiz ekranda Secured by idpass metnini gösterin."
@@ -7642,7 +7642,7 @@
             "accept": "Marka görünür. Klavye ile giriş yapılabilir.",
             "reject": "Doğrulanmış izin olmadan marka kaybolmaz.",
             "counter": "“istemci tek başına marka gizleme istiyor” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “ücretsiz Portal girişi” ve “istemci tek başına marka gizleme istiyor” örneklerini hazırlayın.",
+            "fixture": "Ücretsiz planda marka gizleme isteği oluşturun.",
             "repository": "atonota/idpass",
             "area": "Geliştirici"
           },
@@ -7663,11 +7663,11 @@
             ],
             "exclude": "Yalnız giriş örneğini yapın. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“frappe örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Frappe uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Frappe tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Frappe isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“frappe için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “frappe örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “frappe için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Frappe için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Frappe için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7688,11 +7688,11 @@
             ],
             "exclude": "Yalnız giriş örneğini yapın. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“fastapi örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“FastAPI uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "FastAPI tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "FastAPI isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“fastapi için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “fastapi örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “fastapi için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“FastAPI için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "FastAPI için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -7704,7 +7704,7 @@
             "persona": "Frappe panelinden hizmetini yöneten uygulama sahibi",
             "problem": "Bir geliştirici diğer kurumların uygulamalarını görebilir.",
             "story": "Yalnız kendi projelerimi görmek istiyorum.",
-            "setup": "Frappe 16 deneme ortamında yalnız bu işin kayıtlarını oluşturun.",
+            "setup": "Panelde iki kurumun uygulamaları vardır.",
             "steps": [
               "Frappe oturumu ile yetkili kurumları sunucuda bulun.",
               "Her uygulamanın ortamını ve genel kimliğini listeleyin."
@@ -7715,7 +7715,7 @@
             "accept": "Panelde Ada uygulamaları görünür.",
             "reject": "Bora uygulamaları ve sayıları gizli kalır.",
             "counter": "“Bora kimliğiyle doğrudan sorgu” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “iki kurum ve yalnız Ada üyeliği” ve “Bora kimliğiyle doğrudan sorgu” örneklerini hazırlayın.",
+            "fixture": "Tek geliştiriciye yalnız Ada üyeliği tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7727,7 +7727,7 @@
             "persona": "Frappe panelinden hizmetini yöneten uygulama sahibi",
             "problem": "Ekip üyesi fatura değiştirme hakkı alabilir.",
             "story": "Geliştiriciye ödeme yetkisi vermeden yardım almak istiyorum.",
-            "setup": "Frappe 16 deneme ortamında yalnız bu işin kayıtlarını oluşturun.",
+            "setup": "Kurum sahibi dış geliştiriciyle çalışır.",
             "steps": [
               "Kurum sahibinin Frappe davetini ilgili uygulamaya bağlayın.",
               "Geliştiriciye yalnız bağlantı yönetimini açın."
@@ -7738,7 +7738,7 @@
             "accept": "Üye Portal bağlantısını yönetir.",
             "reject": "Ücretli plan sabit kalır ve istek reddedilir.",
             "counter": "“aynı üyeyle abonelik güncelleme” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “Portal için geliştirici daveti” ve “aynı üyeyle abonelik güncelleme” örneklerini hazırlayın.",
+            "fixture": "Bir uygulamaya sınırlı geliştirme daveti gönderin.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7750,7 +7750,7 @@
             "persona": "Frappe panelinden hizmetini yöneten uygulama sahibi",
             "problem": "Yönetici satın almadan toplamı göremiyor.",
             "story": "Onaydan önce ücret kalemlerini okumak istiyorum.",
-            "setup": "Frappe 16 deneme ortamında yalnız bu işin kayıtlarını oluşturun.",
+            "setup": "Müşteri kendi alanını kullanmak istiyor.",
             "steps": [
               "Frappe ekranında doğrulanmış fiyat teklifini gösterin.",
               "Kullanım, marka ve bağlantı tutarlarını ayırın."
@@ -7761,7 +7761,7 @@
             "accept": "Yönetici toplam 49 dolar görür.",
             "reject": "Onay kapanır. Güncel teklif istenir.",
             "counter": "“süresi geçmiş teklif” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “30 dolar kullanım ve 19 dolar marka” ve “süresi geçmiş teklif” örneklerini hazırlayın.",
+            "fixture": "30 dolar kullanım ve 19 dolar marka ücreti tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7773,7 +7773,7 @@
             "persona": "Frappe panelinden hizmetini yöneten uygulama sahibi",
             "problem": "Yönetim paketi ayrı bir siteye kurulamıyor.",
             "story": "Yönetim hizmetini yalıtılmış bir siteye kurmak istiyorum.",
-            "setup": "Uygulamanın kurulu olmadığı boş bir Frappe 16 sitesi kullanın.",
+            "setup": "Boş deneme sitesinde yönetim uygulaması henüz kurulu değildir.",
             "steps": [
               "Frappe 16 uygulama girişini ve modül kaydını ekleyin.",
               "Boş deneme sitesinde kurulum komutunu sınayın."
@@ -7784,7 +7784,7 @@
             "accept": "Uygulama bir kez listelenir. Genel erişim kapalıdır.",
             "reject": "Yinelenen modül veya rol oluşmaz.",
             "counter": "“aynı siteye ikinci kurulum” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “boş ve yalıtılmış Frappe deneme sitesi” ve “aynı siteye ikinci kurulum” örneklerini hazırlayın.",
+            "fixture": "Frappe 16 için ayrı bir deneme sitesi hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -7796,7 +7796,7 @@
             "persona": "Kendi uygulamasını idpass ile bağlayan geliştirici",
             "problem": "İstemci doğru kimlik alanını seçemeyebilir.",
             "story": "Projemin genel bağlantı ayarlarını güvenle almak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Kayıtlı portal kökeni ve istemci numarası.",
+            "setup": "Tarayıcıda yalnız uygulama numarası bulunur.",
             "steps": [
               "Doğrulanmış kökeni kayıtlı uygulamayla eşleştirin.",
               "Yalnız issuer, clientId ve redirectUri döndürün."
@@ -7807,7 +7807,7 @@
             "accept": "Yalnız üç genel alan doğru uygulamadan döner.",
             "reject": "Yanıt ayar içermez. İstek reddedilir.",
             "counter": "“kayıt dışı köken ve geçerli numara” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “kayıtlı Portal kökeni ve istemci numarası” ve “kayıt dışı köken ve geçerli numara” örneklerini hazırlayın.",
+            "fixture": "Portal numarasına bir izinli site adresi bağlayın.",
             "repository": "atonota/idpass",
             "area": "Geliştirici"
           },
@@ -7819,7 +7819,7 @@
             "persona": "Kendi uygulamasını idpass ile bağlayan geliştirici",
             "problem": "Müşteri tarifeyi kabul ettikten sonra ödeme yapamıyor.",
             "story": "Aynı sipariş için tek ödeme sayfası istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Aynı geçerli sipariş iki defa.",
+            "setup": "Müşteri ödeme adımına gelmiştir.",
             "steps": [
               "Test sağlayıcısında imzalı tekliften ödeme oturumu açın.",
               "Aynı siparişte mevcut ödeme adresini döndürün."
@@ -7830,7 +7830,7 @@
             "accept": "Sağlayıcıda tek deneme oturumu oluşur.",
             "reject": "Sağlayıcı çağrılmaz.",
             "counter": "“tutarı değiştirilmiş teklif” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “aynı geçerli sipariş iki defa” ve “tutarı değiştirilmiş teklif” örneklerini hazırlayın.",
+            "fixture": "Örnek sağlayıcıda onaylı bir sipariş hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -7842,7 +7842,7 @@
             "persona": "Uygulamalarını tek yerden yöneten hesap sahibi",
             "problem": "Kullanıcı bir uygulama açmadan hesabına ulaşamıyor.",
             "story": "Hesabıma başka bir uygulama kullanmadan girmek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Hesap adresine geçerli oturumla dönüş.",
+            "setup": "Kullanıcı bağımsız hesap adresini açmıştır.",
             "steps": [
               "Hesap alanının kayıtlı istemcisiyle Keycloak girişini başlatın.",
               "Başarılı dönüşte yalnız kendi güvenlik ekranını açın."
@@ -7853,7 +7853,7 @@
             "accept": "Kişinin kendi güvenlik ekranı açılır.",
             "reject": "Hesap ekranı açılmaz.",
             "counter": "“başka istemciye düzenlenmiş yanıt” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “hesap adresine geçerli oturumla dönüş” ve “başka istemciye düzenlenmiş yanıt” örneklerini hazırlayın.",
+            "fixture": "Hesap ve uygulama için ayrı istemciler hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Hesap"
           }
@@ -8655,7 +8655,7 @@
             "persona": "Kendi markasıyla hizmet sunan uygulama sahibi",
             "problem": "Yetkisiz kişi başka alanı üzerine alabilir.",
             "story": "Kendi giriş alanımı güvenle tanımlamak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Doğru txt kaydı ve etkin marka paketi.",
+            "setup": "Kurum özel adres eklemek istiyor.",
             "steps": [
               "Alana bağlı tek kullanımlık DNS değerini üretin.",
               "TXT kaydını doğrulayınca alanı ilgili kuruma bağlayın."
@@ -8666,7 +8666,7 @@
             "accept": "Alan doğrulanmış olarak tek müşteriye bağlanır.",
             "reject": "Alan beklemede kalır.",
             "counter": "“başka alanın doğrulama değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “doğru TXT kaydı ve etkin marka paketi” ve “başka alanın doğrulama değeri” örneklerini hazırlayın.",
+            "fixture": "İki alan için farklı örnek TXT kayıtları tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -8678,7 +8678,7 @@
             "persona": "Kendi markasıyla hizmet sunan uygulama sahibi",
             "problem": "Ücretli müşteri girişte kendi markasını gösteremiyor.",
             "story": "Kullanıcıların giriş ekranında logomu görmesini istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Marka hakkı ve geçerli png.",
+            "setup": "Marka paketi yalnız bir kurumda aktiftir.",
             "steps": [
               "Marka yetkisini ve dosya türünü sunucuda doğrulayın.",
               "Onaylanan resmi yalnız ilgili uygulamada gösterin."
@@ -8689,7 +8689,7 @@
             "accept": "Yalnız seçilen uygulamada yeni logo görünür.",
             "reject": "Dosya reddedilir. Eski logo korunur.",
             "counter": "“PNG uzantılı HTML dosyası” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “marka hakkı ve geçerli PNG” ve “PNG uzantılı HTML dosyası” örneklerini hazırlayın.",
+            "fixture": "İki örnek uygulama ve tek PNG hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -8701,7 +8701,7 @@
             "persona": "Kendi markasıyla hizmet sunan uygulama sahibi",
             "problem": "Tekrarlanan bildirim ikinci ödemeyi kaydedebilir.",
             "story": "Ödenmiş bir faturanın tekrar işlenmesini önlemek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Aynı imzalı ödeme iki kez.",
+            "setup": "Ödeme sağlayıcısı sonucu tekrar gönderebilir.",
             "steps": [
               "Sağlayıcı kitaplığıyla ham bildirimin imzasını doğrulayın.",
               "Olayı hesap, fatura ve tutarla tekilleştirin."
@@ -8712,7 +8712,7 @@
             "accept": "Tek fatura bir kez ödendi görünür.",
             "reject": "Fatura durumu değişmez.",
             "counter": "“tutarı farklı imzalı bildirim” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “aynı imzalı ödeme iki kez” ve “tutarı farklı imzalı bildirim” örneklerini hazırlayın.",
+            "fixture": "Aynı örnek ödeme için iki bildirim hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -8724,7 +8724,7 @@
             "persona": "Kendi markasıyla hizmet sunan uygulama sahibi",
             "problem": "Ödeme sorunu çalışanların erişimini kesebilir.",
             "story": "Fatura sorununu çözerken müşterilerimin giriş yapabilmesini istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Gecikmiş fatura ve geçerli oturum.",
+            "setup": "Bir müşterinin ödeme tarihi geçmiştir.",
             "steps": [
               "Ödenmemiş faturayı yöneticiye bildirin.",
               "Yalnız yeni ücretli eklentileri sınırlayın."
@@ -8735,7 +8735,7 @@
             "accept": "Kullanıcı çalışmaya devam eder. Yönetici uyarı görür.",
             "reject": "Kullanıcı yeniden giriş yapmadan erişemez.",
             "counter": "“gecikmiş fatura ve iptal edilmiş oturum” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “gecikmiş fatura ve geçerli oturum” ve “gecikmiş fatura ve iptal edilmiş oturum” örneklerini hazırlayın.",
+            "fixture": "Örnek kurumda bir geçerli ve bir kapalı oturum hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -8747,7 +8747,7 @@
             "persona": "Kendi markasıyla hizmet sunan uygulama sahibi",
             "problem": "İptal edilen özellik yeni ayda ücret doğurabilir.",
             "story": "İptal ettiğim özelliğin sonraki ay ücret doğurmamasını istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Dönem sonunda iptal edilen marka paketi.",
+            "setup": "Marka paketi mevcut ay için ödenmiştir.",
             "steps": [
               "Onaylı iptalin dönem sonunu saklayın.",
               "Sonraki aya ücret taşımayın."
@@ -8758,7 +8758,7 @@
             "accept": "Yeni ayın marka tutarı sıfırdır.",
             "reject": "Abonelik koşulları değişmez.",
             "counter": "“yetkisiz iptal isteği” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “dönem sonunda iptal edilen marka paketi” ve “yetkisiz iptal isteği” örneklerini hazırlayın.",
+            "fixture": "Dönem bitiminden hemen önce iptal isteği oluşturun.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -8770,7 +8770,7 @@
             "persona": "Kendi markasıyla hizmet sunan uygulama sahibi",
             "problem": "SMS veya ek e-posta maliyeti giriş ücretine karışabilir.",
             "story": "Mesaj giderini giriş ücretinden ayrı görmek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Tanesi 3 sent olan iki sms.",
+            "setup": "Uygulama teslim edilen mesajlar için ödeme yapar.",
             "steps": [
               "Onaylı tarife ile teslim edilen ileti sayısını çarpın.",
               "Kanal ve para birimini ayrı gösterin."
@@ -8781,7 +8781,7 @@
             "accept": "SMS satırı 6 sent gösterir.",
             "reject": "Yeni gider doğmaz.",
             "counter": "“teslim edilmemiş tekrar bildirimi” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “tanesi 3 sent olan iki SMS” ve “teslim edilmemiş tekrar bildirimi” örneklerini hazırlayın.",
+            "fixture": "İki teslim ve bir başarısız SMS kaydı ekleyin.",
             "repository": "atonota/idpass",
             "area": "Bulut"
           },
@@ -8802,11 +8802,11 @@
             ],
             "exclude": "Yalnız giriş örneğini yapın. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“django örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Django uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Django tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Django isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“django için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “django örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “django için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Django için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Django için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -8827,11 +8827,11 @@
             ],
             "exclude": "Yalnız giriş örneğini yapın. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“flask örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Flask uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Flask tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Flask isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“flask için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “flask örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “flask için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Flask için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Flask için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -8852,11 +8852,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“laravel örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Laravel uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Laravel tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Laravel isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“laravel için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “laravel örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “laravel için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Laravel için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Laravel için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -8877,11 +8877,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“symfony örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Symfony uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Symfony tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Symfony isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“symfony için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “symfony örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “symfony için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Symfony için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Symfony için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -8902,11 +8902,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“tauri örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Tauri uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Tauri tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Tauri isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“tauri için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “tauri örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “tauri için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Tauri için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Tauri için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -8927,11 +8927,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“capacitor örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Capacitor uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Capacitor tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Capacitor isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“capacitor için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “capacitor örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “capacitor için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Capacitor için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Capacitor için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -8952,11 +8952,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“reactnative örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“React Native uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "React Native tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "React Native isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“reactnative için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “reactnative örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “reactnative için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“React Native için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "React Native için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -8977,11 +8977,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“flutter örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Flutter uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Flutter tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Flutter isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“flutter için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “flutter örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “flutter için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Flutter için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Flutter için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -9002,11 +9002,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“kotlin örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Kotlin uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Kotlin tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Kotlin isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“kotlin için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “kotlin örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “kotlin için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Kotlin için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Kotlin için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -9027,11 +9027,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“swift örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Swift uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Swift tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Swift isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“swift için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “swift örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “swift için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Swift için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Swift için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -9052,11 +9052,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“react örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“React uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "React tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "React isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“react için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “react örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “react için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“React için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "React için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -9077,11 +9077,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“vue örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Vue uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Vue tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Vue isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“vue için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “vue örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “vue için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Vue için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Vue için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -9102,11 +9102,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“nextjs örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Next.js uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Next.js tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Next.js isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“nextjs için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “nextjs örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “nextjs için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Next.js için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Next.js için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -9127,11 +9127,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“go örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Go uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Go tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Go isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“go için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “go örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “go için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Go için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Go için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -9152,11 +9152,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“java örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Java uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Java tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Java isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“java için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “java örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “java için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Java için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Java için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -9177,11 +9177,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“net örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“.NET uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": ".NET tek girişle doğrulanmış demo hesabını tanır.",
             "reject": ".NET isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“net için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “net örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “net için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“.NET için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": ".NET için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -9202,11 +9202,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“rust örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“Rust uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "Rust tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "Rust isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“rust için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “rust örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “rust için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“Rust için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "Rust için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -9227,11 +9227,11 @@
             ],
             "exclude": "Gerçek giriş işlevini sınayın. Yalnız kod metnini denetlemeyin. Parola toplamayın veya çıkış eklemeyin.",
             "risk": "Yanlış oturumla eşleşen yanıt başka hesaba erişim verebilir.",
-            "test": "“typescript örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” girdisiyle sınayın.",
+            "test": "“TypeScript uygulaması ve kayıtlı dönüş adresi” girdisiyle sınayın.",
             "accept": "TypeScript tek girişle doğrulanmış demo hesabını tanır.",
             "reject": "TypeScript isteği reddeder. Yerel kullanıcı oturumu oluşmaz.",
-            "counter": "“typescript için başka oturuma ait state değeri” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “typescript örnek uygulaması, yerel OIDC sunucusu ve kayıtlı geri dönüş” ve “typescript için başka oturuma ait state değeri” örneklerini hazırlayın.",
+            "counter": "“TypeScript için farklı state değeri” girdisiyle yeniden sınayın.",
+            "fixture": "TypeScript için ayrı deneme istemcisi tanımlayın.",
             "repository": "atonota/idpass",
             "area": "Platform bağlantısı"
           },
@@ -9243,7 +9243,7 @@
             "persona": "idpass hesabına başka bir hizmetle giren kullanıcı",
             "problem": "Kullanıcı Facebook hesabını giriş listesinde bulamıyor.",
             "story": "Facebook hesabımı kullanarak giriş yapmak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Etkin facebook takma adı ve kayıtlı keycloak dönüşü.",
+            "setup": "Giriş hizmetinde Facebook bağlantısı tanımlıdır.",
             "steps": [
               "Facebook için Keycloak sağlayıcı kaydını üretin.",
               "Etkin sağlayıcıyı mevcut loginWith seçeneğine bağlayın."
@@ -9254,7 +9254,7 @@
             "accept": "Giriş Facebook sağlayıcısına gider. Doğrulanmış özne ile oturum açılır.",
             "reject": "Facebook listeden çıkar. Elle seçim giriş başlatmaz.",
             "counter": "“facebook kaydı devre dışı” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “etkin facebook takma adı ve kayıtlı Keycloak dönüşü” ve “facebook kaydı devre dışı” örneklerini hazırlayın.",
+            "fixture": "Facebook için yerel sağlayıcı yanıtı hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Sosyal giriş"
           },
@@ -9266,7 +9266,7 @@
             "persona": "idpass hesabına başka bir hizmetle giren kullanıcı",
             "problem": "Kullanıcı LinkedIn hesabını giriş listesinde bulamıyor.",
             "story": "LinkedIn hesabımı kullanarak giriş yapmak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Etkin linkedin takma adı ve kayıtlı keycloak dönüşü.",
+            "setup": "Giriş hizmetinde LinkedIn bağlantısı tanımlıdır.",
             "steps": [
               "LinkedIn için Keycloak sağlayıcı kaydını üretin.",
               "Etkin sağlayıcıyı mevcut loginWith seçeneğine bağlayın."
@@ -9277,7 +9277,7 @@
             "accept": "Giriş LinkedIn sağlayıcısına gider. Doğrulanmış özne ile oturum açılır.",
             "reject": "LinkedIn listeden çıkar. Elle seçim giriş başlatmaz.",
             "counter": "“linkedin kaydı devre dışı” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “etkin linkedin takma adı ve kayıtlı Keycloak dönüşü” ve “linkedin kaydı devre dışı” örneklerini hazırlayın.",
+            "fixture": "LinkedIn için yerel sağlayıcı yanıtı hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Sosyal giriş"
           },
@@ -9289,7 +9289,7 @@
             "persona": "idpass hesabına başka bir hizmetle giren kullanıcı",
             "problem": "Kullanıcı X (Twitter) hesabını giriş listesinde bulamıyor.",
             "story": "X (Twitter) hesabımı kullanarak giriş yapmak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Etkin twitter takma adı ve kayıtlı keycloak dönüşü.",
+            "setup": "Giriş hizmetinde X (Twitter) bağlantısı tanımlıdır.",
             "steps": [
               "X (Twitter) için Keycloak sağlayıcı kaydını üretin.",
               "Etkin sağlayıcıyı mevcut loginWith seçeneğine bağlayın."
@@ -9300,7 +9300,7 @@
             "accept": "Giriş X (Twitter) sağlayıcısına gider. Doğrulanmış özne ile oturum açılır.",
             "reject": "X (Twitter) listeden çıkar. Elle seçim giriş başlatmaz.",
             "counter": "“twitter kaydı devre dışı” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “etkin twitter takma adı ve kayıtlı Keycloak dönüşü” ve “twitter kaydı devre dışı” örneklerini hazırlayın.",
+            "fixture": "X (Twitter) için yerel sağlayıcı yanıtı hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Sosyal giriş"
           }
@@ -9688,7 +9688,7 @@
             "persona": "Çalışan oturumları koruyan hizmet sorumlusu",
             "problem": "Yönetim hizmetindeki kesinti tüm girişleri durdurabilir.",
             "story": "Yönetim hizmeti kapalıyken kayıtlı uygulamama girmek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Panel kapalı ve geçerli ayar.",
+            "setup": "Yönetim hizmeti geçici olarak kapalıdır.",
             "steps": [
               "Son doğrulanmış ve süresi geçmemiş ayarı kullanın.",
               "Oturumu yine Keycloak üzerinden doğrulayın."
@@ -9699,7 +9699,7 @@
             "accept": "Kayıtlı uygulamada doğrulanmış giriş çalışır.",
             "reject": "Yeni giriş güvenli biçimde durur.",
             "counter": "“önbellek süresi bitmiş uygulama” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “panel kapalı ve geçerli ayar” ve “önbellek süresi bitmiş uygulama” örneklerini hazırlayın.",
+            "fixture": "Yerel örnekte yönetim hizmetinin yanıtını durdurun.",
             "repository": "atonota/idpass",
             "area": "Güvenilirlik"
           },
@@ -9711,7 +9711,7 @@
             "persona": "Çalışan oturumları koruyan hizmet sorumlusu",
             "problem": "Yeniden başlatma açık oturumu kaybettirebilir.",
             "story": "Bakım sonrası aynı oturumla çalışmak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Geçerli oturum ve aynı deneme veritabanı.",
+            "setup": "Deneme sunucusunun veritabanı kalıcıdır.",
             "steps": [
               "Yalıtılmış Keycloak ve kalıcı deneme veritabanı kullanın.",
               "Sunucuyu yenileyip aynı tarayıcıyla erişimi sınayın."
@@ -9722,7 +9722,7 @@
             "accept": "Yeni sunucu aynı kullanıcıyı tanır.",
             "reject": "İptal edilen oturum geri gelmez.",
             "counter": "“başlatmadan önce iptal edilen oturum” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “geçerli oturum ve aynı deneme veritabanı” ve “başlatmadan önce iptal edilen oturum” örneklerini hazırlayın.",
+            "fixture": "İki örnek oturumdan birini yeniden başlatmadan önce kapatın.",
             "repository": "atonota/idpass",
             "area": "Güvenilirlik"
           },
@@ -9734,7 +9734,7 @@
             "persona": "Çalışan oturumları koruyan hizmet sorumlusu",
             "problem": "Ağ kesintisi aylık toplamı eksik bırakabilir.",
             "story": "Kesinti sonrasında eksik sayımı tamamlamak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Ilk iki kayıt sonrası yarıda kalan üç olay.",
+            "setup": "Ölçüm hizmeti işlem sırasında kesilmiştir.",
             "steps": [
               "Son işlenen sıra numarasından itibaren olayları okuyun.",
               "Kaydı ve okuma konumunu birlikte saklayın."
@@ -9745,7 +9745,7 @@
             "accept": "Devam edince üç kayıt birer kez işlenir.",
             "reject": "Aylık toplam ikinci kez artmaz.",
             "counter": "“işlenen son olay tekrar gelir” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “ilk iki kayıt sonrası yarıda kalan üç olay” ve “işlenen son olay tekrar gelir” örneklerini hazırlayın.",
+            "fixture": "Üç olaydan sonra sonuncuyu tekrar gönderin.",
             "repository": "atonota/idpass",
             "area": "Güvenilirlik"
           },
@@ -9757,7 +9757,7 @@
             "persona": "Çalışan oturumları koruyan hizmet sorumlusu",
             "problem": "Bir uygulama diğerlerinin giriş kapasitesini tüketebilir.",
             "story": "Başka müşterinin yükünden etkilenmeden oturum açmak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Ada sınırda ve bora için normal trafik.",
+            "setup": "İki kurum aynı giriş hizmetini kullanır.",
             "steps": [
               "Hız sınırını doğrulanmış müşteri numarasıyla ayırın.",
               "Aşan uygulamaya yeniden deneme zamanını iletin."
@@ -9768,7 +9768,7 @@
             "accept": "Bora girişi etkilenmez.",
             "reject": "Ada sınırı korunur.",
             "counter": "“Ada başka kurum başlığı gönderiyor” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “Ada sınırda ve Bora için normal trafik” ve “Ada başka kurum başlığı gönderiyor” örneklerini hazırlayın.",
+            "fixture": "Yalnız Ada kurumunun hız sınırını doldurun.",
             "repository": "atonota/idpass",
             "area": "Güvenilirlik"
           },
@@ -9780,7 +9780,7 @@
             "persona": "Çalışan oturumları koruyan hizmet sorumlusu",
             "problem": "Yanlış kullanımdan hatalı fatura çıkabilir.",
             "story": "Müşteriye doğru toplamı göndermek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Aynı ayda iki bağımsız sayım eşit.",
+            "setup": "Dönem sonu taslağı henüz kesinleşmemiştir.",
             "steps": [
               "Ay ve müşteri bazında benzersiz hesapları yeniden sayın.",
               "Fark varsa yalnız o taslağın kesinleşmesini durdurun."
@@ -9791,7 +9791,7 @@
             "accept": "Taslak doğrulanır.",
             "reject": "Yalnız ilgili müşteride fark görünür.",
             "counter": "“toplamda bir hesap farkı” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “aynı ayda iki bağımsız sayım eşit” ve “toplamda bir hesap farkı” örneklerini hazırlayın.",
+            "fixture": "Aynı dönem için bir eksik kayıt içeren toplam hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Güvenilirlik"
           }
@@ -10340,7 +10340,7 @@
             "persona": "Frappe panelinden hizmetini yöneten uygulama sahibi",
             "problem": "Bir şirketin bağlantısı başka şirkete açılabilir.",
             "story": "Şirket dizinimi kendi kurumuma bağlamak istiyorum.",
-            "setup": "Frappe 16 deneme ortamında yalnız bu işin kayıtlarını oluşturun.",
+            "setup": "Şirket yönetici izni tek kurumla sınırlıdır.",
             "steps": [
               "Frappe yöneticisinin kurum kapsamını kontrol edin.",
               "Doğrulanmış dizini yalnız bu kuruma bağlayın."
@@ -10351,7 +10351,7 @@
             "accept": "Yalnız Ada için bir etkin bağlantı oluşur.",
             "reject": "İkinci kurumun bağlantısı değişmez.",
             "counter": "“Bora diziniyle aynı istek” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “Ada yöneticisi ve Ada dizini” ve “Bora diziniyle aynı istek” örneklerini hazırlayın.",
+            "fixture": "Ada ve Bora için iki örnek dizin hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Frappe bağlantısı"
           },
@@ -10363,7 +10363,7 @@
             "persona": "Kurum bağlantılarını yöneten hizmet sahibi",
             "problem": "Ayrılan çalışan eski kurumda etkin kalabilir.",
             "story": "İşten ayrılan kişinin yalnız ilgili üyeliğini kapatmak istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Ada kurumunda üyelik pasif oldu.",
+            "setup": "Çalışan iki şirkette üyedir.",
             "steps": [
               "Doğrulanmış dizin olayını kurum ve kişiyle eşleyin.",
               "Üyelik durumunu yalnız yeni sürümde güncelleyin."
@@ -10374,7 +10374,7 @@
             "accept": "Ada üyeliği kapanır. Bora üyeliği kalır.",
             "reject": "Kapanan üyelik yeniden açılmaz.",
             "counter": "“daha eski etkin üyelik olayı” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “Ada kurumunda üyelik pasif oldu” ve “daha eski etkin üyelik olayı” örneklerini hazırlayın.",
+            "fixture": "Ada üyeliğini kapatan güncel dizin olayı hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Kurumsal"
           },
@@ -10386,7 +10386,7 @@
             "persona": "Kurum bağlantılarını yöneten hizmet sahibi",
             "problem": "Yönetici olağan dışı giriş artışını göremiyor.",
             "story": "Şüpheli girişlerin yoğunlaştığı günleri görmek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Ada yöneticisi ve iki başarısız giriş.",
+            "setup": "Güvenlik raporu tek kuruma aittir.",
             "steps": [
               "Dönem ve kurum bazında başarısız girişleri gruplayın.",
               "Yetkili kullanıcıya günlük toplamları verin."
@@ -10397,7 +10397,7 @@
             "accept": "Ada raporunda toplam iki görünür.",
             "reject": "Veri dönmez.",
             "counter": "“başka kurumun rapor isteği” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “Ada yöneticisi ve iki başarısız giriş” ve “başka kurumun rapor isteği” örneklerini hazırlayın.",
+            "fixture": "İki şirketten farklı sayıda giriş hatası ekleyin.",
             "repository": "atonota/idpass",
             "area": "Kurumsal"
           },
@@ -10409,7 +10409,7 @@
             "persona": "Kurum bağlantılarını yöneten hizmet sahibi",
             "problem": "Süresi biten olaylar gereksiz yere tutulabilir.",
             "story": "Süresi dolmuş olayları güvenli biçimde temizlemek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Süresi dolmuş deneme kaydı.",
+            "setup": "Kurumun saklama süresi dolmuştur.",
             "steps": [
               "Onaylı kurum süresini yasal saklama kararıyla karşılaştırın.",
               "Silinebilir kayıtları ayrı deneme deposunda temizleyin."
@@ -10420,7 +10420,7 @@
             "accept": "Yalnız süresi dolan kayıt silinir.",
             "reject": "Kayıt korunur.",
             "counter": "“korunan ve süresi dolan kayıt” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “süresi dolmuş deneme kaydı” ve “korunan ve süresi dolan kayıt” örneklerini hazırlayın.",
+            "fixture": "Süresi geçmiş iki örnekten birini korumaya alın.",
             "repository": "atonota/idpass",
             "area": "Kurumsal"
           },
@@ -10432,7 +10432,7 @@
             "persona": "Kurum bağlantılarını yöneten hizmet sahibi",
             "problem": "Bir müşteri başka sunucunun verisini görebilir.",
             "story": "Şirketimin yalnız ayrılmış sunucuyu kullanmasını istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Ada için kayıtlı özel sunucu.",
+            "setup": "Kurum yalnız kendisine ayrılan sunucuyu kullanır.",
             "steps": [
               "Doğrulanmış müşteri numarasını kayıtlı sunucuyla eşleyin.",
               "Eşleşme yoksa isteği reddedin."
@@ -10443,7 +10443,7 @@
             "accept": "Yalnız Ada sunucusu seçilir.",
             "reject": "Yönlendirme reddedilir.",
             "counter": "“Bora adına Ada adresi” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “Ada için kayıtlı özel sunucu” ve “Bora adına Ada adresi” örneklerini hazırlayın.",
+            "fixture": "Ada için tek bir özel sunucu adresi belirleyin.",
             "repository": "atonota/idpass",
             "area": "Kurumsal"
           },
@@ -10455,7 +10455,7 @@
             "persona": "Kurum bağlantılarını yöneten hizmet sahibi",
             "problem": "Destek talepleri yanlış sıraya girebilir.",
             "story": "Destek talebimin aboneliğime uygun sıraya alınmasını istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Öncelikli destek paketi etkin.",
+            "setup": "Destek hizmetinin iki öncelik düzeyi vardır.",
             "steps": [
               "Talep sahibini etkin kurum aboneliğiyle eşleyin.",
               "Önceliği yalnız sunucunun yetkisine göre atayın."
@@ -10466,7 +10466,7 @@
             "accept": "Yeni talep öncelikli sıraya girer.",
             "reject": "Talep normal sırada kalır.",
             "counter": "“ücretsiz planda öncelik başlığı” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “öncelikli destek paketi etkin” ve “ücretsiz planda öncelik başlığı” örneklerini hazırlayın.",
+            "fixture": "Ücretsiz ve ücretli iki destek hesabı hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Kurumsal"
           }
