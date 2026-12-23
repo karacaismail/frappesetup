@@ -11,19 +11,35 @@ Bu plan yalnız iki ürünü kapsar. Her ürünün kendi görevleri vardır. Her
 
 Bir kullanıcı giriş yapabiliyor ama şirketin kayıtlarını göremiyorsa üyeliği ve izinleri corecore denetler.
 Kullanıcı kimliğini doğrulayamıyorsa giriş ve hesap kurtarma idpass kapsamındadır.
-İlk sürümde corecore kendi Frappe hesaplarını kullanır.
+Kimlik sağlayıcısı geliştirme sırasında yerel örnekle değiştirilebilir. Uygulama oturumu şirkete bağlıdır.
+
+## Ürün sınırları
+
+corecore, Frappe 16 tabanlı bir SDK (Software Development Kit, yazılım geliştirme kiti) sunar.
+OOP (Object-Oriented Programming, nesne yönelimli programlama) ile modülleri aynı uygulamada çalıştırın.
+Her modülün açık arayüzünü kullanın. Bağlantıları kurucudan alın.
+Sektörel uygulamalar ayrı yüklenir. Çekirdekte yalnız takıp çıkarma altyapısı vardır.
+Türkçe ve Türkiye bölge ayarları korunur.
+
+Yapay zekâyı her alanın tanımına ekleyin. Okuma, modele gönderme ve değiştirme ayrı izinlerdir.
+GenUI (Generative User Interface, üretken kullanıcı arayüzü) yalnız kayıtlı bileşenleri çizer.
+Model çalışmasa da form kullanılabilir. Kullanıcı onayından önce öneriyi kaydetmeyin.
+
+idpass, Keycloak ile giriş, kayıt ve hesap kurtarmayı yönetir.
+Headless UI (görsel tasarımdan bağımsız arayüz) uygulamanın kendi ekranını kullanmasını sağlar.
+Kimlik paketi Frappe kurulumu gerektirmez.
 
 | Aşama | corecore | idpass |
 | --- | --- | --- |
-| PoC (Proof of Concept — kavram kanıtı) | [Şirket verilerini ayırma](https://karacaismail.github.io/frappesetup/corecore/#poc) | [Giriş ve çıkış](https://karacaismail.github.io/frappesetup/idpass/#poc) |
-| MVP (Minimum Viable Product — ilk kullanılabilir sürüm) | [Kurulum, üyelik, izinler ve yedekler](https://karacaismail.github.io/frappesetup/corecore/#mvp) | [Kayıt, doğrulama ve hesap kurtarma](https://karacaismail.github.io/frappesetup/idpass/#mvp) |
+| PoC (Proof of Concept, kavram kanıtı) | [Şirket verilerini ayırma](https://karacaismail.github.io/frappesetup/corecore/#poc) | [Giriş ve çıkış](https://karacaismail.github.io/frappesetup/idpass/#poc) |
+| MVP (Minimum Viable Product, ilk kullanılabilir sürüm) | [Kurulum, üyelik, izinler ve yedekler](https://karacaismail.github.io/frappesetup/corecore/#mvp) | [Kayıt, doğrulama ve hesap kurtarma](https://karacaismail.github.io/frappesetup/idpass/#mvp) |
 | Post-MVP (ilk sürüm sonrası) | [Planlar, ödeme ve ortak giriş](https://karacaismail.github.io/frappesetup/corecore/#post-mvp) | [Ortak oturum ve cihaz yönetimi](https://karacaismail.github.io/frappesetup/idpass/#post-mvp) |
 | Scale (ölçekleme) | [Şirket başına kapasite ve süreklilik](https://karacaismail.github.io/frappesetup/corecore/#scale) | [Yoğunluk ve kesintiler](https://karacaismail.github.io/frappesetup/idpass/#scale) |
 | Enterprise (kurumsal kullanım) | [Destek erişimi ve veri yaşam döngüsü](https://karacaismail.github.io/frappesetup/corecore/#enterprise) | [Kurumsal kimlik ve denetim](https://karacaismail.github.io/frappesetup/idpass/#enterprise) |
 
 ## Görev dosyaları
 
-JSON (JavaScript Object Notation — yapılandırılmış veri biçimi) dosyalarını ürün sayfasından indirin.
+JSON (JavaScript Object Notation, yapılandırılmış veri biçimi) dosyalarını ürün sayfasından indirin.
 
 - [corecore görevleri](https://karacaismail.github.io/frappesetup/forms/corecore-gorevler.json)
 - [idpass görevleri](https://karacaismail.github.io/frappesetup/forms/idpass-gorevler.json)
@@ -40,7 +56,7 @@ Her aşamadan iş seçebilirsiniz. Aşamalar ürünün kapsamını gösterir. G�
 2. Belirtilen depoda ayrı bir dal açın.
 3. Göreve özel deneme verisini hazırlayın.
 4. Beklenen davranışı ve sınır durumunu ayrı sınayın.
-5. Tek PR (Pull Request — değişiklik isteği) açın. Sonuçları ekleyin.
+5. Tek PR (Pull Request, değişiklik isteği) açın. Sonuçları ekleyin.
 
 Örnek yanıt kullandıysanız gerçek bağlantıyı denenmiş saymayın.
 Ürün dosyası alt işleri listeler. Ajan tek seferde bir alt işi alır.
@@ -48,7 +64,7 @@ Plane taslaklarında proje kimliği boştur. Site Plane hizmetine veri gönderme
 
 ## Kaynaklar
 
-Sunucu ve kimlik kodu [corecore deposunda](https://github.com/atonota/corecore) bulunur.
+Sunucu kodu [corecore](https://github.com/atonota/corecore), kimlik paketi [idpass](https://github.com/atonota/idpass) deposuna aittir.
 Panel kodu [corecore-web deposunda](https://github.com/atonota/corecore-web) bulunur.
 Tek görev listesi [products.json](src/data/products.json) dosyasındadır.
 [Çalışma kuralları](AGENTS.md) ayrı tutulur.

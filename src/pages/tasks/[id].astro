@@ -36,8 +36,12 @@ const parent = base + product.id + '/';
     </section>
     <section>
       <h2>Nasıl yapılır?</h2>
-      <p>Başlangıç dosyası <bdi>{task.repository}</bdi> deposunda yer alır.</p>
-      <a class="path" tabindex="0" href={'https://github.com/' + task.repository + '/blob/main/' + task.file}>{task.file}</a>
+      <p>{task.area} · <bdi>{task.repository}</bdi></p>
+      {product.id === 'idpass' ? (
+        <p><a tabindex="0" href="https://github.com/atonota/idpass">Bağımsız depo</a> için yerel başlangıç dosyası <bdi class="path">{task.file}</bdi></p>
+      ) : (
+        <a class="path" tabindex="0" href={'https://github.com/' + task.repository + '/blob/main/' + task.file}>{task.file}</a>
+      )}
       <ol>{task.steps.map(step => <li>{step}</li>)}</ol>
       <h3>Kapsam dışında</h3><p>{task.exclude}</p>
       <h3>Risk</h3><p>{task.risk}</p>

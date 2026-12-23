@@ -37,13 +37,16 @@ for (const product of products) {
   });
 }
 
-test('ilk sürümde yerel giriş vardır, ücret ve ortak giriş sonraki aşamadadır', () => {
+test('ilk denemede modül, alan zekâsı ve bağımsız kimlik vardır', () => {
   const [core, login] = products;
-  const initial = JSON.stringify(core.stages.slice(0, 2));
-  assert.match(initial, /Frappe hesab/);
-  assert.doesNotMatch(initial, /idpass|keycloak|ödeme|yapay zekâ/i);
-  assert.match(JSON.stringify(core.stages[2]), /idpass/);
+  const initial = JSON.stringify(core.stages[0]);
+  for (const area of ['Modül sözleşmesi','Alan zekâsı','Üretken arayüz','Türkiye ve dil']) {
+    assert.ok(initial.includes(area), area);
+  }
+  assert.match(core.rules.join(' '), /modüler monolit/i);
+  assert.match(core.rules.join(' '), /OOP/);
   assert.match(JSON.stringify(core.stages[2]), /ödeme/i);
+  assert.match(JSON.stringify(login.stages[0]), /Bağımsız arayüz/);
   assert.match(JSON.stringify(login.stages[0]), /Keycloak/);
   assert.match(JSON.stringify(login.stages[1]), /kurtarma/);
 });

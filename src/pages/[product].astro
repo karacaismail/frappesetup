@@ -34,8 +34,10 @@ const isCore = id === 'corecore';
             <h2 id={stage.id + '-heading'}><a tabindex="0" href={'#' + stage.id}>{stage.title}</a></h2>
             <p>{stage.goal}</p>
             <ol class="items">
-              {stage.tasks.map(task => (
-                <li><a tabindex="0" href={base + 'tasks/' + task.id + '/'}>
+              {stage.tasks.map((task, index) => (
+                <li>
+                  {index > 0 && stage.tasks[index - 1].area !== task.area && <h3>{task.area}</h3>}
+                  <a tabindex="0" href={base + 'tasks/' + task.id + '/'}>
                   <span class="phase">{task.id}</span><span>{task.title}</span>
                 </a></li>
               ))}
@@ -56,7 +58,7 @@ const isCore = id === 'corecore';
       {isCore ? (
         <p><a tabindex="0" href="https://github.com/atonota/corecore">corecore deposu</a> <a tabindex="0" href="https://docs.frappe.io/framework/user/en/basics/sites">Frappe siteleri</a></p>
       ) : (
-        <p><a tabindex="0" href="https://github.com/atonota/corecore/tree/main/identity">Kimlik kodu</a> <a tabindex="0" href="https://www.keycloak.org/docs/latest/server_admin/">Keycloak yönetimi</a></p>
+        <p><a tabindex="0" href="https://github.com/atonota/idpass">idpass deposu</a> <a tabindex="0" href="https://www.keycloak.org/docs/latest/server_admin/">Keycloak yönetimi</a></p>
       )}
       <p>{isCore ? 'Ürün adresi' : 'Giriş adresi'} <bdi>{isCore ? brand.BRAND_DOMAIN : 'login.' + brand.IDENTITY_DOMAIN}</bdi></p>
     </footer>

@@ -52,7 +52,7 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
       const {data} = form;
       assert.ok(!testFiles.has(data.suggested_test_file));
       testFiles.add(data.suggested_test_file);
-      assert.ok(data.suggested_test_file.endsWith(task.repository.endsWith('-web') ? '.test.tsx' : '.py'));
+      assert.ok(data.suggested_test_file.endsWith(product.id === 'idpass' ? '.test.mjs' : task.repository.endsWith('-web') ? '.test.tsx' : '.py'));
       assert.deepEqual(data.test_scenarios, [task.test,task.counter]);
       assert.deepEqual(data.examples.map(e => e.expected_output), [task.accept,task.reject]);
       assert.deepEqual(data.acceptance_criteria.map(c => c.id), [task.id + '-A',task.id + '-B']);
@@ -65,7 +65,7 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
       assert.deepEqual(data.implementation_steps, task.steps);
       assert.equal(data.delivery.method, 'pull_request');
       assert.equal(data.delivery.repository, task.repository);
-      assert.ok(['atonota/corecore','atonota/corecore-web'].includes(task.repository));
+      assert.ok(product.id === 'idpass' ? task.repository === 'atonota/idpass' : ['atonota/corecore','atonota/corecore-web'].includes(task.repository));
       if (['CC-11','CC-12','CC-16','CC-19'].includes(task.id)) assert.equal(task.repository,'atonota/corecore-web');
       assert.deepEqual(data.prerequisite_ids, task.depends);
       assert.deepEqual(data.acceptance_criteria.map(c => c.result), [task.accept,task.reject]);
@@ -84,7 +84,7 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
       assert.equal(data.delivery.source_branch, scope);
       assert.ok(brief.includes(scope));
       assert.ok(form.agent_instructions.completion.some(step => step.includes('ortak deneme verisi')));
-      assert.ok(brief.includes('https://github.com/' + task.repository + '/blob/main/' + task.file));
+      assert.ok(brief.includes('https://github.com/' + task.repository + (product.id === 'idpass' ? '' : '/blob/main/' + task.file)));
     }
   }
   for (const path of paths) {
