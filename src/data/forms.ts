@@ -112,8 +112,11 @@ const sharedPaths: Record<string,string[]> = {
   'CC-68':[platform+'hooks.py'],
   'CC-78':[platform+'hooks.py', 'contracts/api-ownership.json'],
   'CC-198':[platform+'translations/tr.csv'],
-  'ID-05':['headless.mjs'],
-  'ID-40':['headless.mjs','keycloak.json'],
+  'ID-03':['README.md','tests/id-46.test.mjs'],
+  'ID-04':['README.md'],
+  'ID-05':['README.md','headless.mjs','tests/id-46.test.mjs'],
+  'ID-29':['README.md','keycloak.json'],
+  'ID-40':['README.md','keycloak.json','theme/login/messages/messages_en.properties','theme/login/messages/messages_tr.properties'],
 };
 
 function schedule() {

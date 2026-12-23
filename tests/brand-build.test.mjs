@@ -155,6 +155,14 @@ test('Aynı turda hiçbir dosyaya iki iş yazmaz', () => {
 
 test('Gerçek değişikliklerde ortak dosya kullanan işler ayrı turlara gider', () => {
   const { execution, identity_levels } = JSON.parse(readFileSync('dist/plan.json','utf8'));
+  for (const [id, paths] of Object.entries({
+    'ID-29':['headless.mjs','keycloak.json'],
+    'ID-03':['tests/id-46.test.mjs'],
+    'ID-05':['headless.mjs','keycloak.json','tests/id-46.test.mjs'],
+    'ID-40':['theme/login/messages/messages_tr.properties','theme/login/messages/messages_en.properties']
+  })) {
+    for (const path of paths) assert.ok(execution[id].paths.includes(path), id + ' ' + path);
+  }
   for (const [a,b] of [['CC-04','CC-05'],['CC-03','CC-06'],['CC-68','CC-78'],['ID-03','ID-40']]) {
     assert.notEqual(execution[a].round, execution[b].round);
   }

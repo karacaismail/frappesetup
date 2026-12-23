@@ -64,7 +64,7 @@ Başlangıç dosyası mevcut kodu bulmanıza yardım eder. Önerilen test dosyas
 ## Hangi işler birlikte ilerler?
 
 [Çalışma sırasını indirin](https://karacaismail.github.io/frappesetup/plan.json).
-Her tur aynı depoda farklı dosyalara yazan işleri gösterir.
+Aynı turda planlanan dosyalar çakışmaz.
 Sıra öneridir. Bir dosya boşalınca o dosyadaki sıradaki işe başlayın.
 Başka dosyadaki işi beklemeyin. Açık PR dosyalarını da denetleyin.
 Liste canlı kilit tutmaz. Yeni bir dosya gerekiyorsa eşleşmeyi yeniden denetleyin.
