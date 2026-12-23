@@ -9,7 +9,7 @@ const stages = ['poc','mvp','post-mvp','scale','enterprise'];
 test('yalnız iki ürün ve tek görev kaynağı bulunur', () => {
   assert.deepEqual(products.map(product => product.id), ['corecore','idpass']);
   assert.deepEqual(readdirSync('src/data').sort(), ['forms.ts','plan.ts','products.json']);
-  assert.deepEqual(readdirSync('src/pages').sort(), ['[product].astro','forms','index.astro','plane','tasks']);
+  assert.deepEqual(readdirSync('src/pages').sort(), ['[product].astro','forms','index.astro','plan.json.ts','plane','tasks']);
   for (const path of ['src/content/docs','apps','Propr_setup']) {
     assert.equal(existsSync(path), false, path);
   }

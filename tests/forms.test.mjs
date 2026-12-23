@@ -47,3 +47,13 @@ test('her işin ayrı bir deneme girdisi vardır', () => {
   const fixtures = products.flatMap(p => p.stages.flatMap(s => s.tasks.map(t => t.fixture)));
   assert.equal(new Set(fixtures).size, ids.size);
 });
+
+test('Bölge yönetimi beş aşamada kullanıcıdan sunucuya gider', () => {
+  for (const stage of products[0].stages) {
+    assert.ok(stage.tasks.some(t => t.area === 'Bölge yönetimi'), stage.id);
+  }
+  const flow = products[0].stages.flatMap(s => s.tasks).filter(t => t.area === 'Bölge yönetimi');
+  for (const term of ['klavye','fare','cldr','geri al','taslak','yürürlük','yetki','önizleme','şirket','kaynak']) {
+    assert.ok(JSON.stringify(flow).toLocaleLowerCase('tr').includes(term), term);
+  }
+});

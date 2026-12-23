@@ -61,6 +61,26 @@ Toplu dosya, ayrı görev formlarından oluşan bir listedir. Ajan için tek bir
 Ürün formu beş aşamayı ve alt işlerin kimliklerini içerir.
 Başlangıç dosyası mevcut kodu bulmanıza yardım eder. Önerilen test dosyası her iş için ayrıdır.
 
+## Hangi işler birlikte ilerler?
+
+[Çalışma sırasını indirin](https://karacaismail.github.io/frappesetup/plan.json).
+Her tur aynı depoda farklı dosyalara yazan işleri gösterir.
+Sıra öneridir. Bir dosya boşalınca o dosyadaki sıradaki işe başlayın.
+Başka dosyadaki işi beklemeyin. Açık PR dosyalarını da denetleyin.
+Liste canlı kilit tutmaz. Yeni bir dosya gerekiyorsa eşleşmeyi yeniden denetleyin.
+
+Yayını oluşturduktan sonra `node scripts/sira.mjs` çalıştırın.
+Örneğin `node scripts/sira.mjs --active=CC-04 --done=CC-01 --file=CC-04:dev/bootstrap.py` komutunu deneyin.
+Komut açık işlerin kullandığı dosyaları dışarıda tutar.
+`--file` ile açık işteki ek dosyaları tek tek verin.
+İki iş aynı dosyaya yazıyorsa komut çakışmayı bildirir.
+
+## Sürüm için giriş koşulları
+
+[Her aşamanın giriş denemesini inceleyin](https://karacaismail.github.io/frappesetup/corecore/#kimlik).
+İlk denemede PoC yeterlidir. İlk müşteri için idpass MVP gerekir.
+Geliştirme sırasında yerel örnek kullanın. Yayın öncesinde gerçek bağlantıyı sınayın.
+
 ## Tek görevi geliştirme
 
 Her aşamadan iş seçebilirsiniz. Aşamalar ürünün kapsamını gösterir. Görevler birbirini beklemez.

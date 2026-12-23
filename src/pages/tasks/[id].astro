@@ -62,6 +62,15 @@ const parent = base + product.id + '/';
         ? 'Bench klasöründe çalışın. alpha.test yerine geçici sitenizin adını yazın.'
         : 'Komutu ürün deposunun ana klasöründe çalıştırın.'} Mevcut bir testi kullanıyorsanız dosya adını uyarlayın.</p>
       <code class="path">{data.verification_command}</code>
+      <h3>Birlikte çalışma</h3>
+      <p>Önerilen tur {data.execution.round}. Bu dosyaları aynı anda tek kişi değiştirsin.</p>
+      {data.execution.paths.map(path => <code class="path">{path}</code>)}
+      <p>Yolları açık değişikliklerle karşılaştırın. Yeni bir dosya gerekiyorsa tekrar kontrol edin. Dosya boşsa önceki turu beklemeyin.</p>
+      <a tabindex="0" href={base + 'plan.json'} download>Çalışma sırasını indir</a>
+      <h3>idpass yayın ölçütü</h3>
+      <p>{data.identity_level.proof}</p>
+      <p>Bu kontrol sürüm içindir. Görevi yerel örnekle geliştirebilirsiniz.</p>
+      <a tabindex="0" href={parent + '#kimlik-' + stage.id}>Bağlantı denemesini inceleyin</a>
       <h3>İlgili bağlantılar</h3>
       <p><a tabindex="0" href={base + 'plane/' + task.id + '.json'} download>Plane görev formunu indir</a></p>
       <p>Plane içinde proje kimliğini seçin. Doğrudan geliştirme için üstteki JSON dosyasını kullanın.</p>

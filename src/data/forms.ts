@@ -13,7 +13,11 @@ export const done = [
   'Mevcut giriş noktasını koruyun. Yeni davranışı ayrı bir sınıfta veya işlevde sınayın.',
   'Örnek komutu yeni test dosyası için kullanın. Mevcut testi kendi yoluyla çalıştırın.',
   'Komuttaki örnek site adını kendi deneme sitenizle değiştirin.',
-  'Başka bir işi beklemeyin. Görevler arasında ortak deneme verisi kullanmayın.',
+  'Önce çalışma sırasını ve açık değişiklikleri kontrol edin.',
+  'Dosya doluysa başka dosyada çalışın. Boşalan dosyada güncel ana daldan başlayın.',
+  'Plan dışında dosya gerekiyorsa çakışmayı yeniden kontrol edin. Görevin kapsamını büyütmeyin.',
+  'Ortak dosya listesi değişiklik izni vermez. Güvenlik kontrollerini veya istisna listelerini gevşetmeyin.',
+  'Görevler arasında ortak deneme verisi kullanmayın.',
   'Her denemeye ayrı alan açın. Yalnız kendi verinizi temizleyin.',
   'Önce mevcut davranışı sınayın. Eksik davranışın testini başarısız görün.',
   'İki ölçüt zaten sağlanıyorsa uygulama dosyasını ve çalıştırdığınız testleri kanıt gösterin.',
@@ -52,6 +56,7 @@ function area(task: Task) {
 
 function suggestedTest(task: Task) {
   const id = task.id.toLowerCase();
+  if (task.output?.endsWith('.js')) return 'apps/platform_core/tests/' + id + '.test.mjs';
   if (task.id === 'ID-137') return 'tests/realm-import.test.mjs';
   if (task.repository === 'atonota/idpass') return 'tests/' + id + '.test.mjs';
   const parts = task.file.split('/');
@@ -64,7 +69,7 @@ function suggestedTest(task: Task) {
 
 function verification(task: Task) {
   const path = suggestedTest(task);
-  if (task.repository === 'atonota/idpass') return 'node --test ' + path;
+  if (path.endsWith('.test.mjs')) return 'node --test ' + path;
   if (path.startsWith('apps/platform_core/')) {
     return 'bench --site alpha.test run-tests --module ' +
       path.slice('apps/platform_core/'.length, -3).replaceAll('/', '.');
@@ -72,6 +77,63 @@ function verification(task: Task) {
   const last = path.lastIndexOf('/');
   return 'python3.14 -B -m unittest discover -s ' + path.slice(0,last) + ' -p ' + path.slice(last+1);
 }
+
+// Release checks are cumulative. Development can use local identity fixtures.
+export const identityLevels = [
+  { phase:'poc', items:['ID-01','ID-02','ID-03','ID-04','ID-134','ID-137'],
+    proof:'Deneme hesabı idpass ile doğru Frappe sitesine girer. Çıkış oturumu kapatır.',
+    test:'Yetki kodunu PKCE ile isteğe bağlayın. Kimliği sağlayıcı ve kullanıcı koduyla doğrulayın. Yanlış istemciyi ve dönüş adresini reddedin. Çıkıştan sonra korumalı kaynağı yeniden çağırın.' },
+  { phase:'mvp', items:['ID-05','ID-40','ID-06','ID-07','ID-08','ID-09','ID-10','ID-11','ID-29','ID-135','ID-136'],
+    proof:'İlk müşteri kullanımı için en az idpass MVP gerekir. Kullanıcı hesabını doğrular ve kurtarır. Yönetici ikinci doğrulamadan geçer.',
+    test:'Gerçek Keycloak ve Frappe ile kaydolun. E-postayı doğrulayın. Parolayı yenileyin. Eski oturum ve ikinci bağlantı kullanımı reddedilsin. Hatalı giriş sınırını ve hareketsiz oturumu sınayın. Başka şirketin verisi açılmasın.' },
+  { phase:'post-mvp', items:['ID-12','ID-13','ID-14','ID-15','ID-16'],
+    proof:'Kullanıcı iki uygulamaya bir kez giriş yapar. Ortak çıkış iki oturumu kapatır.',
+    test:'İki istemci açın. İkinci girişte tekrar parola istenmesin. Onaysız hesap bağlanmasın. Çıkış sonrası iki istemcide de erişim reddedilsin.' },
+  { phase:'scale', items:['ID-17','ID-18','ID-19','ID-20'],
+    proof:'Bir kimlik sunucusu durduğunda hazır sunucu girişleri karşılar.',
+    test:'Deneme kümesinde bir sunucuyu kapatın. Kalan sunucuda oturumu doğrulayın. Başarısız girişler doğru istemcide sayılsın.' },
+  { phase:'enterprise', items:['ID-21','ID-22','ID-23','ID-24','ID-25'],
+    proof:'Şirket kendi kimlik sağlayıcısını kullanır. Kapatılan hesap erişimini kaybeder.',
+    test:'İki kurumda aynı adlı grubu sınayın. Roller karışmasın. Kapatılan hesap tekrar giremesin. Yanıtsız çıkış bildirimini kayıtlarda doğrulayın.' },
+];
+
+// Reserve shared integration files as well as each primary implementation path.
+const platform = 'apps/platform_core/platform_core/';
+const press = 'apps/press_tr/press_tr/';
+const sharedPaths: Record<string,string[]> = {
+  'CC-03':[platform+'identity/session_policy.py', platform+'translations/tr.csv'],
+  'CC-04':[press+'hooks.py', press+'translations/tr.csv', 'contracts/api-ownership.json'],
+  'CC-05':[press+'hooks.py', press+'translations/tr.csv'],
+  'CC-06':[platform+'identity/sign_in.py'],
+  'CC-50':[platform+'shell/app_modules.py'],
+  'CC-53':[platform+'hooks.py', platform+'shell/app_modules.py', platform+'translations/tr.csv',
+    'contracts/api-ownership.json', 'contracts/platform_core-app-modules.openapi.yaml'],
+  'CC-54':[platform+'shell/app_modules.py', 'contracts/platform_core-app-modules.openapi.yaml'],
+  'CC-68':[platform+'hooks.py'],
+  'CC-78':[platform+'hooks.py', 'contracts/api-ownership.json'],
+  'CC-198':[platform+'translations/tr.csv'],
+  'ID-05':['headless.mjs'],
+  'ID-40':['headless.mjs','keycloak.json'],
+};
+
+function schedule() {
+  const groups: string[][] = [];
+  const claims: Set<string>[] = [];
+  const execution: Record<string, { round:number, paths:string[], repository:string }> = {};
+  for (const {task} of work) {
+    const {repository, id} = task;
+    const paths = [...new Set([task.output ?? task.file, suggestedTest(task), ...(sharedPaths[id] ?? [])])];
+    const keys = paths.map(path => repository + '/' + path);
+    let index = 0;
+    while (claims[index] && keys.some(key => claims[index].has(key))) index++;
+    (groups[index] ??= []).push(id);
+    const group = (claims[index] ??= new Set<string>());
+    keys.forEach(key => group.add(key));
+    execution[id] = {round:index+1, paths, repository};
+  }
+  return {count:work.length, groups, execution, identity_levels:identityLevels};
+}
+export const plan = schedule();
 
 function input(scenario: string) {
   const literal = /^“([^”]+)” girdisiyle (?:yeniden )?sınayın\.$/.exec(scenario);
@@ -98,6 +160,8 @@ export function taskForm({product, stage, task}: typeof work[number]) {
     delivery:{platform:'github', repository:task.repository, source_branch:'feat/' + task.id.toLowerCase(), branch:'main', method:'pull_request',feature_flag:null},
     examples:[{kind:'normal', title:task.title, input:input(task.test), expected_output:task.accept},
       {kind:'edge_case',title:'Sınır kontrolü',input:input(task.counter),expected_output:task.reject}],
+    identity_scope:'Bu denemeleri önceki sürümlerin denemelerine ekleyin. Bunlar yayın ölçütleridir. Geliştirme sırasında yerel örnek kullanın.',
+    execution:plan.execution[task.id], identity_level:identityLevels.find(level => level.phase === stage.id)!,
     local_id:task.id, product:product.id, phase:stage.id, prerequisite_ids:task.depends,
     implementation_steps:task.steps, out_of_scope:[task.exclude], rules:product.rules,
     acceptance_criteria:criteria(task),
@@ -122,7 +186,7 @@ export function epicForm(product: Product) {
     examples:product.stages.map(({tasks:[t]}) =>
       ({kind:'normal', title:t.title, input:t.test, expected_output:t.accept})),
     delivery:{platform:'github', repository:tasks[0].repository, branch:'main', method:null, feature_flag:null},
-    rules:product.rules, stages:product.stages.map(s => ({id:s.id,goal:s.goal,items:s.tasks.map(t => t.id)})),
+    identity_levels:identityLevels, rules:product.rules, stages:product.stages.map(s => ({id:s.id,goal:s.goal,items:s.tasks.map(t => t.id)})),
     acceptance_criteria:tasks.flatMap(criteria),
     definition_of_done:epicDone,
   }, epicDone);

@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -54,7 +55,7 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
       const {data} = form;
       assert.ok(!testFiles.has(data.suggested_test_file));
       testFiles.add(data.suggested_test_file);
-      assert.ok(data.suggested_test_file.endsWith(product.id === 'idpass' ? '.test.mjs' : '.py'));
+      assert.ok(data.suggested_test_file.endsWith(product.id === 'idpass' || task.output?.endsWith('.js') ? '.test.mjs' : '.py'));
       assert.deepEqual(data.test_scenarios, [task.test,task.counter]);
       assert.deepEqual(data.examples.map(e => e.expected_output), [task.accept,task.reject]);
       assert.deepEqual(data.acceptance_criteria.map(c => c.id), [task.id + '-A',task.id + '-B']);
@@ -127,4 +128,50 @@ test('Plane formları aynı iki ürünü ve bağımsız geliştirme adımların�
     assert.notEqual(data.acceptance_criteria[0].condition,data.acceptance_criteria[1].condition);
     assert.deepEqual(data.examples.map(e => e.input), data.acceptance_criteria.map(c => c.condition));
   }
+});
+
+test('Aynı turda hiçbir dosyaya iki iş yazmaz', () => {
+  const plan = JSON.parse(readFileSync('dist/plan.json','utf8'));
+  const tasks = new Set();
+  for (const group of plan.groups) {
+    const claimed = new Set();
+    for (const id of group) {
+      const form = JSON.parse(readFileSync('dist/forms/' + id + '.json','utf8'));
+      const {execution, identity_level} = form.data;
+      assert.ok(identity_level.proof && identity_level.test && identity_level.items.length);
+      assert.ok(!tasks.has(id));
+      tasks.add(id);
+      assert.equal(plan.groups[execution.round - 1], group);
+      for (const file of execution.paths) {
+        const key = form.data.project + '/' + file;
+        assert.ok(!claimed.has(key), key);
+        claimed.add(key);
+      }
+    }
+  }
+  assert.equal(tasks.size, plan.count);
+  assert.equal(plan.identity_levels.length, 5);
+});
+
+test('Gerçek değişikliklerde ortak dosya kullanan işler ayrı turlara gider', () => {
+  const { execution, identity_levels } = JSON.parse(readFileSync('dist/plan.json','utf8'));
+  for (const [a,b] of [['CC-04','CC-05'],['CC-03','CC-06'],['CC-68','CC-78'],['ID-03','ID-40']]) {
+    assert.notEqual(execution[a].round, execution[b].round);
+  }
+  const products = JSON.parse(readFileSync('src/data/products.json','utf8'));
+  for (const [index, stage] of products[1].stages.entries()) {
+    const level = identity_levels[index];
+    assert.equal(level.phase, stage.id);
+    for (const id of level.items) assert.ok(stage.tasks.some(t => t.id === id), id);
+  }
+});
+
+test('Ek dosyayı kullanan işi atlar. Başka dosyada devam eder.', () => {
+  const run = (...args) => JSON.parse(execFileSync(process.execPath,['scripts/sira.mjs', ...args], {stdio:'pipe'}));
+  const ready = run('--active=CC-04','--done=ID-01','--file=CC-04:dev/bootstrap.py');
+  for (const id of ['CC-01','CC-04','CC-05','ID-01']) assert.ok(!ready.includes(id));
+  assert.ok(ready.includes('ID-02'));
+  assert.throws(() => run('--active=CC-04','--active=CC-05'), /aynı dosyayı/);
+  assert.throws(() => run('--active=CC-999'), /Bilinmeyen/);
+  assert.throws(() => run('--active=CC-01','--file=CC-01:..\/a'), /Depoya/);
 });

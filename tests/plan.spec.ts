@@ -41,3 +41,19 @@ test('320 | toplu dosyada yalnız seçilen ürünün işleri yer alır', async (
       .toEqual(await page.locator('ol.items .phase').allTextContents());
   }
 });
+
+test('320 | bölge görevi çalışma sırasını ve giriş ölçütünü gösterir @touch', async ({page}) => {
+  for (const width of [320,360,375,390,844,768,1366]) {
+    await page.setViewportSize({width,height:width === 844 ? 390 : 800});
+    await page.goto('tasks/CC-241/');
+    await expect(page.getByText('Çalışma sırasını indir')).toBeVisible();
+    await expect(page.getByText(/country_picker.js/)).toBeVisible();
+    await page.getByText('Bağlantı denemesini inceleyin').click();
+    await expect(page.locator('#kimlik-poc h3')).toBeInViewport();
+    await expect(page.locator('#kimlik-mvp')).toContainText('en az idpass MVP');
+    await expect(page.locator('#kimlik h3')).toHaveCount(5);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+    expect(await page.locator('#kimlik :is(p,a,h3)').evaluateAll(nodes =>
+      nodes.every(n => parseFloat(getComputedStyle(n).fontSize) >= 14))).toBeTruthy();
+  }
+});

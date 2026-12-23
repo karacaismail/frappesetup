@@ -1,6 +1,7 @@
 ---
 import Site from '../layouts/Site.astro';
 import { products, phases, names, base } from '../data/plan';
+import { identityLevels } from '../data/forms';
 import { parseBrand } from '../lib/brand.mjs';
 import settings from '../../brand.env?raw';
 
@@ -48,6 +49,24 @@ const isCore = id === 'corecore';
           <h2>Ürün kuralları</h2>
           <ul>{product.rules.map(rule => <li>{rule}</li>)}</ul>
         </aside>
+        <div id="kimlik">
+          <h2>Corecore için hangi idpass sürümü gerekir?</h2>
+          <p>İlk denemede PoC yeterlidir. İlk müşteri için en az MVP gerekir. Her sürüm önceki kontrolleri de geçmelidir.</p>
+          <p>Bu ölçütler yayın içindir. Geliştirirken yerel örnek kullanabilirsiniz. Gerçek bağlantıyı ayrıca sınayın.</p>
+          {identityLevels.map(level => (
+            <div id={'kimlik-' + level.phase}>
+              <h3>{phases[level.phase]}</h3>
+              <p>{level.proof}</p>
+              <p>{level.test}</p>
+              <p>{level.items.map(item => <span><a tabindex="0" href={base + 'tasks/' + item + '/'}>{item}</a>{' '}</span>)}</p>
+            </div>
+          ))}
+        </div>
+        <div id="sira">
+          <h2>Aynı anda hangi işler yapılabilir?</h2>
+          <p>Aynı turdaki görevler farklı dosyalara yazar. Önce açık değişiklikleri kontrol edin. Bir dosya doluysa başka bir iş seçin. Turun tamamlanmasını beklemeyin.</p>
+          <a tabindex="0" href={base + 'plan.json'} download>Dosyalara göre çalışma sırasını indir</a>
+        </div>
       </div>
     </div>
     <footer>
