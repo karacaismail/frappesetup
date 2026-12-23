@@ -6,7 +6,7 @@
       {
         "id": "poc",
         "title": "İki şirketin verisini ayırın",
-        "goal": "İki şirkette aynı uygulamayı çalıştırın. Modülleri ayrı açın. Her alanın yapay zekâ yetkisini sınayın.",
+        "goal": "Aynı uygulamayı iki şirkette çalıştırın. Her şirket yalnız kendi kayıtlarını görsün.",
         "tasks": [
           {
             "id": "CC-01",
@@ -33,7 +33,7 @@
           },
           {
             "id": "CC-02",
-            "title": "Bağlantıyı kayıt türünün şemasından çözün",
+            "title": "Öğeyi kendi koleksiyonuna bağlayın",
             "file": "apps/platform_core/platform_core/api/collection.py",
             "depends": [],
             "persona": "Kayıtları düzenleyen şirket üyesi",
@@ -44,7 +44,7 @@
               "Bağlantı hedefini alan şemasından okuyun.",
               "Hedefin varlığını ilgili kayıt türünde denetleyin."
             ],
-            "exclude": "Koleksiyon ve öğeyi yalnız deneme verisi olarak kullanın.",
+            "exclude": "Öğe ve koleksiyonu yalnız denemede kullanın. Ürüne kalıcı bir iş modeli eklemeyin.",
             "risk": "Silinen koleksiyona bağlı öğe açıkta kalabilir.",
             "test": "Ö1 öğesini kaydedip iki koleksiyonu da açın.",
             "accept": "Ö1 yalnız K1 listesinde görünür.",
@@ -4803,8 +4803,8 @@
             "story": "Giriş sonucunu yalnız kendi uygulamama almak istiyorum.",
             "setup": "Deneme uygulamasının tam dönüş adresi bellidir.",
             "steps": [
-              "Keycloak üzerinde deneme uygulamasını kaydedin.",
-              "Yalnız tam dönüş adresini tanımlayın."
+              "Bağımsız istemciye tek bir dönüş adresi verin.",
+              "Keycloak deneme istemcisine aynı tam adresi kaydedin."
             ],
             "exclude": "Tüm adreslere izin veren kural eklemeyin.",
             "risk": "Benzer bir adres yanlışlıkla kabul edilebilir.",
@@ -4814,7 +4814,7 @@
             "counter": "Kayıtlı adresin yolunu değiştirip girişi deneyin.",
             "fixture": "Yerel istemciye yalnız tek bir tam dönüş adresi kaydedin.",
             "repository": "atonota/idpass",
-            "area": "Kimlik ve oturum"
+            "area": "Bağımsız arayüz"
           },
           {
             "id": "ID-02",
@@ -4837,7 +4837,7 @@
             "counter": "Doğrulama bilgisi eksik deneme istemcisi kullanın.",
             "fixture": "Deneme istemcisinde S256 açık ve kapalı iki ayar hazırlayın.",
             "repository": "atonota/idpass",
-            "area": "Kimlik ve oturum"
+            "area": "Bağımsız arayüz"
           },
           {
             "id": "ID-03",
@@ -4849,19 +4849,19 @@
             "story": "Doğrulanan hesabımla uygulamaya dönmek istiyorum.",
             "setup": "Tek deneme uygulaması Keycloak üzerinde kayıtlıdır.",
             "steps": [
-              "OpenID Connect kimlik doğrulama kitaplığını kullanın.",
-              "Yanıtı giriş isteğiyle eşleştirip doğrulayın.",
-              "Sağlayıcı ve kullanıcı numarasıyla oturumu açın."
+              "Keycloak kitaplığıyla giriş yanıtını doğrulayın.",
+              "İstemci durumunu arayüzden bağımsız yayınlayın.",
+              "Görünüme yalnız doğrulama durumunu aktarın."
             ],
             "exclude": "Uygulamada kullanıcı parolası saklamayın.",
             "risk": "Başka bir uygulamanın yanıtı oturum açabilir.",
             "test": "Deneme hesabıyla girin ve dönen kullanıcıyı kontrol edin.",
-            "accept": "Uygulama yalnız doğrulanan kullanıcının oturumunu açar.",
+            "accept": "Bağımsız istemci oturumu doğrular. Görünüm yalnız doğrulama durumunu alır.",
             "reject": "Başka uygulama için verilen yanıt oturum açmaz.",
             "counter": "Başka uygulama için hazırlanmış deneme yanıtını kullanın.",
             "fixture": "Yerel doğrulama kitaplığına doğru ve yanlış hedefli iki test yanıtı verin.",
             "repository": "atonota/idpass",
-            "area": "Kimlik ve oturum"
+            "area": "Bağımsız arayüz"
           },
           {
             "id": "ID-04",
@@ -4885,237 +4885,7 @@
             "counter": "Çıkıştan önceki oturumla aynı sayfayı isteyin.",
             "fixture": "İki deneme tarayıcısı açın. Yalnız ilk cihazın oturumunu kapatın.",
             "repository": "atonota/idpass",
-            "area": "Kimlik ve oturum"
-          },
-          {
-            "id": "ID-42",
-            "title": "Giriş durumunu ekrandan bağımsız yayınlayın",
-            "file": "headless.mjs",
-            "depends": [],
-            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
-            "area": "Bağımsız arayüz",
-            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
-            "story": "Giriş durumunu ekrandan bağımsız yayınlamak istiyorum.",
-            "setup": "Deneme girdisi “oturumsuz bir istemci”.",
-            "steps": [
-              "Durumları bir sınıfta tanımlayın.",
-              "Abonelere yalnız durum değişimini iletin."
-            ],
-            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
-            "risk": "Özellikle “abonelikten ayrılan ekran” durumunu kontrol edin.",
-            "test": "“oturumsuz bir istemci” örneğiyle işlemi çalıştırın.",
-            "accept": "İlk durum misafir olur.",
-            "counter": "“abonelikten ayrılan ekran” durumunu ayrı olarak sınayın.",
-            "reject": "Sonraki bildirimi almaz.",
-            "fixture": "“id-42” için ayrı bir deneme alanı açın. “oturumsuz bir istemci” ve “abonelikten ayrılan ekran” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-43",
-            "title": "Giriş düğmesini Keycloak’a bağlayın",
-            "file": "headless.mjs",
-            "depends": [],
-            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
-            "area": "Bağımsız arayüz",
-            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
-            "story": "Giriş düğmesini Keycloak’a bağlamak istiyorum.",
-            "setup": "Deneme girdisi “tek giriş tıklaması”.",
-            "steps": [
-              "Sağlayıcıyı kurucu üzerinden alın.",
-              "Giriş eylemini sağlayıcıya iletin."
-            ],
-            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
-            "risk": "Özellikle “hızlı çift tıklama” durumunu kontrol edin.",
-            "test": "“tek giriş tıklaması” örneğiyle işlemi çalıştırın.",
-            "accept": "Bağlı sağlayıcı bir kez çağrılır.",
-            "counter": "“hızlı çift tıklama” durumunu ayrı olarak sınayın.",
-            "reject": "İkinci işlem başlamaz.",
-            "fixture": "“id-43” için ayrı bir deneme alanı açın. “tek giriş tıklaması” ve “hızlı çift tıklama” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-44",
-            "title": "Kayıt eylemini bağımsız sunun",
-            "file": "headless.mjs",
-            "depends": [],
-            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
-            "area": "Bağımsız arayüz",
-            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
-            "story": "Kayıt eylemini bağımsız sunmak istiyorum.",
-            "setup": "Deneme girdisi “kayda açık uygulama”.",
-            "steps": [
-              "Kayıt eylemini girişten ayırın.",
-              "Sağlayıcının kayıt işlevini çağırın."
-            ],
-            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
-            "risk": "Özellikle “kapalı kayıt özelliği” durumunu kontrol edin.",
-            "test": "“kayda açık uygulama” örneğiyle işlemi çalıştırın.",
-            "accept": "Kullanıcı kayıt akışına gider.",
-            "counter": "“kapalı kayıt özelliği” durumunu ayrı olarak sınayın.",
-            "reject": "Kayıt eylemi sunulmaz.",
-            "fixture": "“id-44” için ayrı bir deneme alanı açın. “kayda açık uygulama” ve “kapalı kayıt özelliği” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-45",
-            "title": "İstemciyi tarayıcısız başlatın",
-            "file": "headless.mjs",
-            "depends": [],
-            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
-            "area": "Bağımsız arayüz",
-            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
-            "story": "İstemciyi tarayıcısız başlatmak istiyorum.",
-            "setup": "Deneme girdisi “penceresiz deneme ortamı”.",
-            "steps": [
-              "Tarayıcı bağımlılığını sağlayıcıya taşıyın.",
-              "İlk durumu yerel olarak kurun."
-            ],
-            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
-            "risk": "Özellikle “eksik yönlendirme desteği” durumunu kontrol edin.",
-            "test": "“penceresiz deneme ortamı” örneğiyle işlemi çalıştırın.",
-            "accept": "Paket belge nesnesi olmadan yüklenir.",
-            "counter": "“eksik yönlendirme desteği” durumunu ayrı olarak sınayın.",
-            "reject": "Kullanıcı işleminde açıklanmış hata döner.",
-            "fixture": "“id-45” için ayrı bir deneme alanı açın. “penceresiz deneme ortamı” ve “eksik yönlendirme desteği” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-46",
-            "title": "Başarısız girişi tekrar denenebilir yapın",
-            "file": "headless.mjs",
-            "depends": [],
-            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
-            "area": "Bağımsız arayüz",
-            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
-            "story": "Başarısız girişi tekrar denenebilir yapmak istiyorum.",
-            "setup": "Deneme girdisi “iptal edilen giriş”.",
-            "steps": [
-              "Hataları bilinen durumlara eşleyin.",
-              "Bekleme kilidini hata anında bırakın."
-            ],
-            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
-            "risk": "Özellikle “özel bilgi içeren hata metni” durumunu kontrol edin.",
-            "test": "“iptal edilen giriş” örneğiyle işlemi çalıştırın.",
-            "accept": "Yeni giriş düğmesi etkinleşir.",
-            "counter": "“özel bilgi içeren hata metni” durumunu ayrı olarak sınayın.",
-            "reject": "Ham metin ekrana dönmez.",
-            "fixture": "“id-46” için ayrı bir deneme alanı açın. “iptal edilen giriş” ve “özel bilgi içeren hata metni” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-47",
-            "title": "Aynı sayfadaki istemcileri yalıtın",
-            "file": "headless.mjs",
-            "depends": [],
-            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
-            "area": "Bağımsız arayüz",
-            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
-            "story": "Aynı sayfadaki istemcileri yalıtmak istiyorum.",
-            "setup": "Deneme girdisi “iki farklı uygulama örneği”.",
-            "steps": [
-              "Durum deposunu her nesneye özel kurun.",
-              "Dinleyicileri nesne bazında saklayın."
-            ],
-            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
-            "risk": "Özellikle “kapatılmış istemci” durumunu kontrol edin.",
-            "test": "“iki farklı uygulama örneği” örneğiyle işlemi çalıştırın.",
-            "accept": "İlk uygulamanın sonucu ikincisini etkilemez.",
-            "counter": "“kapatılmış istemci” durumunu ayrı olarak sınayın.",
-            "reject": "Yeni eylem kabul edilmez.",
-            "fixture": "“id-47” için ayrı bir deneme alanı açın. “iki farklı uygulama örneği” ve “kapatılmış istemci” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-48",
-            "title": "Dönüş sonucunu yalnız bir kez işleyin",
-            "file": "headless.mjs",
-            "depends": [],
-            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
-            "area": "Bağımsız arayüz",
-            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
-            "story": "Dönüş sonucunu yalnız bir kez işlemek istiyorum.",
-            "setup": "Deneme girdisi “eşzamanlı iki başlatma”.",
-            "steps": [
-              "Başlatma sonucunu aynı çağrılarla paylaşın.",
-              "İşlenmiş dönüşü tekrar açmayın."
-            ],
-            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
-            "risk": "Özellikle “aynı dönüşün yinelenmesi” durumunu kontrol edin.",
-            "test": "“eşzamanlı iki başlatma” örneğiyle işlemi çalıştırın.",
-            "accept": "Sağlayıcı tek kez başlatılır.",
-            "counter": "“aynı dönüşün yinelenmesi” durumunu ayrı olarak sınayın.",
-            "reject": "Yeni oturum oluşturulmaz.",
-            "fixture": "“id-48” için ayrı bir deneme alanı açın. “eşzamanlı iki başlatma” ve “aynı dönüşün yinelenmesi” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-62",
-            "title": "Klavye ile giriş ekranını tamamlayın",
-            "file": "theme/login/theme.properties",
-            "depends": [],
-            "persona": "Kendi cihazından giriş yapan kişi",
-            "area": "Giriş deneyimi",
-            "problem": "Kullanıcı giriş akışında ilerleyemeyebilir.",
-            "story": "Klavye ile giriş ekranını tamamlamak istiyorum.",
-            "setup": "Deneme girdisi “yalnız klavyeli giriş”.",
-            "steps": [
-              "Odak sırasını doğal akışla kurun.",
-              "Gönderim eylemini klavyeye açın."
-            ],
-            "exclude": "Temayı görsel katmanda tutun. Parola denetimini sunucuya bırakın.",
-            "risk": "Özellikle “hata sonrasında odak değişimi” durumunu kontrol edin.",
-            "test": "“yalnız klavyeli giriş” örneğiyle işlemi çalıştırın.",
-            "accept": "Tüm denetimlere sırayla ulaşılır.",
-            "counter": "“hata sonrasında odak değişimi” durumunu ayrı olarak sınayın.",
-            "reject": "Odak belge başına kaçmaz.",
-            "fixture": "“id-62” için ayrı bir deneme alanı açın. “yalnız klavyeli giriş” ve “hata sonrasında odak değişimi” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-74",
-            "title": "Giriş yanıtını doğru sağlayıcıyla eşleştirin",
-            "file": "keycloak.json",
-            "depends": [],
-            "persona": "Hesabının güvenliğini yöneten kişi",
-            "area": "Kimlik bilgileri",
-            "problem": "Hatalı bir doğrulama hesap sahibinin erişimini tehlikeye atabilir.",
-            "story": "Giriş yanıtını doğru sağlayıcıyla eşleştirmek istiyorum.",
-            "setup": "Deneme girdisi “beklenen yayıncı”.",
-            "steps": [
-              "Beklenen yayıncıyı istemci ayarından alın.",
-              "Resmi doğrulayıcıya bu değeri iletin."
-            ],
-            "exclude": "Parolayı uygulamanın kendi veritabanında saklamayın.",
-            "risk": "Özellikle “farklı yayıncı” durumunu kontrol edin.",
-            "test": "“beklenen yayıncı” örneğiyle işlemi çalıştırın.",
-            "accept": "Yanıt doğru hesaba bağlanır.",
-            "counter": "“farklı yayıncı” durumunu ayrı olarak sınayın.",
-            "reject": "Yeni oturum açılamaz.",
-            "fixture": "“id-74” için ayrı bir deneme alanı açın. “beklenen yayıncı” ve “farklı yayıncı” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-75",
-            "title": "İstemcide doğrudan parola akışını kapatın",
-            "file": "keycloak.json",
-            "depends": [],
-            "persona": "Hesabının güvenliğini yöneten kişi",
-            "area": "Kimlik bilgileri",
-            "problem": "Hatalı bir doğrulama hesap sahibinin erişimini tehlikeye atabilir.",
-            "story": "İstemcide doğrudan parola akışını kapatmak istiyorum.",
-            "setup": "Deneme girdisi “tarayıcı üzerinden giriş”.",
-            "steps": [
-              "Yetki koduyla girişi açık tutun.",
-              "Doğrudan parola seçeneğini kapatın."
-            ],
-            "exclude": "Parolayı uygulamanın kendi veritabanında saklamayın.",
-            "risk": "Özellikle “doğrudan parola isteği” durumunu kontrol edin.",
-            "test": "“tarayıcı üzerinden giriş” örneğiyle işlemi çalıştırın.",
-            "accept": "Keycloak ekranı açılır.",
-            "counter": "“doğrudan parola isteği” durumunu ayrı olarak sınayın.",
-            "reject": "İstemciye oturum verilmez.",
-            "fixture": "“id-75” için ayrı bir deneme alanı açın. “tarayıcı üzerinden giriş” ve “doğrudan parola isteği” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
+            "area": "Bağımsız arayüz"
           }
         ]
       },
@@ -5124,29 +4894,6 @@
         "title": "Kayıt ve parola yenilemeyi açın",
         "goal": "Kullanıcı hesabını doğrulasın. Parolasını unutursa kendi başına yeniden giriş yapabilsin.",
         "tasks": [
-          {
-            "id": "ID-40",
-            "title": "Yeni kullanıcı için tek hesap açın",
-            "file": "theme/login/register.ftl",
-            "depends": [],
-            "persona": "İlk kez kayıt olan kullanıcı",
-            "problem": "Tekrarlanan kayıt isteği aynı kişi için iki hesap oluşturabilir.",
-            "story": "E-posta adresimle bir kez kayıt olmak istiyorum.",
-            "setup": "Kayıt özelliği açık deneme alanında henüz kullanıcı yoktur.",
-            "steps": [
-              "Keycloak kayıt ekranında gerekli hesap alanlarını gösterin.",
-              "Aynı adres için yinelenen hesap oluşturmayı önleyin."
-            ],
-            "exclude": "Hesabı doğrulanmış işaretlemeyin. Şirket üyeliği oluşturmayın.",
-            "risk": "Yanıt mevcut bir hesabı ifşa edebilir.",
-            "test": "Yeni bir deneme adresiyle geçerli kayıt formunu gönderin.",
-            "accept": "Tek bir doğrulanmamış hesap oluşur.",
-            "reject": "İkinci hesap oluşmaz ve mevcut hesabın ayrıntıları paylaşılmaz.",
-            "counter": "Aynı adresle formu yeniden gönderin.",
-            "fixture": "Kayıt için boş bir Keycloak deneme alanı ve yerel posta alıcısı hazırlayın.",
-            "repository": "atonota/idpass",
-            "area": "Kimlik ve oturum"
-          },
           {
             "id": "ID-05",
             "title": "Yeni hesabı e-posta ile doğrulayın",
@@ -5168,6 +4915,29 @@
             "reject": "Süresi biten bağlantı hesabı doğrulamaz.",
             "counter": "Süresi dolmuş doğrulama bağlantısını açın.",
             "fixture": "Yerel posta kutusuna geçerli ve süresi dolmuş iki deneme bağlantısı gönderin.",
+            "repository": "atonota/idpass",
+            "area": "Kimlik ve oturum"
+          },
+          {
+            "id": "ID-40",
+            "title": "Yeni kullanıcı için tek hesap açın",
+            "file": "theme/login/register.ftl",
+            "depends": [],
+            "persona": "İlk kez kayıt olan kullanıcı",
+            "problem": "Tekrarlanan kayıt isteği aynı kişi için iki hesap oluşturabilir.",
+            "story": "E-posta adresimle bir kez kayıt olmak istiyorum.",
+            "setup": "Kayıt özelliği açık deneme alanında henüz kullanıcı yoktur.",
+            "steps": [
+              "Keycloak kayıt ekranında gerekli hesap alanlarını gösterin.",
+              "Aynı adres için yinelenen hesap oluşturmayı önleyin."
+            ],
+            "exclude": "Hesabı doğrulanmış işaretlemeyin. Şirket üyeliği oluşturmayın.",
+            "risk": "Yanıt mevcut bir hesabı ifşa edebilir.",
+            "test": "Yeni bir deneme adresiyle geçerli kayıt formunu gönderin.",
+            "accept": "Tek bir doğrulanmamış hesap oluşur.",
+            "reject": "İkinci hesap oluşmaz ve mevcut hesabın ayrıntıları paylaşılmaz.",
+            "counter": "Aynı adresle formu yeniden gönderin.",
+            "fixture": "Kayıt için boş bir Keycloak deneme alanı ve yerel posta alıcısı hazırlayın.",
             "repository": "atonota/idpass",
             "area": "Kimlik ve oturum"
           },
@@ -5452,6 +5222,167 @@
             "area": "Kimlik ve oturum"
           },
           {
+            "id": "ID-42",
+            "title": "Giriş durumunu ekrandan bağımsız yayınlayın",
+            "file": "headless.mjs",
+            "depends": [],
+            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
+            "area": "Bağımsız arayüz",
+            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
+            "story": "Giriş durumunu ekrandan bağımsız yayınlamak istiyorum.",
+            "setup": "Deneme girdisi “oturumsuz bir istemci”.",
+            "steps": [
+              "Durumları bir sınıfta tanımlayın.",
+              "Abonelere yalnız durum değişimini iletin."
+            ],
+            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
+            "risk": "Özellikle “abonelikten ayrılan ekran” durumunu kontrol edin.",
+            "test": "“oturumsuz bir istemci” örneğiyle işlemi çalıştırın.",
+            "accept": "İlk durum misafir olur.",
+            "counter": "“abonelikten ayrılan ekran” durumunu ayrı olarak sınayın.",
+            "reject": "Sonraki bildirimi almaz.",
+            "fixture": "“id-42” için ayrı bir deneme alanı açın. “oturumsuz bir istemci” ve “abonelikten ayrılan ekran” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-43",
+            "title": "Giriş düğmesini Keycloak’a bağlayın",
+            "file": "headless.mjs",
+            "depends": [],
+            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
+            "area": "Bağımsız arayüz",
+            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
+            "story": "Giriş düğmesini Keycloak’a bağlamak istiyorum.",
+            "setup": "Deneme girdisi “tek giriş tıklaması”.",
+            "steps": [
+              "Sağlayıcıyı kurucu üzerinden alın.",
+              "Giriş eylemini sağlayıcıya iletin."
+            ],
+            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
+            "risk": "Özellikle “hızlı çift tıklama” durumunu kontrol edin.",
+            "test": "“tek giriş tıklaması” örneğiyle işlemi çalıştırın.",
+            "accept": "Bağlı sağlayıcı bir kez çağrılır.",
+            "counter": "“hızlı çift tıklama” durumunu ayrı olarak sınayın.",
+            "reject": "İkinci işlem başlamaz.",
+            "fixture": "“id-43” için ayrı bir deneme alanı açın. “tek giriş tıklaması” ve “hızlı çift tıklama” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-44",
+            "title": "Kayıt eylemini bağımsız sunun",
+            "file": "headless.mjs",
+            "depends": [],
+            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
+            "area": "Bağımsız arayüz",
+            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
+            "story": "Kayıt eylemini bağımsız sunmak istiyorum.",
+            "setup": "Deneme girdisi “kayda açık uygulama”.",
+            "steps": [
+              "Kayıt eylemini girişten ayırın.",
+              "Sağlayıcının kayıt işlevini çağırın."
+            ],
+            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
+            "risk": "Özellikle “kapalı kayıt özelliği” durumunu kontrol edin.",
+            "test": "“kayda açık uygulama” örneğiyle işlemi çalıştırın.",
+            "accept": "Kullanıcı kayıt akışına gider.",
+            "counter": "“kapalı kayıt özelliği” durumunu ayrı olarak sınayın.",
+            "reject": "Kayıt eylemi sunulmaz.",
+            "fixture": "“id-44” için ayrı bir deneme alanı açın. “kayda açık uygulama” ve “kapalı kayıt özelliği” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-45",
+            "title": "İstemciyi tarayıcısız başlatın",
+            "file": "headless.mjs",
+            "depends": [],
+            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
+            "area": "Bağımsız arayüz",
+            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
+            "story": "İstemciyi tarayıcısız başlatmak istiyorum.",
+            "setup": "Deneme girdisi “penceresiz deneme ortamı”.",
+            "steps": [
+              "Tarayıcı bağımlılığını sağlayıcıya taşıyın.",
+              "İlk durumu yerel olarak kurun."
+            ],
+            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
+            "risk": "Özellikle “eksik yönlendirme desteği” durumunu kontrol edin.",
+            "test": "“penceresiz deneme ortamı” örneğiyle işlemi çalıştırın.",
+            "accept": "Paket belge nesnesi olmadan yüklenir.",
+            "counter": "“eksik yönlendirme desteği” durumunu ayrı olarak sınayın.",
+            "reject": "Kullanıcı işleminde açıklanmış hata döner.",
+            "fixture": "“id-45” için ayrı bir deneme alanı açın. “penceresiz deneme ortamı” ve “eksik yönlendirme desteği” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-46",
+            "title": "Başarısız girişi tekrar denenebilir yapın",
+            "file": "headless.mjs",
+            "depends": [],
+            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
+            "area": "Bağımsız arayüz",
+            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
+            "story": "Başarısız girişi tekrar denenebilir yapmak istiyorum.",
+            "setup": "Deneme girdisi “iptal edilen giriş”.",
+            "steps": [
+              "Hataları bilinen durumlara eşleyin.",
+              "Bekleme kilidini hata anında bırakın."
+            ],
+            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
+            "risk": "Özellikle “özel bilgi içeren hata metni” durumunu kontrol edin.",
+            "test": "“iptal edilen giriş” örneğiyle işlemi çalıştırın.",
+            "accept": "Yeni giriş düğmesi etkinleşir.",
+            "counter": "“özel bilgi içeren hata metni” durumunu ayrı olarak sınayın.",
+            "reject": "Ham metin ekrana dönmez.",
+            "fixture": "“id-46” için ayrı bir deneme alanı açın. “iptal edilen giriş” ve “özel bilgi içeren hata metni” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-47",
+            "title": "Aynı sayfadaki istemcileri yalıtın",
+            "file": "headless.mjs",
+            "depends": [],
+            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
+            "area": "Bağımsız arayüz",
+            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
+            "story": "Aynı sayfadaki istemcileri yalıtmak istiyorum.",
+            "setup": "Deneme girdisi “iki farklı uygulama örneği”.",
+            "steps": [
+              "Durum deposunu her nesneye özel kurun.",
+              "Dinleyicileri nesne bazında saklayın."
+            ],
+            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
+            "risk": "Özellikle “kapatılmış istemci” durumunu kontrol edin.",
+            "test": "“iki farklı uygulama örneği” örneğiyle işlemi çalıştırın.",
+            "accept": "İlk uygulamanın sonucu ikincisini etkilemez.",
+            "counter": "“kapatılmış istemci” durumunu ayrı olarak sınayın.",
+            "reject": "Yeni eylem kabul edilmez.",
+            "fixture": "“id-47” için ayrı bir deneme alanı açın. “iki farklı uygulama örneği” ve “kapatılmış istemci” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-48",
+            "title": "Dönüş sonucunu yalnız bir kez işleyin",
+            "file": "headless.mjs",
+            "depends": [],
+            "persona": "Giriş ekranını kendi tasarlayan geliştirici",
+            "area": "Bağımsız arayüz",
+            "problem": "Eski bir oturum olayı yeni görünümü yanlış duruma sokabilir.",
+            "story": "Dönüş sonucunu yalnız bir kez işlemek istiyorum.",
+            "setup": "Deneme girdisi “eşzamanlı iki başlatma”.",
+            "steps": [
+              "Başlatma sonucunu aynı çağrılarla paylaşın.",
+              "İşlenmiş dönüşü tekrar açmayın."
+            ],
+            "exclude": "Parola toplamayın. Tarayıcıyı Keycloak’ın kendi doğrulama akışına yönlendirin.",
+            "risk": "Özellikle “aynı dönüşün yinelenmesi” durumunu kontrol edin.",
+            "test": "“eşzamanlı iki başlatma” örneğiyle işlemi çalıştırın.",
+            "accept": "Sağlayıcı tek kez başlatılır.",
+            "counter": "“aynı dönüşün yinelenmesi” durumunu ayrı olarak sınayın.",
+            "reject": "Yeni oturum oluşturulmaz.",
+            "fixture": "“id-48” için ayrı bir deneme alanı açın. “eşzamanlı iki başlatma” ve “aynı dönüşün yinelenmesi” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
             "id": "ID-49",
             "title": "Girişten sonra hedef ekrana dönün",
             "file": "headless.mjs",
@@ -5636,6 +5567,52 @@
             "repository": "atonota/idpass"
           },
           {
+            "id": "ID-104",
+            "title": "Google ile giriş dönüşünü eşleştirin",
+            "file": "keycloak.json",
+            "depends": [],
+            "persona": "Mevcut kimliğiyle giriş yapan kullanıcı",
+            "area": "Dış kimlik sağlayıcıları",
+            "problem": "İki farklı kullanıcı aynı hesaba bağlanabilir.",
+            "story": "Google ile giriş dönüşünü eşleştirmek istiyorum.",
+            "setup": "Deneme girdisi “doğrulanmış Google örneği”.",
+            "steps": [
+              "Keycloak sağlayıcı adını kayıtla eşleştirin.",
+              "Sabit kimlik numarasını doğrulayın."
+            ],
+            "exclude": "Gerçek sosyal hesap kullanmayın. Yerel sağlayıcı yanıtı hazırlayın.",
+            "risk": "Özellikle “e-postası aynı farklı dış kimlik” durumunu kontrol edin.",
+            "test": "“doğrulanmış Google örneği” örneğiyle işlemi çalıştırın.",
+            "accept": "Tek dış kimlik oluşturulur.",
+            "counter": "“e-postası aynı farklı dış kimlik” durumunu ayrı olarak sınayın.",
+            "reject": "Hesaplar otomatik birleştirilmez.",
+            "fixture": "“id-104” için ayrı bir deneme alanı açın. “doğrulanmış Google örneği” ve “e-postası aynı farklı dış kimlik” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-62",
+            "title": "Klavye ile giriş ekranını tamamlayın",
+            "file": "theme/login/theme.properties",
+            "depends": [],
+            "persona": "Kendi cihazından giriş yapan kişi",
+            "area": "Giriş deneyimi",
+            "problem": "Kullanıcı giriş akışında ilerleyemeyebilir.",
+            "story": "Klavye ile giriş ekranını tamamlamak istiyorum.",
+            "setup": "Deneme girdisi “yalnız klavyeli giriş”.",
+            "steps": [
+              "Odak sırasını doğal akışla kurun.",
+              "Gönderim eylemini klavyeye açın."
+            ],
+            "exclude": "Temayı görsel katmanda tutun. Parola denetimini sunucuya bırakın.",
+            "risk": "Özellikle “hata sonrasında odak değişimi” durumunu kontrol edin.",
+            "test": "“yalnız klavyeli giriş” örneğiyle işlemi çalıştırın.",
+            "accept": "Tüm denetimlere sırayla ulaşılır.",
+            "counter": "“hata sonrasında odak değişimi” durumunu ayrı olarak sınayın.",
+            "reject": "Odak belge başına kaçmaz.",
+            "fixture": "“id-62” için ayrı bir deneme alanı açın. “yalnız klavyeli giriş” ve “hata sonrasında odak değişimi” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
             "id": "ID-63",
             "title": "Parola yöneticisiyle otomatik doldurmayı destekleyin",
             "file": "theme/login/theme.properties",
@@ -5794,6 +5771,52 @@
             "counter": "“yalnız sekmeye geri dönme” durumunu ayrı olarak sınayın.",
             "reject": "Doğrulanmadan giriş tamamlanmaz.",
             "fixture": "“id-69” için ayrı bir deneme alanı açın. “onaylanmış örnek adres” ve “yalnız sekmeye geri dönme” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-74",
+            "title": "Giriş yanıtını doğru sağlayıcıyla eşleştirin",
+            "file": "keycloak.json",
+            "depends": [],
+            "persona": "Hesabının güvenliğini yöneten kişi",
+            "area": "Kimlik bilgileri",
+            "problem": "Hatalı bir doğrulama hesap sahibinin erişimini tehlikeye atabilir.",
+            "story": "Giriş yanıtını doğru sağlayıcıyla eşleştirmek istiyorum.",
+            "setup": "Deneme girdisi “beklenen yayıncı”.",
+            "steps": [
+              "Beklenen yayıncıyı istemci ayarından alın.",
+              "Resmi doğrulayıcıya bu değeri iletin."
+            ],
+            "exclude": "Parolayı uygulamanın kendi veritabanında saklamayın.",
+            "risk": "Özellikle “farklı yayıncı” durumunu kontrol edin.",
+            "test": "“beklenen yayıncı” örneğiyle işlemi çalıştırın.",
+            "accept": "Yanıt doğru hesaba bağlanır.",
+            "counter": "“farklı yayıncı” durumunu ayrı olarak sınayın.",
+            "reject": "Yeni oturum açılamaz.",
+            "fixture": "“id-74” için ayrı bir deneme alanı açın. “beklenen yayıncı” ve “farklı yayıncı” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-75",
+            "title": "İstemcide doğrudan parola akışını kapatın",
+            "file": "keycloak.json",
+            "depends": [],
+            "persona": "Hesabının güvenliğini yöneten kişi",
+            "area": "Kimlik bilgileri",
+            "problem": "Hatalı bir doğrulama hesap sahibinin erişimini tehlikeye atabilir.",
+            "story": "İstemcide doğrudan parola akışını kapatmak istiyorum.",
+            "setup": "Deneme girdisi “tarayıcı üzerinden giriş”.",
+            "steps": [
+              "Yetki koduyla girişi açık tutun.",
+              "Doğrudan parola seçeneğini kapatın."
+            ],
+            "exclude": "Parolayı uygulamanın kendi veritabanında saklamayın.",
+            "risk": "Özellikle “doğrudan parola isteği” durumunu kontrol edin.",
+            "test": "“tarayıcı üzerinden giriş” örneğiyle işlemi çalıştırın.",
+            "accept": "Keycloak ekranı açılır.",
+            "counter": "“doğrudan parola isteği” durumunu ayrı olarak sınayın.",
+            "reject": "İstemciye oturum verilmez.",
+            "fixture": "“id-75” için ayrı bir deneme alanı açın. “tarayıcı üzerinden giriş” ve “doğrudan parola isteği” örneklerini birbirinden yalıtın.",
             "repository": "atonota/idpass"
           },
           {
@@ -5958,6 +5981,98 @@
             "repository": "atonota/idpass"
           },
           {
+            "id": "ID-115",
+            "title": "Parola denemelerinde bekleme süresini gösterin",
+            "file": "keycloak.json",
+            "depends": [],
+            "persona": "Giriş hizmetinin güvenliğini yöneten sorumlu",
+            "area": "Koruma ve izleme",
+            "problem": "Kimlik hizmeti bir güvenlik olayını atlayabilir veya kullanıcı verisini açabilir.",
+            "story": "Parola denemelerinde bekleme süresini göstermek istiyorum.",
+            "setup": "Deneme girdisi “otuz saniyelik örnek engel”.",
+            "steps": [
+              "Sağlayıcının geri dönüş süresini okuyun.",
+              "Ekranda erişilebilir bekleme metni gösterin."
+            ],
+            "exclude": "Canlı kullanıcıları ve üretim ayarlarını değiştirmeyin.",
+            "risk": "Özellikle “kayıtsız hesap denemesi” durumunu kontrol edin.",
+            "test": "“otuz saniyelik örnek engel” örneğiyle işlemi çalıştırın.",
+            "accept": "Süre bitince yeniden deneme açılır.",
+            "counter": "“kayıtsız hesap denemesi” durumunu ayrı olarak sınayın.",
+            "reject": "Hesabın varlığı açıklanmaz.",
+            "fixture": "“id-115” için ayrı bir deneme alanı açın. “otuz saniyelik örnek engel” ve “kayıtsız hesap denemesi” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-116",
+            "title": "Kurtarma iletilerinin sayısını sınırlandırın",
+            "file": "keycloak.json",
+            "depends": [],
+            "persona": "Giriş hizmetinin güvenliğini yöneten sorumlu",
+            "area": "Koruma ve izleme",
+            "problem": "Kimlik hizmeti bir güvenlik olayını atlayabilir veya kullanıcı verisini açabilir.",
+            "story": "Kurtarma iletilerinin sayısını sınırlandırmak istiyorum.",
+            "setup": "Deneme girdisi “izinli ilk deneme”.",
+            "steps": [
+              "İleti sayacını işlem türüne bağlayın.",
+              "Eşik aşımında genel yanıtı koruyun."
+            ],
+            "exclude": "Canlı kullanıcıları ve üretim ayarlarını değiştirmeyin.",
+            "risk": "Özellikle “süre içinde aşırı tekrar” durumunu kontrol edin.",
+            "test": "“izinli ilk deneme” örneğiyle işlemi çalıştırın.",
+            "accept": "Yerel kutuya tek bağlantı ulaşır.",
+            "counter": "“süre içinde aşırı tekrar” durumunu ayrı olarak sınayın.",
+            "reject": "Yeni ileti üretilmez.",
+            "fixture": "“id-116” için ayrı bir deneme alanı açın. “izinli ilk deneme” ve “süre içinde aşırı tekrar” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-117",
+            "title": "Yarım kalan kayıtları süreyle temizleyin",
+            "file": "keycloak.json",
+            "depends": [],
+            "persona": "Giriş hizmetinin güvenliğini yöneten sorumlu",
+            "area": "Koruma ve izleme",
+            "problem": "Kimlik hizmeti bir güvenlik olayını atlayabilir veya kullanıcı verisini açabilir.",
+            "story": "Yarım kalan kayıtları süreyle temizlemek istiyorum.",
+            "setup": "Deneme girdisi “süresi geçen boş kayıt”.",
+            "steps": [
+              "Doğrulanmamış hesapları süreye göre seçin.",
+              "Silmeden önce durumu tekrar okuyun."
+            ],
+            "exclude": "Canlı kullanıcıları ve üretim ayarlarını değiştirmeyin.",
+            "risk": "Özellikle “son anda doğrulanmış hesap” durumunu kontrol edin.",
+            "test": "“süresi geçen boş kayıt” örneğiyle işlemi çalıştırın.",
+            "accept": "Yalnız geçici hesap temizlenir.",
+            "counter": "“son anda doğrulanmış hesap” durumunu ayrı olarak sınayın.",
+            "reject": "Doğrulanmış hesap korunur.",
+            "fixture": "“id-117” için ayrı bir deneme alanı açın. “süresi geçen boş kayıt” ve “son anda doğrulanmış hesap” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
+            "id": "ID-118",
+            "title": "Hassas değeri hata kayıtlarından çıkarın",
+            "file": "keycloak.json",
+            "depends": [],
+            "persona": "Giriş hizmetinin güvenliğini yöneten sorumlu",
+            "area": "Koruma ve izleme",
+            "problem": "Kimlik hizmeti bir güvenlik olayını atlayabilir veya kullanıcı verisini açabilir.",
+            "story": "Hassas değeri hata kayıtlarından çıkarmak istiyorum.",
+            "setup": "Deneme girdisi “örnek hata ve işlem kimliği”.",
+            "steps": [
+              "İzinli hata alanlarını tek tek seçin.",
+              "Bağlantı sorgusunu ayıklayın."
+            ],
+            "exclude": "Canlı kullanıcıları ve üretim ayarlarını değiştirmeyin.",
+            "risk": "Özellikle “gizli kod içeren adres” durumunu kontrol edin.",
+            "test": "“örnek hata ve işlem kimliği” örneğiyle işlemi çalıştırın.",
+            "accept": "Hata kodu izlenebilir kalır.",
+            "counter": "“gizli kod içeren adres” durumunu ayrı olarak sınayın.",
+            "reject": "Kod günlükte görünmez.",
+            "fixture": "“id-118” için ayrı bir deneme alanı açın. “örnek hata ve işlem kimliği” ve “gizli kod içeren adres” örneklerini birbirinden yalıtın.",
+            "repository": "atonota/idpass"
+          },
+          {
             "id": "ID-92",
             "title": "Uygulama kaydını doğrulayın",
             "file": "headless.mjs",
@@ -6070,121 +6185,6 @@
             "counter": "“onaylanmamış e-posta” durumunu ayrı olarak sınayın.",
             "reject": "E-posta uygulamaya verilmez.",
             "fixture": "“id-96” için ayrı bir deneme alanı açın. “ad ve isteğe bağlı e-posta” ve “onaylanmamış e-posta” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-104",
-            "title": "Google ile giriş dönüşünü eşleştirin",
-            "file": "keycloak.json",
-            "depends": [],
-            "persona": "Mevcut kimliğiyle giriş yapan kullanıcı",
-            "area": "Dış kimlik sağlayıcıları",
-            "problem": "İki farklı kullanıcı aynı hesaba bağlanabilir.",
-            "story": "Google ile giriş dönüşünü eşleştirmek istiyorum.",
-            "setup": "Deneme girdisi “doğrulanmış Google örneği”.",
-            "steps": [
-              "Keycloak sağlayıcı adını kayıtla eşleştirin.",
-              "Sabit kimlik numarasını doğrulayın."
-            ],
-            "exclude": "Gerçek sosyal hesap kullanmayın. Yerel sağlayıcı yanıtı hazırlayın.",
-            "risk": "Özellikle “e-postası aynı farklı dış kimlik” durumunu kontrol edin.",
-            "test": "“doğrulanmış Google örneği” örneğiyle işlemi çalıştırın.",
-            "accept": "Tek dış kimlik oluşturulur.",
-            "counter": "“e-postası aynı farklı dış kimlik” durumunu ayrı olarak sınayın.",
-            "reject": "Hesaplar otomatik birleştirilmez.",
-            "fixture": "“id-104” için ayrı bir deneme alanı açın. “doğrulanmış Google örneği” ve “e-postası aynı farklı dış kimlik” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-115",
-            "title": "Parola denemelerinde bekleme süresini gösterin",
-            "file": "keycloak.json",
-            "depends": [],
-            "persona": "Giriş hizmetinin güvenliğini yöneten sorumlu",
-            "area": "Koruma ve izleme",
-            "problem": "Kimlik hizmeti bir güvenlik olayını atlayabilir veya kullanıcı verisini açabilir.",
-            "story": "Parola denemelerinde bekleme süresini göstermek istiyorum.",
-            "setup": "Deneme girdisi “otuz saniyelik örnek engel”.",
-            "steps": [
-              "Sağlayıcının geri dönüş süresini okuyun.",
-              "Ekranda erişilebilir bekleme metni gösterin."
-            ],
-            "exclude": "Canlı kullanıcıları ve üretim ayarlarını değiştirmeyin.",
-            "risk": "Özellikle “kayıtsız hesap denemesi” durumunu kontrol edin.",
-            "test": "“otuz saniyelik örnek engel” örneğiyle işlemi çalıştırın.",
-            "accept": "Süre bitince yeniden deneme açılır.",
-            "counter": "“kayıtsız hesap denemesi” durumunu ayrı olarak sınayın.",
-            "reject": "Hesabın varlığı açıklanmaz.",
-            "fixture": "“id-115” için ayrı bir deneme alanı açın. “otuz saniyelik örnek engel” ve “kayıtsız hesap denemesi” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-116",
-            "title": "Kurtarma iletilerinin sayısını sınırlandırın",
-            "file": "keycloak.json",
-            "depends": [],
-            "persona": "Giriş hizmetinin güvenliğini yöneten sorumlu",
-            "area": "Koruma ve izleme",
-            "problem": "Kimlik hizmeti bir güvenlik olayını atlayabilir veya kullanıcı verisini açabilir.",
-            "story": "Kurtarma iletilerinin sayısını sınırlandırmak istiyorum.",
-            "setup": "Deneme girdisi “izinli ilk deneme”.",
-            "steps": [
-              "İleti sayacını işlem türüne bağlayın.",
-              "Eşik aşımında genel yanıtı koruyun."
-            ],
-            "exclude": "Canlı kullanıcıları ve üretim ayarlarını değiştirmeyin.",
-            "risk": "Özellikle “süre içinde aşırı tekrar” durumunu kontrol edin.",
-            "test": "“izinli ilk deneme” örneğiyle işlemi çalıştırın.",
-            "accept": "Yerel kutuya tek bağlantı ulaşır.",
-            "counter": "“süre içinde aşırı tekrar” durumunu ayrı olarak sınayın.",
-            "reject": "Yeni ileti üretilmez.",
-            "fixture": "“id-116” için ayrı bir deneme alanı açın. “izinli ilk deneme” ve “süre içinde aşırı tekrar” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-117",
-            "title": "Yarım kalan kayıtları süreyle temizleyin",
-            "file": "keycloak.json",
-            "depends": [],
-            "persona": "Giriş hizmetinin güvenliğini yöneten sorumlu",
-            "area": "Koruma ve izleme",
-            "problem": "Kimlik hizmeti bir güvenlik olayını atlayabilir veya kullanıcı verisini açabilir.",
-            "story": "Yarım kalan kayıtları süreyle temizlemek istiyorum.",
-            "setup": "Deneme girdisi “süresi geçen boş kayıt”.",
-            "steps": [
-              "Doğrulanmamış hesapları süreye göre seçin.",
-              "Silmeden önce durumu tekrar okuyun."
-            ],
-            "exclude": "Canlı kullanıcıları ve üretim ayarlarını değiştirmeyin.",
-            "risk": "Özellikle “son anda doğrulanmış hesap” durumunu kontrol edin.",
-            "test": "“süresi geçen boş kayıt” örneğiyle işlemi çalıştırın.",
-            "accept": "Yalnız geçici hesap temizlenir.",
-            "counter": "“son anda doğrulanmış hesap” durumunu ayrı olarak sınayın.",
-            "reject": "Doğrulanmış hesap korunur.",
-            "fixture": "“id-117” için ayrı bir deneme alanı açın. “süresi geçen boş kayıt” ve “son anda doğrulanmış hesap” örneklerini birbirinden yalıtın.",
-            "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-118",
-            "title": "Hassas değeri hata kayıtlarından çıkarın",
-            "file": "keycloak.json",
-            "depends": [],
-            "persona": "Giriş hizmetinin güvenliğini yöneten sorumlu",
-            "area": "Koruma ve izleme",
-            "problem": "Kimlik hizmeti bir güvenlik olayını atlayabilir veya kullanıcı verisini açabilir.",
-            "story": "Hassas değeri hata kayıtlarından çıkarmak istiyorum.",
-            "setup": "Deneme girdisi “örnek hata ve işlem kimliği”.",
-            "steps": [
-              "İzinli hata alanlarını tek tek seçin.",
-              "Bağlantı sorgusunu ayıklayın."
-            ],
-            "exclude": "Canlı kullanıcıları ve üretim ayarlarını değiştirmeyin.",
-            "risk": "Özellikle “gizli kod içeren adres” durumunu kontrol edin.",
-            "test": "“örnek hata ve işlem kimliği” örneğiyle işlemi çalıştırın.",
-            "accept": "Hata kodu izlenebilir kalır.",
-            "counter": "“gizli kod içeren adres” durumunu ayrı olarak sınayın.",
-            "reject": "Kod günlükte görünmez.",
-            "fixture": "“id-118” için ayrı bir deneme alanı açın. “örnek hata ve işlem kimliği” ve “gizli kod içeren adres” örneklerini birbirinden yalıtın.",
             "repository": "atonota/idpass"
           }
         ]
