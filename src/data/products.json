@@ -5505,7 +5505,7 @@
   },
   {
     "id": "idpass",
-    "summary": "idpass hesabıyla farklı uygulamalara girin. Geliştiriciler OpenID Connect ile bağlansın. Kurumlar hizmetlerini Frappe üzerinden yönetsin.",
+    "summary": "Keycloak ile ortak giriş sağlayın. Frappe ayarlarını kullanın. Her uygulama kendi ekranını seçsin.",
     "stages": [
       {
         "id": "poc",
@@ -5653,106 +5653,12 @@
             "reject": "Ad karşılaştırması uyumsuz dosyayı reddeder.",
             "fixture": "Geçici klasörde iki ayrı dosya adıyla aynı alanı sınayın.",
             "repository": "atonota/idpass"
-          },
-          {
-            "id": "ID-138",
-            "title": "OpenID Connect ayarlarını sağlayıcı adresinden okuyun",
-            "file": "registration.mjs",
-            "depends": [],
-            "persona": "Uygulamasını idpass ile bağlayan geliştirici",
-            "problem": "Elle girilen uçlar farklı kimlik alanlarına gidebilir.",
-            "story": "Tek sağlayıcı adresiyle güvenli bir bağlantı kurmak istiyorum.",
-            "setup": "Uygulamanın sabit issuer, clientId ve redirectUri değerleri hazırdır.",
-            "steps": [
-              "Sabit sağlayıcı adresinden Keycloak keşif belgesini alın.",
-              "Giriş, belirteç ve anahtar adreslerini kayıtlı alanla karşılaştırın.",
-              "S256 yoksa istemciyi başlatmayın."
-            ],
-            "exclude": "Başka alana yönlendirme izni vermeyin.",
-            "risk": "Yanlış sunucu giriş kodunu alabilir.",
-            "test": "“demo alanı ve S256 destekli belge” girdisiyle sınayın.",
-            "accept": "İstemci kod akışını S256 ile başlatır.",
-            "reject": "Bağdaştırıcı oluşmadan bağlantı reddedilir.",
-            "counter": "“başka alana ait token_endpoint” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “demo alanı ve S256 destekli belge” ve “başka alana ait token_endpoint” örneklerini hazırlayın.",
-            "repository": "atonota/idpass",
-            "area": "Geliştirici"
-          },
-          {
-            "id": "ID-139",
-            "title": "Aylık fiyat teklifini sent cinsinden hesaplayın",
-            "file": "cloud/quote.mjs",
-            "depends": [],
-            "persona": "Aylık giderini hesaplayan müşteri",
-            "problem": "Müşteri büyüme maliyetini önceden bilemiyor.",
-            "story": "Üye sayısı artınca ödeyeceğim tutarı görmek istiyorum.",
-            "setup": "Doğrulanmış aylık kullanıcı sayısı, marka seçimi ve bağlantı sayısı hazırdır.",
-            "steps": [
-              "quoteMonthly işlevinde ilk 10.000 hesabı ücretsiz sayın.",
-              "Ek hesapları 0,2 sentten toplayın. Toplamı sente yuvarlayın.",
-              "Markayı 19, her bağlantıyı 49 dolar olarak hesaplayın."
-            ],
-            "exclude": "Tahsilat yapmayın. Yalnız teklif döndürün.",
-            "risk": "Kişi başına yuvarlama yanlış tutar üretir.",
-            "test": "“25.000 hesap, marka ve iki bağlantı” girdisiyle sınayın.",
-            "accept": "Teklif 3.000, 1.900 ve 9.800 sentten toplam 14.700 sent çıkar.",
-            "reject": "Teklif üretilmez. Negatif ve kesirli adetler reddedilir.",
-            "counter": "“eksi bir bağlantı” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “25.000 hesap, marka ve iki bağlantı” ve “eksi bir bağlantı” örneklerini hazırlayın.",
-            "repository": "atonota/idpass",
-            "area": "Bulut"
-          },
-          {
-            "id": "ID-140",
-            "title": "“idpass ile oturum aç” düğmesini sunun",
-            "file": "sdk/button.mjs",
-            "depends": [],
-            "persona": "Uygulamasını idpass ile bağlayan geliştirici",
-            "problem": "Geliştirici giriş düğmesini her uygulamada yeniden yazıyor.",
-            "story": "Uygulamama tek düğmeyle giriş eklemek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Örnek istemci ve klavyede enter.",
-            "steps": [
-              "Var olan Idpass.login çağrısını erişilebilir düğmeye bağlayın.",
-              "Bekleme sırasında ikinci çağrıyı önleyin."
-            ],
-            "exclude": "Parolayı ekranda almayın.",
-            "risk": "Çift tıklama aynı anda iki giriş başlatabilir.",
-            "test": "“örnek istemci ve klavyede Enter” girdisiyle sınayın.",
-            "accept": "Bir giriş başlar. Düğmenin erişilebilir adı idpass ile oturum aç olur.",
-            "reject": "İkinci giriş başlamaz. Hata sonrası yeniden denenebilir.",
-            "counter": "“giriş beklerken tekrar tıklama” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “örnek istemci ve klavyede Enter” ve “giriş beklerken tekrar tıklama” örneklerini hazırlayın.",
-            "repository": "atonota/idpass",
-            "area": "Geliştirici"
-          },
-          {
-            "id": "ID-141",
-            "title": "Hesap sahibine uygulama oturumlarını gruplayın",
-            "file": "account/session-summary.mjs",
-            "depends": [],
-            "persona": "Uygulamalarını tek yerden yöneten hesap sahibi",
-            "problem": "Kullanıcı aynı uygulamanın farklı cihazlarını karıştırıyor.",
-            "story": "Bir uygulamayı hangi cihazlarda açtığımı bilmek istiyorum.",
-            "setup": "Yalıtılmış örnekte şu durum hazır. Aynı hesap, iki cihaz ve tek uygulama.",
-            "steps": [
-              "Doğrulanmış kullanıcıya ait oturumları istemciye göre gruplayın.",
-              "Her grupta cihazı ve son etkinliği gösterin."
-            ],
-            "exclude": "Anahtar veya ham oturum kimliği döndürmeyin.",
-            "risk": "Aynı adlı cihazlar farklı hesaplara ait olabilir.",
-            "test": "“aynı hesap, iki cihaz ve tek uygulama” girdisiyle sınayın.",
-            "accept": "Bir uygulama altında iki cihaz görünür.",
-            "reject": "Diğer hesabın cihaz bilgisi listede yer almaz.",
-            "counter": "“başka hesaba ait üçüncü cihaz” girdisiyle yeniden sınayın.",
-            "fixture": "Ayrı deneme alanında “aynı hesap, iki cihaz ve tek uygulama” ve “başka hesaba ait üçüncü cihaz” örneklerini hazırlayın.",
-            "repository": "atonota/idpass",
-            "area": "Hesap"
           }
         ]
       },
       {
         "id": "mvp",
-        "title": "Hesabı ve geliştirici panelini açın",
+        "title": "Kayıt ve parola yenilemeyi açın",
         "goal": "Kişi hesabını kurtarabilsin. Geliştirici ilk uygulamasını kart vermeden bağlasın. Yönetici ücretleri onaydan önce görsün.",
         "tasks": [
           {
@@ -7095,6 +7001,100 @@
             "repository": "atonota/idpass"
           },
           {
+            "id": "ID-138",
+            "title": "OpenID Connect ayarlarını sağlayıcı adresinden okuyun",
+            "file": "registration.mjs",
+            "depends": [],
+            "persona": "Uygulamasını idpass ile bağlayan geliştirici",
+            "problem": "Elle girilen uçlar farklı kimlik alanlarına gidebilir.",
+            "story": "Tek sağlayıcı adresiyle güvenli bir bağlantı kurmak istiyorum.",
+            "setup": "Uygulamanın sabit issuer, clientId ve redirectUri değerleri hazırdır.",
+            "steps": [
+              "Sabit sağlayıcı adresinden Keycloak keşif belgesini alın.",
+              "Giriş, belirteç ve anahtar adreslerini kayıtlı alanla karşılaştırın.",
+              "S256 yoksa istemciyi başlatmayın."
+            ],
+            "exclude": "Başka alana yönlendirme izni vermeyin.",
+            "risk": "Yanlış sunucu giriş kodunu alabilir.",
+            "test": "“demo alanı ve S256 destekli belge” girdisiyle sınayın.",
+            "accept": "İstemci kod akışını S256 ile başlatır.",
+            "reject": "Bağdaştırıcı oluşmadan bağlantı reddedilir.",
+            "counter": "“başka alana ait token_endpoint” girdisiyle yeniden sınayın.",
+            "fixture": "Ayrı deneme alanında “demo alanı ve S256 destekli belge” ve “başka alana ait token_endpoint” örneklerini hazırlayın.",
+            "repository": "atonota/idpass",
+            "area": "Geliştirici"
+          },
+          {
+            "id": "ID-139",
+            "title": "Aylık fiyat teklifini sent cinsinden hesaplayın",
+            "file": "cloud/quote.mjs",
+            "depends": [],
+            "persona": "Aylık giderini hesaplayan müşteri",
+            "problem": "Müşteri büyüme maliyetini önceden bilemiyor.",
+            "story": "Üye sayısı artınca ödeyeceğim tutarı görmek istiyorum.",
+            "setup": "Doğrulanmış aylık kullanıcı sayısı, marka seçimi ve bağlantı sayısı hazırdır.",
+            "steps": [
+              "quoteMonthly işlevinde ilk 10.000 hesabı ücretsiz sayın.",
+              "Ek hesapları 0,2 sentten toplayın. Toplamı sente yuvarlayın.",
+              "Markayı 19, her bağlantıyı 49 dolar olarak hesaplayın."
+            ],
+            "exclude": "Tahsilat yapmayın. Yalnız teklif döndürün.",
+            "risk": "Kişi başına yuvarlama yanlış tutar üretir.",
+            "test": "“25.000 hesap, marka ve iki bağlantı” girdisiyle sınayın.",
+            "accept": "Teklif 3.000, 1.900 ve 9.800 sentten toplam 14.700 sent çıkar.",
+            "reject": "Teklif üretilmez. Negatif ve kesirli adetler reddedilir.",
+            "counter": "“eksi bir bağlantı” girdisiyle yeniden sınayın.",
+            "fixture": "Ayrı deneme alanında “25.000 hesap, marka ve iki bağlantı” ve “eksi bir bağlantı” örneklerini hazırlayın.",
+            "repository": "atonota/idpass",
+            "area": "Bulut"
+          },
+          {
+            "id": "ID-140",
+            "title": "“idpass ile oturum aç” düğmesini sunun",
+            "file": "sdk/button.mjs",
+            "depends": [],
+            "persona": "Uygulamasını idpass ile bağlayan geliştirici",
+            "problem": "Geliştirici giriş düğmesini her uygulamada yeniden yazıyor.",
+            "story": "Uygulamama tek düğmeyle giriş eklemek istiyorum.",
+            "setup": "Yalıtılmış örnekte şu durum hazır. Örnek istemci ve klavyede enter.",
+            "steps": [
+              "Var olan Idpass.login çağrısını erişilebilir düğmeye bağlayın.",
+              "Bekleme sırasında ikinci çağrıyı önleyin."
+            ],
+            "exclude": "Parolayı ekranda almayın.",
+            "risk": "Çift tıklama aynı anda iki giriş başlatabilir.",
+            "test": "“örnek istemci ve klavyede Enter” girdisiyle sınayın.",
+            "accept": "Bir giriş başlar. Düğmenin erişilebilir adı idpass ile oturum aç olur.",
+            "reject": "İkinci giriş başlamaz. Hata sonrası yeniden denenebilir.",
+            "counter": "“giriş beklerken tekrar tıklama” girdisiyle yeniden sınayın.",
+            "fixture": "Ayrı deneme alanında “örnek istemci ve klavyede Enter” ve “giriş beklerken tekrar tıklama” örneklerini hazırlayın.",
+            "repository": "atonota/idpass",
+            "area": "Geliştirici"
+          },
+          {
+            "id": "ID-141",
+            "title": "Hesap sahibine uygulama oturumlarını gruplayın",
+            "file": "account/session-summary.mjs",
+            "depends": [],
+            "persona": "Uygulamalarını tek yerden yöneten hesap sahibi",
+            "problem": "Kullanıcı aynı uygulamanın farklı cihazlarını karıştırıyor.",
+            "story": "Bir uygulamayı hangi cihazlarda açtığımı bilmek istiyorum.",
+            "setup": "Yalıtılmış örnekte şu durum hazır. Aynı hesap, iki cihaz ve tek uygulama.",
+            "steps": [
+              "Doğrulanmış kullanıcıya ait oturumları istemciye göre gruplayın.",
+              "Her grupta cihazı ve son etkinliği gösterin."
+            ],
+            "exclude": "Anahtar veya ham oturum kimliği döndürmeyin.",
+            "risk": "Aynı adlı cihazlar farklı hesaplara ait olabilir.",
+            "test": "“aynı hesap, iki cihaz ve tek uygulama” girdisiyle sınayın.",
+            "accept": "Bir uygulama altında iki cihaz görünür.",
+            "reject": "Diğer hesabın cihaz bilgisi listede yer almaz.",
+            "counter": "“başka hesaba ait üçüncü cihaz” girdisiyle yeniden sınayın.",
+            "fixture": "Ayrı deneme alanında “aynı hesap, iki cihaz ve tek uygulama” ve “başka hesaba ait üçüncü cihaz” örneklerini hazırlayın.",
+            "repository": "atonota/idpass",
+            "area": "Hesap"
+          },
+          {
             "id": "ID-142",
             "title": "Kurum kaydını doğrulanmış sahibine bağlayın",
             "file": "control/organizations.py",
@@ -7861,7 +7861,7 @@
       },
       {
         "id": "post-mvp",
-        "title": "Uygulamaları tek hesapla bağlayın",
+        "title": "Tek girişle iki uygulamayı açın",
         "goal": "Kişi farklı uygulamalarda aynı hesapla giriş yapsın. Kurum kendi markasını ve bağlantılarını yönetsin.",
         "tasks": [
           {
