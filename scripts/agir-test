@@ -64,7 +64,6 @@ isaret=$1; yer=$2; dosya=$3; shift 3
   echo "pid=$$"
   echo "basladi=$(date "+%Y-%m-%dT%H:%M:%S%z")"
   echo "klasor=$PWD"
-  echo "is=${PAPERCLIP_TASK_ID:-}"
   echo "komut=$*"
 } > "$dosya"
 export AGIR_TEST_YER=$yer
