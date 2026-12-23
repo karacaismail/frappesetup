@@ -55,7 +55,13 @@ test('yayında yalnız iki ürün, alt işler ve bağlı formlar vardır', () =>
       const {data} = form;
       assert.ok(!testFiles.has(data.suggested_test_file));
       testFiles.add(data.suggested_test_file);
-      assert.ok(data.suggested_test_file.endsWith(product.id === 'idpass' || task.output?.endsWith('.js') ? '.test.mjs' : '.py'));
+      if (product.id === 'idpass' && task.file.endsWith('.py')) {
+        const folder = task.file.slice(0, task.file.lastIndexOf('/'));
+        assert.equal(data.suggested_test_file, folder + '/tests/test_id_' + task.id.slice(3) + '.py');
+        assert.equal(data.verification_command, 'python3 -m pytest -q ' + data.suggested_test_file);
+      } else {
+        assert.ok(data.suggested_test_file.endsWith(product.id === 'idpass' || task.output?.endsWith('.js') ? '.test.mjs' : '.py'));
+      }
       assert.deepEqual(data.test_scenarios, [task.test,task.counter]);
       assert.deepEqual(data.examples.map(e => e.expected_output), [task.accept,task.reject]);
       assert.deepEqual(data.acceptance_criteria.map(c => c.id), [task.id + '-A',task.id + '-B']);
