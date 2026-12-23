@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-// Ortak bitti kuralı: AGENTS.md ve CLAUDE.md "Teslim ve Git" bölümünde aynı metin.
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
 const section = (text) => {
   const start = text.indexOf('\n## Teslim ve Git\n');
@@ -44,7 +43,6 @@ for (const name of files) {
   });
 }
 
-// Yerel ve CI test ayrımı: kural ortak bitti tanımının içindedir.
 const FAST_SCRIPT = 'test:e2e:hizli';
 const subsection = (s) => {
   const start = s.indexOf("\n#### Yerelde hızlı test, tam matris GitHub CI'da\n");
