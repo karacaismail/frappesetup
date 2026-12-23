@@ -3,6 +3,10 @@
 Bu depo yalnız iki ürünün geliştirici görevlerini yayımlar.
 Ürünler corecore ve idpass adlarını taşır.
 
+## Ürün işi geldiğinde
+
+CC kimlikli görevi atonota/corecore, ID kimlikli görevi atonota/idpass çalışma kopyasında uygulayın. Bu depo yalnız görevleri yayımlar. Uygulama işi sırasında burada görev, durum, belge veya site değişikliği yapmayın. Ürün deposunda o deponun kurallarını uygulayın. Aşağıdaki site kontrolleri yalnız bu sitenin dosyaları değiştiğinde geçerlidir.
+
 ## Görev kaynağı
 
 - Görevleri yalnız `src/data/products.json` dosyasında tutun.
@@ -24,7 +28,6 @@ Bu depo yalnız iki ürünün geliştirici görevlerini yayımlar.
 - Sektörel yazılımlara yalnız modül bağlantı noktası sağlayın.
 - Sunucuyu [corecore deposunda](https://github.com/atonota/corecore) tutun.
 - Kimliği [idpass deposunda](https://github.com/atonota/idpass) tutun. Frappe bağımlılığı eklemeyin.
-- Panel kodunu [corecore-web deposunda](https://github.com/atonota/corecore-web) tutun.
 - Ürün adresleri için `brand.env` kopyasını kullanın.
 - Uygulamanın çalışma ayarlarını belge sitesinden değiştirmeyin.
 

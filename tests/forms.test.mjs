@@ -29,10 +29,10 @@ for (const product of products) {
           assert.equal(task.repository, 'atonota/idpass');
           assert.doesNotMatch(JSON.stringify(task), /frappe|corecore|platform_core|press_tr/i);
         } else {
-          assert.ok(['atonota/corecore', 'atonota/corecore-web'].includes(task.repository));
+          assert.equal(task.repository, 'atonota/corecore');
           assert.doesNotMatch(task.file, /hrms|\/hr\/|ecommerce|\/crm\//);
         }
-        assert.equal(task.file.startsWith('src/'), task.repository.endsWith('-web'));
+        assert.ok(!task.file.startsWith('src/'));
         ids.add(task.id);
       }
     }
