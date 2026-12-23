@@ -30,7 +30,9 @@ for (const product of products) {
           assert.doesNotMatch(JSON.stringify(task), /corecore|platform_core|press_tr/i);
           if (/frappe/i.test(JSON.stringify(task))) {
             assert.equal(task.area, 'Frappe bağlantısı');
-            assert.equal(task.file, 'frappe.mjs');
+            if (task.file !== 'frappe.mjs') {
+              assert.match(task.file, /^(?:control|sdk\/frappe)\/(?:[a-z_]+\/)*[a-z_]+\.py$/);
+            }
           }
         } else {
           assert.equal(task.repository, 'atonota/corecore');

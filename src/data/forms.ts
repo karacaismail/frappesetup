@@ -57,6 +57,9 @@ function area(task: Task) {
 function suggestedTest(task: Task) {
   const id = task.id.toLowerCase();
   if (task.output?.endsWith('.js')) return 'apps/platform_core/tests/' + id + '.test.mjs';
+  if (task.repository === 'atonota/idpass' && task.file.endsWith('.py')) {
+    return task.file.split('/').slice(0, -1).join('/') + '/tests/test_' + id.replace('-', '_') + '.py';
+  }
   if (task.id === 'ID-137') return 'tests/realm-import.test.mjs';
   if (task.repository === 'atonota/idpass') return 'tests/' + id + '.test.mjs';
   const parts = task.file.split('/');
@@ -70,6 +73,7 @@ function suggestedTest(task: Task) {
 function verification(task: Task) {
   const path = suggestedTest(task);
   if (path.endsWith('.test.mjs')) return 'node --test ' + path;
+  if (task.repository === 'atonota/idpass') return 'python3 -m pytest -q ' + path;
   if (path.startsWith('apps/platform_core/')) {
     return 'bench --site alpha.test run-tests --module ' +
       path.slice('apps/platform_core/'.length, -3).replaceAll('/', '.');
@@ -112,6 +116,7 @@ const sharedPaths: Record<string,string[]> = {
   'CC-68':[platform+'hooks.py'],
   'CC-78':[platform+'hooks.py', 'contracts/api-ownership.json'],
   'CC-198':[platform+'translations/tr.csv'],
+  'ID-139':['package.json'],
   'ID-03':['README.md','tests/id-46.test.mjs'],
   'ID-04':['README.md'],
   'ID-05':['README.md','headless.mjs','tests/id-46.test.mjs'],
