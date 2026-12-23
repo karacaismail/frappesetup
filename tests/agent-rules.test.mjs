@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-// Ortak bitti kuralı (AJA-1807, mimari karar AJA-1804): AGENTS.md ve CLAUDE.md "Teslim ve Git" bölümünde aynı metin.
+// Ortak bitti kuralı: AGENTS.md ve CLAUDE.md "Teslim ve Git" bölümünde aynı metin.
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
 const section = (text) => {
   const start = text.indexOf('\n## Teslim ve Git\n');
@@ -44,7 +44,7 @@ for (const name of files) {
   });
 }
 
-// Yerel ve CI test ayrımı (AJA-2167, kaynak iş AJA-2153): kural ortak bitti tanımının içindedir.
+// Yerel ve CI test ayrımı: kural ortak bitti tanımının içindedir.
 const FAST_SCRIPT = 'test:e2e:hizli';
 const subsection = (s) => {
   const start = s.indexOf("\n#### Yerelde hızlı test, tam matris GitHub CI'da\n");
@@ -60,7 +60,7 @@ for (const name of files) {
     const rule = subsection(s);
     assert.ok(done !== -1 && s.indexOf(rule) > done, 'kural ortak bitti tanımının içinde değil');
     for (const needle of [
-      'Bu kural 28 Kasım 2026 Cumartesi günü eklendi. Kaynak iş AJA-2153 kaydıdır.',
+      'Hızlı Playwright komutu `npm run test:e2e:hizli` olur.',
       'Yerelde yalnız hızlı testleri koşun. Hızlı testler şunlardır:',
       '- birim testleri,',
       '- lint,',
