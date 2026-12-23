@@ -10,7 +10,7 @@ for (const product of products) {
     const outcomes = new Set();
     for (const stage of product.stages) {
       for (const task of stage.tasks) {
-        assert.match(task.id, product.id === 'idpass' ? /^ID-\d{2}$/ : /^CC-\d{2}$/);
+        assert.match(task.id, product.id === 'idpass' ? /^ID-\d{2,3}$/ : /^CC-\d{2,3}$/);
         assert.ok(!ids.has(task.id));
         assert.deepEqual(task.depends, [], task.id + ' bekleyen iş olmamalı');
         assert.ok(task.fixture?.length > 15, task.id);
@@ -18,13 +18,20 @@ for (const product of products) {
         for (const key of ['title','persona','problem','story','setup','exclude','risk','file','test','counter','reject','accept']) {
           assert.ok(task[key]?.trim(), task.id + ' ' + key);
         }
-        assert.doesNotMatch(JSON.stringify(task).replace(task.id, ''), /(?:CC|ID)-\d{2}/);
+        assert.doesNotMatch(JSON.stringify(task).replace(task.id, ''), /(?:CC|ID)-\d{2,3}/);
         assert.ok(!outcomes.has(task.accept), task.id);
         outcomes.add(task.accept);
         assert.notEqual(task.accept, task.reject);
         assert.notEqual(task.test, task.counter);
         assert.doesNotMatch(task.title, /ajan|görev panosu|teslim koşulu|denetim kapısı|dal aç|rapor yaz/i);
-        assert.ok(['atonota/corecore', 'atonota/corecore-web'].includes(task.repository));
+        assert.ok(task.area);
+        if (product.id === 'idpass') {
+          assert.equal(task.repository, 'atonota/idpass');
+          assert.doesNotMatch(JSON.stringify(task), /frappe|corecore|platform_core|press_tr/i);
+        } else {
+          assert.ok(['atonota/corecore', 'atonota/corecore-web'].includes(task.repository));
+          assert.doesNotMatch(task.file, /hrms|\/hr\/|ecommerce|\/crm\//);
+        }
         assert.equal(task.file.startsWith('src/'), task.repository.endsWith('-web'));
         ids.add(task.id);
       }

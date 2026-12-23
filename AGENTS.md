@@ -18,9 +18,12 @@ Bu depo yalnız iki ürünün geliştirici görevlerini yayımlar.
 - Görev metnini yalın Türkçe yazın.
 - Ajan talimatlarını ve durum raporlarını göreve çevirmeyin.
 - SaaS çerçevesini bir sektörle sınırlamayın.
-- İlk sürümde Frappe hesabını kullanın.
-- Ödemeyi ve idpass bağlantısını sonraya bırakın.
-- Sunucu kodunu [corecore deposunda](https://github.com/atonota/corecore) tutun.
+- corecore bir yazılım geliştirme kitidir. Nesne yönelimli modüler monolit kullanın.
+- Türkiye yerelleştirmesini, model geçidini ve her alanın yapay zekâ izinlerini koruyun.
+- Üretken arayüz yalnız izinli bileşenleri seçer. Kullanıcı onay vermeden kayda yazmayın.
+- Sektörel yazılımlara yalnız modül bağlantı noktası sağlayın.
+- Sunucuyu [corecore deposunda](https://github.com/atonota/corecore) tutun.
+- Kimliği [idpass deposunda](https://github.com/atonota/idpass) tutun. Frappe bağımlılığı eklemeyin.
 - Panel kodunu [corecore-web deposunda](https://github.com/atonota/corecore-web) tutun.
 - Ürün adresleri için `brand.env` kopyasını kullanın.
 - Uygulamanın çalışma ayarlarını belge sitesinden değiştirmeyin.
