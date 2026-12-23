@@ -18,6 +18,8 @@ test('yerel tarayıcı testlerinde ortak kilit ve işçi sınırı korunur', () 
   const {scripts} = JSON.parse(read('package.json'));
   assert.match(scripts['test:e2e'], /^scripts\/agir-test playwright test$/);
   const shell = read('scripts/agir-test');
+  assert.doesNotMatch(shell, /PAPERCLIP|TEMPORAL|PROPR|komut=\$\*/i);
+  assert.ok(shell.includes('pid=') && shell.includes('basladi='));
   for (const term of ['for yer in yer-1 yer-2;', '/usr/bin/lockf','-k -s -t 0',
     'Test sırası bekleniyor','AGIR_TEST_YER','GITHUB_ACTIONS','id -un','frappesetup-test-kilidi']) {
     assert.ok(shell.includes(term),term);
