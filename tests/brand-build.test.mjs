@@ -114,6 +114,11 @@ test('Plane formları aynı iki ürünü ve bağımsız geliştirme adımların�
     assert.ok(page.includes('/plane/'+id+'.json'), id);
     if (epic) continue;
     assert.deepEqual(data.sub_items, []);
+    assert.equal(data.delivery.branch, 'main');
+    const steps = form.agent_instructions.completion;
+    assert.deepEqual(steps, load('forms').agent_instructions.completion);
+    assert.ok(steps.some(step => step.includes('origin/main')), id);
+    assert.ok(steps.some(step => step.includes('git diff --name-only origin/main...HEAD')), id);
     assert.ok(!branches.has(data.delivery.source_branch));
     branches.add(data.delivery.source_branch);
     const testName = data.suggested_test_file.split('/').pop();

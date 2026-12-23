@@ -6,6 +6,8 @@ type Task = Product['stages'][number]['tasks'][number];
 export const work = products.flatMap(product => product.stages.flatMap(stage =>
   stage.tasks.map(task => ({product, stage, task}))));
 export const done = [
+  'Ürün deposunda git fetch origin main çalıştırın. Yeni görev dalını güncel origin/main üzerinden açın.',
+  'Başka bir görev dalını birleştirmeyin. Aynı işin mevcut dalı varsa önce değişikliklerini inceleyin.',
   'Ürün deposunda çalışın. Yalnız görev, durum, plan veya belge güncelleyerek işi kapatmayın.',
   'Başlangıç dosyası referanstır. Eksik dış hizmeti testte aynı imzalı yerel bir nesneyle temsil edin.',
   'Mevcut giriş noktasını koruyun. Yeni davranışı ayrı bir sınıfta veya işlevde sınayın.',
@@ -18,6 +20,8 @@ export const done = [
   'Eksik davranışı gerçek ürün koduna bağlayın. İki kabul testini çalıştırın.',
   'Yayın veya erişim engeli çıkarsa yerel kodu ve testleri koruyun. Doğrulanamayan adımı ayrıca bildirin.',
   'Gerçek bağlantıyı denemediyseniz sonucu ayrı belirtin.',
+  'Göndermeden önce git diff --name-only origin/main...HEAD ile dosyaları kontrol edin.',
+  'İlgisiz değişiklik varsa eski dalı koruyun. Yalnız görev kodunu ve testlerini temiz dala taşıyın.',
   'Değişiklik varsa tek PR açın. Test sonuçlarını ekleyin.',
 ];
 export const stop = 'Gerçek veriye dokunmayın. Dış hizmet yoksa yerel örnek yanıt kullanın. Güvenli deneme kurulamıyorsa sonucu doğrulanmış saymayın.';

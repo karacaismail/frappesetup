@@ -11,6 +11,12 @@ Bu depo yalnız iki ürünün geliştirici görevlerini yayımlar.
 4. Eksik davranışı ürün kodunda tamamlayın. Aynı değişiklikte testini ekleyin.
 5. Davranış zaten varsa çalışan kodu ve testi gösterin.
 
+Yeni görev dalını güncel `origin/main` üzerinden açın.
+Başka bir görev dalını birleştirmeyin.
+Göndermeden önce `git diff --name-only origin/main...HEAD` ile dosyaları denetleyin.
+İlgisiz değişiklik varsa önceki dalı koruyun.
+Yalnız görev kodunu ve testlerini temiz dala taşıyın.
+
 Görev metnini değiştirerek ürün işi kapatmayın.
 Aşağıdaki site denetimleri yalnız bu site için geçerlidir.
 
