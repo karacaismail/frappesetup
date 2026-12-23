@@ -58,7 +58,7 @@ const isCore = id === 'corecore';
               <h3>{phases[level.phase]}</h3>
               <p>{level.proof}</p>
               <p>{level.test}</p>
-              <p>{level.items.map(item => <span><a tabindex="0" href={base + 'tasks/' + item + '/'}>{item}</a>{' '}</span>)}</p>
+              <p class="level-links">{level.items.map(item => <span><a tabindex="0" href={base + 'tasks/' + item + '/'}>{item}</a>{' '}</span>)}</p>
             </div>
           ))}
         </div>

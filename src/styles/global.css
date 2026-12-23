@@ -115,6 +115,10 @@ article, section { scroll-margin-top: var(--gap); min-width: 0; }
 .guide > div { max-width: var(--reading); min-width: 0; }
 .stage-name { color: var(--accent); font-weight: 700; margin-bottom: var(--tiny); }
 .stage-name span { margin-inline-start: var(--pad); color: var(--muted); font-weight: 450; }
+#kimlik, #sira { margin-block-start: var(--between); }
+#kimlik > div { margin-block-start: var(--block); scroll-margin-block-start: var(--gap); }
+#kimlik p + p { margin-block-start: var(--tiny); }
+.level-links { display: flex; flex-wrap: wrap; column-gap: var(--gap); }
 .guide h2 a { color: var(--ink); font-weight: 700; }
 section + section { margin-top: var(--between); padding-top: var(--block); }
 .brief ol { padding-left: min(var(--block), 12vw); margin-block: var(--pad); }

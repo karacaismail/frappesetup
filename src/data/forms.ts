@@ -85,7 +85,7 @@ export const identityLevels = [
     test:'Yetki kodunu PKCE ile isteğe bağlayın. Kimliği sağlayıcı ve kullanıcı koduyla doğrulayın. Yanlış istemciyi ve dönüş adresini reddedin. Çıkıştan sonra korumalı kaynağı yeniden çağırın.' },
   { phase:'mvp', items:['ID-05','ID-40','ID-06','ID-07','ID-08','ID-09','ID-10','ID-11','ID-29','ID-135','ID-136'],
     proof:'İlk müşteri kullanımı için en az idpass MVP gerekir. Kullanıcı hesabını doğrular ve kurtarır. Yönetici ikinci doğrulamadan geçer.',
-    test:'Gerçek Keycloak ve Frappe ile kaydolun. E-postayı doğrulayın. Parolayı yenileyin. Eski oturum ve ikinci bağlantı kullanımı reddedilsin. Hatalı giriş sınırını ve hareketsiz oturumu sınayın. Başka şirketin verisi açılmasın.' },
+    test:'Gerçek Keycloak ve Frappe ile kaydolun. E-postayı doğrulayın. Parolayı yenileyin. Eski oturum geçersiz olsun. Aynı bağlantı tekrar çalışmasın. Hatalı giriş sınırını ve hareketsiz oturumu sınayın. Başka şirketin verisi açılmasın.' },
   { phase:'post-mvp', items:['ID-12','ID-13','ID-14','ID-15','ID-16'],
     proof:'Kullanıcı iki uygulamaya bir kez giriş yapar. Ortak çıkış iki oturumu kapatır.',
     test:'İki istemci açın. İkinci girişte tekrar parola istenmesin. Onaysız hesap bağlanmasın. Çıkış sonrası iki istemcide de erişim reddedilsin.' },
