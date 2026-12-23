@@ -5419,18 +5419,18 @@
             "area": "Bölge yönetimi",
             "problem": "Kritik bölge ayarı tek kişiyle değişebiliyor.",
             "story": "Ayarı ikinci bir kişinin incelemesini istiyorum.",
-            "setup": "A ve B şirketlerinin deneme kayıtları ayrıdır. Etkin değerler taslaktan ayrı okunur.",
+            "setup": "Şirket ayrı onay ister. Taslağı yazan kişi de onay yetkisine sahiptir.",
             "steps": [
               "Ayrı onay isteyen şirket politikasını okuyun.",
               "Düzenleyen ve onaylayan kimliklerini sürüme bağlayın."
             ],
             "exclude": "Başka şirketten onay kabul etmeyin.",
             "risk": "Onaydan sonra içerik değişebilir.",
-            "test": "Aynı şirkette ikinci yetkili aynı sürümü onaylasın.",
-            "accept": "Yalnız incelenen sürüm yayın hakkı kazanır.",
-            "counter": "Taslak içeriğini onaydan sonra değiştirin.",
-            "reject": "Yeni sürüm tekrar onay bekler.",
-            "fixture": "Yerel bir bölge örneği oluşturun. Aynı şirkette ikinci yetkili aynı sürümü onaylasın. Taslak içeriğini onaydan sonra değiştirin. Diğer işlevler için aynı girdiyi alan yerel test nesnesi kullanın.",
+            "test": "İkinci yetkili taslağı onaylasın. Ardından içeriği değiştirin.",
+            "accept": "Yalnız incelenen sürüm onaylanır. Yeni sürüm tekrar onay bekler.",
+            "counter": "Taslağı yazan yetkili aynı sürümü kendisi onaylasın.",
+            "reject": "Sunucu kendi işini onaylama isteğini reddeder. Taslak onaysız kalır.",
+            "fixture": "Bir deneme şirketine iki yetkili ekleyin. Her denemede ayrı bir taslak kullanın.",
             "repository": "atonota/corecore"
           },
           {
