@@ -2,8 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    # A push to backend runs the gate only. Publishing stays on main: see the ref conditions below.
-    branches: [main, backend]
+    branches: [main]
   workflow_dispatch:
     inputs:
       visual_baseline:
@@ -15,12 +14,11 @@ permissions:
   contents: read
 
 concurrency:
-  # Only main shares the publishing queue. A backend push and a manual run on a branch get their own
-  # group per ref, so they cannot cancel a pending main deployment.
+  # Yayın kuyruğu yalnız main'de ortaktır: dal üzerindeki elle koşular bekleyen bir main dağıtımını iptal ettiremez.
   group: ${{ github.ref == 'refs/heads/main' && !inputs.visual_baseline && 'pages' || format('gate-{0}', github.ref) }}
   cancel-in-progress: false
 
-# Akış: press-ai ve dist paralel → e2e (4 parça, aynı dist) → build (toplayıcı, Pages artifact'ı) → deploy.
+# Akış: site-gates ve dist paralel → e2e (4 parça, aynı dist) → build (toplayıcı, Pages artifact'ı) → deploy.
 # Pages artifact'ı yalnız bütün testler geçince ve test edilen aynı dist'ten yüklenir.
 # visual_baseline kipinde yalnız visual-baseline işi koşar.
 jobs:
@@ -38,9 +36,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Unit tests of the check and the per-folder Turkish comment counter.
       - name: comment-language tests
         run: npm run test:comments
-
       # A push is compared with the previous commit. When that commit is gone
       # (a force-push), main checks at least its last commit. Other refs are
       # compared with the merge base of origin/main.
@@ -57,24 +55,25 @@ jobs:
             npm run lint:comments -- --merge-base-with origin/main
           fi
 
-  press-ai:
+  site-gates:
     if: ${{ !inputs.visual_baseline }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # packages/press-ai: yalnız stdlib; koşucunun python3'ü yeterli. pressguide verisi gerekmez (o alt denetim atlanır).
-      - name: press-ai gate (unittest + contract check)
+      # Site backend kodunu okumaz (AJA-5308). İki klasör silinir; derleme ve testler onlarsız koşar.
+      - name: Backend klasörlerini kaldır
+        run: rm -rf backend packages/press-ai
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check product plan and shared brand settings
         run: |
-          python3 --version
-          python3 -I -m unittest discover -s packages/press-ai/tests
-          python3 -I packages/press-ai/server.py check-contract
-      # Jenkins dağıtım hattının sürüm ve sunucu betiği testleri (backend/deploy). Yalnız stdlib ve GNU araçları.
-      - name: deploy gate (release manifest + remote scripts)
-        run: python3 -I -m unittest discover -s backend/deploy/tests -v
-      # Turkish code comment counter: fails when a folder has more Turkish comments than the baseline.
-      - name: Turkish comment gate (count must not exceed the baseline)
-        run: python3 -I -m unittest discover -s tests -p test_turkish_comments.py -v
+          node scripts/brand-copy-gate.mjs
+          npm run test:plan
+          npx tsc --noEmit
 
   dist:
     if: ${{ !inputs.visual_baseline }}
@@ -82,6 +81,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Site backend kodunu okumaz (AJA-5308). İki klasör silinir; derleme ve testler onlarsız koşar.
+      - name: Backend klasörlerini kaldır
+        run: rm -rf backend packages/press-ai
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -111,6 +113,9 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Site backend kodunu okumaz (AJA-5308). İki klasör silinir; derleme ve testler onlarsız koşar.
+      - name: Backend klasörlerini kaldır
+        run: rm -rf backend packages/press-ai
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -121,9 +126,12 @@ jobs:
           name: dist
           path: dist/
       - uses: ./.github/actions/playwright-browsers
-      - name: Marka ayarı ve diyagram kontrolü
+      - name: Ürün adresleri ve yayın denetimi
         if: matrix.shard == 1
         run: npm run test:brand-build
+      - name: Ajan kuralı kontrolü (AGENTS.md ve CLAUDE.md)
+        if: matrix.shard == 1
+        run: npm run test:rules
       - name: Playwright gate (Chromium, WebKit, iPhone 13 × 320–1366), parça ${{ matrix.shard }}/4
         env:
           PW_BLOB: '1'
@@ -137,7 +145,7 @@ jobs:
 
   build:
     name: Build and test
-    needs: [comment-language, press-ai, dist, e2e]
+    needs: [comment-language, site-gates, dist, e2e]
     if: ${{ always() && !inputs.visual_baseline }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -171,7 +179,7 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "comment-language, press-ai, dist, e2e: $RESULTS"
+          echo "comment-language, site-gates, dist, e2e: $RESULTS"
           for r in $RESULTS; do
             if [ "$r" != "success" ]; then
               echo "::error::Bir iş başarısız, iptal ya da atlandı: $r"
@@ -222,7 +230,7 @@ jobs:
   deploy:
     name: Deploy
     needs: build
-    # Publishing runs only on main and outside the baseline mode. A backend push and a manual run on a branch run the gate only.
+    # Yalnız main'den ve referans üretim modu dışında yayın yapılır; dal üzerinde elle tetikleme yalnız kapıyı koşar.
     if: ${{ github.ref == 'refs/heads/main' && !inputs.visual_baseline }}
     runs-on: ubuntu-latest
     permissions:

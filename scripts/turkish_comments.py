@@ -41,13 +41,28 @@ from typing import Callable, Dict, Iterable, List, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "tests" / "turkish-comments-baseline.json"
-SCOPE = ("backend", "packages", "scripts", "src", "tests")
+SCOPE = ("scripts", "src", "tests")
 
 TURKISH_LETTERS = re.compile("[çğıöşüÇĞİÖŞÜ]")
 
 
 def is_turkish(text: str) -> bool:
     return bool(TURKISH_LETTERS.search(text))
+
+
+# The same two exemptions as scripts/check-comment-language.mjs, so a comment
+# that the language check accepts is not counted here either.
+BACKTICK_SPAN = re.compile(r"(`+)[\s\S]*?\1")
+LANG_OK = re.compile(r"\blang-ok:([^\n]*)")
+COMMENT_CLOSER = re.compile(r"(\*/|-->|\}|\"\"\"|\'\'\'|\"|')\s*$")
+
+
+def counts_as_turkish(text: str) -> bool:
+    """True when a comment is Turkish and the language check would reject it."""
+    notes = LANG_OK.findall(text)
+    if notes and COMMENT_CLOSER.sub("", notes[-1]).strip():
+        return False
+    return is_turkish(BACKTICK_SPAN.sub("", text))
 
 
 @dataclass(frozen=True)
@@ -84,7 +99,7 @@ class ScanError(Exception):
 DATA_EXTENSIONS = {
     ".md", ".json", ".csv", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico",
     ".svg", ".woff", ".woff2", ".ttf", ".otf", ".patch", ".diff", ".gitkeep",
-    ".lock", ".frappe", ".eslintrc", ".pdf", ".zip", ".sha256",
+    ".lock", ".frappe", ".eslintrc", ".pdf", ".zip",
 }
 DATA_NAMES = {"LICENSE", "NOTICE", ".frappe"}
 # Translation catalogues hold screen text. Their own work item translates them.
@@ -561,7 +576,7 @@ def scan(root: Path, paths: Iterable[str]) -> ScanResult:
             result.errors.append(f"{path}: {exc}")
             continue
         for c in comments:
-            if is_turkish(c.text):
+            if counts_as_turkish(c.text):
                 result.findings.append(Finding(path, c.line, c.kind, c.text))
     return result
 

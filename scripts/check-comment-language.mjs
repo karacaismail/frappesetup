@@ -274,6 +274,7 @@ function scanMarkup(text, { astro }) {
     }
     blank(match.index, match.index + match[0].length);
   }
+  maskMarkupValues(masked.join(''), masked, astro);
   const rest = masked.join('');
   const pattern = astro ? /<!--([\s\S]*?)-->|\{\s*\/\*([\s\S]*?)\*\/\s*\}/g : /<!--([\s\S]*?)-->/g;
   for (const match of rest.matchAll(pattern)) {
@@ -281,6 +282,56 @@ function scanMarkup(text, { astro }) {
     out.push(makeComment(text, starts, from, from + match[0].length, match[1] ?? match[2]));
   }
   return out.sort((a, b) => a.startLine - b.startLine);
+}
+
+// Blanks attribute values and expression strings, so comment-like text inside them is not a comment.
+// Comments in markup text and in expressions are left as they are.
+function maskMarkupValues(text, masked, astro) {
+  const blank = (from, to) => { for (let i = from; i < to; i++) if (masked[i] !== '\n') masked[i] = ' '; };
+  const quoted = (from, quote) => {
+    let j = from + 1;
+    while (j < text.length && text[j] !== quote) j += text[j] === '\\' ? 2 : 1;
+    blank(from + 1, Math.min(j, text.length));
+    return j + 1;
+  };
+  const isTag = i => text[i] === '<' && /[A-Za-z]/.test(text[i + 1] ?? '');
+  // A quote opens a string only where a value can start, not in words such as `Ayşe'nin`.
+  const opensString = (from, i) => {
+    const before = text.slice(from, i).trimEnd();
+    return before === '' || /[([{,=:?!&|+\-*%<>;]$/.test(before);
+  };
+  function skipTag(i) {
+    let j = i + 1;
+    while (j < text.length && text[j] !== '>') {
+      const c = text[j];
+      if (c === '"' || c === "'") j = quoted(j, c);
+      else if (astro && c === '{') j = skipExpression(j);
+      else j++;
+    }
+    return j + 1;
+  }
+  function skipExpression(i) {
+    let depth = 1;
+    let j = i + 1;
+    while (j < text.length) {
+      const c = text[j];
+      if ((c === '"' || c === "'" || c === '`') && opensString(i + 1, j)) j = quoted(j, c);
+      else if (text.startsWith('/*', j)) { const end = text.indexOf('*/', j + 2); j = end < 0 ? text.length : end + 2; }
+      else if (text.startsWith('//', j)) { const end = text.indexOf('\n', j); j = end < 0 ? text.length : end; }
+      else if (isTag(j)) j = skipTag(j);
+      else if (c === '{') { depth++; j++; }
+      else if (c === '}') { if (--depth === 0) return j + 1; j++; }
+      else j++;
+    }
+    return j;
+  }
+  let i = 0;
+  while (i < text.length) {
+    if (text.startsWith('<!--', i)) { const end = text.indexOf('-->', i + 4); i = end < 0 ? text.length : end + 3; }
+    else if (isTag(i)) i = skipTag(i);
+    else if (astro && text[i] === '{') i = skipExpression(i);
+    else i++;
+  }
 }
 
 // Python is read by its own tokenizer: `#` comments and docstrings (string statements).

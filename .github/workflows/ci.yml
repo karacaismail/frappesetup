@@ -10,7 +10,7 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Akış: press-ai ve build paralel → e2e (4 parça, aynı dist) → build-and-test (toplayıcı).
+# Akış: site-gates ve build paralel → e2e (4 parça, aynı dist) → build-and-test (toplayıcı).
 # ProPR kapısı `build-and-test` denetimini bekler; bu iş yalnız bütün işler geçince yeşil olur.
 jobs:
   comment-language:
@@ -26,37 +26,42 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Unit tests of the check and the per-folder Turkish comment counter.
       - name: comment-language tests
         run: npm run test:comments
-
+      # Only lines changed by this pull request are checked. Old comments do not fail.
       - name: New comments are in English (changed lines only)
         env:
           BASE_REF: ${{ github.base_ref }}
         run: npm run lint:comments -- --merge-base-with "origin/$BASE_REF"
 
-  press-ai:
+  site-gates:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # packages/press-ai: yalnız stdlib; koşucunun python3'ü yeterli. pressguide verisi gerekmez (o alt denetim atlanır).
-      - name: press-ai gate (unittest + contract check)
+      # Site backend kodunu okumaz (AJA-5308). İki klasör silinir; derleme ve testler onlarsız koşar.
+      - name: Backend klasörlerini kaldır
+        run: rm -rf backend packages/press-ai
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check product plan and shared brand settings
         run: |
-          python3 --version
-          python3 -I -m unittest discover -s packages/press-ai/tests
-          python3 -I packages/press-ai/server.py check-contract
-      # Jenkins dağıtım hattının sürüm ve sunucu betiği testleri (backend/deploy). Yalnız stdlib ve GNU araçları.
-      - name: deploy gate (release manifest + remote scripts)
-        run: python3 -I -m unittest discover -s backend/deploy/tests -v
-      # Turkish code comment counter: fails when a folder has more Turkish comments than the baseline.
-      - name: Turkish comment gate (count must not exceed the baseline)
-        run: python3 -I -m unittest discover -s tests -p test_turkish_comments.py -v
+          node scripts/brand-copy-gate.mjs
+          npm run test:plan
+          npx tsc --noEmit
 
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Site backend kodunu okumaz (AJA-5308). İki klasör silinir; derleme ve testler onlarsız koşar.
+      - name: Backend klasörlerini kaldır
+        run: rm -rf backend packages/press-ai
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -87,6 +92,9 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Site backend kodunu okumaz (AJA-5308). İki klasör silinir; derleme ve testler onlarsız koşar.
+      - name: Backend klasörlerini kaldır
+        run: rm -rf backend packages/press-ai
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -97,9 +105,12 @@ jobs:
           name: dist
           path: dist/
       - uses: ./.github/actions/playwright-browsers
-      - name: Marka ayarı ve diyagram kontrolü
+      - name: Ürün adresleri ve yayın denetimi
         if: matrix.shard == 1
         run: npm run test:brand-build
+      - name: Ajan kuralı kontrolü (AGENTS.md ve CLAUDE.md)
+        if: matrix.shard == 1
+        run: npm run test:rules
       - name: Playwright gate (Chromium, WebKit, iPhone 13 × 320–1366), parça ${{ matrix.shard }}/4
         env:
           PW_BLOB: '1'
@@ -112,7 +123,7 @@ jobs:
           retention-days: 1
 
   build-and-test:
-    needs: [comment-language, press-ai, build, e2e]
+    needs: [comment-language, site-gates, build, e2e]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -146,7 +157,7 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "comment-language, press-ai, build, e2e: $RESULTS"
+          echo "comment-language, site-gates, build, e2e: $RESULTS"
           for r in $RESULTS; do
             if [ "$r" != "success" ]; then
               echo "::error::Bir iş başarısız, iptal ya da atlandı: $r"

@@ -1,0 +1,87 @@
+---
+import Site from '../layouts/Site.astro';
+import { products, phases, names, base } from '../data/plan';
+import { identityLevels } from '../data/forms';
+import { parseBrand } from '../lib/brand.mjs';
+import settings from '../../brand.env?raw';
+
+export function getStaticPaths() {
+  return products.map(product => ({ params: { product: product.id }, props: { product } }));
+}
+
+const { product } = Astro.props;
+const { id, stages, summary } = product;
+const brand = parseBrand(settings);
+const isCore = id === 'corecore';
+---
+<Site product={id} description={summary}>
+  <article id={id}>
+    <div class="intro">
+      <a tabindex="0" class="back" href={base + '#' + id}>Tüm görevler</a>
+      <h1>{id}</h1>
+      <p>{summary}</p>
+      <p class="hint">Her iş bağımsızdır. Tek iş için tek değişiklik isteği (PR) açın.</p>
+    </div>
+    <div class="guide">
+      <nav aria-label="Aşamalar">
+        {stages.map(stage => <a tabindex="0" href={'#' + stage.id}>{phases[stage.id]}</a>)}
+        <a tabindex="0" href="#rules">Ürün kuralları</a>
+        <a tabindex="0" href={base + 'forms/' + id + '.json'} download>Ürün JSON dosyası</a>
+      </nav>
+      <div>
+        {stages.map(stage => (
+          <section id={stage.id} aria-labelledby={stage.id + '-heading'}>
+            <p class="stage-name">{phases[stage.id]} <span>{names[stage.id]}</span></p>
+            <h2 id={stage.id + '-heading'}><a tabindex="0" href={'#' + stage.id}>{stage.title}</a></h2>
+            <p>{stage.goal}</p>
+            <ol class="items">
+              {stage.tasks.map((task, index) => (
+                <li>
+                  {index > 0 && stage.tasks[index - 1].area !== task.area && <h3>{task.area}</h3>}
+                  <a tabindex="0" href={base + 'tasks/' + task.id + '/'}>
+                  <span class="phase">{task.id}</span><span>{task.title}</span>
+                </a></li>
+              ))}
+            </ol>
+          </section>
+        ))}
+        <aside id="rules">
+          <h2>Ürün kuralları</h2>
+          <ul>{product.rules.map(rule => <li>{rule}</li>)}</ul>
+        </aside>
+        <div id="kimlik">
+          <h2>Corecore için hangi idpass sürümü gerekir?</h2>
+          <p>İlk denemede PoC yeterlidir. İlk müşteri için en az MVP gerekir. Her sürüm önceki kontrolleri de geçmelidir.</p>
+          <p>Bu ölçütler yayın içindir. Geliştirirken yerel örnek kullanabilirsiniz. Gerçek bağlantıyı ayrıca sınayın.</p>
+          {identityLevels.map(level => (
+            <div id={'kimlik-' + level.phase}>
+              <h3>{phases[level.phase]}</h3>
+              <p>{level.proof}</p>
+              <p>{level.test}</p>
+              <p class="level-links">{level.items.map(item => <span><a tabindex="0" href={base + 'tasks/' + item + '/'}>{item}</a>{' '}</span>)}</p>
+            </div>
+          ))}
+        </div>
+        <div id="sira">
+          <h2>Aynı anda hangi işler yapılabilir?</h2>
+          <p>Aynı turda planlanan dosyalar çakışmaz. Önce açık değişiklikleri kontrol edin. Bir dosya doluysa başka bir iş seçin. Turun tamamlanmasını beklemeyin.</p>
+          <a tabindex="0" href={base + 'plan.json'} download>Dosyalara göre çalışma sırasını indir</a>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <h2>Geliştirici kaynakları</h2>
+      <p><a tabindex="0" href={base + 'plane/' + id + '.json'} download>Plane ürün formunu indir</a></p>
+      <p>Plane için proje kimliğini içe aktarırken seçin. Her alt işi kendi sayfasından indirin.</p>
+      <p><a tabindex="0" href={base + 'forms/' + id + '-gorevler.json'} download>
+        {id} görevlerini tek dosyada indir ({stages.reduce((count, s) => count + s.tasks.length, 0)} görev)
+      </a></p>
+      {isCore ? (
+        <p><a tabindex="0" href="https://github.com/atonota/corecore">corecore deposu</a> <a tabindex="0" href="https://docs.frappe.io/framework/user/en/basics/sites">Frappe siteleri</a></p>
+      ) : (
+        <p><a tabindex="0" href="https://github.com/atonota/idpass">idpass deposu</a> <a tabindex="0" href="https://www.keycloak.org/docs/latest/server_admin/">Keycloak yönetimi</a></p>
+      )}
+      <p>{isCore ? 'Ürün adresi' : 'Giriş adresi'} <bdi>{isCore ? brand.BRAND_DOMAIN : 'login.' + brand.IDENTITY_DOMAIN}</bdi></p>
+    </footer>
+  </article>
+</Site>

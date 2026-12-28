@@ -1,1030 +1,182 @@
-/* ------------------------------------------------------------------
-   Semantic tokens — page-level identity on top of the Mantine tokens.
-   Components use only these variables; no fixed values are written.
-   ------------------------------------------------------------------ */
 :root {
-  --fs-ink: var(--mantine-color-text);
-  --fs-quiet: var(--mantine-color-dimmed);
-  --fs-line: var(--mantine-color-gray-5);
-  --fs-grid: var(--mantine-color-gray-3);
-  --fs-surface: var(--mantine-color-white);
-  --fs-surface-2: var(--mantine-color-gray-0);
-  --fs-surface-3: var(--mantine-color-gray-1);
-  --fs-accent: var(--mantine-color-sea-8);
-  --fs-accent-strong: var(--mantine-color-sea-9);
-  --fs-accent-ink: var(--mantine-color-sea-9);
-  --fs-accent-soft: var(--mantine-color-sea-0);
-  --fs-accent-tint: var(--mantine-color-sea-1);
-  --fs-on-accent: var(--mantine-color-white);
-  --fs-chip-ink: var(--mantine-color-sea-8);
-  --fs-warn-soft: var(--mantine-color-amber-0);
-  --fs-tint: var(--mantine-color-gray-1);
-  --fs-focus: var(--mantine-primary-color-filled);
-  --fs-shadow-1: 0 1px 2px rgba(10, 30, 28, 0.06), 0 10px 28px -16px rgba(10, 30, 28, 0.22);
-  --fs-shadow-2: 0 2px 4px rgba(10, 30, 28, 0.08), 0 20px 40px -20px rgba(10, 30, 28, 0.3);
-  --fs-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --fs-dur: 160ms;
-  --fs-font-body: var(--mantine-font-size-md);
-  --fs-font-brand-name: var(--mantine-font-size-lg);
-  --fs-leading-body: var(--mantine-line-height-md);
-  --fs-font-page-title: clamp(1.75rem, 1.2rem + 1.8vw, var(--mantine-h1-font-size));
-  --fs-leading-page-title: var(--mantine-h1-line-height);
-  --fs-font-section-title: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem);
-  --fs-font-card-title: 1.0625rem;
-  --fs-font-stat: 1.85rem;
-  --fs-content-max: 76ch;
-  --fs-gutter: 1rem;
-  --fs-header-h: 60px;
-  /* The effective touch area is a token separate from the visual size: a standalone control is ≥ 44 CSS px, ≥ 48 when a coarse
-     pointer is present (hybrid devices included). Inline text links are an explicit exception of the policy. */
-  --fs-hit: 44px;
-  /* Visual box of the header's edge icon buttons (formerly Mantine ActionIcon lg). The effective area (--fs-hit) is larger
-     than this; the difference spills into the header's inner padding, and the icons stay aligned with the edge spacing. */
-  --fs-icon-box: 34px;
-  --fs-hero-pad: min(clamp(1.25rem, 1rem + 2vw, 2.5rem), 8vw);
-  /* Button-like control (download links): inner padding, gap, border, hover lift and weight.
-     Home page buttons reduce the horizontal inner padding in narrow space. */
-  --fs-control-pad-block: 0.55rem;
-  --fs-control-pad-inline: 1.1rem;
-  --fs-hero-control-pad-inline: min(var(--fs-control-pad-inline), 6cqi);
-  --fs-hero-control-pad-inline-narrow: 0.25rem;
-  --fs-control-gap: 0.4rem;
-  --fs-control-edge: inset 0 0 0 1px var(--fs-grid);
-  --fs-control-lift: -1px;
-  --fs-weight-strong: 600;
-  --fs-weight-regular: 400;
+  color-scheme: light dark;
+  --paper: light-dark(#fff, #10191d);
+  --ink: light-dark(#152531, #f6fbfc);
+  --muted: light-dark(#415463, #bed0d6);
+  --logo: light-dark(#007562, #76dac8);
+  --logo-text: var(--paper);
+  --accent: var(--logo);
+  --accent-alt: light-dark(#4644a4, #c3bcff);
+  --wash: color-mix(in srgb, var(--accent) 7%, var(--paper));
+  --hover: color-mix(in srgb, var(--accent) 13%, var(--paper));
+  --pressed: color-mix(in srgb, var(--accent) 20%, var(--paper));
+  --focus: light-dark(#9b3c02, #ffb680);
+  --focus-line: max(3px, .17rem);
+  --face: 'Outfit Variable', 'Outfit', sans-serif;
+  --body: max(1.125rem, 18px);
+  --small: max(1rem, 16px);
+  --title: clamp(2rem, 5vw, 3.5rem);
+  --heading: clamp(1.65rem, 3.5vw, 2.25rem);
+  --subhead: max(1.32rem, 21px);
+  --tiny: .375rem;
+  --pad: .75rem;
+  --gap: 1rem;
+  --block: 1.5rem;
+  --gutter: clamp(16px, 4vw, 3rem);
+  --between: clamp(2rem, 5vw, 4rem);
+  --measure: 70rem;
+  --reading: 43rem;
+  --row-pad: min(var(--gap), 4vw);
+  --corner: .65rem;
+  --icon: 1.75rem;
+  --hit: max(44px, 2.75rem);
+  --speed: 160ms;
+  --ease: cubic-bezier(.65, 0, .35, 1);
+  --delay: 0s;
+  --motion: var(--speed) var(--ease) var(--delay);
 }
-
-@media (any-pointer: coarse) {
-  :root {
-    --fs-hit: 48px;
-  }
+@media (any-pointer: coarse) { :root { --hit: max(48px, 3rem); } }
+@media (prefers-reduced-motion: reduce) { :root { --speed: 0s; } }
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, ol, dl, dd { margin: 0; }
+body { overflow-wrap: break-word; background: var(--paper); color: var(--ink); font: var(--body)/1.55 var(--face); }
+.wrap {
+  max-width: var(--measure);
+  margin: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
 }
-
-[data-mantine-color-scheme='dark'] {
-  --fs-line: var(--mantine-color-dark-3);
-  --fs-grid: var(--mantine-color-dark-4);
-  --fs-surface: var(--mantine-color-dark-7);
-  --fs-surface-2: var(--mantine-color-dark-6);
-  --fs-surface-3: var(--mantine-color-dark-5);
-  --fs-accent: var(--mantine-color-sea-4);
-  --fs-accent-strong: var(--mantine-color-sea-3);
-  --fs-accent-ink: var(--mantine-color-sea-1);
-  --fs-accent-soft: rgba(69, 179, 163, 0.14);
-  --fs-accent-tint: rgba(69, 179, 163, 0.24);
-  --fs-on-accent: var(--mantine-color-dark-9);
-  --fs-chip-ink: var(--mantine-color-sea-2);
-  --fs-warn-soft: rgba(255, 177, 27, 0.14);
-  --fs-tint: var(--mantine-color-dark-5);
-  --fs-focus: var(--mantine-primary-color-filled);
-  --fs-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -16px rgba(0, 0, 0, 0.6);
-  --fs-shadow-2: 0 2px 4px rgba(0, 0, 0, 0.35), 0 20px 40px -20px rgba(0, 0, 0, 0.7);
-}
-
-/* ------------------------------------------------------------------ */
-html[data-initial-requirement-link] { scroll-behavior: auto; }
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--fs-header-h) + 1rem);
-  -webkit-text-size-adjust: 100%;
-}
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}
-
-body {
-  background: var(--fs-surface);
-  color: var(--fs-ink);
-  text-rendering: optimizeLegibility;
-}
-
-/* Single focus indicator: only on keyboard focus, only on the focused control.
-   The radius comes from the control itself; the browser follows outline-radius automatically. */
-:focus-visible {
-  outline: 2px solid var(--fs-focus);
-  outline-offset: 2px;
-}
-.skip-link {
-  position: fixed;
-  top: 0.5rem;
-  left: 0.5rem;
-  z-index: 300;
+h1, h2, h3 { line-height: 1.18; letter-spacing: -.025em; text-wrap: balance; }
+h1 { font-size: var(--title); }
+h2 { font-size: var(--heading); }
+h3 { font-size: var(--subhead); }
+p { max-width: var(--reading); color: var(--muted); }
+h1 + p, h2 + p { margin-top: var(--tiny); }
+a {
   display: inline-flex;
   align-items: center;
-  min-height: var(--fs-hit);
-  padding: 0.6rem 0.9rem;
-  border-radius: var(--mantine-radius-md);
-  background: var(--fs-accent);
-  color: var(--fs-on-accent);
+  min-height: var(--hit);
+  color: var(--accent);
   font-weight: 600;
   text-decoration: none;
-  transform: translateY(-200%);
-  transition: transform var(--fs-dur) var(--fs-ease);
-}
-.skip-link:focus-visible {
-  transform: none;
-}
-.mantine-focus-auto:focus-visible {
-  outline: 2px solid var(--fs-focus);
-  outline-offset: 2px;
-}
-/* Mantine inputs (TextInput, Select): the default :focus rule removes the outline and changes the border colour
-   (a second, 1px indicator). The border stays fixed on focus; the single indicator is the :focus-visible
-   outline. Error/success border colours are kept by Mantine's own focus rules. */
-[data-mantine-color-scheme] .mantine-Input-wrapper[data-variant] {
-  --input-bd-focus: var(--input-bd);
-}
-.mantine-Input-input:focus-visible {
-  outline: 2px solid var(--fs-focus);
-  outline-offset: 2px;
-}
-
-/* ------------------------------------------------------------------
-   Shell: header, brand, navigation, table of contents, footer
-   ------------------------------------------------------------------ */
-.site-header {
-  backdrop-filter: saturate(1.4) blur(10px);
-  -webkit-backdrop-filter: saturate(1.4) blur(10px);
-  background: color-mix(in srgb, var(--fs-surface) 86%, transparent);
-}
-/* Narrow header bar at a large root font: the action buttons always stay visible, the brand name shortens
-   (the accessible name is complete in the DOM). */
-.header-start {
-  min-width: 0;
-}
-.header-end {
-  flex-shrink: 0;
-}
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  min-height: var(--fs-hit);
-}
-/* Menu button: the effective area is fixed (it does not shrink as a flex item); the lines are centred in a box without
-   inner padding and stay centred when the root font grows (line length in rem). */
-.site-header .burger {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--fs-hit);
-  height: var(--fs-hit);
-  padding: 0;
-}
-/* The difference between the visual box and the effective area of the edge buttons spills into the header's inner padding: the icons
-   keep their old alignment, and at 320 px the brand name fits without shortening. */
-.site-header .burger {
-  margin-inline-start: calc((var(--fs-icon-box) - var(--fs-hit)) / 2);
-}
-.header-end > :last-child {
-  margin-inline-end: calc((var(--fs-icon-box) - var(--fs-hit)) / 2);
-}
-.brand-mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: var(--fs-accent);
-  color: var(--fs-on-accent);
-  font-weight: 800;
-  font-size: var(--fs-font-body);
-  box-shadow: var(--fs-shadow-1);
-}
-.brand-name {
-  font-weight: 700;
-  font-size: var(--fs-font-brand-name);
-  letter-spacing: -0.015em;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.as-of {
-  letter-spacing: 0.01em;
-}
-
-.nav-group {
-  margin: 0 0 0.35rem;
-  padding: 0 0.75rem;
-  font-size: var(--fs-font-body);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--fs-quiet);
-}
-/* Navigation link: the same tokens as the 'light' variant of Mantine NavLink, without the React component (shell JS budget). */
-.nav-link {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: var(--fs-hit);
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--mantine-radius-sm);
-  color: var(--mantine-color-text);
-  text-decoration: none;
-  font-size: var(--fs-font-body);
-  line-height: var(--fs-leading-body);
-  transition:
-    background-color var(--fs-dur) var(--fs-ease),
-    color var(--fs-dur) var(--fs-ease);
-}
-.nav-link-icon {
-  flex: none;
-}
-.nav-link-label {
-  min-width: 0;
-}
-.nav-link:hover {
-  background: var(--mantine-color-gray-0);
-}
-[data-mantine-color-scheme='dark'] .nav-link:hover {
-  background: var(--mantine-color-dark-6);
-}
-.nav-link[data-active] {
-  background: var(--mantine-primary-color-light);
-  color: var(--mantine-primary-color-light-color);
-  font-weight: 650;
-  box-shadow: inset 3px 0 0 var(--fs-accent);
-}
-.nav-link[data-active]:hover {
-  background: var(--mantine-primary-color-light-hover);
-}
-/* The navigation list scrolls on its own with native scrolling (no ScrollArea). */
-.nav-scroll {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-/* Icon button: Mantine ActionIcon 'subtle' colour tokens; the size is the effective touch area (--fs-hit). */
-.icon-btn {
-  display: inline-grid;
-  place-items: center;
-  width: var(--fs-hit);
-  height: var(--fs-hit);
-  padding: 0;
-  border: 0;
-  border-radius: var(--mantine-radius-md);
-  background: transparent;
-  color: var(--mantine-primary-color-light-color);
-  cursor: pointer;
-  transition: background-color var(--fs-dur) var(--fs-ease);
-}
-.icon-btn:hover {
-  background: var(--mantine-primary-color-light-hover);
-}
-.nav-wrapper {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  font-family: inherit;
-  text-align: start;
-  cursor: pointer;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.nav-wrapper .nav-link-label {
-  flex: 1;
-}
-.nav-wrapper-chevron {
-  flex: none;
-  transition: transform var(--fs-dur) var(--fs-ease);
-}
-.nav-wrapper[aria-expanded='true'] .nav-wrapper-chevron {
-  transform: rotate(180deg);
-}
-.nav-wrapper-panel {
-  padding-inline-start: 0.875rem;
-}
-.nav-foot {
-  border-top: 1px solid var(--fs-grid);
-  display: grid;
-  gap: 0.15rem;
-}
-
-.toc {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.toc-link {
-  display: flex;
-  align-items: center;
-  min-height: var(--fs-hit);
-  padding: 0.35rem 0.75rem;
-  border-radius: var(--mantine-radius-sm);
-  color: var(--fs-quiet);
-  text-decoration: none;
-  font-size: var(--fs-font-body);
-  line-height: var(--fs-leading-body);
-  box-shadow: inset 2px 0 0 var(--fs-grid);
-  transition:
-    color var(--fs-dur) var(--fs-ease),
-    box-shadow var(--fs-dur) var(--fs-ease);
-}
-.toc-link:hover {
-  color: var(--fs-ink);
-}
-.toc-link[aria-current='true'] {
-  color: var(--fs-accent);
-  font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--fs-accent);
-}
-
-/* Line breaking: text wraps naturally between words (and after hyphens). `break-word` breaks only a single string longer
-   than the whole line (a long word at a large font scale, a long identifier outside code) at the line end; it does not change
-   the intrinsic width, so table columns and flex items do not split a word that fits. `overflow-wrap: anywhere` and `word-break: break-all`
-   are not used; inline code is never split (see below). */
-.page {
-  max-width: min(100%, 80rem);
-  margin: 0 auto;
-  overflow-wrap: break-word;
-}
-.footer-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--fs-hit);
-}
-.site-footer {
-  max-width: min(100%, 80rem);
-  margin: 3rem auto 0;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--fs-grid);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-}
-
-/* Okuma ilerlemesi */
-.progress {
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: var(--fs-header-h);
-  height: 2px;
-  z-index: 150;
-  pointer-events: none;
-}
-.progress > span {
-  display: block;
-  height: 100%;
-  width: var(--progress, 0%);
-  background: var(--fs-accent);
-  transition: width 80ms linear;
-}
-
-/* ------------------------------------------------------------------
-   Content typography
-   ------------------------------------------------------------------ */
-/* Text line length is limited to 76ch; tables, diagrams and code blocks use the full column */
-.prose {
-  max-width: 100%;
-  font-size: var(--fs-font-body);
-  line-height: var(--fs-leading-body);
-}
-.prose > p,
-.prose > ul,
-.prose > ol,
-.prose > blockquote,
-.prose h2,
-.prose h3,
-.prose h4 {
-  max-width: var(--fs-content-max);
-}
-.prose > :first-child {
-  margin-top: 0;
-}
-.prose p,
-.prose li {
-  text-wrap: pretty;
-}
-.prose td,
-.prose th {
-  overflow-wrap: normal;
-}
-.prose h2 {
-  position: relative;
-  font-size: var(--mantine-h2-font-size);
-  line-height: var(--mantine-h2-line-height);
-  letter-spacing: -0.01em;
-  margin: 2.75rem 0 0.75rem;
-  padding-top: 0.25rem;
-  scroll-margin-top: calc(var(--fs-header-h) + 1rem);
-}
-.prose h3 {
-  position: relative;
-  font-size: var(--mantine-h3-font-size);
-  line-height: var(--mantine-h3-line-height);
-  margin: 1.75rem 0 0.5rem;
-  scroll-margin-top: calc(var(--fs-header-h) + 1rem);
-}
-.heading-anchor {
-  margin-left: 0.4rem;
-  color: var(--fs-quiet);
-  text-decoration: none;
-  font-weight: 500;
-  opacity: 0;
-  transition: opacity var(--fs-dur) var(--fs-ease);
-}
-.prose h2:hover .heading-anchor,
-.prose h3:hover .heading-anchor,
-.heading-anchor:focus-visible {
-  opacity: 1;
-}
-.prose p {
-  margin: 0 0 1rem;
-}
-.prose a {
-  color: var(--fs-accent);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.15em;
-}
-.prose a:hover {
-  color: var(--fs-accent-strong);
-}
-/* Code inside a link: ink tone for AA contrast on the code background (--fs-tint); the underline marks the link. */
-.prose a code {
-  color: var(--fs-accent-ink);
-}
-.prose ul,
-.prose ol {
-  padding-left: 1.4rem;
-  margin: 0 0 1rem;
-}
-.prose li {
-  margin: 0.35rem 0;
-}
-.prose li::marker {
-  color: var(--fs-quiet);
-}
-.prose li > ul,
-.prose li > ol {
-  margin-bottom: 0;
-}
-.prose strong {
-  font-weight: 650;
-}
-.prose code {
-  font-family: var(--mantine-font-family-monospace);
-  font-size: var(--fs-font-body);
-  background: var(--fs-tint);
-  padding: 0.1em 0.35em;
-  border-radius: 4px;
-}
-/* Inline code flows with the text and wraps only at the browser's natural opportunities; adjacent punctuation and suffixes
-   ("’dan", "),") do not drop to a separate line from the code. The page script marks code longer than its whole line with `data-scroll`:
-   the code is not split, it scrolls horizontally in its own box (all characters in place) and only a box that really overflows enters
-   the Tab order (WebKit does not focus an overflowing box by itself). Before the script runs, or if it never runs, the break-word
-   net of `.page` breaks long code at the line end and the page does not overflow. Code in a table cell does not wrap (the column widens, the table
-   scrolls in its own container); code inside a link stays inline. */
-[data-code-measuring] .page {
-  overflow-wrap: normal;
-}
-[data-code-measured] .prose code,
-[data-code-measured] .req-detail > code {
-  /* After the script measures, the net is turned off for inline code: with the net on, Gecko counts the code's end padding in the fit
-     calculation and splits code that fits its line too. Code boxes handle runs longer than the line. */
-  overflow-wrap: normal;
-}
-[data-code-measured] .req-detail > code:not(.req-code-wrap),
-code[data-scroll="single-line"] {
-  white-space: nowrap;
-}
-.prose :not(pre, a) > code[data-scroll],
-.req-detail > code[data-scroll] {
-  display: inline-block;
-  max-width: 100%;
-  overflow: auto hidden;
-  overflow-wrap: normal;
-  vertical-align: bottom;
-  line-height: var(--fs-leading-body);
-  scrollbar-width: thin;
-}
-.prose pre {
-  margin: 0 0 1.25rem;
-  padding: 1rem 1.1rem;
-  border-radius: var(--mantine-radius-md);
-  overflow-x: auto;
-  font-size: var(--fs-font-body);
-  line-height: var(--fs-leading-body);
-  background: var(--fs-surface-2);
-}
-.prose pre code {
-  background: none;
-  padding: 0;
-  font-size: var(--fs-font-body);
-}
-/* Shiki dual theme: the --shiki-dark variables apply in the dark scheme */
-[data-mantine-color-scheme='dark'] .astro-code,
-[data-mantine-color-scheme='dark'] .astro-code span {
-  color: var(--shiki-dark) !important;
-  background-color: var(--shiki-dark-bg) !important;
-}
-.prose blockquote {
-  margin: 0 0 1.25rem;
-  padding: 0.85rem 1rem 0.85rem 1.1rem;
-  border-radius: var(--mantine-radius-md);
-  background: var(--fs-accent-soft);
-  box-shadow: inset 3px 0 0 var(--fs-accent);
-  color: var(--fs-ink);
-}
-.prose blockquote > :last-child {
-  margin-bottom: 0;
-}
-.prose hr {
-  border: 0;
-  border-top: 1px solid var(--fs-grid);
-  margin: 2rem 0;
-}
-
-/* ------------------------------------------------------------------
-   Fluid tables: columns keep their readable width, the table scrolls in its own
-   wrapper. On a narrow screen, instead of squeezing the columns, the table
-   widens up to 64rem and scrolls.
-   ------------------------------------------------------------------ */
-.table-wrap {
-  max-width: 100%;
-  overflow-x: auto;
-  margin: 0.75rem 0 1.75rem;
-  border-radius: var(--mantine-radius-md);
-  box-shadow: inset 0 0 0 1px var(--fs-grid);
-  -webkit-overflow-scrolling: touch;
-}
-.table-wrap:focus-visible {
-  outline: 2px solid var(--fs-focus);
-  outline-offset: 2px;
-}
-.prose table {
-  width: max-content;
-  min-width: 100%;
-  max-width: max(100%, 64rem);
-  border-collapse: separate;
-  border-spacing: 0;
-  margin: 0;
-  font-size: var(--fs-font-body);
-  line-height: var(--fs-leading-body);
-}
-.prose thead th {
-  text-align: left;
-  font-weight: 650;
-  background: var(--fs-surface-2);
-  border-bottom: 1px solid var(--fs-line);
-}
-.prose th,
-.prose td {
-  padding: 0.6rem 0.85rem;
-  vertical-align: top;
-  border-bottom: 1px solid var(--fs-grid);
-  min-width: 9rem;
-  overflow-wrap: normal;
-  word-break: normal;
-  hyphens: manual;
-}
-.prose tbody tr:last-child td {
-  border-bottom: 0;
-}
-.prose th:first-child,
-.prose td:first-child {
-  min-width: 6rem;
-}
-.prose td:nth-child(2) {
-  min-width: 18rem;
-}
-/* Numeric distribution summary: the group name wraps between words, the number columns are narrow and aligned. */
-.prose table.req-summary th,
-.prose table.req-summary td {
-  min-width: 3.5rem;
-}
-.prose table.req-summary th:first-child {
-  min-width: 10rem;
-}
-.prose table.req-summary td {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.prose td code,
-.prose th code {
-  overflow-wrap: normal;
-  white-space: nowrap;
-}
-.prose tbody tr:hover td {
-  background: color-mix(in srgb, var(--fs-surface-2) 70%, transparent);
-}
-
-/* ------------------------------------------------------------------
-   Diyagramlar
-   ------------------------------------------------------------------ */
-.mermaid-figure {
-  margin: 0.5rem 0 1.5rem;
-  padding: 0.75rem;
-  overflow-x: auto;
-  border-radius: var(--mantine-radius-md);
-  background: var(--fs-surface-2);
-}
-.mermaid-figure svg {
-  height: auto;
-  display: block;
-}
-.mermaid-details {
-  margin: -0.75rem 0 1.5rem;
-  font-size: var(--fs-font-body);
-}
-.mermaid-details summary {
-  cursor: pointer;
-  color: var(--fs-quiet);
-  min-height: var(--fs-hit);
-  padding: 0.6rem 0.25rem;
-}
-.mermaid-details pre {
-  margin: 0.25rem 0 0;
-}
-.mermaid-figure[data-state='error'] pre {
-  color: var(--mantine-color-red-7);
-}
-
-.diagram {
-  margin: 0.5rem 0 1.75rem;
-  padding: 0.75rem;
-  border-radius: var(--mantine-radius-lg);
-  background: var(--fs-surface-2);
-}
-/* The scroll region is inside the figure (a figure with a figcaption cannot take role=region). */
-.diagram-scroll {
-  overflow-x: auto;
-  border-radius: var(--mantine-radius-md);
-}
-.diagram-scroll:focus-visible,
-.mermaid-figure:focus-visible {
-  outline: 2px solid var(--fs-focus);
-  outline-offset: 2px;
-}
-.diagram svg {
-  width: 100%;
-  min-width: 65rem; /* 1040px: 16-unit SVG text stays ≥ 1rem */
-  height: auto;
-  display: block;
-}
-.diagram-note {
-  color: var(--fs-quiet);
-  font-size: var(--fs-font-body);
-  margin: 0.75rem 0.25rem 0;
-  max-width: var(--fs-content-max);
-}
-
-/* ------------------------------------------------------------------
-   Gereksinim gezgini
-   ------------------------------------------------------------------ */
-.req-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  margin-bottom: 1rem;
-}
-.req-head > div:first-child {
-  max-width: 62ch;
-}
-/* Search is a single field (the filters are in the button groups below): readable width, no grid. */
-.req-filters {
-  max-width: 36rem;
-  margin-bottom: 0.75rem;
-}
-.req-explorer {
-  container: requirements / inline-size;
-}
-.req-explorer .mantine-Input-input {
-  min-height: var(--fs-hit);
-}
-/* Explorer buttons: the label wraps between words in a narrow container (long rail name, large root font), the button does not exceed
-   the container; the effective area is kept and the label is centred vertically. A single-line label looks the same. */
-.req-explorer .mantine-Button-root {
-  height: auto;
-  min-height: var(--fs-hit);
-}
-.req-explorer .mantine-Button-inner {
-  min-height: inherit;
-}
-.req-explorer .mantine-Button-label {
-  white-space: normal;
-  line-height: var(--fs-leading-body);
-  text-align: center;
-}
-/* The priority badge never shrinks at any width: Mantine Badge hides overflow, so its content contribution is ~0, and the column or
-   card header narrowed the badge and cut the label. The badge reserves its full width; in a narrow card header it wraps to the next line. */
-.req-explorer .mantine-Badge-root {
-  min-width: max-content;
-}
-.req-explorer .mantine-Switch-body {
-  min-height: var(--fs-hit);
-  align-items: center;
-}
-/* Phase, rail and source filters: native disclosure section (needs no JS) + aria-pressed button groups. */
-.req-more {
-  margin: 0 0 0.75rem;
-  border-radius: var(--mantine-radius-md);
-  background: var(--fs-surface-2);
-}
-.req-more > summary {
-  display: list-item;
-  min-height: var(--fs-hit);
-  padding: 0.6rem 0.9rem;
-  border-radius: var(--mantine-radius-md);
-  font-weight: 600;
-  cursor: pointer;
-}
-.req-more-body {
-  display: grid;
-  gap: 0.9rem;
-  padding: 0.25rem 0.9rem 0.9rem;
-}
-.req-toggle-group {
-  display: grid;
-  gap: 0.35rem;
-}
-.req-toggle-label {
-  font-size: var(--fs-font-body);
-  color: var(--fs-quiet);
-}
-.req-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin-bottom: 0.75rem;
-}
-.req-id,
-.req-detail > code {
-  font-family: var(--mantine-font-family-monospace);
-  font-size: var(--fs-font-body);
-}
-.req-id {
-  font-weight: 600;
-  color: var(--fs-chip-ink);
-  background: var(--fs-accent-soft);
-  padding: 0.1em 0.45em;
-  border-radius: 4px;
-  white-space: nowrap;
-}
-.req-detail > code {
-  background: var(--fs-tint);
-  padding: 0.05em 0.3em;
-  border-radius: 4px;
-}
-/* The texts of card and table rows are plain <p> elements (Requirements HTML budget). The effective styles of the Mantine Text root
-   with the same tokens: md font size and line height, no outer margin; title 600, detail in the secondary colour, in the table
-   detail and owner with a 0.25rem top margin. The special rules below (line height, at most 60ch) narrow these. */
-.req-title,
-.req-detail,
-.req-owner {
-  margin: 0;
-  font-size: var(--fs-font-body);
-  line-height: var(--fs-leading-body);
-}
-.req-title {
-  font-weight: 600;
-}
-.req-detail {
-  color: var(--mantine-color-dimmed);
-}
-.req-detail,
-.req-owner {
-  margin-top: calc(0.25rem * var(--mantine-scale));
-}
-.req-detail {
-  max-width: 60ch;
-}
-/* In the table the detail does not take part in the column width (its intrinsic width is ignored): unbreakable code on one line does not force
-   the column to 60ch; the column is set by the title/owner and the 24rem minimum; code longer than the line scrolls in its own box. */
-.req-table .req-detail {
-  contain: inline-size;
-}
-.req-owner {
-  color: var(--fs-quiet);
-}
-.req-table thead th {
-  background: var(--fs-surface-2);
-}
-tr[id^="req-"] {
-  scroll-margin-top: calc(var(--fs-header-h) + 1rem);
-}
-tr[id^="req-"][tabindex="-1"]:focus {
-  outline: none;
-}
-
-.req-meta-label {
-  display: none;
-}
-.req-results:focus {
-  outline: none;
-}
-[data-requirement-keyboard-focus] .req-results:focus-visible {
-  box-shadow: 0 -2px var(--fs-focus);
+  transition: color var(--motion), background-color var(--motion);
+}
+a:focus { outline: none; }
+:root:is([data-keyboard], :not([data-input-ready])) a:focus-visible {
+  text-decoration: underline var(--line-color, var(--focus)) var(--focus-line);
+  text-underline-offset: .22em;
 }
 @media (forced-colors: active) {
-  [data-requirement-keyboard-focus] .req-results:focus-visible {
-    outline: 2px solid CanvasText;
-  }
+  :root:is([data-keyboard], :not([data-input-ready])) a:focus-visible { outline: 2px solid CanvasText; text-decoration: none; }
 }
-
-@container requirements (width < 40rem) or ((width < 62rem) and style(--fs-requirements-static: yes)) {
-  .req-results {
-    overflow: visible;
-  }
-  .req-results-inner {
-    min-width: 0;
-  }
-  .req-table {
-    display: block;
-  }
-  .req-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .req-table tbody {
-    display: grid;
-    gap: var(--mantine-spacing-sm);
-  }
-  .req-table tbody tr {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--mantine-spacing-xs);
-    padding: var(--mantine-spacing-md);
-    border: 0;
-    border-radius: var(--mantine-radius-md);
-    background: var(--fs-surface-2);
-  }
-  .req-table td {
-    grid-column: span 2;
-    padding: 0;
-    min-width: 0;
-  }
-  .req-table td:first-child,
-  .req-table td:nth-child(4) {
-    grid-column: span 3;
-    grid-row: 1;
-  }
-  .req-table td:nth-child(4) {
-    justify-self: end;
-  }
-  .req-table td:nth-child(2),
-  .req-table td[colspan] {
-    grid-column: 1 / -1;
-  }
-  .req-table td:nth-child(2) {
-    grid-row: 2;
-  }
-  .req-table .req-detail {
-    contain: none;
-    max-width: none;
-  }
-  .req-meta-label {
-    display: block;
-    font-weight: var(--fs-weight-strong);
-  }
-  .req-table .req-meta {
-    color: var(--fs-quiet);
-    line-height: var(--fs-leading-body);
-  }
-}
-
-/* The cards of the grouped view are list items. Table rows also carry the `req-card` class. So the card rules
-   apply only to the items of the task list. Card text uses the same `req-title` and `req-detail` rules as the table
-   row. Code longer than the line also scrolls in its own box through the same script. */
-.task-list > .req-card,
-.task-list > .req-card > * {
-  min-width: 0;
-}
-.task-list > .req-card {
-  padding: 0.9rem 1rem;
-  border-radius: var(--mantine-radius-md);
-  background: var(--fs-surface-2);
-  display: grid;
-  gap: 0.4rem;
-}
-.task-list .req-card-top {
+header { background: var(--wash); }
+.top, .switch, .guide nav, footer p {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.task-list .req-detail {
-  margin-top: 0;
-}
-.task-list .req-meta {
-  display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 0.5rem;
-  color: var(--fs-quiet);
-  font-size: var(--fs-font-body);
-  line-height: var(--fs-leading-body);
+  gap: var(--tiny) var(--gap);
 }
-/* If an item such as a long owner name is wider than the row, it shrinks to the row width and wraps between words (the card does not overflow). */
-.task-list .req-meta > * {
-  min-width: 0;
+.top { justify-content: space-between; padding-block: var(--pad); font-size: var(--small); }
+.wordmark { gap: var(--tiny); font-size: var(--body); font-weight: 750; letter-spacing: -.035em; color: var(--ink); }
+.wordmark span { display: grid; place-items: center; width: var(--icon); height: var(--icon); background: var(--logo); color: var(--logo-text); border-radius: var(--corner); }
+.switch { gap: var(--tiny); }
+.switch a, .guide nav a { padding-inline: var(--tiny); border-radius: var(--corner); }
+.switch a[aria-current] { --line-color: currentColor; background: var(--accent); color: var(--paper); }
+.intro { margin-block: var(--between) var(--block); }
+.intro:has(.back) { margin-top: var(--gap); }
+.back { margin-bottom: var(--pad); }
+.products, .guide { display: grid; gap: var(--between); }
+#idpass { --accent: var(--accent-alt); }
+article {
+  --wash: color-mix(in srgb, var(--accent) 7%, var(--paper));
+  --hover: color-mix(in srgb, var(--accent) 13%, var(--paper));
+  --pressed: color-mix(in srgb, var(--accent) 20%, var(--paper));
 }
-
-/* Task board: the status label is visible text; the icon is decoration and reaches screen readers without alternative text. The title of a finished
-   task is struck through but its colour does not change (contrast stays the same as an open title). */
-.task-card-id {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  min-width: 0;
-}
-.task-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-  font-size: var(--fs-font-body);
-  line-height: var(--fs-leading-body);
-  font-weight: 600;
-  color: var(--fs-ink);
-  white-space: nowrap;
-}
-.task-status::before {
-  content: '○' / '';
-  color: var(--fs-quiet);
-}
-.task-status[data-status='done']::before {
-  content: '✓' / '';
-  color: var(--fs-accent-ink);
-}
-.task-status[data-status='in-progress']::before {
-  content: '◐' / '';
-}
-.task-status[data-status='unverified']::before {
-  content: '?' / '';
-}
-.is-done {
-  text-decoration-line: line-through;
-  text-decoration-thickness: 0.08em;
-}
-.task-evidence {
-  margin: 0;
-  color: var(--fs-quiet);
-  font-size: var(--fs-font-body);
-  line-height: var(--fs-leading-body);
-}
-.task-groups,
-.task-phase,
-.task-epic,
-.task-list {
+article, section { scroll-margin-top: var(--gap); min-width: 0; }
+.products article { grid-template-columns: minmax(0, 1fr); display: grid; grid-template-rows: auto auto 1fr; }
+.products h2 a { font-weight: 700; }
+.road { list-style: none; padding: 0; margin-top: var(--block); display: grid; gap: var(--tiny); }
+.road a {
   display: grid;
-  min-width: 0;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: var(--pad) var(--row-pad);
+  gap: 0 var(--row-pad);
+  align-items: center;
+  background: var(--wash);
+  border-radius: var(--corner);
+  color: var(--ink);
+  line-height: 1.4;
 }
-.task-groups {
-  gap: 1.75rem;
+.phase, .road svg { color: var(--accent); }
+.phase { font-size: var(--small); }
+.road svg { grid-column: 2; grid-row: 1 / 3; }
+.guide nav { gap: var(--tiny); align-self: start; }
+.guide { grid-template-columns: minmax(0, 1fr); }
+.guide > div { max-width: var(--reading); min-width: 0; }
+.stage-name { color: var(--accent); font-weight: 700; margin-bottom: var(--tiny); }
+.stage-name span { margin-inline-start: var(--pad); color: var(--muted); font-weight: 450; }
+#kimlik, #sira { margin-block-start: var(--between); }
+#kimlik > div { margin-block-start: var(--block); scroll-margin-block-start: var(--gap); }
+#kimlik p + p { margin-block-start: var(--tiny); }
+.level-links { display: flex; flex-wrap: wrap; column-gap: var(--gap); }
+.guide h2 a { color: var(--ink); font-weight: 700; }
+section + section { margin-top: var(--between); padding-top: var(--block); }
+.brief ol { padding-left: min(var(--block), 12vw); margin-block: var(--pad); }
+.brief li + li { margin-top: var(--tiny); }
+.brief li::marker, strong { font-weight: 650; color: var(--accent); }
+.accept { padding: var(--pad) var(--row-pad); border-radius: var(--corner); background: var(--wash); color: var(--ink); }
+.accept strong { display: block; }
+footer { padding-block: var(--between) max(var(--between), env(safe-area-inset-bottom)); }
+footer h2 { font-size: var(--subhead); }
+dl { display: flex; flex-wrap: wrap; gap: var(--gap) var(--between); margin-top: var(--gap); font-size: var(--small); }
+dt { font-weight: 650; }
+dd { color: var(--muted); }
+@media (min-width: 32rem) {
+  .road a { grid-template-columns: 5.5rem 1fr auto; }
+  .road svg { grid-column: 3; grid-row: 1; }
 }
-.task-phase {
-  gap: 1rem;
+@media (min-width: 54rem) {
+  .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .products article { grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+  .guide { grid-template-columns: 12rem 1fr; }
+  .guide nav { flex-direction: column; align-items: start; }
 }
-.task-epic {
-  gap: 0.5rem;
+@media (min-width: 54rem) and (min-height: 28rem) {
+  .guide nav { position: sticky; top: var(--block); }
 }
-.task-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  gap: 0.6rem;
+@media (hover: hover) {
+  a:hover { color: var(--ink); }
+  .road a:hover, .switch a:hover, .guide nav a:hover { background: var(--hover); color: var(--ink); }
+  .guide h2 a:hover, .wordmark:hover { color: var(--accent); }
 }
-.task-phase-title,
-.task-epic-title {
-  margin: 0;
-  line-height: var(--fs-leading-body);
+a:active, .road a:active, .switch a:active, .guide nav a:active { background: var(--pressed); color: var(--ink); }
+
+.hint { margin-top: var(--pad); }
+.items { padding: 0; list-style: none; margin-top: var(--gap); }
+.items a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--pad);
+  align-items: baseline;
+  min-height: var(--hit);
+  padding-block: var(--pad);
+  color: var(--ink);
+  line-height: 1.4;
 }
-.task-phase-title {
-  font-size: var(--mantine-font-size-lg);
-  font-weight: 650;
+.items a:active, .jump:active { background: var(--pressed); }
+@media (hover: hover) {
+  .items a:hover { background: var(--hover); }
 }
-.task-epic-title {
-  font-size: var(--fs-font-body);
-  font-weight: 600;
-}
-.task-count {
-  font-weight: 500;
-  color: var(--fs-quiet);
-  white-space: nowrap;
-}
-.task-row-status {
-  margin: 0 0 calc(0.25rem * var(--mantine-scale));
-}
+#rules { margin-top: var(--between); }
+#rules ul { padding-inline-start: var(--block); }
+#rules li + li { margin-top: var(--pad); }
+.brief { max-width: var(--reading); margin: auto; }
+.links { display: flex; flex-wrap: wrap; gap: 0 var(--gap); margin-block: var(--gap) var(--block); }
+.brief h1 { font-size: var(--heading); }
+.brief h2 { font-size: var(--subhead); }
+.brief h3 { font-size: var(--body); margin-block: var(--block) var(--tiny); }
+.brief section { margin-top: var(--block); padding: 0; }
+.brief dl { display: grid; gap: var(--pad); font-size: var(--body); }
+.brief .accept { margin-top: var(--pad); }
+.path, .jump { display: flex; width: fit-content; max-width: 100%; overflow-wrap: anywhere; }
+.path { font-family: monospace; font-size: var(--small); }

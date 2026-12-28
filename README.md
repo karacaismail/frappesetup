@@ -1,67 +1,111 @@
 # frappesetup
 
-Frappe üzerinde çok kiracılı SaaS için **mimari karar çerçevesi ve yol haritası** — Press kontrol düzlemi (Frappe 16), ERPNext v16 müşteri siteleri, Keycloak kimlik, Ant Design tabanlı headless React panel, sağlayıcıdan bağımsız MCP ve AI katmanı ve superadmin operasyon düzlemi. On sabit karar, altı ray, ürün sözleşmeleri (kalite kuralları, URL ve paylaşım, ölçüm, yardım ve tur), 215 numaralı gereksinim (G-1..G-171, SA-1..SA-44) ve sekiz fazlı yol haritası. SaaS henüz kurulmadı: sayfalardaki kontroller tasarım sözleşmesidir, uygulanmış güvenlik sayılmaz.
+[Geliştirici görevlerini açın](https://karacaismail.github.io/frappesetup/).
 
-Yayın: **https://karacaismail.github.io/frappesetup/**
+Bu plan yalnız iki ürünü kapsar. Her ürünün kendi görevleri vardır. Her görev bir ihtiyacı, uygulama adımlarını ve iki kabul ölçütünü açıklar.
 
-## Yığın
+- [corecore](https://karacaismail.github.io/frappesetup/corecore/) ile Frappe üzerinde SaaS uygulamaları geliştirin. Şirketler yazılımı internetten hizmet olarak kullanır.
+- [idpass](https://karacaismail.github.io/frappesetup/idpass/) ile Keycloak üzerinde ortak giriş hizmeti kurun.
 
-- [Astro 7](https://astro.build) — statik site, içerik koleksiyonları (`src/content/docs/*.md`)
-- [Mantine 9](https://mantine.dev) + React 19 — kabuk (AppShell), gezgin, tema ve renk şeması
-- [Mermaid 12](https://mermaid.js.org) — markdown içindeki ```` ```mermaid ```` blokları istemcide, yalnız ilgili sayfada çizilir
-- [Playwright](https://playwright.dev) — Chromium / Firefox / WebKit × 320–1366 px kapıları, axe, ağ bütçesi
-- Yazı tipleri: Outfit ve JetBrains Mono (SIL OFL 1.1), fontsource paketleriyle kendinden barındırılır
-- GitHub Pages — `.github/workflows/deploy.yml`: `press-ai` Python testleri, `npm ci`, derleme ve Playwright kapısı geçince Pages artifact'ı yüklenir
+## Hangi ürün?
 
-## Yapı
+Bir kullanıcı giriş yapabiliyor ama şirketin kayıtlarını göremiyorsa üyeliği ve izinleri corecore denetler.
+Kullanıcı kimliğini doğrulayamıyorsa giriş ve hesap kurtarma idpass kapsamındadır.
+Yalnız testte örnek bir idpass yanıtı kullanın. Uygulama oturumu şirkete bağlıdır.
 
-```
-src/
-  content/docs/            30 bölüm (frontmatter: title, nav, order)
-  data/requirements.json   gereksinimlerin tek kaynağı (id, title, detail, rail, priority, phase, source, owner)
-  data/phases.json         P0–P7 faz hedefi, çıkış ölçütü, sahip, önkoşul (`after`)
-  data/sections.ts         bölüm grubu, ikon, özet
-  components/Shell.tsx     MantineProvider + AppShell adası (gezinme, TOC, tema düğmesi)
-  components/RequirementsExplorer.tsx   süzülebilir gereksinim gezgini (Gereksinimler sayfası)
-  components/RequirementSummary.astro   dağılım özeti (JSON'dan)
-  components/PhaseTable.astro           faz tablosu ve faz başına kimlik listesi (JSON'dan)
-  components/Mermaid.tsx   mermaid bloklarını SVG'ye çevirir, temayla yeniden çizer
-  components/Rails.astro / Timeline.astro   statik SVG diyagramlar (scripts/gen-diagrams.py üretir)
-  layouts/Site.astro, pages/index.astro, pages/[slug].astro
-  theme.ts, styles/global.css   tasarım tokenları, tipografi, tablo, odak göstergesi
-tests/smoke.spec.ts        taşma, metin boyutu, sözcük bölünmesi, uzun satır içi kod, odak, dokunma hedefi, tema, gezgin, hidrasyon, diyagram, axe, ağ bütçesi
-tests/visual.spec.ts       Linux görsel regresyon (referanslar tests/__screenshots__)
-tests/consistency.spec.ts  gereksinim/faz/karar/bağlantı tutarlılığı
-packages/press-ai/         Press ve Frappe uygulama geliştirme için stdio MCP sunucusu, kontrat, skills, agents (Python 3.9+ stdlib; kendi README'si)
-```
+## Ürün sınırları
 
-## Komutlar
+corecore, Frappe 16 tabanlı bir SDK (Software Development Kit, yazılım geliştirme kiti) sunar.
+OOP, nesne yönelimli programlama anlamına gelir. Modülleri aynı uygulamada çalıştırın.
+Her modülün açık arayüzünü kullanın. Bağlantıları kurucudan alın.
+Sektörel uygulamalar ayrı yüklenir. Çekirdekte yalnız takıp çıkarma altyapısı vardır.
+Türkçe ve Türkiye bölge ayarları korunur.
 
-```bash
-npm ci
-npm run dev          # http://localhost:4321/frappesetup/
-npm run build        # dist/
-npm run preview      # üretim çıktısını yerelde sun
-npm run test:e2e     # astro preview'ı kendisi başlatır; önce `npm run build` gerekir
-PW_PORT=4391 npm run test:e2e   # 4329 doluysa başka port
-python3 scripts/gen-diagrams.py # diyagramları phases.json'dan yeniden üretir
-```
+Yapay zekâyı her alanın tanımına ekleyin. Okuma, modele gönderme ve değiştirme ayrı izinlerdir.
+GenUI (Generative User Interface, üretken kullanıcı arayüzü) yalnız kayıtlı bileşenleri çizer.
+Model çalışmasa da form kullanılabilir. Kullanıcı onayından önce öneriyi kaydetmeyin.
 
-İlk Playwright çalıştırmasından önce: `npx playwright install chromium firefox webkit`.
+idpass, Keycloak ile giriş, kayıt ve hesap kurtarmayı yönetir.
+Headless UI (görsel tasarımdan bağımsız arayüz) uygulamanın kendi ekranını kullanmasını sağlar.
+Frappe bağlantısı giriş ve kayıt ekranlarına dil tercihini taşır.
+Kimliği yalnız Keycloak doğrular. Bağımsız istemci Frappe olmadan da çalışır.
+corecore ilk girişten itibaren idpass kullanır. Şirket erişimini corecore denetler.
 
-## İçerik kuralları
+GILT dört alanı kapsar. Küreselleştirme, dil ile ülke kurallarını ayırır.
+Uluslararasılaştırma, kodun farklı yazı sistemleriyle çalışmasını sağlar.
+Yerelleştirme, ülkenin sayı ve tarih biçimlerini uygular.
+Çeviri, metni anlamına ve kullanıldığı yere göre sunar.
 
-- Her bölüm `src/content/docs/<slug>.md`; `order` navigasyon sırasını belirler.
-- Gereksinimler yalnız `src/data/requirements.json` dosyasında tutulur; Gereksinimler sayfasındaki tablo, dağılım özeti ve yol haritasındaki faz başına kimlik listesi derleme anında bundan üretilir. Mevcut kimlikler değiştirilmez; yeni kalem serinin sonuna eklenir.
-- Derleme anında üretilen bloklar `<div data-embed="…">` yer tutucusuna taşınır (`rails`, `timeline`, `phase-table`, `req-summary`, `task-rules`).
-- Sürüm, lisans ve davranış iddiaları [kaynak defterine](https://karacaismail.github.io/frappesetup/izlenebilirlik/) sürüm/commit ve doğrulama türüyle yazılır; "(doğrulanacak)" işaretli maddeler teyit bekler. Kaynak defterindeki sürüm doğrulamaları 8 Ekim 2026 tarihlidir. Backend durumu 23 Kasım 2026 tarihlidir (`AS_OF`, `src/data/site.ts`).
+| Aşama | corecore | idpass |
+| --- | --- | --- |
+| PoC (Proof of Concept, kavram kanıtı) | [Şirket verilerini ayırma](https://karacaismail.github.io/frappesetup/corecore/#poc) | [Giriş ve çıkış](https://karacaismail.github.io/frappesetup/idpass/#poc) |
+| MVP (Minimum Viable Product, ilk kullanılabilir sürüm) | [Kurulum, üyelik, izinler ve yedekler](https://karacaismail.github.io/frappesetup/corecore/#mvp) | [Kayıt, doğrulama ve hesap kurtarma](https://karacaismail.github.io/frappesetup/idpass/#mvp) |
+| Post-MVP (ilk sürüm sonrası) | [Planlar ve ödeme](https://karacaismail.github.io/frappesetup/corecore/#post-mvp) | [Ortak oturum ve cihaz yönetimi](https://karacaismail.github.io/frappesetup/idpass/#post-mvp) |
+| Scale (ölçekleme) | [Şirket başına kapasite ve süreklilik](https://karacaismail.github.io/frappesetup/corecore/#scale) | [Yoğunluk ve kesintiler](https://karacaismail.github.io/frappesetup/idpass/#scale) |
+| Enterprise (kurumsal kullanım) | [Destek erişimi ve veri yaşam döngüsü](https://karacaismail.github.io/frappesetup/corecore/#enterprise) | [Kurumsal kimlik ve denetim](https://karacaismail.github.io/frappesetup/idpass/#enterprise) |
 
-## Doğrulama kapsamı
+## Görev dosyaları
 
-Kapılar ve son durum [İzlenebilirlik](https://karacaismail.github.io/frappesetup/izlenebilirlik/) sayfasındaki QA tablosundadır. Görsel regresyon testleri (`tests/visual.spec.ts`) yalnız Linux CI'da koşar; referans üretimi ve onay adımları `AGENTS.md`'dedir. axe kapısı otomatik kuralların kapsadığını kanıtlar, tam WCAG AA uyumu iddiası değildir; WebKit ve iPhone 13 emülasyondur, gerçek macOS/iOS Safari ve Android doğrulaması `not_run` olarak ayrı raporlanır; yerel geçiş CI geçişi sayılmaz.
+JSON yapılandırılmış bir veri biçimidir. Dosyaları ürün sayfasından indirin.
 
-## Lisans
+- [corecore görevleri](https://karacaismail.github.io/frappesetup/forms/corecore-gorevler.json)
+- [idpass görevleri](https://karacaismail.github.io/frappesetup/forms/idpass-gorevler.json)
 
-- Kaynak kod: [MIT](LICENSE)
-- İçerik (metin, tablo, diyagram; `src/content/`, `src/data/` ve bunlardan üretilen sayfalar): [CC BY 4.0](LICENSE-CONTENT)
-- Bu seçimin ürün sahibi onay kaydı açık karardır (K-32); lisans dosyaları bu sürümde değiştirilmedi.
+Plane ürün formlarını [corecore](https://karacaismail.github.io/frappesetup/plane/corecore.json) ve [idpass](https://karacaismail.github.io/frappesetup/plane/idpass.json) için ayrı indirin.
+Her alt görevin sayfasında Plane formu da bulunur.
+Plane formu `plane_icebox_task_form` sürüm `0.1.0` kullanır.
+Gerçek proje kimliğini içe aktarırken seçin. Örnek proje kullanılmaz.
+Doğrudan geliştirme için `forms` altındaki dosyayı kullanın. Plane kurulumu gerekmez.
+
+Toplu dosya, ayrı görev formlarından oluşan bir listedir. Ajan için tek bir form seçin.
+Ürün formu beş aşamayı ve alt işlerin kimliklerini içerir.
+Başlangıç dosyası mevcut kodu bulmanıza yardım eder. Önerilen test dosyası her iş için ayrıdır.
+
+## Hangi işler birlikte ilerler?
+
+[Çalışma sırasını indirin](https://karacaismail.github.io/frappesetup/plan.json).
+Aynı turda planlanan dosyalar çakışmaz.
+Sıra öneridir. Bir dosya boşalınca o dosyadaki sıradaki işe başlayın.
+Başka dosyadaki işi beklemeyin. Açık PR dosyalarını da denetleyin.
+Liste canlı kilit tutmaz. Yeni bir dosya gerekiyorsa eşleşmeyi yeniden denetleyin.
+
+Yayını oluşturduktan sonra `node scripts/sira.mjs` çalıştırın.
+Örneğin `node scripts/sira.mjs --active=CC-04 --done=CC-01 --file=CC-04:dev/bootstrap.py` komutunu deneyin.
+Komut açık işlerin kullandığı dosyaları dışarıda tutar.
+`--file` ile açık işteki ek dosyaları tek tek verin.
+İki iş aynı dosyaya yazıyorsa komut çakışmayı bildirir.
+
+## Sürüm için giriş koşulları
+
+[Her aşamanın giriş denemesini inceleyin](https://karacaismail.github.io/frappesetup/corecore/#kimlik).
+İlk denemede PoC yeterlidir. İlk müşteri için idpass MVP gerekir.
+Geliştirme sırasında yerel örnek kullanın. Yayın öncesinde gerçek bağlantıyı sınayın.
+
+## Tek görevi geliştirme
+
+Her aşamadan iş seçebilirsiniz. Aşamalar ürünün kapsamını gösterir. Görevler birbirini beklemez.
+
+1. Görev sayfasını açın. İsterseniz JSON dosyasını indirin.
+2. Görevin delivery.repository alanında belirtilen ürün deposunda ayrı bir dal açın.
+3. Göreve özel deneme verisini hazırlayın.
+4. Ürün kodunu yazın. Beklenen davranışı ve sınır durumunu ayrı sınayın.
+5. Tek PR (Pull Request, değişiklik isteği) açın. Sonuçları ekleyin.
+
+Örnek yanıt kullandıysanız gerçek bağlantıyı denenmiş saymayın.
+Ürün dosyası alt işleri listeler. Ajan tek seferde bir alt işi alır.
+Görev dosyası doğrudan ürün deposunda çalışacak geliştirme girdisidir. Ürün özeti yalnız dizindir. Site iş başlatmaz ve görev durumunu değiştirmez.
+
+## Kaynaklar
+
+Sunucu kodu [corecore](https://github.com/atonota/corecore), kimlik paketi [idpass](https://github.com/atonota/idpass) deposuna aittir.
+Tek görev listesi [products.json](src/data/products.json) dosyasındadır.
+[Çalışma kuralları](AGENTS.md) ayrı tutulur.
+
+## Siteyi çalıştırma
+
+1. Node.js 24 ile `npm ci` çalıştırın.
+2. Siteyi görmek için `npm run dev` çalıştırın.
+3. Yayın dosyaları için `npm run build` çalıştırın.
+4. Sayfaları `npm run test:e2e:hizli` ile sınayın.
+
+[Kod lisansı](LICENSE) ve [içerik lisansı](LICENSE-CONTENT) ayrı dosyalardadır.
